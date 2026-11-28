@@ -310,3 +310,54 @@ test.describe('perfis (US4)', () => {
     );
   });
 });
+
+test.describe('segundo fator (US5)', () => {
+  const card = (page: Page, email: string) =>
+    page.getByTestId('user-card').filter({ hasText: email });
+
+  test('redefinir o segundo fator de outra pessoa: confirmação, "Sem segundo fator" e sessões encerradas; a própria linha não tem a ação', async ({
+    page,
+    request,
+    browser,
+  }) => {
+    const mock = await signInByApi(page, request, STAFF.admin);
+    const otherContext = await browser.newContext({
+      baseURL: 'http://backoffice:8080',
+      extraHTTPHeaders: { 'x-mock-session': mock.session },
+    });
+    const victim = await otherContext.newPage();
+    await signInInPage(victim, STAFF.semPermissoes);
+    await victim.goto('/perfil');
+    await expect(victim.getByRole('heading', { level: 1 })).toHaveText('Meu perfil');
+    expect(await mock.userSessions(STAFF.semPermissoes)).toBe(1);
+
+    await page.goto('/usuarios');
+    await expect(card(page, STAFF.semPermissoes)).toContainText('Segundo fator cadastrado');
+    await card(page, STAFF.semPermissoes).getByTestId('user-actions').click();
+    await page.getByRole('menuitem', { name: 'Redefinir segundo fator' }).click();
+    const confirmDialog = page.getByRole('alertdialog');
+    await expect(confirmDialog).toContainText('vai cadastrar o autenticador de novo');
+    await expect(confirmDialog).toContainText('códigos de recuperação atuais deixam de valer');
+    await confirmDialog.getByRole('button', { name: 'Manter o atual' }).click();
+    await expect(card(page, STAFF.semPermissoes)).toContainText('Segundo fator cadastrado');
+    expect(await mock.userSessions(STAFF.semPermissoes)).toBe(1);
+
+    await card(page, STAFF.semPermissoes).getByTestId('user-actions').click();
+    await page.getByRole('menuitem', { name: 'Redefinir segundo fator' }).click();
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Redefinir' }).click();
+    await expect(card(page, STAFF.semPermissoes)).toContainText('Sem segundo fator');
+    await expect(page.getByTestId('announcer')).toContainText('Segundo fator de');
+    expect(await mock.userSessions(STAFF.semPermissoes)).toBe(0);
+    await victim.goto('/perfil');
+    await expect(victim).toHaveURL(/\/login$/);
+
+    await card(page, STAFF.semPermissoes).getByTestId('user-actions').click();
+    await expect(page.getByRole('menuitem', { name: 'Redefinir segundo fator' })).toHaveCount(0);
+    await page.keyboard.press('Escape');
+    await card(page, STAFF.admin).getByTestId('user-actions').click();
+    await expect(page.getByRole('menuitem', { name: 'Corrigir nome' })).toBeVisible();
+    await expect(page.getByRole('menuitem', { name: 'Redefinir segundo fator' })).toHaveCount(0);
+    await page.keyboard.press('Escape');
+    await otherContext.close();
+  });
+});

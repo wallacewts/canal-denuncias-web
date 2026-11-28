@@ -215,14 +215,14 @@ com 3), última Administradora (cenário `only-admin`), nome corrigido, própria
 
 ### Testes (escrever antes e ver falhar)
 
-- [ ] T030 [P] [US5] Unitário em `users-page.spec.ts` (segundo fator): ação só com segundo fator cadastrado e fora da
+- [x] T030 [P] [US5] Unitário em `users-page.spec.ts` (segundo fator): ação só com segundo fator cadastrado e fora da
       própria linha, texto da confirmação, linha relida pela leitura de uma pessoa depois do 204, 404
-- [ ] T031 [P] [US5] E2E em `e2e/backoffice/users.spec.ts` (segundo fator): confirmação, chip "Sem segundo fator",
+- [x] T031 [P] [US5] E2E em `e2e/backoffice/users.spec.ts` (segundo fator): confirmação, chip "Sem segundo fator",
       sessões da pessoa encerradas, própria linha sem a ação
 
 ### Implementação
 
-- [ ] T032 [US5] Ação "Redefinir segundo fator" em `users-page.ts`
+- [x] T032 [US5] Ação "Redefinir segundo fator" em `users-page.ts`
 
 **Checkpoint**: as cinco histórias funcionam sozinhas.
 

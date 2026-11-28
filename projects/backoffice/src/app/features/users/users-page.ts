@@ -249,6 +249,11 @@ type PageResult = { readonly page: StaffUserPage; readonly after: string | null 
               {{ statusAction(target).menu }}
             </button>
           }
+          @if (user.mfaEnabled) {
+            <button mat-menu-item type="button" (click)="resetMfa(user)">
+              Redefinir segundo fator
+            </button>
+          }
         }
       </ng-template>
     </mat-menu>
@@ -419,6 +424,36 @@ export class UsersPage {
       });
   }
 
+  /** Redefinir o segundo fator (BADM-05): a API responde 204, então a linha é relida pela leitura de uma pessoa. */
+  protected resetMfa(user: StaffUser): void {
+    this.refusal.set('');
+    this.confirm
+      .open({
+        title: `Redefinir o segundo fator de ${user.name}?`,
+        message:
+          'O aplicativo autenticador e os códigos de recuperação atuais deixam de valer, e as sessões abertas dela são encerradas. No próximo login, ela vai cadastrar o autenticador de novo.',
+        confirmLabel: 'Redefinir',
+        cancelLabel: 'Manter o atual',
+      })
+      .subscribe((confirmed) => {
+        if (!confirmed) return;
+        this.busyId.set(user.id);
+        this.api
+          .resetMfa(user.id)
+          .pipe(
+            switchMap(() => this.api.get(user.id)),
+            finalize(() => this.busyId.set(null)),
+          )
+          .subscribe({
+            next: (updated) => {
+              this.replace(updated);
+              this.announcement.set(USER_MESSAGES.mfaReset(updated.name));
+            },
+            error: (error: unknown) => this.refused(error),
+          });
+      });
+  }
+
   protected openRename(user: StaffUser): void {
     this.refusal.set('');
     this.open<EditNameDialog, EditNameData, EditNameResult>(EditNameDialog, { data: { user } })
@@ -459,13 +494,13 @@ export class UsersPage {
   }
 
   /** Recusas tratadas pela tela (research R5); as demais já foram avisadas pela base de erros. */
-  private refused(error: unknown, assigned: (count: number) => string): void {
+  private refused(error: unknown, assigned?: (count: number) => string): void {
     if (!(error instanceof HttpErrorResponse)) return;
     if (error.status === 404) return this.notFound();
     if (error.status === 403) return void this.recheckAccess();
     const codes = errorCodes(error.error);
     if (codes.includes('LAST_ACTIVE_ADMIN')) this.refusal.set(USER_MESSAGES.lastActiveAdmin);
-    else if (codes.includes('USER_HAS_ASSIGNED_REPORTS'))
+    else if (assigned && codes.includes('USER_HAS_ASSIGNED_REPORTS'))
       this.refusal.set(assigned(errorDetail(error.error, 'assignedReports') ?? 0));
   }
 
