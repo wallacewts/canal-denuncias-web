@@ -96,6 +96,20 @@ gera em vez de assumir APIs antigas (zoneless e componentes standalone são o pa
   `gestora` e `dpo` e os cenários `reports: empty | error` e `reportDetail: error | unavailable`; o teste de contrato é
   `tools/mock-api/reports-contract.test.mjs`. O e2e real da caixa fica dentro do teste da equipe
   (`e2e/backoffice-api/users.spec.ts`), para não gastar outra entrada da Administradora.
+- Tratativa do caso (feature 008): funções geradas na entrada `@canal/shared/api/admin/case`, tipos derivados em
+  `features/reports/case.types.ts` e `CaseApi`; toda escrita devolve o estado do caso, aplicado sobre o detalhe por
+  `applyCaseState` (sem nova leitura do relato). As ações de status vêm só de `allowedTransitions` (nenhuma tabela de
+  transições no app; a do simulador fica em `tools/mock-api/case-rules.mjs`), o pedido leva sempre o `from`, e `unmet`
+  aparece em texto (`unmetLabel`, `Record` sobre o tipo gerado e texto genérico para código desconhecido). "Encerrada" é
+  `closedAt !== null`; responsável, prioridade e conflitos dependem de `reports.triage`, notas de `reports.treat`, e a
+  autodeclaração de conflito de `reports.triage` ou `reports.treat` (o DPO não tem nenhum botão, D20). Justificativa, nota
+  e motivo ficam só nos componentes da rota do detalhe (painéis e diálogos fechados ao sair); notas, linha do tempo e
+  bloqueios só são buscados com a aba visível (cada leitura é auditada). Depois de declarar conflito, a caixa recebe o
+  aviso pelo estado da navegação (`report-navigation.ts`). A tabela da caixa e da fila é o `ReportTable`. O simulador tem
+  `tools/mock-api/case.mjs` (12 rotas), a conta `analista-2` e os cenários `caseWrite: changed | unavailable`,
+  `notes: many` e `unmet: unknown`; contrato em `tools/mock-api/case-contract.test.mjs`. O e2e real da tratativa fica no
+  teste da equipe, com a Gestora já logada; aguardar o denunciante exige antes uma mensagem da equipe (feature 012 da API),
+  criada no e2e por `fetch` na mesma origem.
 - O simulador tem contas da equipe (`STAFF` em `e2e/support/mock-api.ts`), cenários `signIn` e `challenge`, relógio
   (`advanceClock`) e revogação de sessões. Recarregar no e2e: `reloadWhenSettled` (`e2e/support/reload.ts`).
 - Toda tela nova segue o design system em `docs/design-system/` (tokens, componentes, voz e acessibilidade): use os

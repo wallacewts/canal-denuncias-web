@@ -54,6 +54,31 @@ for (const scheme of COLOR_SCHEMES) {
       ).toBeGreaterThanOrEqual(MIN_BORDER_CONTRAST);
     });
 
+    test('aviso das notas internas e cartões dos bloqueios com borda de pelo menos 3:1 (feature 008)', async ({
+      page,
+      request,
+    }) => {
+      await signInByApi(page, request, STAFF.gestora);
+      await page.goto('/denuncias/0193a7b0-0000-7000-8000-000000000010');
+      await page.getByRole('tab', { name: 'Notas internas' }).click();
+      const notice = page.getByTestId('notes').locator('.notice');
+      await expect(notice).toBeVisible();
+      expect(
+        contrast(await elementColor(notice, 'border-top-color'), await effectiveBackground(notice)),
+        'borda do aviso das notas',
+      ).toBeGreaterThanOrEqual(MIN_BORDER_CONTRAST);
+      await page.getByRole('tab', { name: 'Linha do tempo' }).click();
+      const timeline = page.getByTestId('history').locator('ol');
+      await expect(timeline).toBeVisible();
+      expect(
+        contrast(
+          await elementColor(timeline, 'border-left-color'),
+          await resolveColor(page, 'var(--mat-sys-surface)'),
+        ),
+        'linha da linha do tempo',
+      ).toBeGreaterThanOrEqual(MIN_BORDER_CONTRAST);
+    });
+
     test('cinco tons de status distinguíveis e com texto de pelo menos 4,5:1', async ({ page }) => {
       await page.goto('/login');
       await expect(page.locator('h1')).toHaveText('Entrar');

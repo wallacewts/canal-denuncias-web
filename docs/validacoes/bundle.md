@@ -66,3 +66,18 @@ Medido com `npm run build` (produção).
   demanda ao abrir o acesso, fica num chunk compartilhado com a consulta. As funções e os validadores do acompanhamento
   continuam nos chunks da consulta e do acompanhamento.
 - **Os dois apps:** `bearerFor` em lista no `credentialsInterceptor` da lib.
+
+## Tratativa do caso (T046 da feature 008) · 2026-11-28
+
+Medido com `ng build backoffice --stats-json` (produção). O build do portal estava quebrado no momento pela mudança em
+andamento de outro agente (mensagens do portal), sem relação com esta feature.
+
+| App        | Antes     | Depois    | Diferença |
+| ---------- | --------- | --------- | --------- |
+| Backoffice | 392,28 kB | 393,10 kB | +0,82 kB  |
+
+- **Backoffice:** fila (`triage-page` 6,86 kB) e detalhe (`report-detail-page` 120,18 kB, com abas, diálogos, rádio e
+  formulários reativos do Material) continuam sob demanda; a caixa caiu para 8,76 kB com a tabela no `ReportTable`. As
+  funções geradas da tratativa ficam na entrada `@canal/shared/api/admin/case`, fora do inicial. O `main` não tem nenhum
+  módulo de `features/reports`, `features/triage` nem da entrada `/case` (conferido no `browser-stats.json`); a diferença
+  de +0,82 kB não foi atribuída a um módulo.

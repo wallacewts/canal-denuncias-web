@@ -306,7 +306,7 @@ e desbloquear como Gestora (spec, US4).
 
 ## Phase 10: Polish & Cross-Cutting Concerns
 
-- [ ] T044 `e2e/backoffice/routes.ts`: detalhe com as abas abertas uma a uma (axe, 320 px e zoom de 200%, claro e
+- [x] T044 `e2e/backoffice/routes.ts`: detalhe com as abas abertas uma a uma (axe, 320 px e zoom de 200%, claro e
       escuro) e `e2e/backoffice/design-tokens.spec.ts` medindo a borda do aviso das notas e do bloco da tratativa
 - [ ] T045 e2e contra a API real no teste da equipe, `e2e/backoffice-api/users.spec.ts` (R16): perfil de Analista
       acrescentado no passo "nome e perfis"; no passo da caixa, com a Gestora já logada, fila conferida (as duas listas) e
@@ -315,12 +315,12 @@ e desbloquear como Gestora (spec, US4).
       pela sessão da Gestora com `page.evaluate(fetch)` (mesma origem, M1) antes da desativação se o teste falhar no meio; nenhuma entrada nova (contar). Rodar
       `source ~/.e2e-canal && npm run e2e:api` uma vez, só no fim, e registrar resultado e contagem em
       `docs/validacoes/tratativa.md`
-- [ ] T046 [P] Medir o bundle (inicial do backoffice sem crescimento; chunks da fila e do detalhe) e registrar em
+- [x] T046 [P] Medir o bundle (inicial do backoffice sem crescimento; chunks da fila e do detalhe) e registrar em
       `docs/validacoes/bundle.md`
-- [ ] T047 [P] Atualizar `AGENTS.md` (entrada `@canal/shared/api/admin/case`, `applyCaseState`, regras da tratativa:
+- [x] T047 [P] Atualizar `AGENTS.md` (entrada `@canal/shared/api/admin/case`, `applyCaseState`, regras da tratativa:
       ações só de `allowedTransitions`, `from` sempre, `unmet` genérico, `closedAt` para encerrada, texto livre só na
       rota, simulador `case.mjs` e cenários) e `README.md` (telas implementadas)
-- [ ] T048 [P] Marcar os critérios de BCASE-01 a BCASE-05 e BREP-03 em `docs/tarefas/07-backoffice-triagem-e-tratativa.md`
+- [x] T048 [P] Marcar os critérios de BCASE-01 a BCASE-05 e BREP-03 em `docs/tarefas/07-backoffice-triagem-e-tratativa.md`
       e `docs/tarefas/06-backoffice-caixa-e-detalhe.md` (BCASE-04: "aguardar denunciante" sem mensagem até a MSG-03;
       BCASE-01: ordem da API), e os pontos em aberto 4 e 5 como resolvidos em `docs/tarefas/README.md`
 - [ ] T049 Verificação final do `quickstart.md`, cada checagem em separado: `lint`, `lint:rules`, `format:check`,

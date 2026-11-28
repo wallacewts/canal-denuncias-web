@@ -17,10 +17,11 @@ desfecho.
 
 **Critérios de aceite**
 
-- [ ] Só para `COMPLIANCE_MANAGER`.
-- [ ] Mostra as denúncias recebidas e em triagem, das mais antigas para as mais novas, com o prazo de triagem.
-- [ ] Ação "Iniciar triagem" (`RECEIVED` → `IN_TRIAGE`) direto da fila.
-- [ ] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).
+- [x] Só para `COMPLIANCE_MANAGER`.
+- [x] Mostra as denúncias recebidas e em triagem, das mais antigas para as mais novas, com o prazo de triagem.
+      (Feature 008: na ordem da API, por prazo; para recebidas e em triagem equivale à ordem de chegada.)
+- [x] Ação "Iniciar triagem" (`RECEIVED` → `IN_TRIAGE`) direto da fila.
+- [x] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).
 
 ### BCASE-02 · Atribuição
 
@@ -31,10 +32,10 @@ desfecho.
 
 **Critérios de aceite**
 
-- [ ] Seleção entre analistas ativos, sem os bloqueados por conflito naquela denúncia.
-- [ ] Remover a atribuição pede confirmação.
-- [ ] O responsável atual aparece no topo do detalhe.
-- [ ] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).
+- [x] Seleção entre analistas ativos, sem os bloqueados por conflito naquela denúncia.
+- [x] Remover a atribuição pede confirmação.
+- [x] O responsável atual aparece no topo do detalhe.
+- [x] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).
 
 ### BCASE-03 · Prioridade
 
@@ -44,8 +45,8 @@ desfecho.
 
 **Critérios de aceite**
 
-- [ ] Baixa, média, alta e crítica, só para `COMPLIANCE_MANAGER`.
-- [ ] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).
+- [x] Baixa, média, alta e crítica, só para `COMPLIANCE_MANAGER`.
+- [x] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).
 
 ### BCASE-04 · Mudança de status e conclusão
 
@@ -55,14 +56,16 @@ desfecho.
 
 **Critérios de aceite**
 
-- [ ] Mostra só as transições permitidas para o status e o perfil, conforme a tabela de CASE-01.
-- [ ] Transições que exigem justificativa abrem um diálogo com o campo obrigatório.
-- [ ] Concluir exige desfecho (procedente, parcialmente procedente ou improcedente) e justificativa. O diálogo avisa
+- [x] Mostra só as transições permitidas para o status e o perfil, conforme a tabela de CASE-01. (Feature 008: pela lista
+      `allowedTransitions` da API, sem copiar a tabela.)
+- [x] Transições que exigem justificativa abrem um diálogo com o campo obrigatório.
+- [x] Concluir exige desfecho (procedente, parcialmente procedente ou improcedente) e justificativa. O diálogo avisa
       que o denunciante verá o desfecho (decisão D22).
-- [ ] "Aguardar denunciante" só é oferecido depois de enviar uma mensagem. A tela mostra o prazo de resposta do
-      denunciante e o SLA da equipe como suspenso (decisão D23).
-- [ ] Erro 409 de transição inválida recarrega o detalhe e explica o motivo.
-- [ ] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).
+- [x] "Aguardar denunciante" só é oferecido depois de enviar uma mensagem. A tela mostra o prazo de resposta do
+      denunciante e o SLA da equipe como suspenso (decisão D23). (Feature 008: a API diz a condição em `unmet:
+REPORTER_MESSAGE` e a tela mostra "Envie uma mensagem ao denunciante antes."; a tela de mensagens é a BREP-04.)
+- [x] Erro 409 de transição inválida recarrega o detalhe e explica o motivo.
+- [x] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).
 
 ### BCASE-05 · Notas internas
 
@@ -72,9 +75,9 @@ desfecho.
 
 **Critérios de aceite**
 
-- [ ] Aba com o aviso fixo "Notas internas não são vistas pelo denunciante".
-- [ ] Autor, data e hora exatas em cada nota.
-- [ ] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).
+- [x] Aba com o aviso fixo "Notas internas não são vistas pelo denunciante".
+- [x] Autor, data e hora exatas em cada nota.
+- [x] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).
 
 ### BCASE-06 · Conflito de interesse
 
@@ -89,7 +92,7 @@ desfecho.
 - [x] Qualquer pessoa da equipe com acesso pode declarar conflito sobre si mesma. O diálogo avisa que o acesso será
       perdido na hora, e depois a tela volta para a caixa.
 - [x] Bloquear o responsável atual avisa que a atribuição será desfeita.
-- [ ] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).
+- [x] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).
 
 > Decisões do usuário (feature 008): o DPO não tem nenhum botão no detalhe, nem o de declarar conflito (D20 ao pé da
 > letra); a autodeclaração depende de `reports.triage` ou `reports.treat`, e o conflito de um DPO é registrado pela

@@ -400,5 +400,47 @@ for (const scheme of COLOR_SCHEMES) {
       await expect(dialog).toContainText('Escolha o desfecho.');
       await expectNoBlocking(page, 'diálogo de conclusão com erros');
     });
+
+    test('abas, diálogos de responsável, bloqueio e conflito', async ({ page, request }) => {
+      await signInByApi(page, request, STAFF.gestora);
+      await open(page, 5);
+      for (const tab of ['Notas internas', 'Linha do tempo', 'Conflitos de interesse']) {
+        await page.getByRole('tab', { name: tab }).click();
+        await expect(page.getByRole('tab', { name: tab })).toHaveAttribute('aria-selected', 'true');
+        await expect(page.getByRole('tabpanel').locator('lib-loading-state')).toHaveCount(0);
+        await expectNoBlocking(page, `aba ${tab}`);
+      }
+      await page.getByRole('button', { name: 'Bloquear pessoa' }).click();
+      await page.getByRole('dialog').getByRole('button', { name: 'Bloquear' }).click();
+      await expect(page.getByRole('dialog')).toContainText('Escreva o motivo.');
+      await expectNoBlocking(page, 'diálogo de bloqueio com erros');
+      await page.getByRole('dialog').getByRole('button', { name: 'Voltar' }).click();
+      await actions(page).getByRole('button', { name: 'Alterar responsável' }).click();
+      await expect(page.getByRole('dialog').getByRole('radio').first()).toBeVisible();
+      await expectNoBlocking(page, 'diálogo de responsável');
+      await page.getByRole('dialog').getByRole('button', { name: 'Voltar' }).click();
+      await actions(page).getByRole('button', { name: 'Declarar conflito de interesse' }).click();
+      await expect(page.getByRole('dialog')).toContainText('Você perde o acesso');
+      await expectNoBlocking(page, 'diálogo de conflito');
+    });
+
+    for (const viewport of NARROW_VIEWPORTS) {
+      test(`detalhe com as abas e o diálogo de conclusão sem rolagem horizontal em ${viewport.name}`, async ({
+        page,
+        request,
+      }) => {
+        await signInByApi(page, request, STAFF.gestora);
+        await page.setViewportSize({ width: viewport.width, height: viewport.height });
+        await open(page, 5);
+        await expectNoHorizontalScroll(page);
+        for (const tab of ['Notas internas', 'Linha do tempo', 'Conflitos de interesse']) {
+          await page.getByRole('tab', { name: tab }).click();
+          await expectNoHorizontalScroll(page);
+        }
+        await actions(page).getByRole('button', { name: 'Concluir', exact: true }).click();
+        await expect(page.getByRole('dialog')).toBeVisible();
+        await expectNoHorizontalScroll(page);
+      });
+    }
   });
 }

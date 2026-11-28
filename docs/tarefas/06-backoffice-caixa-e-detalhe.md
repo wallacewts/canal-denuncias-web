@@ -58,8 +58,10 @@
 
 **Critérios de aceite**
 
-- [ ] Linha do tempo com status, desfecho, quem fez, data e hora exatas e justificativa.
-- [ ] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).
+- [x] Linha do tempo com status, desfecho, quem fez, data e hora exatas e justificativa.
+- [x] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).
+
+> Feature 008: aba "Linha do tempo" do detalhe, com atribuições e bloqueios também (sem o motivo do bloqueio).
 
 ### BREP-04 · Detalhe: mensagens
 

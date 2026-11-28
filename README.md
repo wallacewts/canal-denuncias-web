@@ -253,7 +253,9 @@ estão implementados (feature 002), e a consulta e o acompanhamento também (fea
 primeiro acesso, a proteção das telas por permissão, a expiração e "Meu perfil" estão implementados (feature 004), e
 "Usuários e perfis" também (feature 005): lista com filtros e "Carregar mais", cadastro com a senha provisória exibida
 uma única vez, nome, status, perfis e redefinição do segundo fator, com a própria linha protegida. A caixa de
-denúncias (tabela com filtros na URL e "Carregar mais") e o detalhe só de leitura com o relato também (feature 007).
+denúncias (tabela com filtros na URL e "Carregar mais") e o detalhe com o relato também (feature 007), e a tratativa
+(feature 008): fila de triagem, mudança de status pela lista da API, responsável, prioridade, conflito de interesse, notas
+internas e linha do tempo.
 O envio de denúncia, a entrada da equipe, "Usuários e perfis", a caixa e o detalhe já usam a API real (com o simulador nos e2e de
 sempre); no acompanhamento, a consulta, o andamento e o "Sair" (que encerra a credencial também na API) usam a API real, e
 as mensagens seguem contra o simulador até a API ter MSG-01 e MSG-02. As demais telas são placeholders.
@@ -264,7 +266,8 @@ relógio controlado e cenários (`contracts/auth-api.md` da feature 004). Para a
 `admin-2` e `analista-com-denuncias` (3 denúncias atribuídas) e os cenários `users: many` (mais de uma página) e
 `users: only-admin` (`contracts/mock-users-api.md` da feature 005). Para as denúncias (feature 007), as contas
 `gestora` (Gestora de compliance, 2 atribuídas) e `dpo`, 60 denúncias simuladas e os cenários `reports` e
-`reportDetail` (`contracts/mock-reports-api.md` da feature 007).
+`reportDetail` (`contracts/mock-reports-api.md` da feature 007). Para a tratativa (feature 008), a conta `analista-2` e os
+cenários `caseWrite`, `notes` e `unmet` (`contracts/mock-case-api.md` da feature 008).
 
 ## Commits
 
