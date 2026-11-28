@@ -115,6 +115,33 @@ describe('SettingsPage: prazos (BADM-06)', () => {
     expect(el.textContent).toContain('Prazo de triagem');
   });
 
+  it('limite de anexos (unidade COUNT, feature 013 da API) em seção própria, anunciado como limite', () => {
+    const count = setting({
+      key: 'attachments.reporterMaxFiles',
+      unit: 'COUNT',
+      value: 5,
+      min: 1,
+      max: 20,
+    });
+    list.mockReturnValue(of([...ALL, count]));
+    update.mockReturnValue(of({ ...count, value: 6 }));
+    const { el, fixture, headings } = render(['settings.sla']);
+    expect(headings()).toEqual(['Prazos de atendimento', 'Retenção', 'Anexos do denunciante']);
+    const section = [...el.querySelectorAll('section')].find(
+      (s) => s.querySelector('h2')?.textContent === 'Anexos do denunciante',
+    )!;
+    expect(section.textContent).toContain('De 1 a 20 arquivos.');
+    const input = section.querySelector('input') as HTMLInputElement;
+    input.value = '6';
+    input.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    section.querySelector('form')!.dispatchEvent(new Event('submit'));
+    fixture.detectChanges();
+    expect(el.querySelector('[data-testid="settings-announcer"]')?.textContent?.trim()).toBe(
+      'Limite salvo.',
+    );
+  });
+
   it('lista vazia: nenhuma seção de prazos', () => {
     list.mockReturnValue(of([]));
     const { headings } = render(['settings.sla']);

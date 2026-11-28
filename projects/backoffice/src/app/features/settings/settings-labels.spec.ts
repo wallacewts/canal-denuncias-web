@@ -17,6 +17,7 @@ describe('rótulos dos parâmetros (feature 010, R4)', () => {
     ['retention.invalidDays', 'Retenção de denúncias inválidas'],
     ['retention.unsubstantiatedDays', 'Retenção de denúncias improcedentes'],
     ['retention.substantiatedDays', 'Retenção de denúncias procedentes'],
+    ['attachments.reporterMaxFiles', 'Anexos por denúncia'],
   ])('%s → "%s", com ajuda', (key, name) => {
     expect(settingName(key)).toBe(name);
     expect(settingHelp(key)).toMatch(/\.$/);
@@ -33,6 +34,8 @@ describe('rótulos dos parâmetros (feature 010, R4)', () => {
     expect(unitLabel('DAYS', 1)).toBe('dia');
     expect(unitLabel('DAYS', 30)).toBe('dias');
     expect(unitLabel('MINUTES', 0)).toBe('minutos');
+    expect(unitLabel('COUNT', 1)).toBe('arquivo');
+    expect(unitLabel('COUNT', 20)).toBe('arquivos');
     expect(unitLabel('WEEKS', 3)).toBe('WEEKS');
   });
 
@@ -46,6 +49,7 @@ describe('rótulos dos parâmetros (feature 010, R4)', () => {
     expect(settingGroup('retention.invalidDays')).toBe('retention');
     expect(settingGroup('sla.triageHours')).toBe('service');
     expect(settingGroup('identityReveal.windowMinutes')).toBe('service');
+    expect(settingGroup('attachments.reporterMaxFiles')).toBe('attachments');
     expect(settingGroup('qualquer')).toBe('service');
   });
 });

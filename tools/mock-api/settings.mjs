@@ -28,6 +28,14 @@ const CATALOG = {
     ability: 'settings.sla',
     value: 30,
   },
+  // Feature 013 da API (anexos): quantidade de arquivos por denúncia, editada com `settings.sla`.
+  'attachments.reporterMaxFiles': {
+    unit: 'COUNT',
+    min: 1,
+    max: 20,
+    ability: 'settings.sla',
+    value: 5,
+  },
   'retention.invalidDays': {
     unit: 'DAYS',
     min: 30,

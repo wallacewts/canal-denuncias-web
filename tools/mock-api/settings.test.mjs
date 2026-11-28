@@ -43,10 +43,12 @@ async function sidFor(email) {
 const scenario = (body) => call('POST', '/__mock/scenario', { body });
 const byKey = (list) => Object.fromEntries(list.map((s) => [s.key, s]));
 
-test('parâmetros: as 7 chaves com editable pela habilidade de cada perfil; 403 sem nenhuma', async () => {
+test('parâmetros: as 8 chaves com editable pela habilidade de cada perfil; 403 sem nenhuma', async () => {
   const admin = await call('GET', `${ADMIN}/settings`, { sid: await sidFor(ACCOUNTS.admin) });
   assert.equal(admin.status, 200);
-  assert.equal(admin.body.length, 7);
+  assert.equal(admin.body.length, 8);
+  assert.equal(byKey(admin.body)['attachments.reporterMaxFiles'].unit, 'COUNT');
+  assert.equal(byKey(admin.body)['attachments.reporterMaxFiles'].editable, true);
   const a = byKey(admin.body);
   assert.equal(a['sla.triageHours'].value, 72);
   assert.equal(a['sla.triageHours'].unit, 'HOURS');

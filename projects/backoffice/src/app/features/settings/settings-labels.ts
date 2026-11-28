@@ -29,6 +29,10 @@ const SETTING_LABELS: Readonly<Record<string, { readonly name: string; readonly 
     name: 'Retenção de denúncias improcedentes',
     help: 'Tempo, depois do encerramento, até o expurgo de denúncias concluídas como improcedentes.',
   },
+  'attachments.reporterMaxFiles': {
+    name: 'Anexos por denúncia',
+    help: 'Quantos arquivos o denunciante pode anexar a uma denúncia.',
+  },
   'retention.substantiatedDays': {
     name: 'Retenção de denúncias procedentes',
     help: 'Tempo, depois do encerramento, até o expurgo de denúncias procedentes ou parcialmente procedentes.',
@@ -39,6 +43,7 @@ const UNITS: Readonly<Record<string, readonly [string, string]>> = {
   HOURS: ['hora', 'horas'],
   DAYS: ['dia', 'dias'],
   MINUTES: ['minuto', 'minutos'],
+  COUNT: ['arquivo', 'arquivos'],
 };
 
 const NUMBER = new Intl.NumberFormat('pt-BR');
@@ -59,9 +64,15 @@ export const formatNumber = (value: number): string => NUMBER.format(value);
 export const rangeLabel = (s: Pick<Setting, 'min' | 'max' | 'unit'>): string =>
   `de ${formatNumber(s.min)} a ${formatNumber(s.max)} ${unitLabel(s.unit, s.max)}`;
 
-/** Grupo da tela (só visual): `retention.*` na seção Retenção, o resto em Prazos de atendimento. */
-export const settingGroup = (key: string): 'retention' | 'service' =>
-  key.startsWith('retention.') ? 'retention' : 'service';
+/**
+ * Grupo da tela (só visual): `retention.*` na seção Retenção, `attachments.*` em Anexos do denunciante (feature 013 da
+ * API) e o resto em Prazos de atendimento. Quem edita continua vindo do `editable`.
+ */
+export function settingGroup(key: string): 'retention' | 'attachments' | 'service' {
+  if (key.startsWith('retention.')) return 'retention';
+  if (key.startsWith('attachments.')) return 'attachments';
+  return 'service';
+}
 
 /** Contador de caracteres do design system ("120 de 200 caracteres"). */
 export const counterText = (length: number, max: number): string =>

@@ -56,6 +56,14 @@ import type { Setting } from './settings.types';
               }
             </section>
           }
+          @if (attachments().length) {
+            <section>
+              <h2>Anexos do denunciante</h2>
+              @for (s of attachments(); track s.key) {
+                <app-setting-row [setting]="s" (saved)="saved($event)" (stale)="stale()" />
+              }
+            </section>
+          }
         }
       }
     }
@@ -114,6 +122,9 @@ export class SettingsPage {
   protected readonly retention = computed(() =>
     this.settings().filter((s) => settingGroup(s.key) === 'retention'),
   );
+  protected readonly attachments = computed(() =>
+    this.settings().filter((s) => settingGroup(s.key) === 'attachments'),
+  );
 
   constructor() {
     if (this.canSettings) this.load();
@@ -133,7 +144,7 @@ export class SettingsPage {
   protected saved(updated: Setting): void {
     this.refusal.set('');
     this.settings.update((list) => list.map((s) => (s.key === updated.key ? updated : s)));
-    this.announcement.set('Prazo salvo.');
+    this.announcement.set(updated.unit === 'COUNT' ? 'Limite salvo.' : 'Prazo salvo.');
   }
 
   protected stale(): void {
