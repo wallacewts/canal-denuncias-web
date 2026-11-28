@@ -11,6 +11,13 @@ const CHILDREN = [
   { path: 'denuncias', data: { nav: 'Caixa de denúncias', ability: 'reports.list' } },
   { path: 'denuncias/:id', data: { ability: 'reports.read' } },
   { path: 'usuarios', data: { nav: 'Usuários e perfis', ability: 'users.manage' } },
+  {
+    path: 'configuracoes',
+    data: {
+      nav: 'Configurações',
+      ability: ['settings.sla', 'retention.manage', 'categories.manage'],
+    },
+  },
   { path: 'perfil', data: { nav: 'Meu perfil' } },
   { path: 'acesso-negado' },
 ];
@@ -41,6 +48,13 @@ describe('Shell: menu por permissão (BAUTH-05, FR-013)', () => {
   it('sem permissões: só Painel e Meu perfil; acesso negado e detalhe nunca entram no menu', () => {
     expect(render([]).labels).toEqual(['Painel', 'Meu perfil']);
   });
+
+  it.each(['settings.sla', 'retention.manage', 'categories.manage'])(
+    'Configurações aparece com só %s (lista = qualquer uma, feature 010)',
+    (ability) => {
+      expect(render([ability]).labels).toEqual(['Painel', 'Configurações', 'Meu perfil']);
+    },
+  );
 });
 
 describe('Shell: Sair (BAUTH-06)', () => {

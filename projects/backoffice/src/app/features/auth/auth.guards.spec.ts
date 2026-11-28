@@ -6,7 +6,7 @@ import {
   UrlTree,
   provideRouter,
 } from '@angular/router';
-import { authGuard, permissionGuard } from './auth.guards';
+import { authGuard, permissionGuard, routeAllowed } from './auth.guards';
 import { StaffSession } from './staff-session';
 
 describe('guards (R4, FR-011 a FR-014)', () => {
@@ -76,7 +76,7 @@ describe('guards (R4, FR-011 a FR-014)', () => {
     expect(str(await run('/painel'))).toBe('/login');
   });
 
-  const perm = (ability?: string) =>
+  const perm = (ability?: string | readonly string[]) =>
     TestBed.runInInjectionContext(() =>
       permissionGuard(
         { data: ability ? { ability } : {} } as unknown as ActivatedRouteSnapshot,
@@ -94,5 +94,37 @@ describe('guards (R4, FR-011 a FR-014)', () => {
   it('rota sem permissão declarada só exige sessão', () => {
     expect(perm()).toBe(true);
     expect(fake.can).not.toHaveBeenCalled();
+  });
+
+  it('lista de permissões (feature 010): libera com qualquer uma e nega sem nenhuma', () => {
+    const settings = ['settings.sla', 'retention.manage', 'categories.manage'];
+    fake.can.mockImplementation((a: string) => a === 'retention.manage');
+    expect(perm(settings)).toBe(true);
+    fake.can.mockReturnValue(false);
+    expect(str(perm(settings))).toBe('/acesso-negado');
+  });
+});
+
+describe('routeAllowed (feature 010, R2)', () => {
+  const can = (owned: string[]) => (a: string) => owned.includes(a);
+
+  it('sem permissão declarada, libera', () => {
+    expect(routeAllowed(undefined, can([]))).toBe(true);
+  });
+
+  it('string: exige a permissão', () => {
+    expect(routeAllowed('users.manage', can(['users.manage']))).toBe(true);
+    expect(routeAllowed('users.manage', can([]))).toBe(false);
+  });
+
+  it('lista: qualquer uma basta; nenhuma, ou lista vazia, nega', () => {
+    const list = ['settings.sla', 'retention.manage', 'categories.manage'];
+    expect(routeAllowed(list, can(['categories.manage']))).toBe(true);
+    expect(routeAllowed(list, can(['reports.list']))).toBe(false);
+    expect(routeAllowed([], can(['reports.list']))).toBe(false);
+  });
+
+  it('valor de outro tipo nega (declaração inválida não abre a rota)', () => {
+    expect(routeAllowed(42, can(['users.manage']))).toBe(false);
   });
 });

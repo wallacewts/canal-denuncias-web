@@ -104,7 +104,10 @@ export const routes: Routes = [
       {
         path: 'configuracoes',
         title: 'Configurações' + suffix,
-        data: { nav: 'Configurações', ability: 'settings.sla' },
+        data: {
+          nav: 'Configurações',
+          ability: ['settings.sla', 'retention.manage', 'categories.manage'],
+        },
         canActivate: [permissionGuard],
         loadComponent: () =>
           import('./features/settings/settings-page').then((m) => m.SettingsPage),

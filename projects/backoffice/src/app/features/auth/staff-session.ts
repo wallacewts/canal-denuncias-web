@@ -89,6 +89,16 @@ export class StaffSession implements OnDestroy {
     return this.abilities().has(ability);
   }
 
+  /**
+   * "Sair" (BAUTH-06), usado pelo menu e pelo "Sair desta sessão" do perfil (feature 010): pede a saída à API e limpa a
+   * sessão no front mesmo se a chamada falhar. A sessão atual nunca é encerrada pelo `DELETE /me/sessions/:id`, que não
+   * apaga o cookie.
+   */
+  signOut(): void {
+    const end = () => this.end('signed-out');
+    this.api.signOut().subscribe({ complete: end, error: end });
+  }
+
   /** Verdadeiro só se a resposta pertence à sessão ainda aberta (respostas atrasadas são descartadas). */
   isCurrent(generation: number): boolean {
     return this.live && generation === this.generationState();

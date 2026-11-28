@@ -23,11 +23,25 @@ export const authGuard: CanActivateFn & CanActivateChildFn = async (_route, stat
 };
 
 /**
+ * Decide se a declaração `data.ability` de uma rota libera a pessoa: ausente libera; texto exige aquela permissão; lista
+ * exige qualquer uma delas (feature 010, R2: Configurações para `settings.sla`, `retention.manage` ou
+ * `categories.manage`). Lista vazia ou valor de outro tipo nega. Usada pelo `permissionGuard` e pelo menu do `Shell`.
+ */
+export function routeAllowed(ability: unknown, can: (ability: string) => boolean): boolean {
+  if (ability === undefined) return true;
+  if (typeof ability === 'string') return can(ability);
+  if (Array.isArray(ability)) return ability.some((a) => typeof a === 'string' && can(a));
+  return false;
+}
+
+/**
  * Permissão exigida pela rota (`data.ability`), a partir das permissões efetivas da API (Q1, USERS-07). O front não
  * copia a matriz de perfis; a API continua checando cada rota.
  */
 export const permissionGuard: CanActivateFn = (route) => {
-  const ability = route.data?.['ability'];
-  if (typeof ability !== 'string') return true;
-  return inject(StaffSession).can(ability) || inject(Router).parseUrl('/acesso-negado');
+  const session = inject(StaffSession);
+  return (
+    routeAllowed(route.data?.['ability'], (a) => session.can(a)) ||
+    inject(Router).parseUrl('/acesso-negado')
+  );
 };

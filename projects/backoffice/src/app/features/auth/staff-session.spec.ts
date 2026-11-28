@@ -247,4 +247,22 @@ describe('StaffSession (R1 a R3)', () => {
     vi.advanceTimersByTime(5 * MIN);
     expect(s.pendingExpired()).toBe(true);
   });
+
+  it('signOut (feature 010): pede a saída à API e encerra com signed-out', () => {
+    const s = session();
+    s.establish(user(Date.now()), Date.now());
+    const end = vi.spyOn(s, 'end');
+    s.signOut();
+    expect(signOut).toHaveBeenCalledTimes(1);
+    expect(end).toHaveBeenCalledWith('signed-out');
+  });
+
+  it('signOut encerra também quando a chamada falha', () => {
+    const s = session();
+    s.establish(user(Date.now()), Date.now());
+    signOut.mockReturnValue(throwError(() => new HttpErrorResponse({ status: 503 })));
+    const end = vi.spyOn(s, 'end');
+    s.signOut();
+    expect(end).toHaveBeenCalledWith('signed-out');
+  });
 });

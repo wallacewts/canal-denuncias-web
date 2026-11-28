@@ -8,7 +8,7 @@ import { MatSidenav, MatSidenavModule } from '@angular/material/sidenav';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { ActivatedRoute, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { map } from 'rxjs';
-import { AuthApi } from '../features/auth/auth.api';
+import { routeAllowed } from '../features/auth/auth.guards';
 import { StaffSession } from '../features/auth/staff-session';
 import { SessionExpiryBanner } from './session-expiry-banner';
 
@@ -111,7 +111,6 @@ export class Shell {
   );
 
   protected readonly session = inject(StaffSession);
-  private readonly api = inject(AuthApi);
   private readonly children = inject(ActivatedRoute).routeConfig?.children ?? [];
 
   protected readonly nav = computed<NavItem[]>(() => {
@@ -119,16 +118,12 @@ export class Shell {
     this.session.user();
     return this.children
       .filter((route) => typeof route.data?.['nav'] === 'string')
-      .filter((route) => {
-        const ability = route.data?.['ability'];
-        return typeof ability !== 'string' || this.session.can(ability);
-      })
+      .filter((route) => routeAllowed(route.data?.['ability'], (a) => this.session.can(a)))
       .map((route) => ({ path: route.path ?? '', label: route.data?.['nav'] as string }));
   });
 
-  /** "Sair" (BAUTH-06): pede a saída à API e limpa a sessão no front mesmo se a chamada falhar. */
+  /** "Sair" (BAUTH-06): o mesmo caminho do "Sair desta sessão" do perfil (`StaffSession.signOut`). */
   protected signOut(): void {
-    const end = () => this.session.end('signed-out');
-    this.api.signOut().subscribe({ complete: end, error: end });
+    this.session.signOut();
   }
 }
