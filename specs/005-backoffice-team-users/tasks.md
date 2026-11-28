@@ -238,13 +238,12 @@ com 3), última Administradora (cenário `only-admin`), nome corrigido, própria
       bloqueio com a pessoa (num segundo contexto, entrando com a senha provisória) recusada na ação seguinte;
       reativação; primeiro acesso da pessoa no segundo contexto e redefinição do segundo fator (chip e sessão
       encerrada); desativação de todas as pessoas criadas no fim (também em caso de falha)
-- [ ] T034 Rodar `source ~/.e2e-canal && npm run e2e:api`: os testes desta feature e os da feature 004, inclusive os
+- [x] T034 Rodar `source ~/.e2e-canal && npm run e2e:api`: os testes desta feature e os da feature 004, inclusive os
       dois de entrada com autenticador que estavam pulados; conferir que `git grep` não encontra credencial nem senha
-      provisória. **Pendente (2026-11-28):** T033 está escrita (com `freshTotp` e `workers: 1` contra a API real), mas a rodada
-      parou na entrada: a API local mandou a conta de teste para `/primeiro-acesso/autenticador`, ou seja, a conta
-      estava sem o autenticador confirmado, embora `E2E_API_TOTP_SECRET` estivesse definido. Os dois testes de entrada
-      da 004 e o da equipe falharam no mesmo ponto; nenhuma pessoa foi criada. Falta recadastrar o autenticador da
-      conta (ou apontar o arquivo para uma Administradora com autenticador) e rodar de novo.
+      provisória. **Feito (2026-11-28):** contra a API do ambiente de dev (D72), com a conta recriada e o autenticador
+      cadastrado: 6 passaram, 1 pulado (o primeiro acesso sem segredo guardado, de propósito). A primeira rodada achou
+      uma corrida no teste (navegar antes de a verificação do código terminar cancelava a chamada); o `verify` agora
+      espera sair de `/login/codigo`. Nenhuma credencial no código nem no histórico dos dois repos.
 
 ---
 
@@ -262,10 +261,10 @@ com 3), última Administradora (cenário `only-admin`), nome corrigido, própria
       com a nota de validação contra o simulador e a API real e as diferenças do contrato (Assumptions da spec)
 - [x] T040 [P] Medir e registrar no `plan.md` o bundle inicial do backoffice (antes 388,04 kB) e o do portal (antes
       417,20 kB)
-- [ ] T041 Seguir `specs/005-backoffice-team-users/quickstart.md` e a verificação final, cada item separado: lint,
+- [x] T041 Seguir `specs/005-backoffice-team-users/quickstart.md` e a verificação final, cada item separado: lint,
       `lint:rules`, testes, `test:scripts`, build dos dois apps, `check:build`, `api:check`, e2e duas vezes (Chromium) e
       `source ~/.e2e-canal && npm run e2e:api`. Feito: lint, `lint:rules`, testes, `test:scripts`, build, `check:build`, `api:check` e o e2e duas vezes, verdes.
-      Falta `source ~/.e2e-canal && npm run e2e:api` (bloqueado, ver T034).
+      `source ~/.e2e-canal && npm run e2e:api` verde (ver T034).
 
 ---
 

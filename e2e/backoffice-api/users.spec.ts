@@ -30,6 +30,8 @@ async function verify(page: Page, secret: string) {
   await expect(page).toHaveURL(/\/login\/codigo$/);
   await page.getByLabel('Código de seis dígitos').fill(await freshTotp(secret));
   await page.getByRole('button', { name: 'Verificar' }).click();
+  // Espera a verificação terminar: navegar antes cancela a chamada e a sessão fica pendente.
+  await expect(page).not.toHaveURL(/\/login\/codigo$/);
 }
 
 /** Cartão da pessoa, carregando mais páginas se for preciso (a lista vem na ordem de criação). */
