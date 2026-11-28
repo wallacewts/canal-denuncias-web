@@ -1,19 +1,23 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, signal, viewChild } from '@angular/core';
 import { PageHeader, StaffDateTimePipe } from '@canal/shared';
 import { PasswordChangeForm } from '../auth/password-change-form';
 import { StaffSession } from '../auth/staff-session';
 import { roleLabels } from '../users/roles';
+import { OwnSessionsSection } from './own-sessions-section';
 
 /**
- * Meu perfil (BPRF-01, BPRF-02). Os dados vêm do `StaffSession` (carregados do `/me` ao entrar, só em memória). A troca
+ * Meu perfil (BPRF-01, BPRF-02 e, na feature 010, BPRF-03: sessões abertas). Os dados vêm do `StaffSession` (carregados do `/me` ao entrar, só em memória). A troca
  * de senha reaproveita o formulário do primeiro acesso; depois do sucesso a API renova a sessão (cookie novo) e encerra
  * as outras sessões da pessoa.
  */
 @Component({
   selector: 'app-profile-page',
-  imports: [PageHeader, PasswordChangeForm, StaffDateTimePipe],
+  imports: [OwnSessionsSection, PageHeader, PasswordChangeForm, StaffDateTimePipe],
   template: `
-    <lib-page-header title="Meu perfil" subtitle="Seus dados de acesso e a troca de senha." />
+    <lib-page-header
+      title="Meu perfil"
+      subtitle="Seus dados de acesso, as sessões abertas e a troca de senha."
+    />
     @if (session.user(); as user) {
       <!--
         Seções sem aria-labelledby, de propósito: com campo de senha na tela, o Firefox derruba a página ao calcular o
@@ -33,6 +37,7 @@ import { roleLabels } from '../users/roles';
         </dl>
       </section>
     }
+    <app-own-sessions-section />
     <section>
       <h2>Trocar senha</h2>
       <p role="status" class="notice">
@@ -42,7 +47,7 @@ import { roleLabels } from '../users/roles';
           </span>
         }
       </p>
-      <app-password-change-form (started)="changed.set(false)" (changed)="changed.set(true)" />
+      <app-password-change-form (started)="changed.set(false)" (changed)="passwordChanged()" />
     </section>
   `,
   styles: `
@@ -75,6 +80,14 @@ import { roleLabels } from '../users/roles';
 export class ProfilePage {
   protected readonly session = inject(StaffSession);
   protected readonly changed = signal(false);
+
+  private readonly sessions = viewChild.required(OwnSessionsSection);
+
+  /** A troca de senha encerra as outras sessões na API: a lista é lida de novo (BPRF-03). */
+  protected passwordChanged(): void {
+    this.changed.set(true);
+    this.sessions().load();
+  }
 
   protected roles(roles: readonly string[]): string {
     return roleLabels(roles);

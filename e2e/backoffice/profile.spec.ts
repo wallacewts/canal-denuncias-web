@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from '../fixtures/privacy-guards';
 import { STAFF } from '../support/mock-api';
-import { signInByApi } from './auth-helpers';
+import { signInByApi, signInInPage } from './auth-helpers';
 import { reloadWhenSettled } from '../support/reload';
 
 /** BPRF-01 e BPRF-02 contra o simulador (feature 004, US5). */
@@ -86,4 +86,61 @@ test('5ª senha atual errada: 429, volta ao login com a mensagem de sessão term
   // A sessão acabou também na API: abrir o perfil de novo leva ao login.
   await page.goto('/perfil');
   await expect(page).toHaveURL(/\/login$/);
+});
+
+test.describe('sessões abertas (BPRF-03, feature 010)', () => {
+  test('lista as sessões com a atual marcada, encerra a outra com confirmação e sai pela atual', async ({
+    page,
+    request,
+    browser,
+  }) => {
+    const mock = await signInByApi(page, request, STAFF.admin);
+    // Mesmo x-mock-session: o outro navegador usa o mesmo estado do simulador.
+    const otherContext = await browser.newContext({
+      baseURL: 'http://backoffice:8080',
+      extraHTTPHeaders: { 'x-mock-session': mock.session },
+    });
+    const other = await otherContext.newPage();
+    await signInInPage(other, STAFF.admin);
+    await other.goto('/perfil');
+    await expect(other.getByRole('heading', { level: 1 })).toHaveText('Meu perfil');
+
+    await page.goto('/perfil');
+    const rows = page.getByTestId('session-row');
+    await expect(rows).toHaveCount(2);
+    await expect(rows.filter({ hasText: 'Esta sessão' })).toHaveCount(1);
+    await expect(rows.first()).toContainText('203.0.113.10');
+
+    const revoke = rows.filter({ hasNotText: 'Esta sessão' }).getByRole('button', {
+      name: /^Encerrar sessão criada em /,
+    });
+    await revoke.click();
+    const confirm = page.getByRole('alertdialog');
+    await expect(confirm).toContainText(
+      'Quem estiver usando esse navegador vai precisar entrar de novo.',
+    );
+    await confirm.getByRole('button', { name: 'Manter' }).click();
+    await expect(rows).toHaveCount(2);
+    await revoke.click();
+    await confirm.getByRole('button', { name: 'Encerrar sessão' }).click();
+    await expect(page.getByTestId('sessions-announcer')).toHaveText('Sessão encerrada.');
+    await expect(rows).toHaveCount(1);
+
+    await other.goto('/usuarios');
+    await expect(other).toHaveURL(/\/login$/);
+    await otherContext.close();
+
+    await page.getByRole('button', { name: 'Sair desta sessão' }).click();
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Sair' }).click();
+    await expect(page).toHaveURL(/\/login$/);
+    await expect(page.getByTestId('end-reason')).toHaveText('Você saiu do backoffice.');
+  });
+
+  test('erro ao carregar as sessões não esconde o resto da página', async ({ page, request }) => {
+    await signInByApi(page, request, STAFF.admin, { sessions: 'error' });
+    await page.goto('/perfil');
+    await expect(page.getByText('Não foi possível carregar suas sessões.')).toBeVisible();
+    await expect(page.getByTestId('profile-data')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Trocar senha' })).toBeVisible();
+  });
 });

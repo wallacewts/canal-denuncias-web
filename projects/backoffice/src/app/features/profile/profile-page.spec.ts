@@ -7,6 +7,7 @@ import { AuthApi } from '../auth/auth.api';
 import type { CurrentUser } from '../auth/auth.types';
 import { StaffSession } from '../auth/staff-session';
 import { ProfilePage } from './profile-page';
+import { SessionsApi } from './sessions.api';
 
 const USER: CurrentUser = {
   id: 'u',
@@ -33,13 +34,15 @@ const currentInvalid = new HttpErrorResponse({
 describe('ProfilePage (BPRF-01, BPRF-02)', () => {
   const changePassword = vi.fn();
   const end = vi.fn();
+  const sessionsList = vi.fn(() => of([]));
 
   function setup(user: CurrentUser | null = USER) {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
         { provide: AuthApi, useValue: { changePassword } },
-        { provide: StaffSession, useValue: { user: signal(user), end } },
+        { provide: StaffSession, useValue: { user: signal(user), end, signOut: vi.fn() } },
+        { provide: SessionsApi, useValue: { list: sessionsList, revoke: vi.fn() } },
       ],
     });
     const fixture = TestBed.createComponent(ProfilePage);
@@ -93,6 +96,20 @@ describe('ProfilePage (BPRF-01, BPRF-02)', () => {
     );
     expect(input('newPassword').value).toBe('');
     expect(end).not.toHaveBeenCalled();
+  });
+
+  it('sessões abertas entre "Seus dados" e "Trocar senha"; recarregadas depois da troca (BPRF-03)', async () => {
+    sessionsList.mockClear();
+    changePassword.mockReturnValue(of({ value: { nextStep: 'DONE' }, serverNow: null }));
+    const { changeTo, el } = setup();
+    expect([...el.querySelectorAll('h2')].map((h) => h.textContent?.trim())).toEqual([
+      'Seus dados',
+      'Sessões abertas',
+      'Trocar senha',
+    ]);
+    expect(sessionsList).toHaveBeenCalledTimes(1);
+    await changeTo('senha-atual-longa', 'nova-senha-bem-longa');
+    expect(sessionsList).toHaveBeenCalledTimes(2);
   });
 
   it('senha atual errada (422): erro no campo, sessão mantida, campos limpos e sem aviso de sucesso', async () => {
