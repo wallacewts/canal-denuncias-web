@@ -9,7 +9,8 @@ Repete `GET /api/admin/v1/reports` e `GET /api/admin/v1/reports/:id` do contrato
 ~60 denúncias geradas de forma determinística (`DV-` + sentinela no protocolo, como o envio), com: vencidas, no prazo,
 aguardando o denunciante (`dueAt: null`), encerradas (`CONCLUDED`, `INVALID`, `ARCHIVED`, `dueAt: null`), sem
 prioridade, sem responsável, uma expurgada (410 no detalhe), uma com `hasIdentity: true`, uma com relato no tamanho
-máximo (10.000 caracteres e 20 envolvidos) e uma com marcação no texto (`<b>`). Duas atribuídas à `gestora` e três à
+máximo (10.000 caracteres e 20 envolvidos), uma com marcação no texto (`<b>`), uma de categoria desativada (o nome
+continua vindo) e uma com textos opcionais vazios. Duas atribuídas à `gestora` e três à
 `analista-com-denuncias`.
 
 ## Contas novas

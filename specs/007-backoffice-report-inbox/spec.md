@@ -92,7 +92,7 @@ buscado de novo; abrir com o Encarregado de dados e conferir que não há nenhum
 **Acceptance Scenarios**:
 
 1. **Given** uma denúncia no escopo, **When** a pessoa a abre, **Then** vê os metadados e o relato completo, com cada
-   campo opcional ausente indicado como "Não informado" ou omitido de forma clara, e textos exibidos como texto (nunca
+   campo opcional ausente ou vazio indicado como "Não informado", e textos exibidos como texto (nunca
    interpretados como marcação).
 2. **Given** uma denúncia com identificação, **When** o detalhe abre, **Then** aparece a indicação "O denunciante se
    identificou; a identidade fica lacrada", sem nenhum dado da identidade.
@@ -204,7 +204,8 @@ pessoa) e uma expurgada; conferir as mensagens e que as duas primeiras são idê
   permissões do `/me` no menu e nas rotas; não filtra, não esconde nem calcula nada que caiba à API.
 - **Accessibility**: tabela com cabeçalhos de coluna e, em telas estreitas, leitura linear sem perder a associação
   entre rótulo e valor; status, prioridade e vencida em texto (WCAG 1.4.1); filtros com rótulos e resultado da
-  filtragem anunciado; foco no título ao abrir o detalhe e retorno ao ponto de origem ao voltar para a caixa; "Carregar
+  filtragem anunciado; foco no título ao abrir o detalhe e, ao voltar para a caixa, no link do protocolo de onde a
+  pessoa saiu (ou no título da caixa, se a denúncia não estiver mais carregada); "Carregar
   mais" com o foco mantido e a quantidade nova anunciada.
 
 ### Key Entities _(include if feature involves data)_
@@ -238,22 +239,23 @@ pessoa) e uma expurgada; conferir as mensagens e que as duas primeiras são idê
 - **Contrato vale sobre o backlog**: os campos, filtros, ordem e erros seguem o contrato da API (feature 009). A
   resposta para inexistente e fora do escopo é 404 (não 403); o 403 da rota fica para quem não tem a permissão, e a
   tela de acesso negado da feature 004 cobre esse caso.
-- **Filtro por categoria fora desta feature**: o backlog pede o filtro por categoria, mas a única lista de categorias
-  com o identificador usado pelo filtro exige a permissão de gerir categorias, só do Administrador, que não lê a caixa;
-  a lista pública não traz o identificador. O filtro entra quando a API oferecer uma lista de categorias legível por
-  quem lista denúncias (dependência a registrar no backlog da API). A categoria continua visível em cada linha.
+- **Filtro por categoria: pendência dependente da API** (decisão do usuário, opção A): o backlog pede o filtro por
+  categoria, mas a única lista de categorias com o identificador usado pelo filtro exige a permissão de gerir
+  categorias, só do Administrador, que não lê a caixa; a lista pública não traz o identificador. O filtro fica pendente
+  até a API oferecer uma lista de categorias legível com `reports.list` (pedido registrado no backlog da API pelo
+  coordenador). A categoria continua visível em cada linha.
 - **Filtro por responsável**: só "atribuídas a mim" (o backlog não pede escolher outra pessoa; a lista da equipe é do
   Administrador).
-- **Tabela e telas estreitas**: em telas estreitas, a tabela pode virar uma lista de cartões, desde que mantenha a
-  associação entre rótulo e valor; decidido no plano conforme o design system.
-- **Prazo suspenso e encerrada**: a tela decide o texto pelo status que a API envia (aguardando o denunciante: suspenso;
-  concluída, inválida ou arquivada: sem prazo); não calcula datas.
+- **Tabela e telas estreitas** (decisão do usuário): tabela de dados numa região rolável rotulada; em telas estreitas
+  só a tabela rola na horizontal, nunca a página.
+- **Prazo suspenso e sem prazo**: com prazo nulo, a tela mostra "suspenso" quando o status é aguardando o denunciante e
+  "sem prazo" em qualquer outro status; não calcula datas nem copia a lista de status encerrados da API.
 - **Sem abas vazias**: o detalhe mostra só o relato e os metadados; as abas de anexos, mensagens, notas, histórico e
   identidade do placeholder saem até as features que as implementam.
 - **Página da caixa**: tamanho de página decidido no plano dentro do limite do contrato (1 a 100).
-- **Testes contra a API real**: a conta de teste (Administradora) não lê denúncias; o teste cria uma pessoa com perfil
-  de Gestor pela própria tela da equipe, faz o primeiro acesso dela, abre a caixa e o detalhe de uma denúncia enviada
-  pelo portal no mesmo teste e desativa a pessoa no fim. Se o limite de entradas da API ou a montagem do estado impedir,
-  fica registrado como pendência.
+- **Testes contra a API real**: a conta de teste (Administradora) não lê denúncias; o teste da equipe passa a criar a
+  pessoa com perfil de Gestor, e, depois do primeiro acesso dela, ela abre a caixa e o detalhe de uma denúncia enviada
+  pelo portal no mesmo teste, que desativa a pessoa no fim. Equipe e caixa compartilham uma única entrada da
+  Administradora; as entradas por execução são contadas e ficam em 8 ou menos por conta a cada 15 minutos.
 - **Fora do escopo**: BREP-03, BREP-04, BREP-05, ações de tratativa (07-backoffice-triagem-e-tratativa), revelação de
   identidade (08), conflito de interesse e a volta para a caixa depois dele (BCASE-06).

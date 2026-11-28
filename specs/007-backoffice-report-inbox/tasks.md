@@ -54,28 +54,29 @@ dos fluxos no simulador e na API real, FR-019).
 - [ ] T005 [P] Testes de `REPORTS/reports.api.spec.ts`: `list` manda `limit=50`, só os filtros presentes e `after`;
       `detail` pede o id; contexto `API_CALLER_HANDLES` com 400 na lista e 400, 404 e 410 no detalhe; cookie de sessão
       enviado (política do backoffice)
+- [ ] T007 [P] Testes de `REPORTS/report-due.spec.ts`: data e hora; "Vencida" em texto; suspenso só em
+      `AWAITING_REPORTER` com prazo nulo; "Sem prazo" com prazo nulo nos demais status (sem lista de encerrados)
 - [ ] T006 [P] Testes de `REPORTS/report-labels.spec.ts` e `REPORTS/report-filters.spec.ts`: rótulo para cada valor
       dos enums; tom do status (R7); query string → filtros aceita só valores do contrato e ignora o resto; filtros →
       query string sem parâmetros vazios
 
 ### Implementação
 
-- [ ] T007 Tipos derivados em `REPORTS/reports.types.ts` (`ReportSummary`, `ReportPage`, `ReportDetail`,
+- [ ] T008 Tipos derivados em `REPORTS/reports.types.ts` (`ReportSummary`, `ReportPage`, `ReportDetail`,
       `ReportContent`, `ReportStatus`, `Priority`, `ReporterType`, `Outcome`, `DataType`, `ReportFilters`) com
       `ApiBody<F>` e `$Params` (data-model.md)
-- [ ] T008 [P] `REPORTS/report-labels.ts` (rótulos `Record<Enum, string>`, tons do `StatusChip`, "quando aconteceu"
+- [ ] T009 [P] `REPORTS/report-labels.ts` (rótulos `Record<Enum, string>`, tons do `StatusChip`, "quando aconteceu"
       formatado) e `REPORTS/report-filters.ts` (listas de valores conferidas pelo compilador, leitura e escrita da query
       string)
-- [ ] T009 [P] `REPORTS/reports.api.ts` (`ReportsApi.list(filters, after)` e `detail(id)` pelo cliente gerado, R6)
-- [ ] T010 [P] `REPORTS/report-due.ts`: componente do prazo (data e hora; "Vencida" em `StatusChip` `danger` quando
-      `overdue`; "Suspenso (aguardando o denunciante)" em `AWAITING_REPORTER`; "—" com rótulo "Sem prazo" nos
-      encerrados), usado pela caixa e pelo detalhe, com teste em `REPORTS/report-due.spec.ts`
-- [ ] T011 Simulador em `tools/mock-api/reports.mjs` (dados determinísticos com sentinela, escopo, filtros, ordem,
+- [ ] T010 [P] `REPORTS/reports.api.ts` (`ReportsApi.list(filters, after)` e `detail(id)` pelo cliente gerado, R6)
+- [ ] T011 [P] `REPORTS/report-due.ts`: componente do prazo (data e hora; "Vencida" em `StatusChip` `danger` quando
+      `overdue`; "Suspenso (aguardando o denunciante)" com `dueAt` nulo em `AWAITING_REPORTER`; "—" com rótulo "Sem
+      prazo" com `dueAt` nulo em qualquer outro status), usado pela caixa e pelo detalhe; T007 verde
+- [ ] T012 Simulador em `tools/mock-api/reports.mjs` (dados determinísticos com sentinela, escopo, filtros, ordem,
       cursor, detalhe, 404, 410, cenários), contas `gestora` e `dpo` e atribuição real das três denúncias da
       `analista-com-denuncias` em `tools/mock-api/auth.mjs`, ligação em `tools/mock-api/server.mjs`; T003 e T004 verdes
-- [ ] T012 [P] `e2e/support/mock-api.ts`: contas `gestora` e `dpo` em `STAFF`, cenários `reports` e `reportDetail` no
-      `MockScenario`; `e2e/support/staff.ts` com `signIn`, `verify` e `firstAccess` extraídos de
-      `e2e/backoffice-api/users.spec.ts` (que passa a importá-los, sem mudar o teste)
+- [ ] T013 [P] `e2e/support/mock-api.ts`: contas `gestora` e `dpo` em `STAFF`, cenários `reports` e `reportDetail` no
+      `MockScenario`
 
 **Checkpoint**: tipos, serviço, rótulos e simulador prontos; `npm run test:scripts` e os unitários verdes.
 
@@ -90,24 +91,27 @@ dos fluxos no simulador e na API real, FR-019).
 
 ### Testes (escrever antes e ver falhar)
 
-- [ ] T013 [P] [US1] `REPORTS/report-inbox-page.spec.ts`: colunas e rótulos; "Sem prioridade" e "Sem responsável";
+- [ ] T014 [P] [US1] `REPORTS/report-inbox-page.spec.ts`: colunas e rótulos; "Sem prioridade" e "Sem responsável";
       vencida, suspensa e encerrada (R7); "Carregar mais" acrescenta sem repetir, some sem cursor e não dispara duas
       buscas; foco e anúncio da quantidade; 400 no "Carregar mais" recomeça do início com aviso; erro mantém os itens com
       "Tentar de novo"; vazia; protocolo como link para `/denuncias/:id`
-- [ ] T014 [P] [US1] `e2e/backoffice/reports.spec.ts` (caixa): Gestora vê a tabela na ordem do simulador, "Vencida" e
+- [ ] T015 [P] [US1] `e2e/backoffice/reports.spec.ts` (caixa): Gestora vê a tabela na ordem do simulador, "Vencida" e
       "Suspenso (aguardando o denunciante)" em texto, "Carregar mais" até o fim sem repetição; Analista vê só as três;
       `admin` sem item no menu e acesso negado em `/denuncias`; caixa vazia (cenário `reports: empty`); erro com
       "Tentar de novo" (cenário `reports: error`); guardas de privacidade com o protocolo rastreado
 
 ### Implementação
 
-- [ ] T015 [US1] `REPORTS/report-inbox-page.ts`: substitui o placeholder; tabela nativa com caption e região rolável
+- [ ] T016 [US1] `REPORTS/report-inbox-page.ts`: substitui o placeholder; tabela nativa com caption e região rolável
       rotulada (R4), `StatusChip`, `ReportDue`, `staffDateTime`, estados de carregando, vazia e erro, "Carregar mais"
       com `exhaustMap`, região `aria-live` (contracts/report-screens.md)
-- [ ] T016 [US1] Padrão "Tabela de dados" em `docs/design-system/README.md` (caption, cabeçalhos, região rolável
-      rotulada, link na primeira coluna, status em texto) e preview se o padrão de componentes da pasta pedir
-- [ ] T017 [US1] `e2e/backoffice/routes.ts`: `/denuncias` deixa de ser placeholder nos testes de rotas, layout e axe
-      (com o simulador respondendo a caixa), em claro e escuro, 320 px e zoom de 200%
+- [ ] T017 [US1] Padrão "Tabela de dados" em `docs/design-system/components/DataTable/` com preview, como os outros
+      componentes da pasta (caption, cabeçalhos, região rolável rotulada, só a tabela rola na horizontal, link na primeira
+      coluna, status em texto), citado em `docs/design-system/README.md`
+- [ ] T018 [US1] `/denuncias` deixa de ser placeholder: `e2e/backoffice/routes.ts` (rotas, layout e axe com o
+      simulador respondendo a caixa, em claro e escuro, 320 px e zoom de 200%), `e2e/backoffice/guards.spec.ts`,
+      `e2e/backoffice/sign-in.spec.ts` e `projects/backoffice/src/app/layout/shell.spec.ts` ajustados (a conta `pronta`
+      é Gestora e passa a receber denúncias do simulador)
 
 **Checkpoint**: a caixa funciona sozinha no simulador (US1 entregue).
 
@@ -121,18 +125,18 @@ dos fluxos no simulador e na API real, FR-019).
 
 ### Testes (escrever antes e ver falhar)
 
-- [ ] T018 [P] [US2] Em `REPORTS/report-inbox-page.spec.ts`: cada filtro navega com a query string e recomeça a lista;
+- [ ] T019 [P] [US2] Em `REPORTS/report-inbox-page.spec.ts`: cada filtro navega com a query string e recomeça a lista;
       página antiga descartada ao trocar o filtro (`switchMap`); filtros lidos da URL ao abrir; valor desconhecido
       ignorado sem erro; "Limpar filtros" e lista vazia com filtros
-- [ ] T019 [P] [US2] Em `e2e/backoffice/reports.spec.ts` (filtros): status e prioridade combinados, "Atribuídas a mim"
+- [ ] T020 [P] [US2] Em `e2e/backoffice/reports.spec.ts` (filtros): status e prioridade combinados, "Atribuídas a mim"
       (Gestora com atribuídas no simulador) e "Vencidas"; recarregar mantém; voltar do navegador desfaz o último filtro;
       endereço com `status=QUALQUER` abre sem o filtro; a URL nunca leva protocolo nem texto do relato
 
 ### Implementação
 
-- [ ] T020 [US2] Filtros em `REPORTS/report-inbox-page.ts` (seção "Filtros" com selects nativos e checkboxes,
+- [ ] T021 [US2] Filtros em `REPORTS/report-inbox-page.ts` (seção "Filtros" com selects nativos e checkboxes,
       `report-filters.ts`, navegação com `queryParams`, R2)
-- [ ] T021 [US2] Pendência do filtro por categoria registrada em `docs/tarefas/06-backoffice-caixa-e-detalhe.md`
+- [ ] T022 [US2] Pendência do filtro por categoria registrada em `docs/tarefas/06-backoffice-caixa-e-detalhe.md`
       (BREP-01) e em `docs/tarefas/README.md`, com a rota de categorias legível por `reports.list` como dependência da
       API (R3)
 
@@ -149,21 +153,25 @@ dos fluxos no simulador e na API real, FR-019).
 
 ### Testes (escrever antes e ver falhar)
 
-- [ ] T022 [P] [US3] `REPORTS/report-detail-page.spec.ts`: metadados e relato com campos ausentes como "Não informado";
+- [ ] T023 [P] [US3] `REPORTS/report-detail-page.spec.ts`: metadados e relato com campos ausentes como "Não informado";
       texto com marcação exibido como texto; aviso de identificação sem dados; nenhum botão além de "Voltar para a caixa";
-      foco no título; `ReportDetailState` vazio depois de destruir o componente; título da rota sem protocolo
-- [ ] T023 [P] [US3] Em `e2e/backoffice/reports.spec.ts` (detalhe): abrir pela caixa, conferir o relato máximo legível
-      em 320 px, voltar com os filtros; abrir como DPO sem botões de ação; sair do detalhe e conferir que o texto do relato
+      foco no título; `ReportDetailState` vazio depois de destruir o componente; título da rota sem protocolo; texto
+      vazio como "Não informado"; "Voltar para a caixa" com os filtros do estado da navegação e sem estado vai a
+      `/denuncias`
+- [ ] T024 [P] [US3] Em `e2e/backoffice/reports.spec.ts` (detalhe): abrir pela caixa, conferir o relato máximo legível
+      em 320 px (só a tabela rola, nunca a página), voltar com os filtros e o foco no link do protocolo de origem; abrir
+      como DPO sem botões de ação; sair do detalhe e conferir que o texto do relato
       não está mais no DOM; guardas de privacidade com protocolo e trecho do relato rastreados (URL, título, armazenamento
       e console); axe em claro e escuro
 
 ### Implementação
 
-- [ ] T024 [US3] `REPORTS/report-detail.state.ts` (`ScreenState<ReportDetail>`, R5)
-- [ ] T025 [US3] `REPORTS/report-detail-page.ts`: substitui o placeholder (sem abas, R12); busca a cada abertura,
-      seções "Dados da denúncia" e "Relato" em `dl`, aviso de identificação, "Voltar para a caixa" com os filtros
-      anteriores (contracts/report-screens.md)
-- [ ] T026 [US3] `e2e/backoffice/routes.ts`: `/denuncias/:id` com uma denúncia do simulador nos testes de rotas,
+- [ ] T025 [US3] `REPORTS/report-detail.state.ts` (`ScreenState<ReportDetail>`, R5)
+- [ ] T026 [US3] `REPORTS/report-detail-page.ts`: substitui o placeholder (sem abas, R12); busca a cada abertura,
+      seções "Dados da denúncia" e "Relato" em `dl`, aviso de identificação, "Voltar para a caixa" com os filtros do
+      estado da navegação; na caixa, filtros e id de origem no estado ao abrir o detalhe e foco de volta no link do
+      protocolo de origem (contracts/report-screens.md)
+- [ ] T027 [US3] `e2e/backoffice/routes.ts`: `/denuncias/:id` com uma denúncia do simulador nos testes de rotas,
       layout e axe
 
 **Checkpoint**: caixa e detalhe completos no simulador (MVP desta feature).
@@ -178,14 +186,14 @@ dos fluxos no simulador e na API real, FR-019).
 
 ### Testes (escrever antes e ver falhar)
 
-- [ ] T027 [P] [US4] Em `REPORTS/report-detail-page.spec.ts`: 404 e 400 com a mesma mensagem e sem snackbar; 410 com a
+- [ ] T028 [P] [US4] Em `REPORTS/report-detail-page.spec.ts`: 404 e 400 com a mesma mensagem e sem snackbar; 410 com a
       mensagem de expurgo; 503/500 com "Tentar de novo" e nenhum dado parcial
-- [ ] T028 [P] [US4] Em `e2e/backoffice/reports.spec.ts`: inexistente e fora do escopo (Analista) com textos idênticos
+- [ ] T029 [P] [US4] Em `e2e/backoffice/reports.spec.ts`: inexistente e fora do escopo (Analista) com textos idênticos
       (comparação do conteúdo principal); id malformado; expurgada; detalhe com `reportDetail: unavailable`
 
 ### Implementação
 
-- [ ] T029 [US4] Estados `not-found`, `shredded` e `error` em `REPORTS/report-detail-page.ts`, com `errorCodes` para
+- [ ] T030 [US4] Estados `not-found`, `shredded` e `error` em `REPORTS/report-detail-page.ts`, com `errorCodes` para
       `REPORT_SHREDDED` (R6)
 
 **Checkpoint**: todas as histórias funcionam no simulador.
@@ -194,18 +202,19 @@ dos fluxos no simulador e na API real, FR-019).
 
 ## Phase 7: Polish & Cross-Cutting Concerns
 
-- [ ] T030 e2e contra a API real em `e2e/backoffice-api/reports.spec.ts` (R11): Administradora cria uma Gestora pela
-      tela da equipe, primeiro acesso num segundo contexto, denúncia enviada pela rota pública do portal, caixa filtrada
-      por "Recebida" até achar o protocolo, detalhe com o relato, desativação da pessoa no fim (também em falha); rodar
-      `source ~/.e2e-canal && npm run e2e:api` uma vez e registrar o resultado (ou a pendência) em
-      `docs/validacoes/caixa-detalhe.md`
-- [ ] T031 [P] Medir o bundle (inicial do backoffice sem crescimento; chunks da caixa e do detalhe) e registrar em
+- [ ] T031 e2e contra a API real no teste da equipe, `e2e/backoffice-api/users.spec.ts` (R11, correção A1): a pessoa
+      criada passa a ser Gestora de compliance; depois do primeiro acesso, passo novo com a denúncia enviada pela rota
+      pública do portal, caixa filtrada por "Recebida" até achar o protocolo e detalhe com o relato; a mesma e única
+      entrada da Administradora e a desativação no fim (também em falha). Contar as entradas por conta numa execução de
+      `npm run e2e:api` (no máximo 8 a cada 15 minutos), rodar `source ~/.e2e-canal && npm run e2e:api` uma vez e
+      registrar resultado e contagem em `docs/validacoes/caixa-detalhe.md`
+- [ ] T032 [P] Medir o bundle (inicial do backoffice sem crescimento; chunks da caixa e do detalhe) e registrar em
       `docs/validacoes/bundle.md`
-- [ ] T032 [P] Atualizar `AGENTS.md` (entrada `@canal/shared/api/admin/reports`, contas e cenários de denúncias do
+- [ ] T033 [P] Atualizar `AGENTS.md` (entrada `@canal/shared/api/admin/reports`, contas e cenários de denúncias do
       simulador) e `README.md` (telas implementadas, contas `gestora` e `dpo`)
-- [ ] T033 [P] Marcar os critérios de BREP-01, BREP-02 e BREP-06 em `docs/tarefas/06-backoffice-caixa-e-detalhe.md`,
+- [ ] T034 [P] Marcar os critérios de BREP-01, BREP-02 e BREP-06 em `docs/tarefas/06-backoffice-caixa-e-detalhe.md`,
       com nota no filtro por categoria e na parte de conflito de interesse
-- [ ] T034 Verificação final do `quickstart.md`, cada checagem em separado: `lint`, `lint:rules`, `test`,
+- [ ] T035 Verificação final do `quickstart.md`, cada checagem em separado: `lint`, `lint:rules`, `test`,
       `test:scripts`, `build`, `check:build`, `check:styles`, `api:check` e `e2e` (Chromium)
 
 ---
@@ -218,21 +227,21 @@ dos fluxos no simulador e na API real, FR-019).
 - **Foundational (Phase 2)**: depende do Setup (T001 para tipos e serviço; T002 para T004). Bloqueia as histórias.
 - **US1 (Phase 3)**: depende da Foundational.
 - **US2 (Phase 4)**: depende da US1 (mesma página e mesmo spec).
-- **US3 (Phase 5)**: depende da Foundational; o "voltar com os filtros" (T025) depende da US2.
+- **US3 (Phase 5)**: depende da Foundational; o "voltar com os filtros" (T026) depende da US2.
 - **US4 (Phase 6)**: depende da US3 (mesma página).
-- **Polish (Phase 7)**: depende das histórias; T030 depende de T012 (suporte `staff.ts`).
+- **Polish (Phase 7)**: depende das histórias.
 
 ### Within Each User Story
 
 - Testes escritos antes e vistos falhando; implementação depois; checkpoint verde antes da próxima fase.
-- T015, T020 mexem em `report-inbox-page.ts`; T025 e T029 em `report-detail-page.ts`: em sequência.
-- T014, T019, T023 e T028 mexem em `e2e/backoffice/reports.spec.ts`: em sequência.
+- T016, T021 mexem em `report-inbox-page.ts`; T026 e T030 em `report-detail-page.ts`: em sequência.
+- T015, T020, T024 e T029 mexem em `e2e/backoffice/reports.spec.ts`: em sequência.
 
 ### Parallel Opportunities
 
-- T001 e T002; T003 a T006; T008, T009, T010 e T012.
-- Depois da Foundational, US1 e US3 podem andar em paralelo (arquivos diferentes), exceto o T025, que espera a US2.
-- T031, T032 e T033.
+- T001 e T002; T003 a T007; T009, T010, T011 e T013.
+- Depois da Foundational, US1 e US3 podem andar em paralelo (arquivos diferentes), exceto o T026, que espera a US2.
+- T032, T033 e T034.
 
 ---
 
@@ -248,8 +257,8 @@ Task: "T006 Testes de REPORTS/report-labels.spec.ts e REPORTS/report-filters.spe
 ## Parallel Example: User Story 1
 
 ```text
-Task: "T013 REPORTS/report-inbox-page.spec.ts"
-Task: "T014 e2e/backoffice/reports.spec.ts (caixa)"
+Task: "T014 REPORTS/report-inbox-page.spec.ts"
+Task: "T015 e2e/backoffice/reports.spec.ts (caixa)"
 ```
 
 ---

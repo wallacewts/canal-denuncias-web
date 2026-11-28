@@ -28,7 +28,7 @@ sincronizado no front pela T047 da feature 002), `docs/design-system/` e o códi
 - **Alternatives considered**: filtros em memória como na equipe (feature 005; perde o recorte ao voltar do detalhe);
   `replaceUrl` em cada mudança (o botão voltar do navegador não desfaria um filtro, o que surpreende).
 
-## R3. Filtro por categoria fora desta feature
+## R3. Filtro por categoria fora desta feature (decisão do usuário: opção A)
 
 - **Decision**: sem filtro por categoria. A categoria aparece em cada linha. Registrar no backlog do front (BREP-01) a
   pendência e propor à API uma lista de categorias (id e nome, ativas e inativas) legível com `reports.list`.
@@ -84,8 +84,8 @@ sincronizado no front pela T047 da feature 002), `docs/design-system/` e o códi
   `StatusChip`: `RECEIVED`, `IN_TRIAGE` e `UNDER_INVESTIGATION` em `info`; `AWAITING_REPORTER` em `warning`;
   `CONCLUDED` em `success`; `INVALID` e `ARCHIVED` em `neutral`. Vencida: texto "Vencida" com o tom `danger` ao lado da
   data do prazo. Prazo suspenso: texto "Suspenso (aguardando o denunciante)" quando o status é `AWAITING_REPORTER`;
-  "—" com rótulo acessível "Sem prazo" nos encerrados. A tela não calcula prazo nem vencimento: usa `dueAt` e `overdue`
-  da API.
+  "—" com rótulo acessível "Sem prazo" quando `dueAt` é nulo e o status é qualquer outro (sem copiar a lista de status
+  encerrados da API). A tela não calcula prazo nem vencimento: usa `dueAt` e `overdue` da API.
 - **Rationale**: FR-002, FR-003, FR-007; D23; princípio III (o front só traduz o que a API envia). Os rótulos de status
   seguem os do portal (`tracking-labels.ts`) onde o termo é o mesmo, na voz da equipe.
 - **Alternatives considered**: rótulos vindos da API (a API não envia rótulos); decidir "suspenso" por `dueAt === null`
@@ -118,20 +118,20 @@ unavailable`. Novas contas `gestora` (COMPLIANCE_MANAGER) e `dpo` (DPO); a `anal
 - **Alternatives considered**: só a API real (não monta vencida, expurgada nem Analista com atribuição, que dependem de
   rotas de tratativa que ainda não existem).
 
-## R11. e2e contra a API real
+## R11. e2e contra a API real (com a correção A1 do analyze)
 
-- **Decision**: `e2e/backoffice-api/reports.spec.ts`, um teste em série: a Administradora de teste entra (uma entrada,
-  `freshTotp`), cadastra pela tela da equipe uma pessoa com perfil de Gestor (marcador por execução no e-mail); num
-  segundo contexto, a pessoa faz o primeiro acesso (troca de senha e autenticador, segredo só na memória do teste);
-  o teste envia uma denúncia pela rota pública do portal (`http://portal:8080/api/public/v1/reports`, relato fictício)
-  e guarda o protocolo como sensível; a Gestora abre a caixa, filtra por "Recebida", acha o protocolo (com "Carregar
-  mais" se preciso), abre o detalhe e confere o relato; no fim (também em falha), a Administradora desativa a pessoa.
-  A parte comum de `users.spec.ts` (entrada, verificação, primeiro acesso) vai para `e2e/support/staff.ts`.
-- **Rationale**: FR-019; a conta de teste é Administradora e não lê denúncias. São duas entradas por execução (uma por
-  conta), dentro do limite de 10 por conta a cada 15 minutos.
-- **Alternatives considered**: pedir uma segunda conta fixa de Gestor ao usuário (mais um segredo para guardar); só o
-  simulador (deixaria a integração da caixa sem prova). Se o limite de entradas ou o banco de dev impedirem, a
-  T050-equivalente fica como pendência registrada em `docs/validacoes/`.
+- **Decision**: a caixa e o detalhe entram no teste da equipe contra a API real (`e2e/backoffice-api/users.spec.ts`),
+  que já tem uma única entrada da Administradora e um único primeiro acesso da pessoa criada. A pessoa passa a ser
+  cadastrada como Gestora de compliance (o resto do teste não depende do perfil Analista); depois do primeiro acesso,
+  num passo novo, o teste envia uma denúncia pela rota pública do portal (`http://portal:8080/api/public/v1/reports`,
+  relato fictício, protocolo marcado como sensível) e a Gestora abre a caixa, filtra por "Recebida", acha o protocolo
+  (com "Carregar mais" se preciso), abre o detalhe e confere o relato. A desativação no fim (também em falha) continua.
+  As entradas por execução de `npm run e2e:api` são contadas por conta e registradas em `docs/validacoes/caixa-detalhe.md`:
+  limite de 8 por conta a cada 15 minutos.
+- **Rationale**: FR-019; a conta de teste é Administradora e não lê denúncias. Juntar os dois fluxos não acrescenta
+  nenhuma entrada da Administradora (decisão do usuário).
+- **Alternatives considered**: um teste separado com outra entrada da Administradora (estoura o orçamento de
+  entradas); conta fixa de Gestor (mais um segredo para guardar).
 
 ## R12. Bundle e placeholder
 

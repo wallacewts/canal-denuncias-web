@@ -53,7 +53,7 @@ Valor fora da lista é ignorado (spec, US2 cenário 4). Sem `categoryId` nesta f
 | `howKnown`        | texto \| ausente                     | texto ou "Não informado"                         |
 | `evidenceNotes`   | texto \| ausente                     | idem                                             |
 
-Todo texto é interpolado (nunca `innerHTML`).
+Todo texto é interpolado (nunca `innerHTML`). Texto vazio (o contrato aceita `minLength 0`) conta como ausente.
 
 ## Estados de tela
 

@@ -123,12 +123,11 @@ tools/mock-api/
 
 e2e/
 ├── support/mock-api.ts                    # cenários reports/reportDetail e contas novas
-├── support/staff.ts                       # entrada, verificação e primeiro acesso (extraídos de users.spec.ts)
 ├── backoffice/reports.spec.ts             # caixa e detalhe no simulador (novo)
 ├── backoffice/routes.ts                   # caixa e detalhe deixam de ser placeholder (a11y e layout)
-└── backoffice-api/reports.spec.ts         # caixa e detalhe contra a API real (novo)
+└── backoffice-api/users.spec.ts           # equipe, caixa e detalhe contra a API real (uma entrada da Administradora)
 
-docs/design-system/README.md               # padrão "Tabela de dados"
+docs/design-system/components/DataTable/   # padrão "Tabela de dados" com preview
 docs/tarefas/06-backoffice-caixa-e-detalhe.md  # critérios marcados e pendência do filtro por categoria
 docs/validacoes/bundle.md                  # medição
 ```
