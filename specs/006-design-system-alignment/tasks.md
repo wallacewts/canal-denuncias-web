@@ -26,13 +26,13 @@ Chromium; `e2e:api` fora desta feature.
 
 **Purpose**: linha de base e utilitários de teste comuns.
 
-- [ ] T001 Registrar a linha de base: `npm run build` e anotar o "Initial total" dos dois apps no plano (portal
+- [x] T001 Registrar a linha de base: `npm run build` e anotar o "Initial total" dos dois apps no plano (portal
       417,20 kB e backoffice 392,45 kB no `a1219b2`; conferir que não mudou) em `specs/006-design-system-alignment/plan.md`
-- [ ] T002 [P] Utilitário de cor dos e2e em `e2e/support/contrast.ts`: `resolveColor(page, cssValue)` (sonda criada no
+- [x] T002 [P] Utilitário de cor dos e2e em `e2e/support/contrast.ts`: `resolveColor(page, cssValue)` (sonda criada no
       `page.evaluate`, `element.style.color` pelo CSSOM, lê `getComputedStyle().color`, remove a sonda), `contrast(a, b)`
       (WCAG), `deltaE(a, b)` (CIE76 em CIELAB D65) e `effectiveBackground(locator)` (sobe até o primeiro fundo não
       transparente) (research R2)
-- [ ] T003 [P] Utilitário de acessibilidade em `e2e/support/a11y.ts`: `WCAG_TAGS` com `wcag2a`, `wcag2aa`, `wcag21a`,
+- [x] T003 [P] Utilitário de acessibilidade em `e2e/support/a11y.ts`: `WCAG_TAGS` com `wcag2a`, `wcag2aa`, `wcag21a`,
       `wcag21aa` e `wcag22aa`, `waitForAnimations(page)` e `expectNoBlocking(page, where)` (sério ou crítico), extraídos
       das duas suítes `a11y.spec.ts` (research R7)
 
@@ -46,7 +46,7 @@ Chromium; `e2e:api` fora desta feature.
 
 ### Testes (escrever antes e ver falhar)
 
-- [ ] T004 Testes de `scripts/check-styles.test.mjs` (`node --test`, contracts/design-tokens.md): para cada regra, um
+- [x] T004 Testes de `scripts/check-styles.test.mjs` (`node --test`, contracts/design-tokens.md): para cada regra, um
       componente de exemplo com `styles:` e um `.scss` que reprovam (hex, `rgb()`, nome de cor; `font-weight: 600`;
       `padding: 1.5rem`; `gap: 0.35rem`; `border-radius: 8px`; `outline-variant` fora das exceções) e os que passam
       (`var(--canal-space-100)`, `calc(-1 * var(--canal-space-075))`, `max(var(--canal-gutter-inline), env(...))`, `0`,
@@ -55,19 +55,19 @@ Chromium; `e2e:api` fora desta feature.
 
 ### Implementação
 
-- [ ] T005 Tokens no tema em `projects/shared/src/lib/theme/_theme.scss` (data-model.md): parâmetro `$tertiary`
+- [x] T005 Tokens no tema em `projects/shared/src/lib/theme/_theme.scss` (data-model.md): parâmetro `$tertiary`
       (padrão `mat.$green-palette`) passado a `mat.theme` como `color: (primary: $palette, tertiary: $tertiary)`;
       `--canal-border: var(--mat-sys-outline)`; `--canal-warning-container` e `--canal-on-warning-container` com
       `light-dark()` dos tons 90 e 30 lidos de `mat.$yellow-palette` (`map.get`, nenhum hex à mão);
       `--canal-space-0125` a `--canal-space-200` e `--canal-gutter-inline`; `mat.card-overrides((outlined-outline-color:
 var(--canal-border)))`. Conferir no CSS do build que as variáveis do Material continuam em `light-dark()` (R4)
-- [ ] T006 [P] Os dois apps passam a terciária explicitamente em `projects/portal/src/styles.scss` e
+- [x] T006 [P] Os dois apps passam a terciária explicitamente em `projects/portal/src/styles.scss` e
       `projects/backoffice/src/styles.scss` (`canal.app-theme(mat.$azure-palette, mat.$green-palette)` e o mesmo com
       `cyan`), com o comentário do motivo (R4)
-- [ ] T007 `scripts/check-styles.mjs` (research R6, contracts/design-tokens.md), com a lista de exceções comentada;
+- [x] T007 `scripts/check-styles.mjs` (research R6, contracts/design-tokens.md), com a lista de exceções comentada;
       script `check:styles` em `package.json` (padrão `--warn` até a T043); passo no job de qualidade de
       `.github/workflows/ci.yml` depois do `lint:rules`; `test:scripts` já roda o teste novo
-- [ ] T008 Levantamento: rodar `npm run check:styles -- --warn` e buscar `outline-variant` no CSS do build dos dois
+- [x] T008 Levantamento: rodar `npm run check:styles -- --warn` e buscar `outline-variant` no CSS do build dos dois
       apps (`dist/*/browser/*.css` e chunks); registrar a lista de ocorrências por arquivo e de componentes do Material
       que delimitam conteúdo com `outline-variant` em `specs/006-design-system-alignment/research.md` (seção R1,
       "Levantamento de usos")

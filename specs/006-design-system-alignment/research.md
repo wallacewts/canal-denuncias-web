@@ -28,8 +28,11 @@ var(--canal-border)))`, para qualquer `mat-card` com contorno futuro herdar a co
 - **Levantamento de usos**: no código dos apps e da lib, `outline-variant` só aparece em `tracking-messages.ts`; o
   `mat-card` com contorno do `PagePlaceholder` o usa por padrão do Material. No CSS compilado, o Material também usa
   `outline-variant` em divisores (`mat-divider`, separador da lista de navegação), que são decorativos e continuam assim
-  (documentados no design system). A tarefa de levantamento (tasks) repete a busca no CSS compilado dos dois apps para
-  confirmar que nenhum outro componente usado delimita conteúdo com `outline-variant`.
+  (documentados no design system). Levantamento da T008 (build com o tema novo, 2026-11-28): no CSS e no JS do build dos dois apps,
+  `outline-variant` só aparece como reserva de `--mat-card-outlined-outline-color` (sobrescrito pelo tema) e na borda dos
+  cartões de mensagem do portal; nenhum divisor do Material está em uso. No código-fonte, só `tracking-messages.ts`
+  (`check:styles -- --warn`: 117 avisos no total, 1 de `outline-variant`, 10 de peso 600, o resto de espaço, raio e
+  tamanho de fonte).
 - **Guarda contra regressão** (analyze M3): no build atual, `outline-variant` aparece só como reserva de
   `--mat-card-outlined-outline-color` (os dois apps) e na borda dos cartões de mensagem (portal). O `check:build` passa a
   reprovar qualquer outro uso no CSS e no JS do build.

@@ -1,4 +1,5 @@
 @use '@angular/material' as mat;
 @use '../../shared/src/lib/theme/theme' as canal;
 
-@include canal.app-theme(mat.$azure-palette);
+// Primária azul do portal; terciária verde (sucesso) igual nos dois apps (feature 006, research R4).
+@include canal.app-theme(mat.$azure-palette, mat.$green-palette);

@@ -1,22 +1,63 @@
 // Tema compartilhado dos dois apps (FTRV-09). Material 3 com tokens próprios.
 // O contraste de texto vem dos pares de tokens do Material (on-surface sobre surface, etc.), que atendem 4,5:1, e é
 // conferido pelo axe nos testes e2e (FTRV-07).
+@use 'sass:map';
 @use '@angular/material' as mat;
 
-@mixin app-theme($palette: mat.$azure-palette) {
+// Tons de um contêiner do Material 3 (claro: tom 90 com texto no 30; escuro: invertido), lidos da paleta empacotada.
+@function container($palette) {
+  @return light-dark(map.get($palette, 90), map.get($palette, 30));
+}
+@function on-container($palette) {
+  @return light-dark(map.get($palette, 30), map.get($palette, 90));
+}
+
+// $palette é a primária de cada app; $tertiary é a cor de sucesso dos dois apps (feature 006, research R4). Com uma
+// única paleta, o Material gera a terciária igual à primária, e sucesso e informação ficariam com a mesma cor.
+@mixin app-theme($palette: mat.$azure-palette, $tertiary: mat.$green-palette) {
   html {
     color-scheme: light dark;
     @include mat.theme(
       (
-        color: $palette,
+        color: (
+          primary: $palette,
+          tertiary: $tertiary,
+        ),
         typography: Roboto,
         density: 0,
       )
     );
 
-    // Tokens próprios do canal.
+    // Tokens próprios do canal (docs/design-system/tokens.json).
     --canal-focus-ring: 2px solid var(--mat-sys-primary);
     --canal-content-max-width: 72ch;
+
+    // Borda que delimita conteúdo: outline passa de 3:1 sobre a superfície e os contêineres nos quatro temas;
+    // outline-variant (1,62:1) fica só para divisores decorativos (DSYS-02).
+    --canal-border: var(--mat-sys-outline);
+    @include mat.card-overrides(
+      (
+        outlined-outline-color: var(--canal-border),
+      )
+    );
+
+    // Tom de atenção dos status e avisos: o Material não tem papel de atenção, e o secundário fica colado no primário
+    // (DSYS-04, research R4). Amarelo da paleta do Material, sem cor escrita à mão.
+    --canal-warning-container: #{container(mat.$yellow-palette)};
+    --canal-on-warning-container: #{on-container(mat.$yellow-palette)};
+
+    // Escala de espaço (DSYS-05/06): os únicos valores de margin, padding, gap e inset das telas.
+    --canal-space-0125: 0.125rem;
+    --canal-space-025: 0.25rem;
+    --canal-space-050: 0.5rem;
+    --canal-space-0625: 0.625rem;
+    --canal-space-075: 0.75rem;
+    --canal-space-100: 1rem;
+    --canal-space-125: 1.25rem;
+    --canal-space-150: 1.5rem;
+    --canal-space-200: 2rem;
+    // Margem lateral mínima; use com max(var(--canal-gutter-inline), env(safe-area-inset-left)).
+    --canal-gutter-inline: 16px;
   }
 
   html,

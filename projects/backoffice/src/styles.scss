@@ -1,5 +1,6 @@
 @use '@angular/material' as mat;
 @use '../../shared/src/lib/theme/theme' as canal;
 
-// Paleta diferente da do portal para a equipe não confundir os dois apps.
-@include canal.app-theme(mat.$cyan-palette);
+// Paleta diferente da do portal para a equipe não confundir os dois apps. Terciária verde (sucesso) igual nos dois
+// apps (feature 006, research R4).
+@include canal.app-theme(mat.$cyan-palette, mat.$green-palette);
