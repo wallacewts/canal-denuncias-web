@@ -21,7 +21,17 @@
     "api:generate": "ng-openapi-gen -c ng-openapi-gen.public.json && ng-openapi-gen -c ng-openapi-gen.admin.json",
     "api:check": "node scripts/api-check.mjs",
     "test:scripts": "node --test scripts/*.test.mjs tools/mock-api/*.test.mjs",
-    "dev:mock-api": "node tools/mock-api/server.mjs"
+    "dev:mock-api": "node tools/mock-api/server.mjs",
+    "dev:up": "sh scripts/dev.sh up",
+    "dev:up:mock": "sh scripts/dev.sh up:mock",
+    "dev:up:https": "sh scripts/dev.sh up:https",
+    "dev:down": "sh scripts/dev.sh down",
+    "dev:logs": "sh scripts/dev.sh logs",
+    "dev:test": "sh scripts/dev.sh test",
+    "dev:lint": "sh scripts/dev.sh lint",
+    "dev:run": "sh scripts/dev.sh run",
+    "dev:e2e": "sh scripts/dev.sh e2e",
+    "dev:e2e:api": "sh scripts/dev.sh e2e:api"
   },
   "private": true,
   "dependencies": {

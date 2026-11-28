@@ -1,0 +1,13 @@
+# e2e pelo ambiente de desenvolvimento: npm run dev:e2e e dev:e2e:api (scripts/dev.sh).
+# Aplicado por cima de docker-compose.yml e docker-compose.e2e.yml (e do docker-compose.e2e-api.yml no dev:e2e:api).
+# Os apps continuam no build de produção com nginx (CSP com nonce e Trusted Types); a única diferença para o npm run e2e
+# é que o Playwright usa o node_modules do volume do docker-compose.dev.yml, então o host não precisa de npm ci.
+services:
+  e2e:
+    volumes:
+      - dev_node_modules:/work/node_modules
+
+volumes:
+  dev_node_modules:
+    external: true
+    name: canal-denuncias-web-dev_node_modules

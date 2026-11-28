@@ -30,6 +30,13 @@ gera em vez de assumir APIs antigas (zoneless e componentes standalone são o pa
   (com ela rodando no host): `source ~/.e2e-canal && npm run e2e:api`, só os testes de `e2e/backoffice-api/`, num único
   processo (`workers: 1`); entradas da mesma conta usam `freshTotp` (`e2e/support/totp.ts`), porque a API recusa um
   código do autenticador já aceito. O arquivo de credenciais nunca é lido, impresso nem copiado.
+- Ambiente de desenvolvimento em Docker: `docker-compose.dev.yml` (`npm run dev:up`, `dev:up:mock`, `dev:test`,
+  `dev:e2e`...; `scripts/dev.sh`), portas 4201/4301/4443 só em 127.0.0.1, sem tocar nas 4200/4300 do compose de
+  produção. O proxy `/api` do `ng serve` fica em `docker/dev/proxy.*.mjs` e repete as garantias do nginx (portal sem IP
+  e sem cookies; backoffice com `Host` e porta, cookie e `Date` da API): mudou um proxy, mude o outro na mesma mudança.
+  Os e2e rodam sempre no build de produção (nginx), nunca no `ng serve`, que não tem CSP; não copie a CSP para o dev
+  server nem afrouxe os testes para ele. Nunca `docker compose ... down -v` (apaga os volumes do ambiente). Decisão em
+  `docs/validacoes/ambiente-dev.md`.
 - Códigos de erro da API ficam no topo do corpo (`code`, D56); leia com `errorCodes` e os números de `details` com
   `errorDetail`, os dois de `@canal/shared/http` (nunca mostre o `message` da API). O tipo do corpo de uma função gerada
   é `ApiBody<F>` (`@canal/shared/api/admin` e `/public`); o cliente administrativo tem entradas por área

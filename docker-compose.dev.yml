@@ -1,0 +1,134 @@
+# Ambiente de DESENVOLVIMENTO: portal e backoffice com `ng serve` e hot reload, código do repositório por bind e
+# node_modules num volume do container. Use os scripts (scripts/dev.sh): npm run dev:up, dev:logs, dev:test, dev:down.
+# Não substitui o docker-compose.yml (nginx como em produção, portas 4200/4300) nem os e2e, que continuam no build de
+# produção: a CSP com nonce e os Trusted Types só existem no nginx (docs/validacoes/ambiente-dev.md).
+#
+# Portas (só em 127.0.0.1): portal 4201, backoffice 4301, backoffice por HTTPS 4443 (profile https).
+# API: DEV_API_UPSTREAM, padrão a API de dev no host (http://localhost:3000). Sem a API, o simulador entra pelo profile
+# mock (npm run dev:up:mock, que aponta DEV_API_UPSTREAM para http://mock-api:3000).
+name: canal-denuncias-web-dev
+
+x-node:
+  &node # Mesma versão do .tool-versions (Node 26.13.1, npm 11.20.0). Debian, como o host e a imagem do Playwright.
+  image: node:26.13.1-trixie-slim
+  working_dir: /work
+  # Mesmo usuário do host, para arquivos criados no bind não ficarem com dono root.
+  user: '${DEV_UID:-1000}:${DEV_GID:-1000}'
+  environment: &node-env
+    HOME: /tmp
+    npm_config_cache: /npm-cache
+    npm_config_update_notifier: 'false'
+    NG_CLI_ANALYTICS: 'false'
+    # O husky não mexe no .git do host a partir do container.
+    HUSKY: '0'
+    DEV_UID: ${DEV_UID:-1000}
+    DEV_GID: ${DEV_GID:-1000}
+  volumes:
+    - .:/work
+    - node_modules:/work/node_modules
+    - angular_cache:/work/.angular
+    - npm_cache:/npm-cache
+
+x-serve: &serve
+  <<: *node
+  depends_on:
+    install: { condition: service_completed_successfully }
+  extra_hosts:
+    - 'host.docker.internal:host-gateway'
+  environment:
+    <<: *node-env
+    DEV_API_UPSTREAM: ${DEV_API_UPSTREAM:-http://host.docker.internal:3000}
+    # Intervalo de polling em ms (ex.: 1000) quando o repositório estiver num disco sem inotify (como /mnt/c no WSL).
+    DEV_POLL: ${DEV_POLL:-}
+
+services:
+  # Instala as dependências no volume (npm ci só quando o package-lock.json muda) e termina.
+  install:
+    <<: *node
+    user: root
+    command: ['sh', 'docker/dev/install.sh']
+
+  portal:
+    <<: *serve
+    ports: ['127.0.0.1:4201:4201']
+    command:
+      - sh
+      - -c
+      - exec npx --no-install ng serve portal --host 0.0.0.0 --port 4201
+        --proxy-config docker/dev/proxy.portal.mjs $${DEV_POLL:+--poll $$DEV_POLL}
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://127.0.0.1:4201/').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))",
+        ]
+      interval: 5s
+      retries: 60
+
+  backoffice:
+    <<: *serve
+    ports: ['127.0.0.1:4301:4301']
+    command:
+      - sh
+      - -c
+      - exec npx --no-install ng serve backoffice --host 0.0.0.0 --port 4301
+        --proxy-config docker/dev/proxy.backoffice.mjs $${DEV_POLL:+--poll $$DEV_POLL}
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://127.0.0.1:4301/').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))",
+        ]
+      interval: 5s
+      retries: 60
+
+  # Backoffice por HTTPS (https://localhost:4443), para teste manual com o cookie `__Host-sid` (Secure) da API real
+  # num navegador que não trate http://localhost como seguro. Certificado da CA interna do Caddy (volume caddy_data).
+  # O Host original (localhost:4443) chega ao ng serve e dele à API, que compara Origin com Host.
+  backoffice-tls:
+    image: caddy:2.10-alpine
+    profiles: [https]
+    command:
+      [
+        'caddy',
+        'reverse-proxy',
+        '--from',
+        'https://localhost:4443',
+        '--to',
+        'http://backoffice:4301',
+        '--internal-certs',
+        '--disable-redirects',
+      ]
+    ports: ['127.0.0.1:4443:4443']
+    volumes:
+      - caddy_data:/data
+    depends_on:
+      backoffice: { condition: service_started }
+
+  # Servidor simulado da API (tools/mock-api), para desenvolver sem a API. Sem porta no host (a 3000 é da API de dev).
+  mock-api:
+    image: node:26.13.1-trixie-slim
+    profiles: [mock]
+    working_dir: /work
+    user: '${DEV_UID:-1000}:${DEV_GID:-1000}'
+    volumes:
+      - ./tools/mock-api:/work:ro
+    command: ['node', 'server.mjs']
+
+  # Container avulso para testes, lint e comandos npm: npm run dev:test, dev:lint, dev:sh.
+  workspace:
+    <<: *node
+    profiles: [tools]
+    depends_on:
+      install: { condition: service_completed_successfully }
+    command: ['bash']
+
+volumes:
+  node_modules:
+  angular_cache:
+  npm_cache:
+  caddy_data:

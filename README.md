@@ -53,6 +53,58 @@ de produção. Tudo fica no mesmo endereço, sem CORS, e o cookie de sessão da 
   com a porta (`$http_host`, para a proteção da API por origem) e o `Date` da API (`proxy_pass_header Date`, base da
   correção de relógio dos avisos de expiração).
 
+## Desenvolvimento
+
+Ambiente em Docker com hot reload (`docker-compose.dev.yml`), separado do compose de produção acima. Portal e
+backoffice rodam `ng serve` em containers com o Node do `.tool-versions` (26.13.1, npm 11.20.0); o código entra por bind
+e o `node_modules` fica num volume do container (instalado com `npm ci` só quando o `package-lock.json` muda). O host
+precisa só de Docker (e de `sh`; `npm run dev:*` são atalhos para `sh scripts/dev.sh <comando>`).
+
+```bash
+npm run dev:up          # portal http://localhost:4201 e backoffice http://localhost:4301, com a API de dev no host
+npm run dev:up:mock     # o mesmo, com o simulador (tools/mock-api) no lugar da API
+npm run dev:up:https    # dev:up e o backoffice também em https://localhost:4443
+npm run dev:logs        # logs (ex.: npm run dev:logs -- backoffice)
+npm run dev:down        # para tudo; os volumes (node_modules e caches) ficam
+```
+
+| Porta (só 127.0.0.1) | Serviço                                                       |
+| -------------------- | ------------------------------------------------------------- |
+| 4201                 | Portal (`ng serve`, hot reload)                               |
+| 4301                 | Backoffice (`ng serve`, hot reload)                           |
+| 4443                 | Backoffice por HTTPS (Caddy, profile `https`)                 |
+| —                    | Simulador (`mock-api`, profile `mock`, só na rede do compose) |
+
+As portas 4200 e 4300 continuam com o `docker-compose.yml` (nginx); os dois ambientes rodam juntos. A API de dev
+(repositório `canal-denuncias-api`) fica em `http://localhost:3000`; outro endereço vai em `DEV_API_UPSTREAM`.
+
+- **Proxy `/api`** (`docker/dev/proxy.portal.mjs` e `proxy.backoffice.mjs`), com as mesmas garantias do nginx: o do
+  portal remove `Cookie`, `X-Forwarded-For`, `X-Real-IP` e `Forwarded` e descarta o `Set-Cookie`; o do backoffice
+  repassa o cookie, o `Host` com a porta (proteção da API por origem), o IP de quem chamou e o `Date` da API.
+- **Teste manual do backoffice contra a API real:** o cookie `__Host-sid` é `Secure`. Chromium e Firefox tratam
+  `http://localhost` como origem segura e guardam o cookie em `http://localhost:4301` (conferido com os dois). Para um
+  navegador que não faça isso, ou para testar por HTTPS, use `npm run dev:up:https` e abra `https://localhost:4443`:
+  o certificado é da CA interna do Caddy. Aceite o aviso ou instale a CA, que fica no volume `caddy_data`:
+  `docker compose -f docker-compose.dev.yml cp backoffice-tls:/data/caddy/pki/authorities/local/root.crt .` (não
+  commite o arquivo).
+- **Sem CSP no `ng serve`:** a CSP com nonce e os Trusted Types só existem no nginx. Antes de abrir PR, confira no
+  build de produção (`npm run dev:e2e` ou `docker compose up -d --build`).
+- **Repositório num disco sem inotify** (por exemplo `/mnt/c` no WSL): `DEV_POLL=1000 npm run dev:up`.
+
+Testes e qualidade no container (sem `npm ci` no host):
+
+| Script                | Faz                                                                                                     |
+| --------------------- | ------------------------------------------------------------------------------------------------------- |
+| `npm run dev:test`    | `npm test` no container                                                                                 |
+| `npm run dev:lint`    | `npm run lint` e `npm run format:check` no container                                                    |
+| `npm run dev:run`     | Qualquer comando no container (`npm run dev:run -- npm run test:scripts`)                               |
+| `npm run dev:e2e`     | O mesmo e2e do `npm run e2e` (apps em nginx de produção e simulador), com o `node_modules` do container |
+| `npm run dev:e2e:api` | O mesmo do `npm run e2e:api`: `source ~/.e2e-canal && npm run dev:e2e:api`                              |
+
+Os e2e continuam no build de produção, não no `ng serve`: a fixture `privacyGuards` confere a CSP e os Trusted Types,
+que só o nginx entrega, e `bypassCSP` é proibido. Os scripts `npm run e2e` e `npm run e2e:api` continuam iguais (o CI
+usa o primeiro). Decisão e motivos: `docs/validacoes/ambiente-dev.md`.
+
 ## Scripts
 
 | Script                                      | Faz                                                                                                       |
