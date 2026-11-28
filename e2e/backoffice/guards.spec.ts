@@ -54,3 +54,19 @@ test('recarregar uma tela interna restaura a sessão pelo /me', async ({ page, r
   await expect(page).toHaveURL(/\/denuncias$/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Caixa de denúncias');
 });
+
+test('Configurações abre para quem tem qualquer uma das três permissões (feature 010)', async ({
+  page,
+  request,
+}) => {
+  for (const account of [STAFF.admin, STAFF.dpo]) {
+    await signInByApi(page, request, account);
+    await page.goto('/painel');
+    await page
+      .getByRole('navigation', { name: 'Menu' })
+      .getByRole('link', { name: 'Configurações' })
+      .click();
+    await expect(page).toHaveURL(/\/configuracoes$/);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Configurações');
+  }
+});
