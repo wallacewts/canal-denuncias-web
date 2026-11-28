@@ -308,7 +308,7 @@ e desbloquear como Gestora (spec, US4).
 
 - [x] T044 `e2e/backoffice/routes.ts`: detalhe com as abas abertas uma a uma (axe, 320 px e zoom de 200%, claro e
       escuro) e `e2e/backoffice/design-tokens.spec.ts` medindo a borda do aviso das notas e do bloco da tratativa
-- [ ] T045 e2e contra a API real no teste da equipe, `e2e/backoffice-api/users.spec.ts` (R16): perfil de Analista
+- [x] T045 e2e contra a API real no teste da equipe, `e2e/backoffice-api/users.spec.ts` (R16): perfil de Analista
       acrescentado no passo "nome e perfis"; no passo da caixa, com a Gestora já logada, fila conferida (as duas listas) e
       "Iniciar triagem" pelo detalhe (M2), prioridade, atribuir a si mesma, encaminhar, nota, aguardar e retomar, concluir, linha do tempo e arquivar; segunda
       denúncia pela rota pública com autodeclaração de conflito e volta para a caixa; `finally` que retira a atribuição
@@ -323,7 +323,7 @@ e desbloquear como Gestora (spec, US4).
 - [x] T048 [P] Marcar os critérios de BCASE-01 a BCASE-05 e BREP-03 em `docs/tarefas/07-backoffice-triagem-e-tratativa.md`
       e `docs/tarefas/06-backoffice-caixa-e-detalhe.md` (BCASE-04: "aguardar denunciante" sem mensagem até a MSG-03;
       BCASE-01: ordem da API), e os pontos em aberto 4 e 5 como resolvidos em `docs/tarefas/README.md`
-- [ ] T049 Verificação final do `quickstart.md`, cada checagem em separado: `lint`, `lint:rules`, `format:check`,
+- [x] T049 Verificação final do `quickstart.md`, cada checagem em separado: `lint`, `lint:rules`, `format:check`,
       `test`, `test:scripts`, `build`, `check:build`, `check:styles`, `api:check` e `e2e` (Chromium)
 
 ---
