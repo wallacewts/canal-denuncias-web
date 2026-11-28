@@ -258,7 +258,7 @@ denúncias (tabela com filtros na URL e "Carregar mais") e o detalhe com o relat
 internas e linha do tempo.
 O envio de denúncia, a entrada da equipe, "Usuários e perfis", a caixa e o detalhe já usam a API real (com o simulador nos e2e de
 sempre); no acompanhamento, a consulta, o andamento e o "Sair" (que encerra a credencial também na API) usam a API real, e
-as mensagens seguem contra o simulador até a API ter MSG-01 e MSG-02. As demais telas são placeholders.
+as mensagens (leitura e envio) também. As demais telas são placeholders.
 
 O simulador tem contas de cenário da equipe (`pronta`, `primeiro-acesso`, `troca-com-autenticador`, `bloqueada`,
 `desativada`, `sem-permissoes`; senha `senha-correta-SIMULADA`, provisória `provisoria-SIMULADA`, código `123456`),

@@ -62,9 +62,9 @@ Confira cada portão contra `.specify/memory/constitution.md`. Marque ✅ ou exp
       portal só traduz códigos em textos (R10) e repete o limite de 5.000 caracteres como conveniência.
 - [x] IV. Acessibilidade: erro genérico anunciado, contador e erro ligados ao campo, mensagens novas e aviso de
       expiração anunciados, status em texto, foco no título, fluxo só com teclado, 320 px e zoom de 200%.
-- [ ] V. Padrões Angular: standalone, signals, zoneless, lazy loading e Reactive Forms tipados ✅. **Cliente gerado**:
-      consulta, andamento e encerramento já usam o cliente gerado (T037); só as mensagens seguem com tipos provisórios
-      até MSG-01 e MSG-02 (ver Complexity Tracking).
+- [x] V. Padrões Angular: standalone, signals, zoneless, lazy loading e Reactive Forms tipados ✅. **Cliente gerado**:
+      consulta, andamento e encerramento (T037) e mensagens (T045) usam o cliente gerado; nenhum tipo de resposta
+      escrito à mão.
 - [x] VI. Testes: cada regra de privacidade com teste que falha se quebrar (URL, título, armazenamento, console,
       mensagem genérica, apagamento ao sair, expirar, 401 e voltar); e2e das três histórias.
 - [x] VII. Qualidade: lint, testes, build, `check:build`, `api:check` e e2e verdes; orçamento respeitado (R11).
@@ -80,7 +80,7 @@ Confira cada portão contra `.specify/memory/constitution.md`. Marque ✅ ou exp
 - [x] III. `canReply` proposto ao backend para não copiar a regra do MSG-01 (R9); rótulos derivados de códigos
       públicos (R10).
 - [x] IV. Aviso de expiração não modal, para não tirar o foco da digitação (R6).
-- [ ] V. Mantida a exceção dos tipos provisórios só para as mensagens, com remoção prevista (R2, T045).
+- [x] V. A exceção dos tipos provisórios das mensagens saiu na T045 (R2).
 - [x] VI. Cenários do simulador cobrem cada status, 401, 409, 429, erro, lentidão e mensagem nova; `page.clock` cobre
       aviso e expiração.
 - [x] VII. Meta de bundle definida e medida em cada fase.
@@ -113,11 +113,10 @@ projects/portal/src/app/
     ├── reporter-access.ts                 # novo: abrir, aviso aos 13 min, expirar, 401, sair, pageshow
     ├── reporter-access.guard.ts           # novo: canActivate de /acompanhamento
     ├── normalize-protocol.ts              # novo: função pura
-    ├── tracking.model.ts                  # tipos derivados do cliente gerado + toAccessGrant/toTrackingReport (T037)
-    ├── tracking-messages.types.ts         # PROVISÓRIO: tipos das mensagens até MSG-01 e MSG-02 (T045)
+    ├── tracking.model.ts                  # tipos derivados do cliente gerado + toAccessGrant/toTrackingReport (T037) e toTrackingMessages (T045)
     ├── tracking-validation.ts             # erro de resposta inválida e conferências comuns
     ├── too-many-attempts.ts               # mensagem do 429 com a espera do Retry-After
-    ├── tracking.api.ts                    # acesso e andamento pelo cliente gerado; mensagens provisórias
+    ├── tracking.api.ts                    # acesso, andamento e mensagens pelo cliente gerado
     ├── tracking-labels.ts                 # novo: código público → texto (R10)
     ├── tracking-access-page.ts            # substitui o placeholder (PACC-02)
     ├── tracking-page.ts                   # substitui o placeholder (PTRK-01, PTRK-02, PTRK-04)
@@ -174,11 +173,22 @@ construtor de requisições do cliente gerado para o inicial (+5,4 kB medidos); 
 acesso (o chunk já é o da consulta). Sobra no inicial a chamada e o carregamento (+0,4 kB) e o `bearerFor` em lista na
 lib (+0,05 kB nos dois apps).
 
+## Medição do bundle nas mensagens (T045)
+
+| Bundle                | Antes     | Depois    | Diferença |
+| --------------------- | --------- | --------- | --------- |
+| Inicial do portal     | 418,25 kB | 418,60 kB | +0,35 kB  |
+| Chunk `tracking-page` | —         | 17,14 kB  | —         |
+
+As funções geradas das mensagens ficam na entrada `@canal/shared/api/public/tracking` (um arquivo por rota) e só vão
+para o chunk da tela. Os +0,35 kB no inicial são o `errorCodes` (`api-error-codes.ts`, 0,3 kB), usado para separar
+`REPORT_CLOSED` de `MESSAGE_LIMIT_REACHED`: como a entrada `@canal/shared/http` já está no bundle inicial, o esbuild
+deixa o módulo lá quando um chunk sob demanda passa a usá-lo. Dentro da meta da T045 (até +1 kB).
+
 ## Complexity Tracking
 
-| Violation                                                                                  | Why Needed                                                                                                                                                                    | Simpler Alternative Rejected Because                                                                                                                                       |
-| ------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Tipos de resposta das mensagens escritos à mão (`tracking-messages.types.ts`), princípio V | MSG-01 e MSG-02 ainda não existem no contrato (acesso e andamento já usam o cliente gerado desde a T037); o usuário escolheu seguir com o simulador (mesma estratégia da 002) | Esperar os endpoints pararia o front. A exceção tem validação em tempo de execução e uma tarefa bloqueada (T045) que troca os tipos pelo cliente gerado e remove o arquivo |
+Nenhuma violação. A última (tipos das mensagens escritos à mão em `tracking-messages.types.ts`, princípio V) saiu na
+T045, quando a API publicou MSG-01 e MSG-02 (feature 012).
 
 ## Premissas levadas ao backend
 

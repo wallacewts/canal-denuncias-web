@@ -37,7 +37,7 @@ Interface do Canal de Denúncias de Vazamento de Dados: um **portal público** p
 | Sessão da equipe terminou     | Sua sessão terminou. Entre de novo para continuar.                                 |
 | Erro inesperado               | Algo deu errado do nosso lado. Tente de novo em alguns minutos.                    |
 
-Quando a API informa a espera (`Retry-After`), "Muitas tentativas" diz o tempo, arredondado para cima em minutos: "Muitas tentativas em pouco tempo. Aguarde 14 minutos e tente de novo." (consulta da denúncia, sempre em `role="alert"` no formulário).
+Quando a API informa a espera (`Retry-After`), "Muitas tentativas" diz o tempo, arredondado para cima em minutos: "Muitas tentativas em pouco tempo. Aguarde 14 minutos e tente de novo." (consulta da denúncia, sempre em `role="alert"` no formulário). No envio de mensagem do acompanhamento, a mesma voz começa com "Muitas mensagens em pouco tempo." (ver `components/MessageThread`).
 
 Erros de campo são imperativos e específicos: "Descreva o que aconteceu.", "Escolha uma opção para continuar.", "Use no máximo 5.000 caracteres.". Sem texto próprio, o padrão é "Revise este campo.".
 

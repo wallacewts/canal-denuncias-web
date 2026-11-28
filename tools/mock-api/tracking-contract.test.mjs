@@ -1,7 +1,7 @@
 // Contrato do acompanhamento simulado × openapi/public.json (T038 da feature 003; PUB-01 a PUB-04 da API, feature 010).
 // Abertura do acesso, andamento e encerramento precisam caber nos schemas do contrato, com os mesmos status e códigos
-// de erro; o simulador aceita e recusa os mesmos corpos que o schema. As mensagens (MSG-01 e MSG-02) ainda não existem
-// no contrato e ficam fora. Uso: npm run test:scripts. Validador em schema.mjs.
+// de erro; o simulador aceita e recusa os mesmos corpos que o schema. As mensagens (MSG-01 e MSG-02, feature 012) ficam
+// em messages-contract.test.mjs. Uso: npm run test:scripts. Validador em schema.mjs.
 import assert from 'node:assert/strict';
 import { after, before, beforeEach, test } from 'node:test';
 import { loadContract } from './schema.mjs';

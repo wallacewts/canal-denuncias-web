@@ -190,10 +190,10 @@ nenhum dado.
 
 ---
 
-## Phase 6: Integração com a API (parcial: PUB-01 a PUB-04 integrados; MSG-01 e MSG-02 bloqueadas)
+## Phase 6: Integração com a API (PUB-01 a PUB-04, MSG-01 e MSG-02 integrados)
 
-A API concluiu a feature 010 (PUB-01 a PUB-04) em 2026-11-28. As mensagens (MSG-01 e MSG-02) ainda não existem no
-contrato; a parte delas foi separada na T045. Resultado em `docs/validacoes/integracao-acompanhamento.md`.
+A API concluiu a feature 010 (PUB-01 a PUB-04) em 2026-11-28 e a feature 012 (MSG-01 e MSG-02) depois; a parte das
+mensagens foi separada na T045. Resultado em `docs/validacoes/integracao-acompanhamento.md`.
 
 - [x] T036 PUB-01, PUB-03 e PUB-04: `npm run api:sync` e `npm run api:generate`; abertura, andamento e encerramento
       existem em `projects/shared/src/lib/api/generated/` e na entrada `@canal/shared/api/public/tracking` (MSG-01 e
@@ -213,12 +213,16 @@ contrato; a parte delas foi separada na T045. Resultado em `docs/validacoes/inte
       e linha do tempo, "Sair" com 204 e 401 depois, nada na URL, no título ou no armazenamento), verde com
       `npm run e2e:api`; resultado em `docs/validacoes/integracao-acompanhamento.md`. As mensagens contra a API real
       ficam na T045
-- [ ] T045 ⛔ MSG-01, MSG-02: `npm run api:sync` e `npm run api:generate`; trocar `TRK/tracking-messages.types.ts` e
+- [x] T045 MSG-01, MSG-02: `npm run api:sync` e `npm run api:generate`; trocar `TRK/tracking-messages.types.ts` e
       as chamadas `messages()`/`send()` de `TRK/tracking.api.ts` pelo cliente gerado (entrada
       `@canal/shared/api/public/tracking`), apagar o arquivo provisório, o tratamento do 404 das mensagens e a linha do
       Complexity Tracking; conferir as mensagens simuladas contra o contrato (autor em código, datas sem hora, 409) em
-      `tools/mock-api/tracking-contract.test.mjs`; estender `e2e/portal-api/tracking.spec.ts` com o envio de uma
-      mensagem e tirar a exceção do `AGENTS.md`
+      `tools/mock-api/messages-contract.test.mjs`; estender `e2e/portal-api/tracking.spec.ts` com o envio de uma
+      mensagem e tirar a exceção do `AGENTS.md`. Junto: validador `toTrackingMessages` em `TRK/tracking.model.ts` (id
+      opaco de 22 caracteres); no envio, 400, 409 `REPORT_CLOSED` (rascunho só para leitura), 409
+      `MESSAGE_LIMIT_REACHED` (texto próprio) e 429 `TOO_MANY_MESSAGES` (espera do `Retry-After`, mesma voz da
+      consulta) no formulário, sem perder o rascunho; 503 com a mensagem padrão; simulador com ids opacos, os códigos
+      do 409, o 429 com `Retry-After` e o 503
 
 ---
 
@@ -248,8 +252,7 @@ contrato; a parte delas foi separada na T045. Resultado em `docs/validacoes/inte
 - **US2 (Phase 4)**: depende da Phase 2; a integração na tela (T031) depende da T023 da US1. Os testes e componentes
   da US2 (T025–T030) podem começar junto com a US1.
 - **US3 (Phase 5)**: depende da Phase 2 e da T023 (tela de acompanhamento).
-- **Integração (Phase 6)**: T036 a T039 feitas (PUB-01 a PUB-04); T045 bloqueada por MSG-01 e MSG-02; não bloqueia
-  nada.
+- **Integração (Phase 6)**: T036 a T039 (PUB-01 a PUB-04) e T045 (MSG-01 e MSG-02) feitas.
 - **Polish (Phase 7)**: depois das histórias.
 
 ### Within Each User Story

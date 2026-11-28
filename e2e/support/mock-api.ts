@@ -5,9 +5,10 @@ import type { APIRequestContext, Page } from '@playwright/test';
 const MOCK = 'http://e2e-api:3000';
 
 export interface MockScenario {
-  categories?: 'ok' | 'empty' | 'error';
-  /** Envio: 400, 500, 409 `PROTOCOL_UNAVAILABLE`, 413 ou 201 depois de esperar. */
-  submit?: 'ok' | 'invalid' | 'error' | 'conflict' | 'too-large' | 'slow';
+  /** Categorias: lista vazia, 500 ou 503 sem `code` (feature 009). */
+  categories?: 'ok' | 'empty' | 'error' | 'unavailable';
+  /** Envio: 400, 500, 409 `PROTOCOL_UNAVAILABLE`, 413, 503 sem `code` ou 201 depois de esperar. */
+  submit?: 'ok' | 'invalid' | 'error' | 'conflict' | 'too-large' | 'unavailable' | 'slow';
   /** Abertura do acesso: 401 `INVALID_CREDENTIALS`, 429 `TOO_MANY_ATTEMPTS` com ou sem `Retry-After`, 503, 500. */
   access?:
     'ok' | 'invalid' | 'rate-limited' | 'rate-limited-no-header' | 'unavailable' | 'error' | 'slow';
@@ -25,9 +26,13 @@ export interface MockScenario {
     | 'concluded-unsubstantiated'
     | 'closed'
     | 'error';
-  /** `missing`: 404, como a API real enquanto MSG-01 não existe. */
-  messages?: 'some' | 'empty' | 'error' | 'missing';
-  send?: 'ok' | 'closed' | 'invalid' | 'error' | 'slow';
+  /** Leitura das mensagens (MSG-02): `error` é 500 e `unavailable`, 503 sem `code`. */
+  messages?: 'some' | 'empty' | 'error' | 'unavailable';
+  /**
+   * Envio (MSG-01): `closed` é 409 `REPORT_CLOSED`, `limit` é 409 `MESSAGE_LIMIT_REACHED`, `rate-limited` é 429
+   * `TOO_MANY_MESSAGES` com `Retry-After: 90` e `unavailable`, 503 sem `code`.
+   */
+  send?: 'ok' | 'closed' | 'limit' | 'rate-limited' | 'invalid' | 'error' | 'unavailable' | 'slow';
   /** Etapa da senha do backoffice: 429 recebe a mesma mensagem genérica (feature 004). */
   signIn?: 'ok' | 'rate-limited';
   /** Desafio do segundo fator: código recusado ou bloqueio temporário (423). */

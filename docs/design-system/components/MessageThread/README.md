@@ -12,4 +12,15 @@ Troca de mensagens entre o denunciante e a equipe no acompanhamento: a equipe ap
 
 **Encerrada:** sem campo de resposta, com "Esta denúncia foi encerrada. Você ainda pode ler as mensagens, mas não pode enviar novas." Os textos do preview são fictícios.
 
-**Mensagens indisponíveis:** quando as mensagens não podem ser carregadas (por exemplo, enquanto MSG-01 não existe na API), o andamento continua na tela e a seção mostra "Não foi possível carregar as mensagens agora. Tente de novo em alguns minutos.", sem o campo de resposta e sem snackbar; "Atualizar" tenta de novo.
+**Mensagens indisponíveis:** quando as mensagens não podem ser carregadas, o andamento continua na tela e a seção mostra "Não foi possível carregar as mensagens agora. Tente de novo em alguns minutos.", sem o campo de resposta; "Atualizar" tenta de novo.
+
+**Falha no envio:** o rascunho nunca se perde. Os avisos ficam no formulário, em `role="alert"` (texto `mat-sys-error`, peso 700, como na consulta), acima de "Enviar mensagem":
+
+| Situação                                  | Texto                                                                                                                                    |
+| ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| Texto recusado (400)                      | A mensagem não foi aceita. Revise o texto e tente de novo.                                                                               |
+| Limite de mensagens (409)                 | Você chegou ao limite de mensagens desta denúncia e não pode enviar novas. As respostas da equipe de apuração continuam aparecendo aqui. |
+| Muitas mensagens (429, com `Retry-After`) | Muitas mensagens em pouco tempo. Aguarde N minutos e tente de novo.                                                                      |
+| Denúncia encerrada (409)                  | Sua mensagem não foi enviada porque a denúncia foi encerrada. O texto que você escreveu continua abaixo.                                 |
+
+Na denúncia encerrada pelo envio, o campo de resposta some (como em **Encerrada**) e o texto não enviado fica num campo só para leitura, "Mensagem não enviada". Erro do servidor (503) usa a mensagem padrão (snackbar), com o texto mantido no campo.

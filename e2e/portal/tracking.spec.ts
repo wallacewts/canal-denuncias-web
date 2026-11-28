@@ -74,15 +74,14 @@ test.describe('andamento e desfecho', () => {
     await expect(items.last()).toContainText('Concluída');
   });
 
-  test('mensagens ainda fora da API (404): o andamento aparece, sem a mensagem padrão nem o campo de resposta', async ({
+  test('mensagens indisponíveis (503 sem code): o andamento aparece, sem o campo de resposta', async ({
     page,
     request,
   }) => {
-    await openTracking(page, request, { messages: 'missing' });
+    await openTracking(page, request, { messages: 'unavailable' });
     await expect(page.getByTestId('status')).toHaveText('Recebida');
     await expect(page.getByTestId('messages-unavailable')).toBeVisible();
     await expect(page.getByLabel('Sua mensagem')).toHaveCount(0);
-    await expect(page.locator('mat-snack-bar-container')).toHaveCount(0);
   });
 
   test('503 sem code no andamento: aviso na tela e a mensagem padrão, sem encerrar o acesso', async ({
@@ -197,17 +196,65 @@ test.describe('mensagens com a equipe', () => {
     await expect(page.getByTestId('messages-live')).toHaveText('Nenhuma mensagem nova');
   });
 
-  test('denúncia encerrada pelo envio (409): campo some e a explicação aparece', async ({
+  test('denúncia encerrada pelo envio (409 REPORT_CLOSED): campo some, a explicação aparece e o rascunho fica para leitura', async ({
     page,
     request,
   }) => {
     await openTracking(page, request, { send: 'closed' });
-    await page.getByLabel('Sua mensagem').fill('X');
+    await page.getByLabel('Sua mensagem').fill('Resposta curta XQZ');
     await page.getByRole('button', { name: 'Enviar mensagem' }).click();
     await expect(page.getByTestId('closed-note')).toBeVisible();
     await expect(page.getByLabel('Sua mensagem')).toHaveCount(0);
     await expect(page.getByTestId('status')).toHaveText('Encerrada');
+    await expect(page.getByTestId('send-failure')).toContainText(
+      'Sua mensagem não foi enviada porque a denúncia foi encerrada.',
+    );
+    await expect(page.getByLabel('Mensagem não enviada')).toHaveValue('Resposta curta XQZ');
     await expect(page.locator('mat-snack-bar-container')).toHaveCount(0);
+  });
+
+  const failures = [
+    [
+      'limit',
+      '409 MESSAGE_LIMIT_REACHED',
+      'Você chegou ao limite de mensagens desta denúncia e não pode enviar novas.',
+    ],
+    [
+      'rate-limited',
+      '429 TOO_MANY_MESSAGES',
+      'Muitas mensagens em pouco tempo. Aguarde 2 minutos e tente de novo.',
+    ],
+    ['invalid', '400', 'A mensagem não foi aceita. Revise o texto e tente de novo.'],
+  ] as const;
+
+  for (const [send, name, text] of failures) {
+    test(`${name} no envio: aviso no formulário, sem a mensagem padrão, e o rascunho continua`, async ({
+      page,
+      request,
+    }) => {
+      await openTracking(page, request, { send });
+      const field = page.getByLabel('Sua mensagem');
+      await field.fill('Resposta curta XQZ');
+      await page.getByRole('button', { name: 'Enviar mensagem' }).click();
+      await expect(page.getByTestId('send-failure')).toContainText(text);
+      await expect(field).toHaveValue('Resposta curta XQZ');
+      await expect(page.getByTestId('closed-note')).toHaveCount(0);
+      await expect(page.locator('mat-snack-bar-container')).toHaveCount(0);
+    });
+  }
+
+  test('503 sem code no envio: mensagem padrão e o rascunho continua', async ({
+    page,
+    request,
+  }) => {
+    await openTracking(page, request, { send: 'unavailable' });
+    const field = page.getByLabel('Sua mensagem');
+    await field.fill('Resposta curta XQZ');
+    await page.getByRole('button', { name: 'Enviar mensagem' }).click();
+    await expect(page.locator('mat-snack-bar-container')).toContainText(
+      'Algo deu errado do nosso lado',
+    );
+    await expect(field).toHaveValue('Resposta curta XQZ');
   });
 
   for (const report of ['closed', 'concluded-substantiated'] as const) {

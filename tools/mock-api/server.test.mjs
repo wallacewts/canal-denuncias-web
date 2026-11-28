@@ -153,6 +153,20 @@ test('cenários de envio: invalid (400), error (500), conflict (409), too-large 
   assert.ok(Date.now() - started >= 1_500);
 });
 
+test('indisponibilidade no envio (feature 009): categorias e envio com 503 sem code e no-store', async () => {
+  await scenario({ categories: 'unavailable' });
+  const categories = await fetch(`${base}/api/public/v1/categories`);
+  assert.equal(categories.status, 503);
+  assert.equal(categories.headers.get('cache-control'), 'no-store');
+  assert.equal((await categories.json()).code, undefined);
+  await scenario({ categories: 'ok', submit: 'unavailable' });
+  assert.equal((await fetch(`${base}/api/public/v1/categories`)).status, 200);
+  const sent = await submit(VALID);
+  assert.equal(sent.status, 503);
+  assert.equal(sent.headers.get('cache-control'), 'no-store');
+  assert.equal((await sent.json()).code, undefined);
+});
+
 test('contador de envios e reset', async () => {
   await submit(VALID);
   await submit(VALID);
@@ -402,8 +416,8 @@ test('mensagens: autor em código, só a data, ordem cronológica, nenhuma busca
   assert.equal(after.items.at(-1).author, 'TEAM');
   const stats = await (await get('/__mock/stats')).json();
   assert.equal(stats.messageReads, 2);
-  await trackingScenario({ messages: 'missing' });
-  assert.equal((await get('/api/public/v1/me/messages', authed(token))).status, 404);
+  await trackingScenario({ messages: 'unavailable' });
+  assert.equal((await get('/api/public/v1/me/messages', authed(token))).status, 503);
   await trackingScenario({ messages: 'empty' });
   assert.deepEqual(
     (await (await get('/api/public/v1/me/messages', authed(token))).json()).items,

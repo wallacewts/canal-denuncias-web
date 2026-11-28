@@ -59,14 +59,14 @@ Zerado quando o componente é destruído (sair, expirar, 401, trocar de rota).
 | timeline      | `{ on: AAAA-MM-DD, status }[]`                                           | Só datas e status públicos.           |
 | canReply      | `boolean`                                                                | Proposta ao backend (research R9).    |
 
-## TrackingMessage (provisório até MSG-02 no contrato)
+## TrackingMessage (MSG-02; derivado do cliente gerado desde a T045)
 
-| Campo  | Tipo                | Observação                                                 |
-| ------ | ------------------- | ---------------------------------------------------------- |
-| id     | `string`            | Identificador opaco, só para a lista.                      |
-| author | `REPORTER` · `TEAM` | `TEAM` é exibido como "Equipe de apuração". Nunca há nome. |
-| body   | `string`            | Texto puro, exibido por interpolação (nunca HTML).         |
-| sentOn | data `AAAA-MM-DD`   | Só a data (Q2 = A; MSG-02 ajustado).                       |
+| Campo  | Tipo                | Observação                                                     |
+| ------ | ------------------- | -------------------------------------------------------------- |
+| id     | `string`            | Opaco e estável, 22 caracteres base64url (não é o id interno). |
+| author | `REPORTER` · `TEAM` | `TEAM` é exibido como "Equipe de apuração". Nunca há nome.     |
+| body   | `string`            | Texto puro, exibido por interpolação (nunca HTML).             |
+| sentOn | data `AAAA-MM-DD`   | Só a data (Q2 = A; MSG-02 ajustado).                           |
 
 ## Tabela de textos
 

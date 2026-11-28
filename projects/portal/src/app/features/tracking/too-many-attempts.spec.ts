@@ -1,4 +1,4 @@
-import { tooManyAttemptsMessage } from './too-many-attempts';
+import { TOO_MANY_MESSAGES_LEAD, tooManyAttemptsMessage } from './too-many-attempts';
 
 describe('tooManyAttemptsMessage (429 da abertura do acesso)', () => {
   it.each([
@@ -24,4 +24,15 @@ describe('tooManyAttemptsMessage (429 da abertura do acesso)', () => {
       expect(message).not.toContain('XQZ');
     },
   );
+});
+
+describe('tooManyAttemptsMessage (429 do envio de mensagem)', () => {
+  it('usa a mesma voz, com a abertura das mensagens', () => {
+    expect(tooManyAttemptsMessage('30', TOO_MANY_MESSAGES_LEAD)).toBe(
+      'Muitas mensagens em pouco tempo. Aguarde 1 minuto e tente de novo.',
+    );
+    expect(tooManyAttemptsMessage(null, TOO_MANY_MESSAGES_LEAD)).toBe(
+      'Muitas mensagens em pouco tempo. Aguarde alguns minutos e tente de novo.',
+    );
+  });
 });

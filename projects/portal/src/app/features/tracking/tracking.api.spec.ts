@@ -8,7 +8,7 @@ import { TrackingApi } from './tracking.api';
 
 const TOKEN = 'q3V9yJ1x_Ab-cdEfGhIjKlMnOpQrStUvWxYz0123456';
 
-describe('TrackingApi (cliente gerado no acesso e no andamento; mensagens provisórias até MSG-01 e MSG-02)', () => {
+describe('TrackingApi (cliente gerado no acesso, no andamento e nas mensagens)', () => {
   let api: TrackingApi;
   let httpTesting: HttpTestingController;
   const notifications = { error: vi.fn(), success: vi.fn() };
@@ -96,23 +96,63 @@ describe('TrackingApi (cliente gerado no acesso e no andamento; mensagens provis
     }
   });
 
-  it('mensagens: 404 (MSG-01 ainda fora da API) vira null, sem a mensagem padrão', async () => {
+  it('mensagens validadas pelo contrato, na ordem da API; id fora do formato vira erro', async () => {
     TestBed.inject(ReporterSession).start(TOKEN, new Date(Date.now() + 60_000));
-    const result = firstValueFrom(api.messagesOrNull());
+    const items = [
+      { id: 'Ab-_0123456789abcdefgh', author: 'TEAM', body: 'Olá', sentOn: '2026-11-20' },
+      { id: 'Zz9_Zz9_Zz9_Zz9_Zz9_Zz', author: 'REPORTER', body: 'Oi', sentOn: '2026-11-21' },
+    ];
+    const ok = firstValueFrom(api.messages());
+    httpTesting.expectOne('/api/public/v1/me/messages').flush({ items });
+    expect(await ok).toEqual(items);
+
+    const bad = firstValueFrom(api.messagesOrNull());
     httpTesting
       .expectOne('/api/public/v1/me/messages')
-      .flush(null, { status: 404, statusText: 'Not Found' });
-    expect(await result).toBeNull();
-    expect(notifications.error).not.toHaveBeenCalled();
+      .flush({ items: [{ ...items[0], id: 'XQZ' }] });
+    expect(await bad).toBeNull();
   });
 
-  it('409 no envio fica com a tela (sem a mensagem padrão)', async () => {
+  it('envio: texto só no corpo ({ body }), resposta 201 validada', async () => {
+    TestBed.inject(ReporterSession).start(TOKEN, new Date(Date.now() + 60_000));
+    const created = {
+      id: 'Ab-_0123456789abcdefgh',
+      author: 'REPORTER',
+      body: 'XQZ',
+      sentOn: '2026-11-28',
+    };
+    const result = firstValueFrom(api.send('XQZ'));
+    const req = httpTesting.expectOne('/api/public/v1/me/messages');
+    expect(req.request.method).toBe('POST');
+    expect(req.request.urlWithParams).not.toContain('XQZ');
+    expect(req.request.body).toEqual({ body: 'XQZ' });
+    req.flush(created, { status: 201, statusText: 'Created' });
+    expect(await result).toEqual(created);
+  });
+
+  it.each([400, 409, 429])(
+    '%i no envio fica com a tela (sem a mensagem padrão)',
+    async (status) => {
+      TestBed.inject(ReporterSession).start('token-x', new Date(Date.now() + 60_000));
+      const result = firstValueFrom(api.send('oi')).catch((e: unknown) => e);
+      httpTesting
+        .expectOne('/api/public/v1/me/messages')
+        .flush(null, { status, statusText: 'Erro' });
+      await result;
+      expect(notifications.error).not.toHaveBeenCalled();
+    },
+  );
+
+  it('503 sem code no envio fica com a mensagem padrão', async () => {
     TestBed.inject(ReporterSession).start('token-x', new Date(Date.now() + 60_000));
     const result = firstValueFrom(api.send('oi')).catch((e: unknown) => e);
     httpTesting
       .expectOne('/api/public/v1/me/messages')
-      .flush(null, { status: 409, statusText: 'Erro' });
+      .flush(
+        { statusCode: 503, error: 'Service Unavailable', message: 'x', requestId: null },
+        { status: 503, statusText: 'Erro' },
+      );
     await result;
-    expect(notifications.error).not.toHaveBeenCalled();
+    expect(notifications.error).toHaveBeenCalledTimes(1);
   });
 });
