@@ -10,7 +10,7 @@ import { RequestBuilder } from '../../request-builder';
 
 export interface AuditControllerList$Params {
   actorUserId?: string;
-  action?: 'AUTH_SIGNED_IN' | 'AUTH_LOGIN_FAILED' | 'AUTH_SIGNED_OUT' | 'AUTH_MFA_ENROLLED' | 'AUTH_MFA_FAILED' | 'AUTH_RECOVERY_CODE_USED' | 'AUTH_PASSWORD_CHANGED' | 'AUTH_PASSWORD_CHANGE_FAILED' | 'AUTH_SESSION_REVOKED' | 'USER_CREATED' | 'USER_UPDATED' | 'USER_STATUS_CHANGED' | 'USER_ROLES_CHANGED' | 'USER_MFA_RESET' | 'ACCESS_DENIED' | 'CATEGORY_CREATED' | 'CATEGORY_UPDATED' | 'SETTING_UPDATED' | 'REPORT_CREATED' | 'REPORT_LIST_VIEWED' | 'REPORT_VIEWED' | 'REPORT_STATUS_CHANGED' | 'REPORT_PRIORITY_CHANGED' | 'REPORT_ASSIGNED' | 'REPORT_UNASSIGNED' | 'REPORT_ACCESS_BLOCKED' | 'REPORT_ACCESS_UNBLOCKED' | 'REPORT_ACCESS_BLOCKS_VIEWED' | 'INTERNAL_NOTE_CREATED' | 'INTERNAL_NOTES_VIEWED' | 'REPORTER_ACCESS_GRANTED' | 'REPORTER_ACCESS_DENIED' | 'REPORTER_REPORT_VIEWED' | 'MESSAGE_SENT' | 'MESSAGES_VIEWED' | 'ATTACHMENT_UPLOADED' | 'ATTACHMENT_REJECTED' | 'ATTACHMENT_DOWNLOADED' | 'ATTACHMENT_INTEGRITY_FAILED' | 'IDENTITY_REVEAL_REQUESTED' | 'IDENTITY_REVEAL_APPROVED' | 'IDENTITY_REVEAL_REJECTED' | 'IDENTITY_REVEALED' | 'LEGAL_HOLD_CHANGED' | 'REPORT_SHREDDED' | 'RETENTION_RUN' | 'KEYS_REWRAPPED' | 'KEYS_REWRAP_RUN' | 'AUDIT_LOG_VIEWED' | 'AUDIT_CHAIN_VERIFIED' | 'AUDIT_LOG_PURGED' | 'REPORTING_VIEWED' | 'REPORTING_EXPORTED';
+  action?: 'AUTH_SIGNED_IN' | 'AUTH_LOGIN_FAILED' | 'AUTH_SIGNED_OUT' | 'AUTH_MFA_ENROLLED' | 'AUTH_MFA_FAILED' | 'AUTH_RECOVERY_CODE_USED' | 'AUTH_PASSWORD_CHANGED' | 'AUTH_PASSWORD_CHANGE_FAILED' | 'AUTH_SESSION_REVOKED' | 'USER_CREATED' | 'USER_UPDATED' | 'USER_STATUS_CHANGED' | 'USER_ROLES_CHANGED' | 'USER_MFA_RESET' | 'ACCESS_DENIED' | 'CATEGORY_CREATED' | 'CATEGORY_UPDATED' | 'SETTING_UPDATED' | 'REPORT_CREATED' | 'REPORT_LIST_VIEWED' | 'REPORT_VIEWED' | 'REPORT_STATUS_CHANGED' | 'REPORT_PRIORITY_CHANGED' | 'REPORT_ASSIGNED' | 'REPORT_UNASSIGNED' | 'REPORT_ACCESS_BLOCKED' | 'REPORT_ACCESS_UNBLOCKED' | 'REPORT_ACCESS_BLOCKS_VIEWED' | 'INTERNAL_NOTE_CREATED' | 'INTERNAL_NOTES_VIEWED' | 'REPORTER_ACCESS_GRANTED' | 'REPORTER_ACCESS_DENIED' | 'REPORTER_REPORT_VIEWED' | 'MESSAGE_SENT' | 'MESSAGES_VIEWED' | 'ATTACHMENT_UPLOADED' | 'ATTACHMENT_REJECTED' | 'ATTACHMENT_DOWNLOADED' | 'ATTACHMENT_INTEGRITY_FAILED' | 'ATTACHMENTS_VIEWED' | 'IDENTITY_REVEAL_REQUESTED' | 'IDENTITY_REVEAL_APPROVED' | 'IDENTITY_REVEAL_REJECTED' | 'IDENTITY_REVEALED' | 'LEGAL_HOLD_CHANGED' | 'REPORT_SHREDDED' | 'RETENTION_RUN' | 'KEYS_REWRAPPED' | 'KEYS_REWRAP_RUN' | 'AUDIT_LOG_VIEWED' | 'AUDIT_CHAIN_VERIFIED' | 'AUDIT_LOG_PURGED' | 'REPORTING_VIEWED' | 'REPORTING_EXPORTED';
   resourceType?: 'user' | 'session' | 'category' | 'setting' | 'report' | 'message' | 'attachment' | 'identity' | 'internal_note' | 'kek' | 'audit_log' | 'reporting' | 'system';
   resourceId?: string;
   from?: string;
@@ -19,7 +19,26 @@ export interface AuditControllerList$Params {
   after?: string;
 }
 
-export function auditControllerList(http: HttpClient, rootUrl: string, params?: AuditControllerList$Params, context?: HttpContext): Observable<StrictHttpResponse<void>> {
+export function auditControllerList(http: HttpClient, rootUrl: string, params?: AuditControllerList$Params, context?: HttpContext): Observable<StrictHttpResponse<{
+'items': Array<{
+'action': 'AUTH_SIGNED_IN' | 'AUTH_LOGIN_FAILED' | 'AUTH_SIGNED_OUT' | 'AUTH_MFA_ENROLLED' | 'AUTH_MFA_FAILED' | 'AUTH_RECOVERY_CODE_USED' | 'AUTH_PASSWORD_CHANGED' | 'AUTH_PASSWORD_CHANGE_FAILED' | 'AUTH_SESSION_REVOKED' | 'USER_CREATED' | 'USER_UPDATED' | 'USER_STATUS_CHANGED' | 'USER_ROLES_CHANGED' | 'USER_MFA_RESET' | 'ACCESS_DENIED' | 'CATEGORY_CREATED' | 'CATEGORY_UPDATED' | 'SETTING_UPDATED' | 'REPORT_CREATED' | 'REPORT_LIST_VIEWED' | 'REPORT_VIEWED' | 'REPORT_STATUS_CHANGED' | 'REPORT_PRIORITY_CHANGED' | 'REPORT_ASSIGNED' | 'REPORT_UNASSIGNED' | 'REPORT_ACCESS_BLOCKED' | 'REPORT_ACCESS_UNBLOCKED' | 'REPORT_ACCESS_BLOCKS_VIEWED' | 'INTERNAL_NOTE_CREATED' | 'INTERNAL_NOTES_VIEWED' | 'REPORTER_ACCESS_GRANTED' | 'REPORTER_ACCESS_DENIED' | 'REPORTER_REPORT_VIEWED' | 'MESSAGE_SENT' | 'MESSAGES_VIEWED' | 'ATTACHMENT_UPLOADED' | 'ATTACHMENT_REJECTED' | 'ATTACHMENT_DOWNLOADED' | 'ATTACHMENT_INTEGRITY_FAILED' | 'ATTACHMENTS_VIEWED' | 'IDENTITY_REVEAL_REQUESTED' | 'IDENTITY_REVEAL_APPROVED' | 'IDENTITY_REVEAL_REJECTED' | 'IDENTITY_REVEALED' | 'LEGAL_HOLD_CHANGED' | 'REPORT_SHREDDED' | 'RETENTION_RUN' | 'KEYS_REWRAPPED' | 'KEYS_REWRAP_RUN' | 'AUDIT_LOG_VIEWED' | 'AUDIT_CHAIN_VERIFIED' | 'AUDIT_LOG_PURGED' | 'REPORTING_VIEWED' | 'REPORTING_EXPORTED';
+'actorType': 'STAFF' | 'REPORTER' | 'SYSTEM';
+'actorUserId': (string | null);
+'id': string;
+'ip': (string | null);
+'metadata': ({
+[key: string]: ((string | number | boolean | null) | Array<(string | number | boolean | null)> | {
+[key: string]: (string | number | boolean | null);
+});
+} | null);
+'occurredAt': string;
+'resourceId': (string | null);
+'resourceType': 'user' | 'session' | 'category' | 'setting' | 'report' | 'message' | 'attachment' | 'identity' | 'internal_note' | 'kek' | 'audit_log' | 'reporting' | 'system';
+'result': 'SUCCESS' | 'DENIED' | 'FAILURE';
+'userAgent': (string | null);
+}>;
+'nextCursor': (string | null);
+}>> {
   const rb = new RequestBuilder(rootUrl, auditControllerList.PATH, 'get');
   if (params) {
     rb.query('actorUserId', params.actorUserId, {});
@@ -33,11 +52,30 @@ export function auditControllerList(http: HttpClient, rootUrl: string, params?: 
   }
 
   return http.request(
-    rb.build({ responseType: 'text', accept: '*/*', context })
+    rb.build({ responseType: 'json', accept: 'application/json', context })
   ).pipe(
     filter((r: any): r is HttpResponse<any> => r instanceof HttpResponse),
     map((r: HttpResponse<any>) => {
-      return (r as HttpResponse<any>).clone({ body: undefined }) as StrictHttpResponse<void>;
+      return r as StrictHttpResponse<{
+      'items': Array<{
+      'action': 'AUTH_SIGNED_IN' | 'AUTH_LOGIN_FAILED' | 'AUTH_SIGNED_OUT' | 'AUTH_MFA_ENROLLED' | 'AUTH_MFA_FAILED' | 'AUTH_RECOVERY_CODE_USED' | 'AUTH_PASSWORD_CHANGED' | 'AUTH_PASSWORD_CHANGE_FAILED' | 'AUTH_SESSION_REVOKED' | 'USER_CREATED' | 'USER_UPDATED' | 'USER_STATUS_CHANGED' | 'USER_ROLES_CHANGED' | 'USER_MFA_RESET' | 'ACCESS_DENIED' | 'CATEGORY_CREATED' | 'CATEGORY_UPDATED' | 'SETTING_UPDATED' | 'REPORT_CREATED' | 'REPORT_LIST_VIEWED' | 'REPORT_VIEWED' | 'REPORT_STATUS_CHANGED' | 'REPORT_PRIORITY_CHANGED' | 'REPORT_ASSIGNED' | 'REPORT_UNASSIGNED' | 'REPORT_ACCESS_BLOCKED' | 'REPORT_ACCESS_UNBLOCKED' | 'REPORT_ACCESS_BLOCKS_VIEWED' | 'INTERNAL_NOTE_CREATED' | 'INTERNAL_NOTES_VIEWED' | 'REPORTER_ACCESS_GRANTED' | 'REPORTER_ACCESS_DENIED' | 'REPORTER_REPORT_VIEWED' | 'MESSAGE_SENT' | 'MESSAGES_VIEWED' | 'ATTACHMENT_UPLOADED' | 'ATTACHMENT_REJECTED' | 'ATTACHMENT_DOWNLOADED' | 'ATTACHMENT_INTEGRITY_FAILED' | 'ATTACHMENTS_VIEWED' | 'IDENTITY_REVEAL_REQUESTED' | 'IDENTITY_REVEAL_APPROVED' | 'IDENTITY_REVEAL_REJECTED' | 'IDENTITY_REVEALED' | 'LEGAL_HOLD_CHANGED' | 'REPORT_SHREDDED' | 'RETENTION_RUN' | 'KEYS_REWRAPPED' | 'KEYS_REWRAP_RUN' | 'AUDIT_LOG_VIEWED' | 'AUDIT_CHAIN_VERIFIED' | 'AUDIT_LOG_PURGED' | 'REPORTING_VIEWED' | 'REPORTING_EXPORTED';
+      'actorType': 'STAFF' | 'REPORTER' | 'SYSTEM';
+      'actorUserId': (string | null);
+      'id': string;
+      'ip': (string | null);
+      'metadata': ({
+      [key: string]: ((string | number | boolean | null) | Array<(string | number | boolean | null)> | {
+      [key: string]: (string | number | boolean | null);
+      });
+      } | null);
+      'occurredAt': string;
+      'resourceId': (string | null);
+      'resourceType': 'user' | 'session' | 'category' | 'setting' | 'report' | 'message' | 'attachment' | 'identity' | 'internal_note' | 'kek' | 'audit_log' | 'reporting' | 'system';
+      'result': 'SUCCESS' | 'DENIED' | 'FAILURE';
+      'userAgent': (string | null);
+      }>;
+      'nextCursor': (string | null);
+      }>;
     })
   );
 }

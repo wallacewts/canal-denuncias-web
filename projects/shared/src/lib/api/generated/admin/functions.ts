@@ -31,6 +31,8 @@ export type { MeSecurityControllerRevokeAll$Params as MeSecurityControllerRevoke
 export { meSecurityControllerRevokeAll as meSecurityControllerRevokeAll } from './fn/admin/me-security-controller-revoke-all';
 export type { MeSecurityControllerRevokeSession$Params as MeSecurityControllerRevokeSession$Params } from './fn/admin/me-security-controller-revoke-session';
 export { meSecurityControllerRevokeSession as meSecurityControllerRevokeSession } from './fn/admin/me-security-controller-revoke-session';
+export type { ReportCategoriesControllerList$Params as ReportCategoriesControllerList$Params } from './fn/admin/report-categories-controller-list';
+export { reportCategoriesControllerList as reportCategoriesControllerList } from './fn/admin/report-categories-controller-list';
 export type { ReportsAdminControllerList$Params as ReportsAdminControllerList$Params } from './fn/admin/reports-admin-controller-list';
 export { reportsAdminControllerList as reportsAdminControllerList } from './fn/admin/reports-admin-controller-list';
 export type { ReportsAdminControllerDetail$Params as ReportsAdminControllerDetail$Params } from './fn/admin/reports-admin-controller-detail';
@@ -49,6 +51,8 @@ export type { CaseAdminControllerAssign$Params as CaseAdminControllerAssign$Para
 export { caseAdminControllerAssign as caseAdminControllerAssign } from './fn/admin/case-admin-controller-assign';
 export type { CaseAdminControllerUnassign$Params as CaseAdminControllerUnassign$Params } from './fn/admin/case-admin-controller-unassign';
 export { caseAdminControllerUnassign as caseAdminControllerUnassign } from './fn/admin/case-admin-controller-unassign';
+export type { CaseAdminControllerBlockable$Params as CaseAdminControllerBlockable$Params } from './fn/admin/case-admin-controller-blockable';
+export { caseAdminControllerBlockable as caseAdminControllerBlockable } from './fn/admin/case-admin-controller-blockable';
 export type { CaseNotesControllerHistory$Params as CaseNotesControllerHistory$Params } from './fn/admin/case-notes-controller-history';
 export { caseNotesControllerHistory as caseNotesControllerHistory } from './fn/admin/case-notes-controller-history';
 export type { StaffMessagesControllerList$Params as StaffMessagesControllerList$Params } from './fn/admin/staff-messages-controller-list';
