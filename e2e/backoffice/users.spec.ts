@@ -1,5 +1,7 @@
+import type { Page } from '@playwright/test';
 import { expect, test } from '../fixtures/privacy-guards';
 import { STAFF } from '../support/mock-api';
+import { reloadWhenSettled } from '../support/reload';
 import { signInByApi } from './auth-helpers';
 
 /** Gestão da equipe contra o simulador (feature 005). Contas e cenários em contracts/mock-users-api.md. */
@@ -50,5 +52,72 @@ test.describe('lista da equipe (US1)', () => {
     ).toHaveCount(0);
     await page.goto('/usuarios');
     await expect(page).toHaveURL(/\/acesso-negado$/);
+  });
+});
+
+test.describe('cadastro (US2)', () => {
+  async function openCreate(page: Page, name: string, email: string) {
+    await page.getByRole('button', { name: 'Cadastrar pessoa' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Cadastrar pessoa' });
+    await dialog.getByLabel('Nome').fill(name);
+    await dialog.getByLabel('E-mail').fill(email);
+    await dialog.getByRole('checkbox', { name: /Analista/ }).check();
+    await dialog.getByRole('button', { name: 'Cadastrar' }).click();
+    return dialog;
+  }
+
+  test('a senha provisória aparece uma vez, some ao fechar e não volta; e-mail repetido fica no campo', async ({
+    page,
+    request,
+    privacyGuards,
+  }) => {
+    await signInByApi(page, request, STAFF.admin);
+    await page.goto('/usuarios');
+    await openCreate(page, 'Nova SIMULADA', 'nova.e2e.SIMULADA@canal.test');
+    const shown = page.getByTestId('temporary-password');
+    await expect(shown).toBeVisible();
+    const password = ((await shown.textContent()) ?? '').trim();
+    expect(password).toMatch(/^SIMULADA-.{11}$/);
+    privacyGuards.trackSensitive(password);
+    await expect(page.getByRole('dialog')).toContainText('canal seguro');
+
+    await page.getByRole('button', { name: 'Fechar' }).click();
+    await expect(page.getByText(password)).toHaveCount(0);
+    const card = page.getByTestId('user-card').filter({ hasText: 'nova.e2e.SIMULADA@canal.test' });
+    await expect(card).toContainText('Aguardando o primeiro acesso');
+    await expect(page.getByRole('status').filter({ hasText: 'Pessoa cadastrada.' })).toBeVisible();
+
+    await reloadWhenSettled(page);
+    await expect(page.getByTestId('user-card').first()).toBeVisible();
+    await expect(page.getByText(password)).toHaveCount(0);
+
+    const again = await openCreate(page, 'Outra', 'NOVA.E2E.simulada@canal.test');
+    await expect(again).toContainText('Já existe uma pessoa da equipe com este e-mail.');
+    await expect(again.getByLabel('Nome')).toHaveValue('Outra');
+  });
+
+  test('encerramento da sessão com a senha aberta (saída em outra aba): a senha some e não volta', async ({
+    page,
+    request,
+    context,
+    privacyGuards,
+  }) => {
+    const mock = await signInByApi(page, request, STAFF.admin);
+    await page.goto('/usuarios');
+    await openCreate(page, 'Outra Nova SIMULADA', 'outra.e2e.SIMULADA@canal.test');
+    const password = ((await page.getByTestId('temporary-password').textContent()) ?? '').trim();
+    privacyGuards.trackSensitive(password);
+
+    const other = await context.newPage();
+    await other.setExtraHTTPHeaders({ 'x-mock-session': mock.session });
+    await other.goto('/painel');
+    await other.locator('mat-toolbar').getByRole('button', { name: 'Sair' }).click();
+
+    await expect(page).toHaveURL(/\/login$/);
+    await expect(page.getByText(password)).toHaveCount(0);
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await page.goBack();
+    await expect(page.getByText(password)).toHaveCount(0);
+    await other.close();
   });
 });

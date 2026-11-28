@@ -1,6 +1,8 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import type { ComponentType } from '@angular/cdk/portal';
 import { MatButtonModule } from '@angular/material/button';
+import { MatDialog, type MatDialogConfig, type MatDialogRef } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import {
@@ -13,10 +15,19 @@ import {
 } from '@canal/shared';
 import { Subject, catchError, map, of, switchMap } from 'rxjs';
 import { StaffSession } from '../auth/staff-session';
+import { CreateUserDialog } from './create-user-dialog';
+import { TemporaryPasswordDialog, type TemporaryPasswordData } from './temporary-password-dialog';
 import { ROLES, roleLabels } from './roles';
 import { USER_MESSAGES } from './user-messages';
 import { UsersApi } from './users.api';
-import type { Role, StaffUser, StaffUserPage, UserFilters, UserStatus } from './users.types';
+import type {
+  CreatedUser,
+  Role,
+  StaffUser,
+  StaffUserPage,
+  UserFilters,
+  UserStatus,
+} from './users.types';
 
 const STATUS: Record<UserStatus, { label: string; tone: StatusTone }> = {
   ACTIVE: { label: 'Ativa', tone: 'success' },
@@ -59,6 +70,9 @@ type PageResult = { readonly page: StaffUserPage; readonly after: string | null 
       title="Usuários e perfis"
       subtitle="Equipe interna, perfis de acesso e situação das contas."
     />
+    <div class="toolbar">
+      <button mat-flat-button type="button" (click)="openCreate()">Cadastrar pessoa</button>
+    </div>
 
     <section class="filters" aria-label="Filtros">
       <mat-form-field appearance="outline">
@@ -162,6 +176,9 @@ type PageResult = { readonly page: StaffUserPage; readonly after: string | null 
     <p role="status" data-testid="announcer" class="announcer">{{ announcement() }}</p>
   `,
   styles: `
+    .toolbar {
+      margin-bottom: 1rem;
+    }
     .filters {
       display: flex;
       flex-wrap: wrap;
@@ -237,6 +254,9 @@ type PageResult = { readonly page: StaffUserPage; readonly after: string | null 
 export class UsersPage {
   private readonly api = inject(UsersApi);
   private readonly session = inject(StaffSession);
+  private readonly dialog = inject(MatDialog);
+  /** Diálogos abertos por esta página: fechados quando ela é destruída (inclusive no encerramento da sessão). */
+  private readonly dialogs = new Set<MatDialogRef<unknown, unknown>>();
   private readonly requests = new Subject<PageRequest>();
   private lastRequest: PageRequest = { filters: NO_FILTERS, after: null };
 
@@ -266,6 +286,45 @@ export class UsersPage {
       )
       .subscribe((result) => this.apply(result));
     this.request({ filters: NO_FILTERS, after: null });
+    // O MatDialog só fecha sozinho no voltar do navegador; a ida ao login pelo roteador destrói esta página.
+    inject(DestroyRef).onDestroy(() => this.dialogs.forEach((ref) => ref.close()));
+  }
+
+  protected openCreate(): void {
+    this.open<CreateUserDialog, void, CreatedUser>(CreateUserDialog, {})
+      .afterClosed()
+      .subscribe((created) => {
+        if (created) this.showTemporaryPassword(created);
+      });
+  }
+
+  /** A senha vai direto para o aviso, sem passar por nenhum estado da página (research R2). */
+  private showTemporaryPassword(created: CreatedUser): void {
+    this.open<TemporaryPasswordDialog, TemporaryPasswordData, void>(TemporaryPasswordDialog, {
+      data: {
+        name: created.user.name,
+        email: created.user.email,
+        temporaryPassword: created.temporaryPassword,
+      },
+    })
+      .afterClosed()
+      .subscribe(() => {
+        this.reload();
+        this.announcement.set(USER_MESSAGES.created);
+      });
+  }
+
+  private open<C, D, R>(component: ComponentType<C>, config: MatDialogConfig<D>) {
+    const ref = this.dialog.open<C, D, R>(component, {
+      autoFocus: 'first-tabbable',
+      restoreFocus: true,
+      width: 'min(36rem, calc(100vw - 2rem))',
+      maxWidth: 'calc(100vw - 2rem)',
+      ...config,
+    });
+    this.dialogs.add(ref as MatDialogRef<unknown, unknown>);
+    ref.afterClosed().subscribe(() => this.dialogs.delete(ref as MatDialogRef<unknown, unknown>));
+    return ref;
   }
 
   protected statusOf(user: StaffUser) {

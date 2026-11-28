@@ -124,14 +124,14 @@ tela) e nunca vai para URL, armazenamento ou console; e-mail repetido com erro n
 
 ### Testes (escrever antes e ver falhar)
 
-- [ ] T016 [P] [US2] Unitário de `projects/backoffice/src/app/features/users/create-user-dialog.spec.ts`: mensagens de
+- [x] T016 [P] [US2] Unitário de `projects/backoffice/src/app/features/users/create-user-dialog.spec.ts`: mensagens de
       validação (nome, e-mail, tamanhos, ao menos um perfil), descrições dos perfis nas caixas, 409
       `EMAIL_ALREADY_REGISTERED` no campo de e-mail mantendo os outros campos, nenhum envio duplo
-- [ ] T017 [P] [US2] Unitário de `projects/backoffice/src/app/features/users/temporary-password-dialog.spec.ts`: senha
+- [x] T017 [P] [US2] Unitário de `projects/backoffice/src/app/features/users/temporary-password-dialog.spec.ts`: senha
       exibida uma vez com o aviso de canal seguro, "Copiar" com sucesso e com a orientação de copiar à mão, nenhum botão
       de download, nada devolvido ao fechar, aviso fechado ao navegar (o encerramento da sessão vai para `/login`); e em
       `users-page.spec.ts`: depois do cadastro, a página não guarda a senha (só a pessoa nova entra na lista)
-- [ ] T018 [P] [US2] E2E em `e2e/backoffice/users.spec.ts` (cadastro): `privacyGuards.trackSensitive` com a senha
+- [x] T018 [P] [US2] E2E em `e2e/backoffice/users.spec.ts` (cadastro): `privacyGuards.trackSensitive` com a senha
       provisória; a senha aparece uma vez, some do DOM ao fechar e não volta com voltar nem recarregar; com o aviso
       aberto, o encerramento da sessão (sessões revogadas no simulador e saída em outra aba) leva ao login e a senha
       some do DOM sem voltar; a pessoa entra na lista com "Aguardando o primeiro acesso"; e-mail repetido com erro no
@@ -139,11 +139,11 @@ tela) e nunca vai para URL, armazenamento ou console; e-mail repetido com erro n
 
 ### Implementação
 
-- [ ] T019 [P] [US2] `projects/backoffice/src/app/features/users/create-user-dialog.ts` (formulário tipado, perfis com
+- [x] T019 [P] [US2] `projects/backoffice/src/app/features/users/create-user-dialog.ts` (formulário tipado, perfis com
       descrição, 409 no campo)
-- [ ] T020 [P] [US2] `projects/backoffice/src/app/features/users/temporary-password-dialog.ts` (senha selecionável,
+- [x] T020 [P] [US2] `projects/backoffice/src/app/features/users/temporary-password-dialog.ts` (senha selecionável,
       "Copiar" com orientação de cópia manual, aviso de canal seguro, sem download)
-- [ ] T021 [US2] Botão "Cadastrar pessoa" em `users-page.ts`: abre o cadastro, passa a senha direto para o diálogo da
+- [x] T021 [US2] Botão "Cadastrar pessoa" em `users-page.ts`: abre o cadastro, passa a senha direto para o diálogo da
       senha e recarrega a lista do início com os filtros atuais
 
 **Checkpoint**: US1 e US2 funcionam sozinhas.

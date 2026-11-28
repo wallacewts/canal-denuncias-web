@@ -6,20 +6,7 @@ import { StaffSession } from '../auth/staff-session';
 import { UsersApi } from './users.api';
 import { UsersPage } from './users-page';
 import type { StaffUser, StaffUserPage } from './users.types';
-
-export const staffUser = (overrides: Partial<StaffUser> = {}): StaffUser => ({
-  id: '0193a7b0-0000-7000-8000-000000000001',
-  name: 'Ana Souza',
-  email: 'ana@x.test',
-  roles: ['ANALYST'],
-  status: 'ACTIVE',
-  mfaEnabled: true,
-  passwordChangeRequired: false,
-  lastLoginAt: '2026-11-20T15:30:00.000Z',
-  createdAt: '2026-11-01T12:00:00.000Z',
-  updatedAt: '2026-11-01T12:00:00.000Z',
-  ...overrides,
-});
+import { staffUser } from './users.testing';
 
 const SELF_ID = '0193a7b0-0000-7000-8000-0000000000aa';
 const page = (items: StaffUser[], nextCursor: string | null = null): StaffUserPage => ({
@@ -186,5 +173,66 @@ describe('UsersPage: lista da equipe (BADM-01)', () => {
     await settle();
     expect(list).toHaveBeenLastCalledWith({ status: 'ACTIVE', role: null }, null);
     expect(el.textContent).toContain('Ana Souza');
+  });
+
+  describe('cadastro (BADM-02)', () => {
+    const PASSWORD = 'Kx7-q2Mz9pR4tWv8nB3c';
+    const create = vi.fn();
+    const body = () => document.body.textContent ?? '';
+    const button = (name: string) =>
+      [...document.querySelectorAll('button')].find((b) => b.textContent?.trim() === name);
+
+    async function openAndCreate() {
+      TestBed.overrideProvider(UsersApi, { useValue: { list, create } });
+      const view = await render();
+      create.mockReturnValue(
+        of({ user: staffUser({ id: 'nova', name: 'Nova Pessoa' }), temporaryPassword: PASSWORD }),
+      );
+      view.button('Cadastrar pessoa')?.click();
+      await vi.waitFor(() =>
+        expect(document.querySelectorAll('app-create-user-dialog mat-checkbox')).toHaveLength(5),
+      );
+      const dialog = document.querySelector('app-create-user-dialog') as HTMLElement;
+      const type = (name: string, value: string) => {
+        const input = dialog.querySelector(`input[formcontrolname="${name}"]`) as HTMLInputElement;
+        input.value = value;
+        input.dispatchEvent(new Event('input'));
+      };
+      type('name', 'Nova Pessoa');
+      type('email', 'nova@x.test');
+      (
+        [...dialog.querySelectorAll('mat-checkbox')]
+          .find((c) => c.textContent?.includes('Analista'))
+          ?.querySelector('input') as HTMLInputElement
+      ).click();
+      list.mockReturnValue(of(page([staffUser({ id: 'nova', name: 'Nova Pessoa' })])));
+      dialog.querySelector('form')?.dispatchEvent(new Event('submit'));
+      await vi.waitFor(() => expect(body()).toContain(PASSWORD));
+      return view;
+    }
+
+    beforeEach(() => {
+      create.mockReset();
+      list.mockReturnValue(of(page([staffUser()])));
+    });
+
+    it('a senha vai direto para o aviso; ao fechar, some da tela e a lista recarrega com a pessoa nova', async () => {
+      const view = await openAndCreate();
+      button('Fechar')?.click();
+      await vi.waitFor(() => expect(body()).not.toContain(PASSWORD));
+      await view.settle();
+      expect(list).toHaveBeenLastCalledWith({ status: null, role: null }, null);
+      expect(view.cards().map((c) => c.querySelector('h2')?.textContent?.trim())).toContain(
+        'Nova Pessoa',
+      );
+      expect(view.status()).toBe('Pessoa cadastrada.');
+      expect(view.el.textContent).not.toContain(PASSWORD);
+    });
+
+    it('encerramento da sessão com o aviso aberto (a página é destruída na ida ao login): a senha some', async () => {
+      const view = await openAndCreate();
+      view.fixture.destroy();
+      await vi.waitFor(() => expect(body()).not.toContain(PASSWORD));
+    });
   });
 });
