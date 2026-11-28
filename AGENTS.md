@@ -32,7 +32,7 @@ gera em vez de assumir APIs antigas (zoneless e componentes standalone são o pa
   processo (`workers: 1`); entradas da mesma conta usam `freshTotp` (`e2e/support/totp.ts`), porque a API recusa um
   código do autenticador já aceito. O arquivo de credenciais nunca é lido, impresso nem copiado.
 - Ambiente de desenvolvimento em Docker: `docker-compose.dev.yml` (`npm run dev:up`, `dev:up:mock`, `dev:test`,
-  `dev:e2e`...; `scripts/dev.sh`), portas 4201/4301/4443 só em 127.0.0.1, sem tocar nas 4200/4300 do compose de
+  `dev:e2e`...; `scripts/dev.sh`), portas 4201/4301/4443 em `DEV_BIND_ADDRESS` (padrão 127.0.0.1; no WSL2, 0.0.0.0), sem tocar nas 4200/4300 do compose de
   produção. O proxy `/api` do `ng serve` fica em `docker/dev/proxy.*.mjs` e repete as garantias do nginx (portal sem IP
   e sem cookies; backoffice com `Host` e porta, cookie e `Date` da API): mudou um proxy, mude o outro na mesma mudança.
   Os e2e rodam sempre no build de produção (nginx), nunca no `ng serve`, que não tem CSP; não copie a CSP para o dev

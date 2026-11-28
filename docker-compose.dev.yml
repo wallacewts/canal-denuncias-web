@@ -3,7 +3,9 @@
 # Não substitui o docker-compose.yml (nginx como em produção, portas 4200/4300) nem os e2e, que continuam no build de
 # produção: a CSP com nonce e os Trusted Types só existem no nginx (docs/validacoes/ambiente-dev.md).
 #
-# Portas (só em 127.0.0.1): portal 4201, backoffice 4301, backoffice por HTTPS 4443 (profile https).
+# Portas: portal 4201, backoffice 4301, backoffice por HTTPS 4443 (profile https), publicadas em DEV_BIND_ADDRESS
+# (padrão 127.0.0.1). No WSL2 o navegador do Windows não alcança porta publicada só no loopback do Linux: lá, suba com
+# DEV_BIND_ADDRESS=0.0.0.0 npm run dev:up (no modo NAT do WSL2 fica acessível só a partir do próprio Windows).
 # API: DEV_API_UPSTREAM, padrão a API de dev no host (http://localhost:3000). Sem a API, o simulador entra pelo profile
 # mock (npm run dev:up:mock, que aponta DEV_API_UPSTREAM para http://mock-api:3000).
 name: canal-denuncias-web-dev
@@ -50,7 +52,7 @@ services:
 
   portal:
     <<: *serve
-    ports: ['127.0.0.1:4201:4201']
+    ports: ['${DEV_BIND_ADDRESS:-127.0.0.1}:4201:4201']
     command:
       - sh
       - -c
@@ -69,7 +71,7 @@ services:
 
   backoffice:
     <<: *serve
-    ports: ['127.0.0.1:4301:4301']
+    ports: ['${DEV_BIND_ADDRESS:-127.0.0.1}:4301:4301']
     command:
       - sh
       - -c
@@ -103,7 +105,7 @@ services:
         '--internal-certs',
         '--disable-redirects',
       ]
-    ports: ['127.0.0.1:4443:4443']
+    ports: ['${DEV_BIND_ADDRESS:-127.0.0.1}:4443:4443']
     volumes:
       - caddy_data:/data
     depends_on:

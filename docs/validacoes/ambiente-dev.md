@@ -13,7 +13,7 @@ unitários, os e2e e os testes manuais. O registro de decisões fica no `docs/ad
   cache do Angular e cache do npm em volumes. O serviço `install` roda `npm ci` só quando o hash do
   `package-lock.json` muda. Os containers rodam com o UID/GID do host (o `install` começa como root só para entregar
   os volumes) e com `HUSKY=0`, para não mexer no `.git` do host.
-- **Portas novas, só em 127.0.0.1:** portal 4201, backoffice 4301, backoffice por HTTPS 4443. As 4200/4300 seguem com
+- **Portas novas, em `DEV_BIND_ADDRESS` (padrão 127.0.0.1; no WSL2, 0.0.0.0 para o navegador do Windows):** portal 4201, backoffice 4301, backoffice por HTTPS 4443. As 4200/4300 seguem com
   o compose de produção, e os dois rodam juntos.
 - **Proxy `/api` em arquivos próprios** (`docker/dev/proxy.portal.mjs` e `proxy.backoffice.mjs`, passados com
   `--proxy-config`; o `proxy.conf.json` e o `angular.json` não mudam). Garantias iguais às do nginx:

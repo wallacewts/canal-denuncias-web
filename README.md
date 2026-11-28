@@ -68,12 +68,16 @@ npm run dev:logs        # logs (ex.: npm run dev:logs -- backoffice)
 npm run dev:down        # para tudo; os volumes (node_modules e caches) ficam
 ```
 
-| Porta (só 127.0.0.1) | Serviço                                                       |
-| -------------------- | ------------------------------------------------------------- |
-| 4201                 | Portal (`ng serve`, hot reload)                               |
-| 4301                 | Backoffice (`ng serve`, hot reload)                           |
-| 4443                 | Backoffice por HTTPS (Caddy, profile `https`)                 |
-| —                    | Simulador (`mock-api`, profile `mock`, só na rede do compose) |
+| Porta | Serviço                                                       |
+| ----- | ------------------------------------------------------------- |
+| 4201  | Portal (`ng serve`, hot reload)                               |
+| 4301  | Backoffice (`ng serve`, hot reload)                           |
+| 4443  | Backoffice por HTTPS (Caddy, profile `https`)                 |
+| —     | Simulador (`mock-api`, profile `mock`, só na rede do compose) |
+
+As portas ficam em `127.0.0.1` por padrão. No WSL2, o navegador do Windows não alcança porta presa ao loopback do
+Linux: suba com `DEV_BIND_ADDRESS=0.0.0.0 npm run dev:up` (no modo NAT, fica acessível só a partir do próprio Windows)
+ou ponha `DEV_BIND_ADDRESS=0.0.0.0` num `.env` local, que o Git ignora.
 
 As portas 4200 e 4300 continuam com o `docker-compose.yml` (nginx); os dois ambientes rodam juntos. A API de dev
 (repositório `canal-denuncias-api`) fica em `http://localhost:3000`; outro endereço vai em `DEV_API_UPSTREAM`.
