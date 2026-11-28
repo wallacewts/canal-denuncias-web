@@ -52,6 +52,8 @@ export default defineConfig({
   outputDir: './test-results',
   forbidOnly: !!process.env['CI'],
   retries: 0,
+  // Contra a API real, um único processo: as entradas da mesma conta precisam de passos de TOTP diferentes (freshTotp).
+  ...(againstRealApi ? { workers: 1 } : {}),
   reporter: [['list'], ['html', { outputFolder: './report', open: 'never' }]],
   use: {
     bypassCSP: false,

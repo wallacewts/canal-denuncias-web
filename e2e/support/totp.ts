@@ -18,3 +18,20 @@ export function totp(secretBase32: string, now = Date.now()): string {
   const code = (hmac.readUInt32BE(offset) & 0x7fffffff) % 1_000_000;
   return code.toString().padStart(6, '0');
 }
+
+/** Último passo de 30 s usado por segredo neste processo (a API recusa um passo já aceito: proteção contra replay). */
+const usedSteps = new Map<string, number>();
+
+/**
+ * Código de um passo ainda não usado neste processo: se o passo atual já foi usado, espera o próximo. Contra a API real
+ * os testes rodam num único processo (`workers: 1`), então várias entradas da mesma conta nunca repetem o código.
+ */
+export async function freshTotp(secretBase32: string): Promise<string> {
+  const step = () => Math.floor(Date.now() / 30_000);
+  const last = usedSteps.get(secretBase32);
+  if (last !== undefined && step() <= last) {
+    await new Promise((resolve) => setTimeout(resolve, (last + 1) * 30_000 - Date.now() + 1_000));
+  }
+  usedSteps.set(secretBase32, step());
+  return totp(secretBase32);
+}

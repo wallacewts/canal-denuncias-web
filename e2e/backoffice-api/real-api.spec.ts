@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from '../fixtures/privacy-guards';
-import { totp } from '../support/totp';
+import { freshTotp, totp } from '../support/totp';
 
 /**
  * Backoffice contra a API real (T048 e T049 da feature 004; T058 da feature 001). Roda com `npm run e2e:api`: o proxy
@@ -77,7 +77,7 @@ test.describe('com usuário de teste', () => {
     await expect(page).toHaveURL(/\/login\/codigo$/);
     const sid = (await context.cookies()).find((c) => c.name === '__Host-sid');
     expect(sid).toMatchObject({ httpOnly: true, secure: true, sameSite: 'Strict' });
-    await page.getByLabel('Código de seis dígitos').fill(totp(totpSecret));
+    await page.getByLabel('Código de seis dígitos').fill(await freshTotp(totpSecret));
     await page.getByRole('button', { name: 'Verificar' }).click();
     await expect(page).toHaveURL(/\/painel$/);
     await expect(page.getByRole('navigation', { name: 'Menu' }).getByRole('link')).not.toHaveCount(
@@ -105,7 +105,7 @@ test.describe('com usuário de teste', () => {
     await page.getByRole('button', { name: 'Verificar' }).click();
     await expect(page.getByText('Código inválido. Confira e tente de novo.')).toBeVisible();
     await expect(page).toHaveURL(/\/login\/codigo$/);
-    await page.getByLabel('Código de seis dígitos').fill(totp(totpSecret));
+    await page.getByLabel('Código de seis dígitos').fill(await freshTotp(totpSecret));
     await page.getByRole('button', { name: 'Verificar' }).click();
     await expect(page).toHaveURL(/\/painel$/);
   });
