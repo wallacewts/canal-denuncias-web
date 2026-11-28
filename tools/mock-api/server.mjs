@@ -8,6 +8,7 @@
 import { randomUUID } from 'node:crypto';
 import { createServer } from 'node:http';
 import { handleAuth, newAuthState } from './auth.mjs';
+import { handleReports } from './reports.mjs';
 import { handleUsers } from './users.mjs';
 import { pathToFileURL } from 'node:url';
 
@@ -271,6 +272,8 @@ async function handleApi(req, res, url) {
       scenario: session.scenario,
     })
   )
+    return true;
+  if (handleReports(req, res, url, session.auth, { json, apiError, scenario: session.scenario }))
     return true;
   if (url.pathname === '/api/public/v1/categories' && req.method === 'GET') {
     if (session.scenario.categories === 'error')

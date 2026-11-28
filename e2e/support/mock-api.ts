@@ -28,6 +28,10 @@ export interface MockScenario {
   challenge?: 'ok' | 'invalid' | 'locked' | 'rate-limited';
   /** Equipe (feature 005): mais de uma página de pessoas, ou só uma Administradora ativa. */
   users?: 'default' | 'many' | 'only-admin';
+  /** Caixa de denúncias (feature 007): vazia ou com erro 500. */
+  reports?: 'default' | 'empty' | 'error';
+  /** Detalhe da denúncia: erro 500 ou cofre indisponível (503). */
+  reportDetail?: 'ok' | 'error' | 'unavailable';
 }
 
 /** Contadores do simulador (contracts/mock-api-tracking.md). */
@@ -49,6 +53,9 @@ export const STAFF = {
   admin: 'admin.SIMULADA@canal.test',
   admin2: 'admin-2.SIMULADA@canal.test',
   analistaComDenuncias: 'analista-com-denuncias.SIMULADA@canal.test',
+  /** Denúncias (feature 007): Gestora com duas atribuídas e DPO só de leitura. */
+  gestora: 'gestora.SIMULADA@canal.test',
+  dpo: 'dpo.SIMULADA@canal.test',
   password: 'senha-correta-SIMULADA',
   provisionalPassword: 'provisoria-SIMULADA',
   totp: '123456',

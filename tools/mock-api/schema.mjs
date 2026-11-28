@@ -27,11 +27,9 @@ export function loadContract(file) {
       return errors;
     }
     const actual = typeOf(value);
-    if (
-      schema.type &&
-      !(schema.type === actual || (schema.type === 'number' && actual === 'integer'))
-    )
-      return (fail(`type ${schema.type}`), errors);
+    const types = schema.type === undefined ? null : [schema.type].flat();
+    if (types && !types.some((t) => t === actual || (t === 'number' && actual === 'integer')))
+      return (fail(`type ${types.join(',')}`), errors);
     if (schema.enum && !schema.enum.includes(value)) fail('enum');
     if (actual === 'string') {
       if (schema.minLength !== undefined && value.length < schema.minLength) fail('minLength');

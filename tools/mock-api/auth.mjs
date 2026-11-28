@@ -66,6 +66,8 @@ export const ACCOUNTS = {
   admin: 'admin.SIMULADA@canal.test',
   admin2: 'admin-2.SIMULADA@canal.test',
   analistaComDenuncias: 'analista-com-denuncias.SIMULADA@canal.test',
+  gestora: 'gestora.SIMULADA@canal.test',
+  dpo: 'dpo.SIMULADA@canal.test',
 };
 
 /** Permissões dos perfis, cópia do catálogo da API (`src/modules/access-control/abilities.ts`, D55). */
@@ -129,6 +131,17 @@ const newAccounts = () =>
         roles: ['ANALYST'],
         abilities: abilitiesFor(['ANALYST']),
         assignedReports: 3,
+      }),
+      // Denúncias (feature 007): Gestora com duas atribuídas e DPO só de leitura.
+      account(ACCOUNTS.gestora, {
+        name: 'Gestora SIMULADA',
+        roles: ['COMPLIANCE_MANAGER'],
+        abilities: abilitiesFor(['COMPLIANCE_MANAGER']),
+      }),
+      account(ACCOUNTS.dpo, {
+        name: 'Encarregada SIMULADA',
+        roles: ['DPO'],
+        abilities: abilitiesFor(['DPO']),
       }),
     ].map((a) => [a.email.toLowerCase(), a]),
   );

@@ -43,39 +43,39 @@ dos fluxos no simulador e na API real, FR-019).
 
 ### Testes (escrever antes e ver falhar)
 
-- [ ] T003 [P] Testes do simulador em `tools/mock-api/reports.test.mjs` (contracts/mock-reports-api.md): 401 sem
+- [x] T003 [P] Testes do simulador em `tools/mock-api/reports.test.mjs` (contracts/mock-reports-api.md): 401 sem
       sessão; 403 `ACCESS_DENIED` para `admin` e `sem-permissoes`; escopo (Gestora e DPO todas, Analista só as três
       atribuídas); filtros e combinações; 400 sem eco para filtro e cursor inválidos; ordem por `dueAt` com nulos no fim;
       cursor sem repetir nem perder; detalhe com `content`; 404 igual para inexistente e fora do escopo; 410
       `REPORT_SHREDDED`; cenários `reports` e `reportDetail`; nenhum relato em log
-- [ ] T004 [P] Teste de contrato em `tools/mock-api/reports-contract.test.mjs`: respostas 200 da lista e do detalhe e
+- [x] T004 [P] Teste de contrato em `tools/mock-api/reports-contract.test.mjs`: respostas 200 da lista e do detalhe e
       os erros 400, 403, 404 e 410 cabem nos schemas de `openapi/admin.json` (sentinelas de protocolo com padrão
       dispensado, como no envio)
-- [ ] T005 [P] Testes de `REPORTS/reports.api.spec.ts`: `list` manda `limit=50`, só os filtros presentes e `after`;
+- [x] T005 [P] Testes de `REPORTS/reports.api.spec.ts`: `list` manda `limit=50`, só os filtros presentes e `after`;
       `detail` pede o id; contexto `API_CALLER_HANDLES` com 400 na lista e 400, 404 e 410 no detalhe; cookie de sessão
       enviado (política do backoffice)
-- [ ] T007 [P] Testes de `REPORTS/report-due.spec.ts`: data e hora; "Vencida" em texto; suspenso só em
+- [x] T007 [P] Testes de `REPORTS/report-due.spec.ts`: data e hora; "Vencida" em texto; suspenso só em
       `AWAITING_REPORTER` com prazo nulo; "Sem prazo" com prazo nulo nos demais status (sem lista de encerrados)
-- [ ] T006 [P] Testes de `REPORTS/report-labels.spec.ts` e `REPORTS/report-filters.spec.ts`: rótulo para cada valor
+- [x] T006 [P] Testes de `REPORTS/report-labels.spec.ts` e `REPORTS/report-filters.spec.ts`: rótulo para cada valor
       dos enums; tom do status (R7); query string → filtros aceita só valores do contrato e ignora o resto; filtros →
       query string sem parâmetros vazios
 
 ### Implementação
 
-- [ ] T008 Tipos derivados em `REPORTS/reports.types.ts` (`ReportSummary`, `ReportPage`, `ReportDetail`,
+- [x] T008 Tipos derivados em `REPORTS/reports.types.ts` (`ReportSummary`, `ReportPage`, `ReportDetail`,
       `ReportContent`, `ReportStatus`, `Priority`, `ReporterType`, `Outcome`, `DataType`, `ReportFilters`) com
       `ApiBody<F>` e `$Params` (data-model.md)
-- [ ] T009 [P] `REPORTS/report-labels.ts` (rótulos `Record<Enum, string>`, tons do `StatusChip`, "quando aconteceu"
+- [x] T009 [P] `REPORTS/report-labels.ts` (rótulos `Record<Enum, string>`, tons do `StatusChip`, "quando aconteceu"
       formatado) e `REPORTS/report-filters.ts` (listas de valores conferidas pelo compilador, leitura e escrita da query
       string)
-- [ ] T010 [P] `REPORTS/reports.api.ts` (`ReportsApi.list(filters, after)` e `detail(id)` pelo cliente gerado, R6)
-- [ ] T011 [P] `REPORTS/report-due.ts`: componente do prazo (data e hora; "Vencida" em `StatusChip` `danger` quando
+- [x] T010 [P] `REPORTS/reports.api.ts` (`ReportsApi.list(filters, after)` e `detail(id)` pelo cliente gerado, R6)
+- [x] T011 [P] `REPORTS/report-due.ts`: componente do prazo (data e hora; "Vencida" em `StatusChip` `danger` quando
       `overdue`; "Suspenso (aguardando o denunciante)" com `dueAt` nulo em `AWAITING_REPORTER`; "—" com rótulo "Sem
       prazo" com `dueAt` nulo em qualquer outro status), usado pela caixa e pelo detalhe; T007 verde
-- [ ] T012 Simulador em `tools/mock-api/reports.mjs` (dados determinísticos com sentinela, escopo, filtros, ordem,
+- [x] T012 Simulador em `tools/mock-api/reports.mjs` (dados determinísticos com sentinela, escopo, filtros, ordem,
       cursor, detalhe, 404, 410, cenários), contas `gestora` e `dpo` e atribuição real das três denúncias da
       `analista-com-denuncias` em `tools/mock-api/auth.mjs`, ligação em `tools/mock-api/server.mjs`; T003 e T004 verdes
-- [ ] T013 [P] `e2e/support/mock-api.ts`: contas `gestora` e `dpo` em `STAFF`, cenários `reports` e `reportDetail` no
+- [x] T013 [P] `e2e/support/mock-api.ts`: contas `gestora` e `dpo` em `STAFF`, cenários `reports` e `reportDetail` no
       `MockScenario`
 
 **Checkpoint**: tipos, serviço, rótulos e simulador prontos; `npm run test:scripts` e os unitários verdes.
