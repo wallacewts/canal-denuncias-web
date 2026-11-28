@@ -17,7 +17,7 @@
     "e2e:api": "sh scripts/e2e-api.sh",
     "lint:rules": "node scripts/check-lint-rules.mjs",
     "check:build": "node scripts/check-build-output.mjs",
-    "check:styles": "node scripts/check-styles.mjs --warn",
+    "check:styles": "node scripts/check-styles.mjs",
     "api:sync": "node scripts/api-sync.mjs",
     "api:generate": "ng-openapi-gen -c ng-openapi-gen.public.json && ng-openapi-gen -c ng-openapi-gen.admin.json",
     "api:check": "node scripts/api-check.mjs",

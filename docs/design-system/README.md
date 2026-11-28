@@ -114,5 +114,5 @@ Da lib `@canal/shared`: `PageHeader`, `StatusChip`, `FormFieldError`, `ConfirmDi
 - Fonte de ícones Material Symbols Outlined: não copiada (4 MB); só é usada no ícone `menu` do backoffice.
 - Subconjuntos do Roboto além de latin e latin-ext (cirílico, grego, vietnamita, math, symbols): estão no bundle dos apps, mas não foram copiados.
 - Raios compostos do Material (`mat-sys-corner-*-top`, `-start`, `-end`) e o token `--canal-focus-ring` (usa `var()`): descritos no texto, não como tokens.
-- Valores literais isolados: gap 0.35rem da lista da página inicial e a margem negativa -0.75rem de um formulário.
+- Exceções do `check:styles`: nenhuma. Os antigos literais isolados viraram tokens (gap 0.35rem da página inicial → `space-025`; margem negativa do relato → `calc(-1 * var(--canal-space-075))`). Larguras e pontos de quebra (`65ch`, `28rem`, `959.98px`…) continuam literais, com os nomes de `tokens.json`, e a largura do diálogo de cadastro da equipe (`min(36rem, calc(100vw - 2rem))`) é configuração em TypeScript do `MatDialog`, fora do alcance da checagem.
 - Componentes do Material usados como vêm (toolbar, sidenav, lista de navegação, campos, radio, checkbox, card): aparecem dentro dos previews, sem cartão próprio.

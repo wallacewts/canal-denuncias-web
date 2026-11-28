@@ -97,7 +97,7 @@ const NARROW = '(max-width: 959.98px)';
       flex: 1;
     }
     .content {
-      padding: 1.5rem max(16px, env(safe-area-inset-left));
+      padding: var(--canal-space-150) max(var(--canal-gutter-inline), env(safe-area-inset-left));
     }
   `,
 })

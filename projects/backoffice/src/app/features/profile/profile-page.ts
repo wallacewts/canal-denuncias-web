@@ -49,8 +49,8 @@ import { roleLabels } from '../users/roles';
     dl {
       display: grid;
       grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
-      gap: 0.5rem 1.5rem;
-      margin: 0 0 2rem;
+      gap: var(--canal-space-050) var(--canal-space-150);
+      margin: 0 0 var(--canal-space-200);
     }
     dt {
       font-weight: 500;
@@ -64,7 +64,7 @@ import { roleLabels } from '../users/roles';
         grid-template-columns: minmax(0, 1fr);
       }
       dd {
-        margin-bottom: 0.5rem;
+        margin-bottom: var(--canal-space-050);
       }
     }
     .notice:empty {

@@ -242,30 +242,30 @@ verdes nos dois esquemas; checagem passa a reprovar.
 
 ### Testes (escrever antes e ver falhar)
 
-- [ ] T035 [US5] `e2e/backoffice/a11y.spec.ts` passa a usar `e2e/support/a11y.ts` e a rodar num laço por esquema:
+- [x] T035 [US5] `e2e/backoffice/a11y.spec.ts` passa a usar `e2e/support/a11y.ts` e a rodar num laço por esquema:
       rotas, entrada com erro e desafio, primeiro acesso, acesso negado e perfil, aviso de expiração, lista da equipe e
       diálogos (cadastro, senha provisória, nome, perfis, confirmação); nenhum botão "OK" (analyze M2); registrar as
       violações novas
-- [ ] T036 [US5] `e2e/backoffice/layout.spec.ts` em `light` e `dark`, 320 px e zoom de 200%, inclusive gaveta do menu,
+- [x] T036 [US5] `e2e/backoffice/layout.spec.ts` em `light` e `dark`, 320 px e zoom de 200%, inclusive gaveta do menu,
       lista da equipe e diálogos abertos
 
 ### Implementação
 
-- [ ] T037 [P] [US5] Casca: `projects/backoffice/src/app/layout/shell.ts` (espaços e gutter com tokens)
-- [ ] T038 [P] [US5] Entrada e primeiro acesso: `projects/backoffice/src/app/features/auth/login-page.ts`,
+- [x] T037 [P] [US5] Casca: `projects/backoffice/src/app/layout/shell.ts` (espaços e gutter com tokens)
+- [x] T038 [P] [US5] Entrada e primeiro acesso: `projects/backoffice/src/app/features/auth/login-page.ts`,
       `mfa-challenge-page.ts`, `first-access-layout.ts`, `password-change-form.ts`, `mfa-enrollment-page.ts` e
       `recovery-codes-page.ts` (segredo e códigos no padrão `protocolo-valor`: `font: var(--mat-sys-title-medium)` em
       `monospace`, no lugar de `1.1em`/`1.05em`)
-- [ ] T039 [P] [US5] Perfil e equipe: `projects/backoffice/src/app/features/profile/profile-page.ts`,
+- [x] T039 [P] [US5] Perfil e equipe: `projects/backoffice/src/app/features/profile/profile-page.ts`,
       `projects/backoffice/src/app/features/users/users-page.ts` (espaços; largura do diálogo
       `min(36rem, calc(100vw - 2rem))` mantida, com a margem como exceção documentada de configuração em TS),
       `create-user-dialog.ts`, `edit-name-dialog.ts`, `edit-roles-dialog.ts` e `temporary-password-dialog.ts`
-- [ ] T040 [P] [US5] Placeholder com estilo próprio: `projects/backoffice/src/app/features/reports/report-detail-page.ts`
-- [ ] T041 [US5] Corrigir as violações de axe e de rolagem encontradas na T035 e na T036 com tokens (mesma regra de
+- [x] T040 [P] [US5] Placeholder com estilo próprio: `projects/backoffice/src/app/features/reports/report-detail-page.ts`
+- [x] T041 [US5] Corrigir as violações de axe e de rolagem encontradas na T035 e na T036 com tokens (mesma regra de
       parada da T032)
-- [ ] T042 [US5] Revisão da voz (research R9) nas telas do backoffice, com a lista de regras da T033 ("Cancelar" ao
+- [x] T042 [US5] Revisão da voz (research R9) nas telas do backoffice, com a lista de regras da T033 ("Cancelar" ao
       lado da ação de um formulário em diálogo é permitido; a regra 4 vale para confirmações)
-- [ ] T043 [US5] `npm run check:styles` sem aviso em todo `projects/`; trocar o padrão do script `check:styles` em
+- [x] T043 [US5] `npm run check:styles` sem aviso em todo `projects/`; trocar o padrão do script `check:styles` em
       `package.json` para reprovar (sem `--warn`); testes de sessão, guards, expiração e escrita de outra origem
       (`e2e/backoffice/session-expiry.spec.ts`, `guards.spec.ts`, `cross-origin.spec.ts`) sem mudança no que verificam. No
       mesmo commit (analyze H1): exceções finais do `check-styles.mjs` em "Fora deste design system" do README

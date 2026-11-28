@@ -75,11 +75,11 @@ const sameSet = (a: readonly Role[], b: readonly Role[]) =>
       margin: 0;
       padding: 0;
       display: grid;
-      gap: 0.25rem;
+      gap: var(--canal-space-025);
     }
     legend {
       font: var(--mat-sys-title-small);
-      margin-bottom: 0.25rem;
+      margin-bottom: var(--canal-space-025);
     }
     .hint {
       margin-top: 0;

@@ -122,7 +122,7 @@ const sameAsNew = (group: AbstractControl): ValidationErrors | null => {
   styles: `
     form {
       display: grid;
-      gap: 0.25rem;
+      gap: var(--canal-space-025);
       max-width: 28rem;
     }
     .policy {

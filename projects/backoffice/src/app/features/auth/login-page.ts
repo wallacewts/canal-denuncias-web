@@ -78,12 +78,12 @@ import { StaffSession } from './staff-session';
   styles: `
     .page {
       max-width: 28rem;
-      margin: 2rem auto;
-      padding-inline: max(16px, env(safe-area-inset-left));
+      margin: var(--canal-space-200) auto;
+      padding-inline: max(var(--canal-gutter-inline), env(safe-area-inset-left));
     }
     form {
       display: grid;
-      gap: 0.25rem;
+      gap: var(--canal-space-025);
     }
     .error {
       color: var(--mat-sys-error);

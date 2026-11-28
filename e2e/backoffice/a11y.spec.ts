@@ -1,69 +1,116 @@
-import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
 import { expect, test } from '../fixtures/privacy-guards';
+import { expectNoBlocking } from '../support/a11y';
+import { COLOR_SCHEMES } from '../support/contrast';
 import { STAFF, useMockSession } from '../support/mock-api';
 import { signInByApi } from './auth-helpers';
 import { BACKOFFICE_ROUTES } from './routes';
 import { walkFirstAccessScreens, walkSignedInScreens, walkSignInScreens } from './screens';
 
 /**
- * Acessibilidade do backoffice (FR-028, WCAG 2.1 AA), com as guardas de privacidade e de CSP ativas (sem bypassCSP).
+ * Acessibilidade do backoffice (FR-028, WCAG 2.1 AA; AA da 2.2 como prática da feature 006), com as guardas de
+ * privacidade e de CSP ativas (sem bypassCSP). As verificações do axe rodam em claro e em escuro (DSYS-06).
  * Firefox: ver docs/validacoes/acesso-equipe.md (queda de página do Firefox durante o axe, rara e fora do app).
  */
-const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
+for (const scheme of COLOR_SCHEMES) {
+  test.describe(`esquema ${scheme}`, () => {
+    test.use({ colorScheme: scheme });
 
-async function expectNoBlocking(page: Page, where: string) {
-  // Animações de entrada (Material) mudam o contraste medido no meio do caminho.
-  await page.waitForFunction(() =>
-    document.getAnimations().every((a) => a.playState !== 'running'),
-  );
-  const { violations } = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
-  const blocking = violations
-    .filter((v) => v.impact === 'serious' || v.impact === 'critical')
-    .map((v) => `${where} · ${v.id}: ${v.help} (${v.nodes.length})`);
-  expect(blocking).toEqual([]);
-}
+    for (const route of BACKOFFICE_ROUTES) {
+      test(`backoffice ${route}: sem violação séria ou crítica`, async ({ page, request }) => {
+        if (route === '/login') await useMockSession(page, request);
+        else await signInByApi(page, request);
+        await page.goto(route);
+        await expect(page.locator('h1').first()).toBeVisible();
+        await expectNoBlocking(page, route);
+      });
+    }
 
-for (const route of BACKOFFICE_ROUTES) {
-  test(`backoffice ${route}: sem violação séria ou crítica`, async ({ page, request }) => {
-    if (route === '/login') await useMockSession(page, request);
-    else await signInByApi(page, request);
-    await page.goto(route);
-    await expect(page.locator('h1').first()).toBeVisible();
-    await expectNoBlocking(page, route);
+    test('entrada: login com erro e desafio (erro no campo e código de recuperação)', async ({
+      page,
+      request,
+    }) => {
+      await walkSignInScreens(page, request, (screen) => expectNoBlocking(page, screen));
+    });
+
+    test('primeiro acesso: troca de senha com erro, cadastro do autenticador e códigos', async ({
+      page,
+      request,
+    }) => {
+      await walkFirstAccessScreens(page, request, (screen) => expectNoBlocking(page, screen));
+    });
+
+    test('acesso negado e meu perfil com erro no campo', async ({ page, request }) => {
+      await walkSignedInScreens(page, request, (screen) => expectNoBlocking(page, screen));
+    });
+
+    test('aviso de expiração por inatividade', async ({ page, request }) => {
+      await page.clock.install();
+      const mock = await signInByApi(page, request);
+      await page.goto('/painel');
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText('Painel');
+      await mock.advanceClock(13 * 60_000 + 5_000);
+      await page.clock.fastForward(13 * 60_000 + 5_000);
+      await expect(
+        page.getByRole('alert').filter({ hasText: 'Sua sessão vai terminar' }),
+      ).toBeVisible();
+      await expectNoBlocking(page, 'aviso de inatividade');
+    });
+
+    /** Equipe (feature 005, T035): lista, diálogos, erros e recusas abertos, sem violação séria ou crítica. */
+    test('equipe: lista, cadastro com erros, senha provisória, perfis da própria linha, confirmação e recusa', async ({
+      page,
+      request,
+      privacyGuards,
+    }) => {
+      await signInByApi(page, request, STAFF.admin);
+      await page.goto('/usuarios');
+      await expect(page.getByTestId('user-card').first()).toBeVisible();
+      await expectNoBlocking(page, 'lista da equipe');
+
+      await page.getByRole('button', { name: 'Cadastrar pessoa' }).click();
+      const create = page.getByRole('dialog', { name: 'Cadastrar pessoa' });
+      await expect(create.getByLabel('Nome')).toBeFocused();
+      await create.getByRole('button', { name: 'Cadastrar' }).click();
+      await expect(create).toContainText('Marque ao menos um perfil.');
+      await expectNoBlocking(page, 'cadastro com erros');
+      await create.getByLabel('Nome').fill('Pessoa A11y SIMULADA');
+      await create.getByLabel('E-mail').fill('a11y.e2e.SIMULADA@canal.test');
+      await create.getByRole('checkbox', { name: /Auditor/ }).check();
+      await create.getByRole('button', { name: 'Cadastrar' }).click();
+      const shown = page.getByTestId('temporary-password');
+      await expect(shown).toBeVisible();
+      privacyGuards.trackSensitive(((await shown.textContent()) ?? '').trim());
+      await expectNoBlocking(page, 'senha provisória');
+      await page.getByRole('button', { name: 'Fechar' }).click();
+      await expect(page.getByRole('dialog')).toHaveCount(0);
+
+      const card = (email: string) => page.getByTestId('user-card').filter({ hasText: email });
+      await card(STAFF.admin).getByTestId('user-actions').click();
+      await page.getByRole('menuitem', { name: 'Perfis' }).click();
+      await expect(page.getByRole('dialog', { name: /^Perfis de / })).toContainText(
+        'Seus perfis só podem ser alterados por outro administrador.',
+      );
+      await expectNoBlocking(page, 'perfis da própria linha');
+      await page.getByRole('button', { name: 'Fechar' }).click();
+
+      await card(STAFF.admin).getByTestId('user-actions').click();
+      await page.getByRole('menuitem', { name: 'Corrigir nome' }).click();
+      await expect(page.getByRole('dialog', { name: 'Corrigir nome' })).toBeVisible();
+      await expectNoBlocking(page, 'corrigir nome');
+      await page.getByRole('button', { name: 'Cancelar' }).click();
+      await expect(page.getByRole('dialog')).toHaveCount(0);
+
+      await card(STAFF.analistaComDenuncias).getByTestId('user-actions').click();
+      await page.getByRole('menuitem', { name: 'Desativar' }).click();
+      await expect(page.getByRole('alertdialog')).toBeVisible();
+      await expectNoBlocking(page, 'confirmação de desativação');
+      await page.getByRole('alertdialog').getByRole('button', { name: 'Desativar' }).click();
+      await expect(page.getByTestId('refusal')).toContainText('3 denúncias atribuídas');
+      await expectNoBlocking(page, 'recusa por denúncias atribuídas');
+    });
   });
 }
-
-test('entrada: login com erro e desafio (erro no campo e código de recuperação)', async ({
-  page,
-  request,
-}) => {
-  await walkSignInScreens(page, request, (screen) => expectNoBlocking(page, screen));
-});
-
-test('primeiro acesso: troca de senha com erro, cadastro do autenticador e códigos', async ({
-  page,
-  request,
-}) => {
-  await walkFirstAccessScreens(page, request, (screen) => expectNoBlocking(page, screen));
-});
-
-test('acesso negado e meu perfil com erro no campo', async ({ page, request }) => {
-  await walkSignedInScreens(page, request, (screen) => expectNoBlocking(page, screen));
-});
-
-test('aviso de expiração por inatividade', async ({ page, request }) => {
-  await page.clock.install();
-  const mock = await signInByApi(page, request);
-  await page.goto('/painel');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Painel');
-  await mock.advanceClock(13 * 60_000 + 5_000);
-  await page.clock.fastForward(13 * 60_000 + 5_000);
-  await expect(
-    page.getByRole('alert').filter({ hasText: 'Sua sessão vai terminar' }),
-  ).toBeVisible();
-  await expectNoBlocking(page, 'aviso de inatividade');
-});
 
 /** Percursos só com teclado: Tab para chegar ao campo, digitação e Enter para enviar. */
 async function tabTo(page: Page, name: RegExp) {
@@ -137,52 +184,6 @@ test('primeiro acesso só com teclado: senha, autenticador, códigos e painel', 
   await tabTo(page, /Continuar/);
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/\/painel$/);
-});
-
-/** Equipe (feature 005, T035): lista, diálogos, erros e recusas abertos, sem violação séria ou crítica. */
-test('equipe: lista, cadastro com erros, senha provisória, perfis da própria linha, confirmação e recusa', async ({
-  page,
-  request,
-  privacyGuards,
-}) => {
-  await signInByApi(page, request, STAFF.admin);
-  await page.goto('/usuarios');
-  await expect(page.getByTestId('user-card').first()).toBeVisible();
-  await expectNoBlocking(page, 'lista da equipe');
-
-  await page.getByRole('button', { name: 'Cadastrar pessoa' }).click();
-  const create = page.getByRole('dialog', { name: 'Cadastrar pessoa' });
-  await expect(create.getByLabel('Nome')).toBeFocused();
-  await create.getByRole('button', { name: 'Cadastrar' }).click();
-  await expect(create).toContainText('Marque ao menos um perfil.');
-  await expectNoBlocking(page, 'cadastro com erros');
-  await create.getByLabel('Nome').fill('Pessoa A11y SIMULADA');
-  await create.getByLabel('E-mail').fill('a11y.e2e.SIMULADA@canal.test');
-  await create.getByRole('checkbox', { name: /Auditor/ }).check();
-  await create.getByRole('button', { name: 'Cadastrar' }).click();
-  const shown = page.getByTestId('temporary-password');
-  await expect(shown).toBeVisible();
-  privacyGuards.trackSensitive(((await shown.textContent()) ?? '').trim());
-  await expectNoBlocking(page, 'senha provisória');
-  await page.getByRole('button', { name: 'Fechar' }).click();
-  await expect(page.getByRole('dialog')).toHaveCount(0);
-
-  const card = (email: string) => page.getByTestId('user-card').filter({ hasText: email });
-  await card(STAFF.admin).getByTestId('user-actions').click();
-  await page.getByRole('menuitem', { name: 'Perfis' }).click();
-  await expect(page.getByRole('dialog', { name: /^Perfis de / })).toContainText(
-    'Seus perfis só podem ser alterados por outro administrador.',
-  );
-  await expectNoBlocking(page, 'perfis da própria linha');
-  await page.getByRole('button', { name: 'Fechar' }).click();
-
-  await card(STAFF.analistaComDenuncias).getByTestId('user-actions').click();
-  await page.getByRole('menuitem', { name: 'Desativar' }).click();
-  await expect(page.getByRole('alertdialog')).toBeVisible();
-  await expectNoBlocking(page, 'confirmação de desativação');
-  await page.getByRole('alertdialog').getByRole('button', { name: 'Desativar' }).click();
-  await expect(page.getByTestId('refusal')).toContainText('3 denúncias atribuídas');
-  await expectNoBlocking(page, 'recusa por denúncias atribuídas');
 });
 
 /** T037: cadastrar, copiar e fechar a senha e bloquear outra pessoa só com teclado, com o foco de volta à origem. */

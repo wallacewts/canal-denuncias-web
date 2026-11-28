@@ -69,18 +69,20 @@ export const RECOVERY_FILE_NAME = 'codigos-de-recuperacao.txt';
     .codes {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
-      gap: 0.25rem 1.5rem;
-      padding-inline-start: 1.5rem;
+      gap: var(--canal-space-025) var(--canal-space-150);
+      padding-inline-start: var(--canal-space-150);
     }
     .codes code {
-      font-size: 1.05em;
+      /* Padrão protocolo-valor do design system (title-medium em monospace). */
+      font: var(--mat-sys-title-medium);
+      font-family: monospace;
       overflow-wrap: anywhere;
     }
     .actions {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.5rem;
-      margin-block: 0.75rem;
+      gap: var(--canal-space-050);
+      margin-block: var(--canal-space-075);
     }
     .status:empty {
       margin: 0;

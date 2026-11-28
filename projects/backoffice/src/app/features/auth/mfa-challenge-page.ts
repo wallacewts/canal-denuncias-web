@@ -89,17 +89,17 @@ const INVALID_CODE = 'Código inválido. Confira e tente de novo.';
   styles: `
     .page {
       max-width: 28rem;
-      margin: 2rem auto;
-      padding-inline: max(16px, env(safe-area-inset-left));
+      margin: var(--canal-space-200) auto;
+      padding-inline: max(var(--canal-gutter-inline), env(safe-area-inset-left));
     }
     form {
       display: grid;
-      gap: 0.25rem;
+      gap: var(--canal-space-025);
     }
     .actions {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.5rem;
+      gap: var(--canal-space-050);
     }
     .error {
       color: var(--mat-sys-error);

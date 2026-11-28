@@ -47,7 +47,7 @@ export interface TemporaryPasswordData {
       font-family: monospace;
       user-select: all;
       overflow-wrap: anywhere;
-      margin: 0.25rem 0 0.75rem;
+      margin: var(--canal-space-025) 0 var(--canal-space-075);
     }
     .status:empty {
       margin: 0;

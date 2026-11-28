@@ -11,8 +11,8 @@ import { EnrollmentState } from './enrollment-state';
   styles: `
     .page {
       max-width: 36rem;
-      margin: 2rem auto;
-      padding-inline: max(16px, env(safe-area-inset-left));
+      margin: var(--canal-space-200) auto;
+      padding-inline: max(var(--canal-gutter-inline), env(safe-area-inset-left));
     }
   `,
 })

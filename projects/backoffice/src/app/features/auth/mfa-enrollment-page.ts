@@ -95,17 +95,19 @@ import { StaffSession } from './staff-session';
       max-width: 100%;
       height: auto;
       image-rendering: pixelated;
-      margin-block: 1rem;
+      margin-block: var(--canal-space-100);
     }
     .secret {
       display: inline-block;
       overflow-wrap: anywhere;
-      font-size: 1.1em;
+      /* Padrão protocolo-valor do design system (title-medium em monospace). */
+      font: var(--mat-sys-title-medium);
+      font-family: monospace;
       letter-spacing: 0.05em;
     }
     form {
       display: grid;
-      gap: 0.25rem;
+      gap: var(--canal-space-025);
       max-width: 28rem;
     }
     .error {

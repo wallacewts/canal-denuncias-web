@@ -297,13 +297,13 @@ type PageResult = { readonly page: StaffUserPage; readonly after: string | null 
   `,
   styles: `
     .toolbar {
-      margin-bottom: 1rem;
+      margin-bottom: var(--canal-space-100);
     }
     .filters {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 0 1rem;
+      gap: 0 var(--canal-space-100);
     }
     .filters mat-form-field {
       flex: 1 1 12rem;
@@ -314,19 +314,19 @@ type PageResult = { readonly page: StaffUserPage; readonly after: string | null 
       margin: 0;
       padding: 0;
       display: grid;
-      gap: 0.75rem;
+      gap: var(--canal-space-075);
     }
     article {
       /* Borda que delimita o cartão: token do canal (≥ 3:1 nos quatro temas, docs/design-system). */
       border: 1px solid var(--canal-border);
       border-radius: var(--mat-sys-corner-small);
-      padding: 1rem;
+      padding: var(--canal-space-100);
     }
     .card-header {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 0.5rem;
+      gap: var(--canal-space-050);
     }
     h2 {
       margin: 0;
@@ -334,19 +334,19 @@ type PageResult = { readonly page: StaffUserPage; readonly after: string | null 
       overflow-wrap: anywhere;
     }
     .email {
-      margin: 0.25rem 0 0.5rem;
+      margin: var(--canal-space-025) 0 var(--canal-space-050);
       overflow-wrap: anywhere;
     }
     .chips {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.5rem;
+      gap: var(--canal-space-050);
     }
     dl {
       display: grid;
       grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
-      gap: 0.25rem 1rem;
-      margin: 0.75rem 0 0;
+      gap: var(--canal-space-025) var(--canal-space-100);
+      margin: var(--canal-space-075) 0 0;
     }
     dt {
       font-weight: 700;
@@ -356,7 +356,7 @@ type PageResult = { readonly page: StaffUserPage; readonly after: string | null 
       overflow-wrap: anywhere;
     }
     .more {
-      margin-top: 1rem;
+      margin-top: var(--canal-space-100);
     }
     .actions {
       margin-inline-start: auto;
