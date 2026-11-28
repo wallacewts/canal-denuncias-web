@@ -160,23 +160,23 @@ com 3), última Administradora (cenário `only-admin`), nome corrigido, própria
 
 ### Testes (escrever antes e ver falhar)
 
-- [ ] T022 [P] [US3] Unitário de `projects/backoffice/src/app/features/users/edit-name-dialog.spec.ts`: 1 a 120
+- [x] T022 [P] [US3] Unitário de `projects/backoffice/src/app/features/users/edit-name-dialog.spec.ts`: 1 a 120
       caracteres, e-mail só como texto, 404 com mensagem
-- [ ] T023 [P] [US3] Unitário em `users-page.spec.ts` (status): ações conforme o status, nenhuma ação de status na
+- [x] T023 [P] [US3] Unitário em `users-page.spec.ts` (status): ações conforme o status, nenhuma ação de status na
       própria linha, textos das confirmações (com o aviso de sessões), nenhuma chamada sem confirmar, 409
       `USER_HAS_ASSIGNED_REPORTS` com a quantidade (singular e plural), 409 `LAST_ACTIVE_ADMIN`, 404 que recarrega,
       ações desabilitadas durante a chamada, 403 que relê o `/me` e vai ao acesso negado sem `users.manage`, nome
       próprio corrigido relê o `/me`, mensagens de sucesso anunciadas no `role="status"` (FR-020), linha trocada pelo
       estado devolvido pela API mesmo quando difere do que a tela tinha (pessoa alterada por outro Administrador)
-- [ ] T024 [P] [US3] E2E em `e2e/backoffice/users.spec.ts` (status e nome): bloqueio com a confirmação e as sessões da
+- [x] T024 [P] [US3] E2E em `e2e/backoffice/users.spec.ts` (status e nome): bloqueio com a confirmação e as sessões da
       pessoa zeradas (`userSessions`) e a página dela de volta ao login; reativação; desativação da Analista com
       denúncias recusada com a quantidade; última Administradora recusada; própria linha sem ações de status; nome
       corrigido (inclusive o próprio, refletido em "Meu perfil")
 
 ### Implementação
 
-- [ ] T025 [P] [US3] `projects/backoffice/src/app/features/users/edit-name-dialog.ts`
-- [ ] T026 [US3] Ações de nome e status em `users-page.ts` (menu conforme o status e a própria linha, `ConfirmDialog`
+- [x] T025 [P] [US3] `projects/backoffice/src/app/features/users/edit-name-dialog.ts`
+- [x] T026 [US3] Ações de nome e status em `users-page.ts` (menu conforme o status e a própria linha, `ConfirmDialog`
       da lib com os textos do contrato, linha atualizada com o retorno da API, tratamento de 409, 404 e 403)
 
 **Checkpoint**: as três histórias P1 funcionam sozinhas.

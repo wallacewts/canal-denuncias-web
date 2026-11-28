@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test';
 import { expect, test } from '../fixtures/privacy-guards';
 import { STAFF } from '../support/mock-api';
 import { reloadWhenSettled } from '../support/reload';
-import { signInByApi } from './auth-helpers';
+import { signInByApi, signInInPage } from './auth-helpers';
 
 /** Gestão da equipe contra o simulador (feature 005). Contas e cenários em contracts/mock-users-api.md. */
 
@@ -119,5 +119,117 @@ test.describe('cadastro (US2)', () => {
     await page.goBack();
     await expect(page.getByText(password)).toHaveCount(0);
     await other.close();
+  });
+});
+
+test.describe('nome e status (US3)', () => {
+  const card = (page: Page, email: string) =>
+    page.getByTestId('user-card').filter({ hasText: email });
+  async function act(page: Page, email: string, action: string) {
+    await card(page, email).getByTestId('user-actions').click();
+    await page.getByRole('menuitem', { name: action }).click();
+  }
+
+  test('bloquear encerra as sessões da pessoa na hora; reativar devolve o acesso; a própria linha não muda status', async ({
+    page,
+    request,
+    browser,
+  }) => {
+    const mock = await signInByApi(page, request, STAFF.admin);
+    const otherContext = await browser.newContext({
+      baseURL: 'http://backoffice:8080',
+      extraHTTPHeaders: { 'x-mock-session': mock.session },
+    });
+    const victim = await otherContext.newPage();
+    await signInInPage(victim, STAFF.semPermissoes);
+    await victim.goto('/perfil');
+    await expect(victim.getByRole('heading', { level: 1 })).toHaveText('Meu perfil');
+    expect(await mock.userSessions(STAFF.semPermissoes)).toBe(1);
+
+    await page.goto('/usuarios');
+    await act(page, STAFF.semPermissoes, 'Bloquear');
+    const confirmDialog = page.getByRole('alertdialog');
+    await expect(confirmDialog).toContainText('sessões abertas dela são encerradas agora');
+    await confirmDialog.getByRole('button', { name: 'Bloquear' }).click();
+    await expect(card(page, STAFF.semPermissoes)).toContainText('Bloqueada');
+    await expect(page.getByTestId('announcer')).toContainText('foi bloqueada.');
+    expect(await mock.userSessions(STAFF.semPermissoes)).toBe(0);
+    await victim.goto('/perfil');
+    await expect(victim).toHaveURL(/\/login$/);
+
+    await act(page, STAFF.semPermissoes, 'Reativar');
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Reativar' }).click();
+    await expect(card(page, STAFF.semPermissoes)).toContainText('Ativa');
+
+    await card(page, STAFF.admin).getByTestId('user-actions').click();
+    await expect(page.getByRole('menuitem', { name: 'Corrigir nome' })).toBeVisible();
+    await expect(page.getByRole('menuitem', { name: /Bloquear|Desativar|Reativar/ })).toHaveCount(
+      0,
+    );
+    await page.keyboard.press('Escape');
+    await otherContext.close();
+  });
+
+  test('desativar quem tem denúncias atribuídas é recusado com a quantidade; bloquear continua permitido', async ({
+    page,
+    request,
+  }) => {
+    await signInByApi(page, request, STAFF.admin);
+    await page.goto('/usuarios');
+    await act(page, STAFF.analistaComDenuncias, 'Desativar');
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Desativar' }).click();
+    await expect(page.getByTestId('refusal')).toHaveText(
+      'Essa pessoa tem 3 denúncias atribuídas. Peça ao gestor de compliance para reatribuí-las antes de desativar.',
+    );
+    await expect(card(page, STAFF.analistaComDenuncias)).toContainText('Ativa');
+    await act(page, STAFF.analistaComDenuncias, 'Bloquear');
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Bloquear' }).click();
+    await expect(card(page, STAFF.analistaComDenuncias)).toContainText('Bloqueada');
+  });
+
+  test('a última administradora ativa não pode ser bloqueada (cenário only-admin)', async ({
+    page,
+    request,
+  }) => {
+    // `pronta` gere a equipe sem ser Administradora (só no simulador): é quem consegue mirar a última.
+    await signInByApi(page, request, STAFF.pronta, { users: 'only-admin' });
+    await page.goto('/usuarios');
+    await act(page, STAFF.admin, 'Bloquear');
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Bloquear' }).click();
+    await expect(page.getByTestId('refusal')).toHaveText(
+      'O sistema precisa ter ao menos um administrador ativo. Cadastre ou reative outro administrador antes.',
+    );
+    await expect(card(page, STAFF.admin)).toContainText('Ativa');
+  });
+
+  test('corrigir o nome, inclusive o próprio (refletido em "Meu perfil")', async ({
+    page,
+    request,
+  }) => {
+    await signInByApi(page, request, STAFF.admin);
+    await page.goto('/usuarios');
+    await act(page, STAFF.semPermissoes, 'Corrigir nome');
+    const dialog = page.getByRole('dialog', { name: 'Corrigir nome' });
+    await expect(dialog).toContainText(STAFF.semPermissoes);
+    await dialog.getByLabel('Nome').fill('Nome Corrigido SIMULADA');
+    await dialog.getByRole('button', { name: 'Salvar' }).click();
+    await expect(card(page, STAFF.semPermissoes)).toContainText('Nome Corrigido SIMULADA');
+    await expect(page.getByTestId('announcer')).toHaveText('Nome atualizado.');
+
+    await act(page, STAFF.admin, 'Corrigir nome');
+    await page
+      .getByRole('dialog', { name: 'Corrigir nome' })
+      .getByLabel('Nome')
+      .fill('Admin Renomeada SIMULADA');
+    await page
+      .getByRole('dialog', { name: 'Corrigir nome' })
+      .getByRole('button', { name: 'Salvar' })
+      .click();
+    await expect(card(page, STAFF.admin)).toContainText('Admin Renomeada SIMULADA');
+    await page
+      .getByRole('navigation', { name: 'Menu' })
+      .getByRole('link', { name: 'Meu perfil' })
+      .click();
+    await expect(page.getByTestId('profile-data')).toContainText('Admin Renomeada SIMULADA');
   });
 });

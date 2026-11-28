@@ -14,6 +14,15 @@ export async function signInByApi(
   scenario: MockScenario = {},
 ) {
   const mock = await useMockSession(page, request, scenario);
+  await signInInPage(page, account);
+  return mock;
+}
+
+/**
+ * Entra com a conta numa página que já leva o cabeçalho da sessão do simulador, sem zerar o simulador: usado para uma
+ * segunda pessoa (outro contexto do navegador) no mesmo teste.
+ */
+export async function signInInPage(page: Page, account: string) {
   await page.goto('/login');
   await page.evaluate(
     async ({ email, password, code }) => {
@@ -32,5 +41,4 @@ export async function signInByApi(
   );
   // Quem chama navega em seguida (goto): sem esperar, o Firefox aborta a fonte da tela de login em download.
   await waitForFonts(page);
-  return mock;
 }

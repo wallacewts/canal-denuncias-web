@@ -1,11 +1,15 @@
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import type { ComponentType } from '@angular/cdk/portal';
+import { HttpErrorResponse } from '@angular/common/http';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog, type MatDialogConfig, type MatDialogRef } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
+import { MatMenuModule } from '@angular/material/menu';
+import { Router } from '@angular/router';
 import {
+  ConfirmDialog,
   EmptyState,
   LoadingState,
   PageHeader,
@@ -13,9 +17,11 @@ import {
   StatusChip,
   type StatusTone,
 } from '@canal/shared';
-import { Subject, catchError, map, of, switchMap } from 'rxjs';
+import { errorCodes, errorDetail } from '@canal/shared/http';
+import { Subject, catchError, finalize, map, of, switchMap } from 'rxjs';
 import { StaffSession } from '../auth/staff-session';
 import { CreateUserDialog } from './create-user-dialog';
+import { EditNameDialog, type EditNameData, type EditNameResult } from './edit-name-dialog';
 import { TemporaryPasswordDialog, type TemporaryPasswordData } from './temporary-password-dialog';
 import { ROLES, roleLabels } from './roles';
 import { USER_MESSAGES } from './user-messages';
@@ -34,6 +40,51 @@ const STATUS: Record<UserStatus, { label: string; tone: StatusTone }> = {
   BLOCKED: { label: 'Bloqueada', tone: 'warning' },
   DISABLED: { label: 'Desativada', tone: 'neutral' },
 };
+/** Confirmações de status (contracts/users-screens.md): os dois botões dizem o que fazem (docs/design-system). */
+const STATUS_ACTIONS: Record<
+  UserStatus,
+  {
+    readonly menu: string;
+    readonly from: readonly UserStatus[];
+    readonly title: (name: string) => string;
+    readonly message: string;
+    readonly confirmLabel: string;
+    readonly cancelLabel: string;
+    readonly done: (name: string) => string;
+  }
+> = {
+  BLOCKED: {
+    menu: 'Bloquear',
+    from: ['ACTIVE'],
+    title: (name) => `Bloquear ${name}?`,
+    message:
+      'A pessoa não consegue entrar enquanto estiver bloqueada, e as sessões abertas dela são encerradas agora. Você pode reativar depois.',
+    confirmLabel: 'Bloquear',
+    cancelLabel: 'Manter acesso',
+    done: USER_MESSAGES.blocked,
+  },
+  DISABLED: {
+    menu: 'Desativar',
+    from: ['ACTIVE', 'BLOCKED'],
+    title: (name) => `Desativar ${name}?`,
+    message:
+      'Use quando a pessoa sai da equipe. Ela não consegue mais entrar, e as sessões abertas dela são encerradas agora. O cadastro continua no histórico e pode ser reativado.',
+    confirmLabel: 'Desativar',
+    cancelLabel: 'Manter acesso',
+    done: USER_MESSAGES.disabled,
+  },
+  ACTIVE: {
+    menu: 'Reativar',
+    from: ['BLOCKED', 'DISABLED'],
+    title: (name) => `Reativar ${name}?`,
+    message: 'A pessoa volta a poder entrar com a senha e o segundo fator que já tem.',
+    confirmLabel: 'Reativar',
+    cancelLabel: 'Manter como está',
+    done: USER_MESSAGES.reactivated,
+  },
+};
+const STATUS_ORDER: readonly UserStatus[] = ['BLOCKED', 'DISABLED', 'ACTIVE'];
+
 const STATUS_OPTIONS = Object.entries(STATUS).map(([value, s]) => ({ value, label: s.label }));
 const NO_FILTERS: UserFilters = { status: null, role: null };
 
@@ -61,6 +112,7 @@ type PageResult = { readonly page: StaffUserPage; readonly after: string | null 
     MatButtonModule,
     MatFormFieldModule,
     MatInputModule,
+    MatMenuModule,
     PageHeader,
     StaffDateTimePipe,
     StatusChip,
@@ -73,6 +125,7 @@ type PageResult = { readonly page: StaffUserPage; readonly after: string | null 
     <div class="toolbar">
       <button mat-flat-button type="button" (click)="openCreate()">Cadastrar pessoa</button>
     </div>
+    <p role="alert" data-testid="refusal" class="refusal">{{ refusal() }}</p>
 
     <section class="filters" aria-label="Filtros">
       <mat-form-field appearance="outline">
@@ -136,6 +189,18 @@ type PageResult = { readonly page: StaffUserPage; readonly after: string | null 
                     @if (user.id === selfId()) {
                       <lib-status-chip label="Você" tone="neutral" />
                     }
+                    <button
+                      mat-stroked-button
+                      type="button"
+                      class="actions"
+                      data-testid="user-actions"
+                      [matMenuTriggerFor]="actionsMenu"
+                      [matMenuTriggerData]="{ user }"
+                      [disabled]="busyId() === user.id"
+                      [attr.aria-label]="'Ações para ' + user.name"
+                    >
+                      Ações
+                    </button>
                   </header>
                   <p class="email" data-testid="user-email">{{ user.email }}</p>
                   <div class="chips">
@@ -173,6 +238,18 @@ type PageResult = { readonly page: StaffUserPage; readonly after: string | null 
         }
       }
     }
+    <mat-menu #actionsMenu="matMenu">
+      <ng-template matMenuContent let-user="user">
+        <button mat-menu-item type="button" (click)="openRename(user)">Corrigir nome</button>
+        @if (user.id !== selfId()) {
+          @for (target of statusTargets(user); track target) {
+            <button mat-menu-item type="button" (click)="changeStatus(user, target)">
+              {{ statusAction(target).menu }}
+            </button>
+          }
+        }
+      </ng-template>
+    </mat-menu>
     <p role="status" data-testid="announcer" class="announcer">{{ announcement() }}</p>
   `,
   styles: `
@@ -238,6 +315,16 @@ type PageResult = { readonly page: StaffUserPage; readonly after: string | null 
     .more {
       margin-top: 1rem;
     }
+    .actions {
+      margin-inline-start: auto;
+    }
+    .refusal {
+      color: var(--mat-sys-error);
+      max-width: 65ch;
+    }
+    .refusal:empty {
+      margin: 0;
+    }
     .announcer:empty {
       margin: 0;
     }
@@ -255,6 +342,8 @@ export class UsersPage {
   private readonly api = inject(UsersApi);
   private readonly session = inject(StaffSession);
   private readonly dialog = inject(MatDialog);
+  private readonly confirm = inject(ConfirmDialog);
+  private readonly router = inject(Router);
   /** Diálogos abertos por esta página: fechados quando ela é destruída (inclusive no encerramento da sessão). */
   private readonly dialogs = new Set<MatDialogRef<unknown, unknown>>();
   private readonly requests = new Subject<PageRequest>();
@@ -267,6 +356,10 @@ export class UsersPage {
   protected readonly nextCursor = signal<string | null>(null);
   protected readonly state = signal<'loading' | 'ready' | 'error'>('loading');
   protected readonly announcement = signal('');
+  /** Recusa da API com mensagem própria (409, 404), anunciada como alerta. */
+  protected readonly refusal = signal('');
+  /** Pessoa com ação em andamento: as ações dela ficam indisponíveis (FR-021). */
+  protected readonly busyId = signal<string | null>(null);
   protected readonly selfId = computed(() => this.session.user()?.id ?? null);
   protected readonly hasFilters = computed(() => {
     const f = this.filters();
@@ -288,6 +381,80 @@ export class UsersPage {
     this.request({ filters: NO_FILTERS, after: null });
     // O MatDialog só fecha sozinho no voltar do navegador; a ida ao login pelo roteador destrói esta página.
     inject(DestroyRef).onDestroy(() => this.dialogs.forEach((ref) => ref.close()));
+  }
+
+  protected statusTargets(user: StaffUser): UserStatus[] {
+    return STATUS_ORDER.filter((target) => STATUS_ACTIONS[target].from.includes(user.status));
+  }
+
+  protected statusAction(target: UserStatus) {
+    return STATUS_ACTIONS[target];
+  }
+
+  protected changeStatus(user: StaffUser, target: UserStatus): void {
+    const action = STATUS_ACTIONS[target];
+    this.refusal.set('');
+    this.confirm
+      .open({
+        title: action.title(user.name),
+        message: action.message,
+        confirmLabel: action.confirmLabel,
+        cancelLabel: action.cancelLabel,
+      })
+      .subscribe((confirmed) => {
+        if (!confirmed) return;
+        this.busyId.set(user.id);
+        this.api
+          .changeStatus(user.id, target)
+          .pipe(finalize(() => this.busyId.set(null)))
+          .subscribe({
+            next: (updated) => {
+              this.replace(updated);
+              this.announcement.set(action.done(updated.name));
+            },
+            error: (error: unknown) => this.refused(error, USER_MESSAGES.assignedOnDisable),
+          });
+      });
+  }
+
+  protected openRename(user: StaffUser): void {
+    this.refusal.set('');
+    this.open<EditNameDialog, EditNameData, EditNameResult>(EditNameDialog, { data: { user } })
+      .afterClosed()
+      .subscribe((result) => {
+        if (result === 'not-found') return this.notFound();
+        if (!result) return;
+        this.replace(result);
+        this.announcement.set(USER_MESSAGES.renamed);
+        if (result.id === this.selfId()) void this.session.refresh();
+      });
+  }
+
+  /** Troca a linha pelo estado devolvido pela API, que vale como verdade (outro administrador pode ter mudado). */
+  private replace(updated: StaffUser): void {
+    this.items.update((items) => items.map((u) => (u.id === updated.id ? updated : u)));
+  }
+
+  private notFound(): void {
+    this.refusal.set(USER_MESSAGES.notFound);
+    this.reload();
+  }
+
+  /** Recusas tratadas pela tela (research R5); as demais já foram avisadas pela base de erros. */
+  private refused(error: unknown, assigned: (count: number) => string): void {
+    if (!(error instanceof HttpErrorResponse)) return;
+    if (error.status === 404) return this.notFound();
+    if (error.status === 403) return void this.recheckAccess();
+    const codes = errorCodes(error.error);
+    if (codes.includes('LAST_ACTIVE_ADMIN')) this.refusal.set(USER_MESSAGES.lastActiveAdmin);
+    else if (codes.includes('USER_HAS_ASSIGNED_REPORTS'))
+      this.refusal.set(assigned(errorDetail(error.error, 'assignedReports') ?? 0));
+  }
+
+  /** 403 numa ação: relê o /me; sem a permissão de gerir a equipe, vai ao acesso negado (perfil retirado no meio). */
+  private async recheckAccess(): Promise<void> {
+    await this.session.refresh();
+    if (!this.session.can('users.manage')) await this.router.navigateByUrl('/acesso-negado');
   }
 
   protected openCreate(): void {
