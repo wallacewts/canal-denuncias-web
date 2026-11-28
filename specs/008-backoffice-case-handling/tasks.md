@@ -180,20 +180,20 @@ acesso (spec, US2).
 
 ### Testes (escrever antes e ver falhar)
 
-- [ ] T024 [P] [US3] `CASE/assignee-dialog.spec.ts`: busca as elegíveis ao abrir (carregando, lista por nome com a
+- [x] T024 [P] [US3] `CASE/assignee-dialog.spec.ts`: busca as elegíveis ao abrir (carregando, lista por nome com a
       atual marcada, vazia com o texto); "Atribuir" envia `PUT` com o `userId`; envio único; 409
       `ASSIGNEE_NOT_ELIGIBLE`/`ASSIGNEE_BLOCKED` mantém aberto com a mensagem e recarrega a lista; `REPORT_CLOSED` fecha
       com `changed`; 404/410 com `gone`
-- [ ] T025 [P] [US3] Em `CASE/case-actions.spec.ts`: controles só com `reports.triage` e `closedAt` nulo; "Remover
+- [x] T025 [P] [US3] Em `CASE/case-actions.spec.ts`: controles só com `reports.triage` e `closedAt` nulo; "Remover
       responsável" só com responsável, com o `ConfirmDialog` dos textos do contrato e `DELETE` só se confirmado;
       anúncios; a página fecha os diálogos ao ser destruída
-- [ ] T026 [P] [US3] Em `e2e/backoffice/case.spec.ts` (atribuição): Gestora atribui, troca e retira (com
+- [x] T026 [P] [US3] Em `e2e/backoffice/case.spec.ts` (atribuição): Gestora atribui, troca e retira (com
       confirmação); denúncia encerrada sem controles; Analista e DPO veem o responsável sem controles; a Analista
       retirada recebe "não encontrada ou sem acesso" ao reabrir
 
 ### Implementação
 
-- [ ] T027 [US3] `CASE/assignee-dialog.ts` e o grupo "Responsável e prioridade" (parte do responsável) em
+- [x] T027 [US3] `CASE/assignee-dialog.ts` e o grupo "Responsável e prioridade" (parte do responsável) em
       `CASE/case-actions.ts` (R8); T024 e T025 verdes
 
 **Checkpoint**: a Gestora tria por completo (fila, responsável, apuração) no simulador.

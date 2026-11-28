@@ -8,19 +8,23 @@ import {
   inject,
   input,
   output,
+  signal,
   viewChild,
 } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog, type MatDialogRef } from '@angular/material/dialog';
-import { StaffDateTimePipe, StatusChip } from '@canal/shared';
-import type { Observable } from 'rxjs';
+import { ConfirmDialog, StaffDateTimePipe, StatusChip } from '@canal/shared';
+import { finalize, type Observable } from 'rxjs';
 import { StaffSession } from '../../auth/staff-session';
 import { transitionLabel, unmetLabel } from '../case-labels';
-import type { CaseTransition } from '../case.types';
+import { classifyCaseError } from '../case-messages';
+import { CaseApi } from '../case.api';
+import type { CaseTransition, ReportCaseState } from '../case.types';
 import { ReportDue } from '../report-due';
 import { OUTCOME_LABELS, PRIORITY_LABELS, STATUS_LABELS, statusTone } from '../report-labels';
 import type { ReportDetail } from '../reports.types';
-import type { CaseResult } from './case-result';
+import { AssigneeDialog, type AssigneeDialogData } from './assignee-dialog';
+import { closingResult, stayingMessage, type CaseResult } from './case-result';
 import { TransitionDialog, type TransitionDialogData } from './transition-dialog';
 
 /** Largura dos diálogos da tratativa (configuração do MatDialog, fora do check:styles; como o cadastro da equipe). */
@@ -105,6 +109,30 @@ export const CASE_DIALOG_WIDTH = 'min(36rem, calc(100vw - 2rem))';
           </div>
         </div>
       }
+
+      @if (canManage()) {
+        <div class="group" role="group" aria-labelledby="manage-title" data-testid="manage-actions">
+          <h3 id="manage-title">Responsável e prioridade</h3>
+          <div class="buttons">
+            <button
+              mat-stroked-button
+              type="button"
+              [disabled]="busy()"
+              (click)="openAssignee($event)"
+            >
+              Alterar responsável
+            </button>
+            @if (report().assignedTo) {
+              <button mat-button type="button" [disabled]="busy()" (click)="unassign($event)">
+                Remover responsável
+              </button>
+            }
+          </div>
+        </div>
+      }
+      @if (refusal()) {
+        <p class="refusal" role="alert">{{ refusal() }}</p>
+      }
     </section>
   `,
   styles: `
@@ -135,6 +163,9 @@ export const CASE_DIALOG_WIDTH = 'min(36rem, calc(100vw - 2rem))';
       align-items: flex-start;
       gap: var(--canal-space-075) var(--canal-space-100);
     }
+    .refusal {
+      color: var(--mat-sys-error);
+    }
     .unmet {
       margin: var(--canal-space-025) 0 0;
       font: var(--mat-sys-body-small);
@@ -149,14 +180,72 @@ export class CaseActions {
   readonly result = output<CaseResult>();
 
   private readonly dialog = inject(MatDialog);
+  private readonly confirm = inject(ConfirmDialog);
+  private readonly api = inject(CaseApi);
   protected readonly session = inject(StaffSession);
   private readonly injector = inject(Injector);
   private readonly heading = viewChild.required<ElementRef<HTMLElement>>('heading');
   /** Diálogos abertos por este bloco: fechados quando a tela é destruída (o texto digitado some junto). */
   private readonly dialogs = new Set<MatDialogRef<unknown, unknown>>();
 
+  /** Ação do próprio bloco em andamento (envio único). */
+  protected readonly busy = signal(false);
+  /** Recusa de uma ação do próprio bloco que não muda a tela (a mensagem padrão já foi mostrada quando vazia). */
+  protected readonly refusal = signal('');
+  /** Responsável e prioridade: só para quem tria e só em denúncia aberta (`closedAt`, D83; R7). */
+  protected readonly canManage = computed(
+    () => this.session.can('reports.triage') && this.report().closedAt === null,
+  );
+
   constructor() {
     inject(DestroyRef).onDestroy(() => this.dialogs.forEach((ref) => ref.close()));
+  }
+
+  protected openAssignee(event: Event): void {
+    const data: AssigneeDialogData = {
+      reportId: this.report().id,
+      currentId: this.report().assignedTo?.id ?? null,
+    };
+    this.track(AssigneeDialog, data, event);
+  }
+
+  protected unassign(event: Event): void {
+    const origin = event.currentTarget instanceof HTMLElement ? event.currentTarget : null;
+    const name = this.report().assignedTo?.name ?? '';
+    this.confirm
+      .open({
+        title: 'Remover o responsável?',
+        message: `${name} deixa de ser responsável. Se for Analista, deixa de ver esta denúncia.`,
+        confirmLabel: 'Remover',
+        cancelLabel: 'Manter',
+      })
+      .subscribe((confirmed) => {
+        if (!confirmed) return this.restoreFocus(origin);
+        this.run(this.api.unassign(this.report().id), 'Responsável removido.', origin);
+      });
+  }
+
+  /** Escrita do próprio bloco (sem diálogo): estado aplicado, recusa encerrando a ação ou mensagem em alerta. */
+  protected run(
+    request: Observable<ReportCaseState>,
+    message: string,
+    origin: HTMLElement | null,
+  ): void {
+    if (this.busy()) return;
+    this.busy.set(true);
+    this.refusal.set('');
+    request.pipe(finalize(() => this.busy.set(false))).subscribe({
+      next: (state) => {
+        this.result.emit({ kind: 'applied', state, message });
+        this.restoreFocus(origin);
+      },
+      error: (error: unknown) => {
+        const failure = classifyCaseError(error);
+        const closing = closingResult(failure);
+        if (closing) this.result.emit(closing);
+        else this.refusal.set(stayingMessage(failure));
+      },
+    });
   }
 
   protected label(t: CaseTransition): string {

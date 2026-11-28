@@ -1,8 +1,9 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { MatDialog } from '@angular/material/dialog';
 import { ConfirmDialog } from '@canal/shared';
-import { Subject, of } from 'rxjs';
+import { Subject, of, throwError } from 'rxjs';
 import { StaffSession } from '../../auth/staff-session';
 import { CaseApi } from '../case.api';
 import { caseState, transition } from '../case.testing';
@@ -10,6 +11,7 @@ import { detail } from '../reports.testing';
 import type { ReportDetail } from '../reports.types';
 import { CaseActions } from './case-actions';
 import type { CaseResult } from './case-result';
+import { AssigneeDialog } from './assignee-dialog';
 import { TransitionDialog } from './transition-dialog';
 
 export interface CaseActionsHarness {
@@ -186,5 +188,73 @@ describe('CaseActions: mudança de status (US1)', () => {
       'reports.list',
     ]);
     expect(h.el.querySelectorAll('button').length).toBe(0);
+  });
+});
+
+describe('CaseActions: responsável (US3)', () => {
+  const triage = ['reports.read', 'reports.triage', 'reports.treat'];
+
+  it('controles só com reports.triage e em denúncia aberta; remover só com responsável', async () => {
+    const h = await setupActions(detail(), triage);
+    expect(h.button('Alterar responsável')).toBeDefined();
+    expect(h.button('Remover responsável')).toBeDefined();
+    await h.setReport(detail({ assignedTo: null }));
+    expect(h.button('Remover responsável')).toBeUndefined();
+    await h.setReport(detail({ closedAt: '2026-11-25T10:00:00.000Z', status: 'CONCLUDED' }));
+    expect(h.button('Alterar responsável')).toBeUndefined();
+  });
+
+  it('Analista e DPO veem o responsável sem os controles', async () => {
+    const h = await setupActions(detail(), ['reports.read', 'reports.treat']);
+    expect(h.el.textContent).toContain('Ana Analista');
+    expect(h.button('Alterar responsável')).toBeUndefined();
+  });
+
+  it('"Alterar responsável" abre o diálogo com a responsável atual', async () => {
+    const report = detail();
+    const h = await setupActions(report, triage);
+    h.button('Alterar responsável')!.click();
+    expect(h.open).toHaveBeenCalledWith(
+      AssigneeDialog,
+      expect.objectContaining({ data: { reportId: report.id, currentId: report.assignedTo!.id } }),
+    );
+  });
+
+  it('remover: confirmação com os textos do contrato e DELETE só se confirmado', async () => {
+    const unassign = vi.fn(() => of(caseState({ assignedTo: null })));
+    const h = await setupActions(detail(), triage, { unassign });
+    h.button('Remover responsável')!.click();
+    await h.render();
+    expect(h.confirm).toHaveBeenCalledWith({
+      title: 'Remover o responsável?',
+      message:
+        'Ana Analista deixa de ser responsável. Se for Analista, deixa de ver esta denúncia.',
+      confirmLabel: 'Remover',
+      cancelLabel: 'Manter',
+    });
+    expect(unassign).toHaveBeenCalledWith(detail().id);
+    expect(h.results).toEqual([
+      { kind: 'applied', state: caseState({ assignedTo: null }), message: 'Responsável removido.' },
+    ]);
+  });
+
+  it('remover cancelado não chama a API; recusa por encerrada vira changed', async () => {
+    const unassign = vi.fn(() =>
+      throwError(
+        () =>
+          new HttpErrorResponse({ status: 409, error: { statusCode: 409, code: 'REPORT_CLOSED' } }),
+      ),
+    );
+    const cancelled = await setupActions(detail(), triage, { unassign }, false);
+    cancelled.button('Remover responsável')!.click();
+    await cancelled.render();
+    expect(unassign).not.toHaveBeenCalled();
+    TestBed.resetTestingModule();
+    const h = await setupActions(detail(), triage, { unassign });
+    h.button('Remover responsável')!.click();
+    await h.render();
+    expect(h.results).toEqual([
+      { kind: 'changed', message: 'A denúncia foi encerrada. A tela foi atualizada.' },
+    ]);
   });
 });

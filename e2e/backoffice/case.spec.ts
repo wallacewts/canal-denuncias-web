@@ -3,7 +3,7 @@ import { expect, test } from '../fixtures/privacy-guards';
 import { expectNoBlocking } from '../support/a11y';
 import { COLOR_SCHEMES } from '../support/contrast';
 import { STAFF } from '../support/mock-api';
-import { signInByApi } from './auth-helpers';
+import { signInByApi, signInInPage } from './auth-helpers';
 
 /**
  * Tratativa do caso contra o simulador (feature 008; contracts/case-screens.md e mock-case-api.md). As guardas de
@@ -138,6 +138,59 @@ test.describe('mudança de status (US1)', () => {
     await dialog.getByRole('button', { name: 'Marcar como inválida' }).click();
     await expect(dialog.getByLabel('Justificativa')).toHaveValue('Texto mantido XQZ');
     await expect(dialog.getByRole('button', { name: 'Marcar como inválida' })).toBeEnabled();
+  });
+});
+
+test.describe('responsável (US3)', () => {
+  test('Gestora atribui, troca e retira (com confirmação); a Analista retirada perde o acesso', async ({
+    page,
+    request,
+  }) => {
+    await signInByApi(page, request, STAFF.gestora);
+    await open(page, 21);
+    await expect(field(page, 'Responsável')).toHaveText('Sem responsável');
+    await actions(page).getByRole('button', { name: 'Alterar responsável' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Alterar responsável' });
+    await dialog.getByRole('radio', { name: 'Beatriz Analista SIMULADA' }).check();
+    await dialog.getByRole('button', { name: 'Atribuir' }).click();
+    await expect(dialog).toHaveCount(0);
+    await expect(field(page, 'Responsável')).toHaveText('Beatriz Analista SIMULADA');
+    await expect(page.getByTestId('announcer')).toHaveText('Responsável alterado.');
+    await expect(
+      actions(page).getByRole('button', { name: 'Encaminhar para apuração' }),
+    ).toBeEnabled();
+
+    await open(page, 5);
+    await expect(field(page, 'Responsável')).toHaveText('Analista Ocupada SIMULADA');
+    await actions(page).getByRole('button', { name: 'Remover responsável' }).click();
+    const confirm = page.getByRole('alertdialog');
+    await expect(confirm).toContainText('Analista Ocupada SIMULADA deixa de ser responsável.');
+    await confirm.getByRole('button', { name: 'Remover' }).click();
+    await expect(field(page, 'Responsável')).toHaveText('Sem responsável');
+
+    await signInInPage(page, STAFF.analistaComDenuncias);
+    await page.goto(reportUrl(5));
+    await expect(page.getByTestId('report-unavailable')).toHaveText(
+      'Denúncia não encontrada ou sem acesso.',
+    );
+  });
+
+  test('encerrada sem controles; Analista e DPO veem o responsável sem controles', async ({
+    page,
+    request,
+  }) => {
+    await signInByApi(page, request, STAFF.gestora);
+    await open(page, 6);
+    await expect(field(page, 'Status')).toHaveText('Concluída');
+    await expect(actions(page).getByRole('button', { name: 'Alterar responsável' })).toHaveCount(0);
+    for (const account of [STAFF.analistaComDenuncias, STAFF.dpo]) {
+      await signInInPage(page, account);
+      await open(page, 2);
+      await expect(field(page, 'Responsável')).toHaveText('Analista Ocupada SIMULADA');
+      await expect(actions(page).getByRole('button', { name: 'Alterar responsável' })).toHaveCount(
+        0,
+      );
+    }
   });
 });
 
