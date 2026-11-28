@@ -264,17 +264,17 @@ e desbloquear como Gestora (spec, US4).
 
 ### Testes (escrever antes e ver falhar)
 
-- [ ] T036 [P] [US6] `CASE/notes-panel.spec.ts`: aviso fixo; busca só ao abrir a aba; lista com autor, data e hora;
+- [x] T036 [P] [US6] `CASE/notes-panel.spec.ts`: aviso fixo; busca só ao abrir a aba; lista com autor, data e hora;
       "Carregar mais" sem repetir nem dupla busca, com foco e anúncio; 400 de cursor recomeça; campo só com
       `reports.treat`; vazio, só espaços e acima de 5.000 com erro e sem envio; 201 acrescenta ao fim, limpa e anuncia;
       503 mantém o texto; erro de carga com "Tentar de novo"
-- [ ] T037 [P] [US6] Em `e2e/backoffice/case.spec.ts` (notas): Gestora registra; DPO lê sem o campo; `notes: many` com
+- [x] T037 [P] [US6] Em `e2e/backoffice/case.spec.ts` (notas): Gestora registra; DPO lê sem o campo; `notes: many` com
       "Carregar mais" até o fim; nota de 5.000 caracteres legível em 320 px; nota rastreada pelos guardas de privacidade
 
 ### Implementação
 
-- [ ] T038 [US6] `CASE/notes-panel.ts` na aba "Notas internas" (R11); T036 verde
-- [ ] T039 [US6] Padrão `InternalNotes` em `docs/design-system/components/InternalNotes/` (README e preview), citado em
+- [x] T038 [US6] `CASE/notes-panel.ts` na aba "Notas internas" (R11); T036 verde
+- [x] T039 [US6] Padrão `InternalNotes` em `docs/design-system/components/InternalNotes/` (README e preview), citado em
       `docs/design-system/README.md`
 
 ---

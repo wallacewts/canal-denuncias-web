@@ -2,6 +2,7 @@ import type { Page } from '@playwright/test';
 import { expect, test } from '../fixtures/privacy-guards';
 import { expectNoBlocking } from '../support/a11y';
 import { COLOR_SCHEMES } from '../support/contrast';
+import { expectNoHorizontalScroll, NARROW_VIEWPORTS } from '../support/layout';
 import { STAFF } from '../support/mock-api';
 import { signInByApi, signInInPage } from './auth-helpers';
 
@@ -279,6 +280,60 @@ test.describe('prioridade (US5)', () => {
       await expect(page.locator('select#case-priority')).toHaveCount(0);
     }
   });
+});
+
+test.describe('notas internas (US6)', () => {
+  test('Gestora registra; DPO lê sem o campo', async ({ page, request, privacyGuards }) => {
+    privacyGuards.trackSensitive('Nota e2e XQZ');
+    await signInByApi(page, request, STAFF.gestora);
+    await open(page, 10);
+    await page.getByRole('tab', { name: 'Notas internas' }).click();
+    const notes = page.getByTestId('notes');
+    await expect(notes).toContainText('Notas internas não são vistas pelo denunciante.');
+    await expect(notes).toContainText('Nenhuma nota registrada.');
+    await notes.getByLabel('Nova nota').fill('Nota e2e XQZ');
+    await notes.getByRole('button', { name: 'Registrar nota' }).click();
+    await expect(notes.getByTestId('note-item')).toContainText('Nota e2e XQZ');
+    await expect(notes.getByTestId('note-item')).toContainText('Gestora SIMULADA');
+    await expect(notes.getByTestId('notes-announcer')).toHaveText('Nota registrada.');
+    await expect(notes.getByLabel('Nova nota')).toHaveValue('');
+
+    await signInInPage(page, STAFF.dpo);
+    await open(page, 10);
+    await page.getByRole('tab', { name: 'Notas internas' }).click();
+    await expect(page.getByTestId('note-item')).toContainText('Nota e2e XQZ');
+    await expect(page.getByLabel('Nova nota')).toHaveCount(0);
+  });
+
+  test('muitas notas: "Carregar mais" até o fim', async ({ page, request }) => {
+    await signInByApi(page, request, STAFF.gestora, { notes: 'many' });
+    await open(page, 1);
+    await page.getByRole('tab', { name: 'Notas internas' }).click();
+    const items = page.getByTestId('note-item');
+    await expect(items).toHaveCount(50);
+    const more = page.getByRole('button', { name: 'Carregar mais' });
+    await more.click();
+    await expect(items).toHaveCount(100);
+    await more.click();
+    await expect(items).toHaveCount(120);
+    await expect(more).toHaveCount(0);
+  });
+
+  for (const viewport of NARROW_VIEWPORTS) {
+    test(`nota longa legível sem rolagem horizontal em ${viewport.name}`, async ({
+      page,
+      request,
+    }) => {
+      await signInByApi(page, request, STAFF.gestora);
+      await page.setViewportSize({ width: viewport.width, height: viewport.height });
+      await open(page, 10);
+      await page.getByRole('tab', { name: 'Notas internas' }).click();
+      await page.getByLabel('Nova nota').fill('n'.repeat(5000));
+      await page.getByRole('button', { name: 'Registrar nota' }).click();
+      await expect(page.getByTestId('note-item')).toHaveCount(1);
+      await expectNoHorizontalScroll(page);
+    });
+  }
 });
 
 for (const scheme of COLOR_SCHEMES) {

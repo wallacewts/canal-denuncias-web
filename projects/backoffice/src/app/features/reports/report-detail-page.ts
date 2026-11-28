@@ -23,6 +23,7 @@ import { StaffSession } from '../auth/staff-session';
 import { applyCaseState } from './case-state';
 import { CaseActions } from './case/case-actions';
 import { ConflictsPanel } from './case/conflicts-panel';
+import { NotesPanel } from './case/notes-panel';
 import type { CaseResult } from './case/case-result';
 import { ReportDetailState } from './report-detail.state';
 import { CONFLICT_NOTICE } from './report-navigation';
@@ -63,6 +64,7 @@ const textOrNotInformed = (value: string | undefined): string =>
   imports: [
     CaseActions,
     ConflictsPanel,
+    NotesPanel,
     LoadingState,
     MatButtonModule,
     MatTabsModule,
@@ -162,7 +164,14 @@ const textOrNotInformed = (value: string | undefined): string =>
             </mat-tab>
             <mat-tab label="Notas internas">
               <ng-template matTabContent>
-                <div class="tab-body" data-testid="notes"></div>
+                <div class="tab-body">
+                  <app-notes-panel
+                    [reportId]="r.id"
+                    [canWrite]="canTreat()"
+                    [active]="tab() === 1"
+                    (result)="onResult($event)"
+                  />
+                </div>
               </ng-template>
             </mat-tab>
             <mat-tab label="Linha do tempo">
@@ -272,6 +281,7 @@ export class ReportDetailPage {
   protected readonly caseVersion = signal(0);
   protected readonly announcement = signal('');
   protected readonly canTriage = computed(() => this.session.can('reports.triage'));
+  protected readonly canTreat = computed(() => this.session.can('reports.treat'));
   protected readonly title = computed(() => {
     const r = this.report();
     return r ? `Denúncia ${r.protocol}` : 'Denúncia';
