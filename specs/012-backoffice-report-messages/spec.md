@@ -216,7 +216,8 @@ para a caixa.
 
 - **SC-001**: Quem trata a denúncia lê a conversa, envia uma pergunta e passa a denúncia para "Aguardando denunciante"
   em menos de 1 minuto a partir do detalhe, sem recarregar a página.
-- **SC-002**: Em 100% dos testes, o DPO não tem campo de envio nem nenhum botão de ação no detalhe.
+- **SC-002**: Em 100% dos testes, o DPO não tem campo de envio nem nenhum botão de ação no detalhe ("Atualizar" e
+  "Carregar mais" só leem, como o "Carregar mais" das notas na feature 008).
 - **SC-003**: Em 100% dos testes, nenhuma mensagem aparece na URL, no título, no armazenamento do navegador, no console
   ou em notificação.
 - **SC-004**: Em 100% dos testes de filtro, a lista mostra só denúncias da categoria escolhida e o filtro sobrevive à ida
