@@ -276,3 +276,74 @@ describe('CaseActions: autodeclaração de conflito (US4)', () => {
     expect(analyst.results).toEqual([{ kind: 'left' }]);
   });
 });
+
+describe('CaseActions: prioridade (US5)', () => {
+  const triage = ['reports.read', 'reports.triage', 'reports.treat'];
+  const select = (el: HTMLElement) => el.querySelector<HTMLSelectElement>('#case-priority')!;
+  const choose = async (h: CaseActionsHarness, value: string) => {
+    select(h.el).value = value;
+    select(h.el).dispatchEvent(new Event('change'));
+    await h.render();
+  };
+
+  it('as quatro opções; "Sem prioridade" só quando não há, desabilitada; salvar só quando muda', async () => {
+    const h = await setupActions(detail({ priority: null }), triage);
+    const options = [...select(h.el).options].map((o) => [o.textContent?.trim(), o.disabled]);
+    expect(options).toEqual([
+      ['Sem prioridade', true],
+      ['Baixa', false],
+      ['Média', false],
+      ['Alta', false],
+      ['Crítica', false],
+    ]);
+    expect(h.button('Salvar prioridade')!.disabled).toBe(true);
+    await h.setReport(detail({ priority: 'HIGH' }));
+    expect([...select(h.el).options].map((o) => o.value)).toEqual([
+      'LOW',
+      'MEDIUM',
+      'HIGH',
+      'CRITICAL',
+    ]);
+    expect(select(h.el).value).toBe('HIGH');
+    expect(h.button('Salvar prioridade')!.disabled).toBe(true);
+  });
+
+  it('salva (envio único), aplica e anuncia; REPORT_CLOSED vira changed', async () => {
+    const calls: Subject<ReturnType<typeof caseState>>[] = [];
+    const priority = vi.fn(() => {
+      const s = new Subject<ReturnType<typeof caseState>>();
+      calls.push(s);
+      return s;
+    });
+    const h = await setupActions(detail({ priority: 'HIGH' }), triage, { priority });
+    await choose(h, 'CRITICAL');
+    h.button('Salvar prioridade')!.click();
+    h.button('Salvar prioridade')!.click();
+    expect(priority).toHaveBeenCalledTimes(1);
+    expect(priority).toHaveBeenCalledWith(detail().id, 'CRITICAL');
+    calls[0].next(caseState({ priority: 'CRITICAL' }));
+    calls[0].complete();
+    expect(h.results.at(-1)).toEqual({
+      kind: 'applied',
+      state: caseState({ priority: 'CRITICAL' }),
+      message: 'Prioridade alterada.',
+    });
+    await h.render();
+    await choose(h, 'LOW');
+    h.button('Salvar prioridade')!.click();
+    calls[1].error(
+      new HttpErrorResponse({ status: 409, error: { statusCode: 409, code: 'REPORT_CLOSED' } }),
+    );
+    expect(h.results.at(-1)).toEqual({
+      kind: 'changed',
+      message: 'A denúncia foi encerrada. A tela foi atualizada.',
+    });
+  });
+
+  it('Analista, DPO e encerrada sem o controle', async () => {
+    const h = await setupActions(detail(), ['reports.read', 'reports.treat']);
+    expect(h.el.querySelector('#case-priority')).toBeNull();
+    await h.setReport(detail({ closedAt: '2026-11-25T10:00:00.000Z' }));
+    expect(h.el.querySelector('#case-priority')).toBeNull();
+  });
+});

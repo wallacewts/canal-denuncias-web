@@ -245,14 +245,14 @@ e desbloquear como Gestora (spec, US4).
 
 ### Testes (escrever antes e ver falhar)
 
-- [ ] T033 [P] [US5] Em `CASE/case-actions.spec.ts`: `select` com as quatro (mais "Sem prioridade" desabilitada quando
+- [x] T033 [P] [US5] Em `CASE/case-actions.spec.ts`: `select` com as quatro (mais "Sem prioridade" desabilitada quando
       não há); "Salvar prioridade" só quando muda; envio único; estado aplicado e anunciado; `REPORT_CLOSED` recarrega
-- [ ] T034 [P] [US5] Em `e2e/backoffice/case.spec.ts` (prioridade): Gestora define e troca; Analista e DPO sem o
+- [x] T034 [P] [US5] Em `e2e/backoffice/case.spec.ts` (prioridade): Gestora define e troca; Analista e DPO sem o
       controle
 
 ### Implementação
 
-- [ ] T035 [US5] Prioridade no grupo "Responsável e prioridade" de `CASE/case-actions.ts` (R9); T033 verde
+- [x] T035 [US5] Prioridade no grupo "Responsável e prioridade" de `CASE/case-actions.ts` (R9); T033 verde
 
 ---
 

@@ -259,6 +259,28 @@ test.describe('conflito de interesse (US4)', () => {
   });
 });
 
+test.describe('prioridade (US5)', () => {
+  test('Gestora define e troca a prioridade; Analista e DPO sem o controle', async ({
+    page,
+    request,
+  }) => {
+    await signInByApi(page, request, STAFF.gestora);
+    await open(page, 10);
+    const save = actions(page).getByRole('button', { name: 'Salvar prioridade' });
+    await expect(save).toBeDisabled();
+    await page.locator('select#case-priority').selectOption('CRITICAL');
+    await save.click();
+    await expect(field(page, 'Prioridade')).toHaveText('Crítica');
+    await expect(page.getByTestId('announcer')).toHaveText('Prioridade alterada.');
+    await expect(save).toBeDisabled();
+    for (const account of [STAFF.analistaComDenuncias, STAFF.dpo]) {
+      await signInInPage(page, account);
+      await open(page, 2);
+      await expect(page.locator('select#case-priority')).toHaveCount(0);
+    }
+  });
+});
+
 for (const scheme of COLOR_SCHEMES) {
   test.describe(`acessibilidade da tratativa (${scheme})`, () => {
     test.use({ colorScheme: scheme });

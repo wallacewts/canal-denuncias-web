@@ -13,6 +13,8 @@ import {
 } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog, type MatDialogRef } from '@angular/material/dialog';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
 import { ConfirmDialog, StaffDateTimePipe, StatusChip } from '@canal/shared';
 import { finalize, type Observable } from 'rxjs';
 import { StaffSession } from '../../auth/staff-session';
@@ -21,8 +23,14 @@ import { classifyCaseError } from '../case-messages';
 import { CaseApi } from '../case.api';
 import type { CaseTransition, ReportCaseState } from '../case.types';
 import { ReportDue } from '../report-due';
-import { OUTCOME_LABELS, PRIORITY_LABELS, STATUS_LABELS, statusTone } from '../report-labels';
-import type { ReportDetail } from '../reports.types';
+import {
+  OUTCOME_LABELS,
+  PRIORITIES,
+  PRIORITY_LABELS,
+  STATUS_LABELS,
+  statusTone,
+} from '../report-labels';
+import type { Priority, ReportDetail } from '../reports.types';
 import { AssigneeDialog, type AssigneeDialogData } from './assignee-dialog';
 import { CASE_DIALOG_WIDTH } from './case-dialog';
 import { closingResult, stayingMessage, type CaseResult } from './case-result';
@@ -35,7 +43,14 @@ import { TransitionDialog, type TransitionDialogData } from './transition-dialog
  */
 @Component({
   selector: 'app-case-actions',
-  imports: [MatButtonModule, ReportDue, StaffDateTimePipe, StatusChip],
+  imports: [
+    MatButtonModule,
+    MatFormFieldModule,
+    MatInputModule,
+    ReportDue,
+    StaffDateTimePipe,
+    StatusChip,
+  ],
   template: `
     <section aria-labelledby="case-title" data-testid="case-actions">
       <h2 #heading id="case-title" tabindex="-1">Tratativa</h2>
@@ -127,6 +142,34 @@ import { TransitionDialog, type TransitionDialogData } from './transition-dialog
               </button>
             }
           </div>
+          <div class="priority">
+            <mat-form-field appearance="outline">
+              <mat-label>Prioridade</mat-label>
+              <select
+                matNativeControl
+                id="case-priority"
+                [value]="chosenPriority() ?? ''"
+                (change)="choosePriority($any($event.target).value)"
+              >
+                @if (!report().priority) {
+                  <option value="" disabled>Sem prioridade</option>
+                }
+                @for (p of priorityOptions; track p) {
+                  <option [value]="p" [selected]="chosenPriority() === p">
+                    {{ priorities[p] }}
+                  </option>
+                }
+              </select>
+            </mat-form-field>
+            <button
+              mat-stroked-button
+              type="button"
+              [disabled]="busy() || !priorityChanged()"
+              (click)="savePriority($event)"
+            >
+              Salvar prioridade
+            </button>
+          </div>
         </div>
       }
       @if (canDeclare()) {
@@ -170,6 +213,17 @@ import { TransitionDialog, type TransitionDialogData } from './transition-dialog
     .refusal {
       color: var(--mat-sys-error);
     }
+    .priority {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0 var(--canal-space-100);
+      margin-top: var(--canal-space-100);
+    }
+    .priority mat-form-field {
+      flex: 0 1 14rem;
+      min-width: 0;
+    }
     .declare {
       margin-top: var(--canal-space-100);
     }
@@ -209,6 +263,18 @@ export class CaseActions {
     () => this.session.can('reports.triage') || this.session.can('reports.treat'),
   );
 
+  protected readonly priorityOptions = PRIORITIES;
+  protected readonly priorities = PRIORITY_LABELS;
+  /** Prioridade escolhida no `select` (só salva com o botão: mudar com as setas não dispara pedidos, R9). */
+  private readonly picked = signal<{ id: string; value: Priority } | null>(null);
+  protected readonly chosenPriority = computed(() => {
+    const picked = this.picked();
+    return picked && picked.id === this.report().id ? picked.value : this.report().priority;
+  });
+  protected readonly priorityChanged = computed(
+    () => this.chosenPriority() !== null && this.chosenPriority() !== this.report().priority,
+  );
+
   constructor() {
     inject(DestroyRef).onDestroy(() => this.dialogs.forEach((ref) => ref.close()));
   }
@@ -219,6 +285,18 @@ export class CaseActions {
       currentId: this.report().assignedTo?.id ?? null,
     };
     this.track(AssigneeDialog, data, event);
+  }
+
+  protected choosePriority(value: string): void {
+    if (PRIORITIES.includes(value as Priority))
+      this.picked.set({ id: this.report().id, value: value as Priority });
+  }
+
+  protected savePriority(event: Event): void {
+    const value = this.chosenPriority();
+    if (!value || !this.priorityChanged()) return;
+    const origin = event.currentTarget instanceof HTMLElement ? event.currentTarget : null;
+    this.run(() => this.api.priority(this.report().id, value), 'Prioridade alterada.', origin);
   }
 
   protected openSelfConflict(event: Event): void {
@@ -238,31 +316,33 @@ export class CaseActions {
       })
       .subscribe((confirmed) => {
         if (!confirmed) return this.restoreFocus(origin);
-        this.run(this.api.unassign(this.report().id), 'Responsável removido.', origin);
+        this.run(() => this.api.unassign(this.report().id), 'Responsável removido.', origin);
       });
   }
 
   /** Escrita do próprio bloco (sem diálogo): estado aplicado, recusa encerrando a ação ou mensagem em alerta. */
   protected run(
-    request: Observable<ReportCaseState>,
+    request: () => Observable<ReportCaseState>,
     message: string,
     origin: HTMLElement | null,
   ): void {
     if (this.busy()) return;
     this.busy.set(true);
     this.refusal.set('');
-    request.pipe(finalize(() => this.busy.set(false))).subscribe({
-      next: (state) => {
-        this.result.emit({ kind: 'applied', state, message });
-        this.restoreFocus(origin);
-      },
-      error: (error: unknown) => {
-        const failure = classifyCaseError(error);
-        const closing = closingResult(failure);
-        if (closing) this.result.emit(closing);
-        else this.refusal.set(stayingMessage(failure));
-      },
-    });
+    request()
+      .pipe(finalize(() => this.busy.set(false)))
+      .subscribe({
+        next: (state) => {
+          this.result.emit({ kind: 'applied', state, message });
+          this.restoreFocus(origin);
+        },
+        error: (error: unknown) => {
+          const failure = classifyCaseError(error);
+          const closing = closingResult(failure);
+          if (closing) this.result.emit(closing);
+          else this.refusal.set(stayingMessage(failure));
+        },
+      });
   }
 
   protected label(t: CaseTransition): string {
