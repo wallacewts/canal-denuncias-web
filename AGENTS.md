@@ -41,7 +41,8 @@ gera em vez de assumir APIs antigas (zoneless e componentes standalone são o pa
 - Códigos de erro da API ficam no topo do corpo (`code`, D56); leia com `errorCodes` e os números de `details` com
   `errorDetail`, os dois de `@canal/shared/http` (nunca mostre o `message` da API). O tipo do corpo de uma função gerada
   é `ApiBody<F>` (`@canal/shared/api/admin` e `/public`); as funções geradas ficam em entradas por área
-  (`@canal/shared/api/admin/auth`, `/users` e `@canal/shared/api/public/reports`) para não irem para o bundle inicial.
+  (`@canal/shared/api/admin/auth`, `/users`, `/reports` e `@canal/shared/api/public/reports`) para não irem para o
+  bundle inicial.
 - O servidor simulado da API fica em `tools/mock-api` (e2e e `npm run dev:mock-api`). Os apps nunca importam `tools/` nem
   `e2e/` (o lint reprova), e o `check:build` reprova sentinelas do simulador (`DV-SIMUL`, `SIMULADA`, `__mock`) no build.
 - O envio de denúncia usa o cliente gerado (`@canal/shared/api/public/reports`), com os tipos derivados em
@@ -77,6 +78,13 @@ gera em vez de assumir APIs antigas (zoneless e componentes standalone são o pa
 - O simulador tem as rotas de equipe (`tools/mock-api/users.mjs`), as contas `admin`, `admin-2` e
   `analista-com-denuncias`, os cenários `users: many | only-admin` e `userSessions(email)` para conferir sessões
   encerradas.
+- Caixa e detalhe de denúncias (feature 007): tipos derivados em `features/reports/reports.types.ts`; filtros na query
+  string (não sensíveis), cursor só em memória; o relato vive só no `ReportDetailState` da rota do detalhe e nunca vai
+  para URL ou título; inexistente, fora do escopo e id malformado têm a mesma mensagem; o front não calcula prazo,
+  vencimento nem escopo. O simulador tem `tools/mock-api/reports.mjs` (60 denúncias com sentinela `DV-SIMUL`), as contas
+  `gestora` e `dpo` e os cenários `reports: empty | error` e `reportDetail: error | unavailable`; o teste de contrato é
+  `tools/mock-api/reports-contract.test.mjs`. O e2e real da caixa fica dentro do teste da equipe
+  (`e2e/backoffice-api/users.spec.ts`), para não gastar outra entrada da Administradora.
 - O simulador tem contas da equipe (`STAFF` em `e2e/support/mock-api.ts`), cenários `signIn` e `challenge`, relógio
   (`advanceClock`) e revogação de sessões. Recarregar no e2e: `reloadWhenSettled` (`e2e/support/reload.ts`).
 - Toda tela nova segue o design system em `docs/design-system/` (tokens, componentes, voz e acessibilidade): use os

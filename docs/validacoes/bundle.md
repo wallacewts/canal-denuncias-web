@@ -36,3 +36,18 @@ Medido com `npm run build` (produção) no início (`a1219b2`) e no fim da featu
 - **Origem:** +0,47 kB nos dois apps são as variáveis novas do tema no `styles.css` (`--canal-border`, par de atenção,
   escala `--canal-space-*`); no portal, mais +0,19 kB de nomes de variáveis no lugar de literais nos estilos da casca e
   do `PageHeader`, que estão no bundle inicial. Nenhum TypeScript novo no bundle inicial.
+
+## Envio integrado (T047 a T050 da feature 002) e feature 007 (caixa e detalhe) · 2026-11-28
+
+Medido com `npm run build` (produção) no fim de cada uma.
+
+| App        | Antes     | Depois    | Diferença |
+| ---------- | --------- | --------- | --------- |
+| Portal     | 417,86 kB | 417,74 kB | −0,12 kB  |
+| Backoffice | 392,92 kB | 392,23 kB | −0,69 kB  |
+
+- **Portal:** o cliente gerado do envio entra pela entrada `@canal/shared/api/public/reports`, só nos chunks do fluxo;
+  a validação manual das respostas saiu.
+- **Backoffice:** caixa e detalhe ficam sob demanda (`report-inbox-page` 11,17 kB e `report-detail-page` 8,15 kB, mais
+  `mat-checkbox` e o select nativo em chunks compartilhados). O inicial caiu porque o placeholder do detalhe deixou de
+  usar `MatTabsModule`. Nenhum TypeScript novo no bundle inicial.

@@ -11,9 +11,16 @@ import { freshTotp } from '../support/totp';
  * no fim, também em caso de falha (ninguém é apagado). Senha provisória, senha nova e segredo do autenticador ficam só
  * na memória do teste e são marcados como sensíveis.
  * `LAST_ACTIVE_ADMIN` e `USER_HAS_ASSIGNED_REPORTS` ficam no simulador: dependem de estado que o teste não monta aqui.
+ *
+ * Caixa e detalhe de denúncias (feature 007, research R11): a pessoa criada é Gestora de compliance e, depois do
+ * primeiro acesso, abre a caixa e o detalhe de uma denúncia enviada pela rota pública do portal no mesmo teste. Equipe e
+ * caixa dividem a única entrada da Administradora (limite de entradas por conta da API; contagem em
+ * docs/validacoes/caixa-detalhe.md).
  */
 
 const BASE = 'https://backoffice-tls:8443';
+/** Portal com o proxy /api apontando para a API real (docker-compose.e2e-api.yml). */
+const PORTAL_API = 'http://portal:8080/api/public/v1';
 const email = process.env['E2E_API_EMAIL'] ?? '';
 const password = process.env['E2E_API_PASSWORD'] ?? '';
 const totpSecret = process.env['E2E_API_TOTP_SECRET'] ?? '';
@@ -69,9 +76,10 @@ test.describe('equipe com usuário de teste', () => {
     'sem conta de teste com autenticador (E2E_API_EMAIL, E2E_API_PASSWORD e E2E_API_TOTP_SECRET)',
   );
 
-  test('lista, cadastro com a senha uma vez, nome, perfis, bloqueio com a sessão da pessoa recusada, reativação, redefinição do segundo fator e desativação', async ({
+  test('lista, cadastro com a senha uma vez, nome, perfis, caixa e detalhe de denúncias, bloqueio com a sessão da pessoa recusada, reativação, redefinição do segundo fator e desativação', async ({
     page,
     browser,
+    request,
     privacyGuards,
   }) => {
     test.setTimeout(300_000);
@@ -96,7 +104,7 @@ test.describe('equipe com usuário de teste', () => {
         await expect(page.getByTestId('user-card').filter({ hasText: 'Desativada' })).toHaveCount(
           0,
         );
-        await page.getByLabel('Perfil').selectOption('ANALYST');
+        await page.getByLabel('Perfil').selectOption('COMPLIANCE_MANAGER');
       });
 
       let temporary = '';
@@ -110,7 +118,7 @@ test.describe('equipe com usuário de teste', () => {
         await expect(dialog.getByLabel('Nome')).toBeFocused();
         await dialog.getByLabel('Nome').fill(personName);
         await dialog.getByLabel('E-mail').fill(personEmail);
-        await dialog.getByRole('checkbox', { name: /Analista/ }).check();
+        await dialog.getByRole('checkbox', { name: /Gestor de compliance/ }).check();
         await dialog.getByRole('button', { name: 'Cadastrar' }).click();
         const response = await created;
         expect(response.status()).toBe(201);
@@ -142,7 +150,9 @@ test.describe('equipe com usuário de teste', () => {
         await roles.getByRole('checkbox', { name: /Auditor/ }).check();
         await roles.getByRole('button', { name: 'Salvar' }).click();
         await expect(roles).toHaveCount(0);
-        await expect(await findCard(page, personEmail)).toContainText('Analista, Auditor');
+        await expect(await findCard(page, personEmail)).toContainText(
+          'Gestor de compliance, Auditor',
+        );
         await expect(page.getByTestId('announcer')).toHaveText('Perfis atualizados.');
       });
 
@@ -166,6 +176,43 @@ test.describe('equipe com usuário de teste', () => {
         await victim.page.getByRole('button', { name: 'Continuar' }).click();
         await victim.page.goto('/perfil');
         await expect(victim.page.getByTestId('profile-data')).toContainText(personEmail);
+      });
+
+      await test.step('caixa e detalhe pela Gestora: denúncia enviada pelo portal, filtrada e aberta', async () => {
+        const categories = await request.get(`${PORTAL_API}/categories`);
+        expect(categories.status()).toBe(200);
+        const [category] = (await categories.json()) as { code: string }[];
+        const description = `Relato fictício do e2e da caixa ${stamp}. `.padEnd(120, 'x');
+        privacyGuards.trackSensitive(`caixa ${stamp}`);
+        const sent = await request.post(`${PORTAL_API}/reports`, {
+          data: { reporterType: 'EMPLOYEE', categoryCode: category.code, description },
+        });
+        expect(sent.status()).toBe(201);
+        const { protocol } = (await sent.json()) as { protocol: string };
+        privacyGuards.trackSensitive(protocol);
+
+        const inbox = victim.page;
+        await inbox.goto('/denuncias');
+        await expect(inbox.getByRole('heading', { level: 1 })).toHaveText('Caixa de denúncias');
+        await inbox.getByLabel('Status').selectOption('RECEIVED');
+        await expect(inbox).toHaveURL(/\/denuncias\?status=RECEIVED$/);
+        const link = inbox.getByRole('link', { name: protocol, exact: true });
+        const more = inbox.getByRole('button', { name: 'Carregar mais' });
+        await expect(inbox.getByTestId('report-row').first()).toBeVisible();
+        while ((await link.count()) === 0 && (await more.isVisible())) {
+          const before = await inbox.getByTestId('report-row').count();
+          await more.click();
+          await expect(inbox.getByTestId('report-row')).not.toHaveCount(before);
+        }
+        await link.click();
+        await expect(inbox.getByRole('heading', { level: 1 })).toHaveText(`Denúncia ${protocol}`);
+        await expect(inbox.getByTestId('report-content')).toContainText(
+          `Relato fictício do e2e da caixa ${stamp}.`,
+        );
+        expect(await inbox.title()).not.toContain(protocol);
+        await inbox.getByRole('link', { name: 'Voltar para a caixa' }).click();
+        await expect(inbox).toHaveURL(/\/denuncias\?status=RECEIVED$/);
+        await expect(inbox.getByText(`caixa ${stamp}`)).toHaveCount(0);
       });
 
       await test.step('bloqueio: a sessão da pessoa é recusada na ação seguinte; reativação', async () => {

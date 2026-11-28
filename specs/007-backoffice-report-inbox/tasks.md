@@ -202,19 +202,19 @@ dos fluxos no simulador e na API real, FR-019).
 
 ## Phase 7: Polish & Cross-Cutting Concerns
 
-- [ ] T031 e2e contra a API real no teste da equipe, `e2e/backoffice-api/users.spec.ts` (R11, correção A1): a pessoa
+- [x] T031 e2e contra a API real no teste da equipe, `e2e/backoffice-api/users.spec.ts` (R11, correção A1): a pessoa
       criada passa a ser Gestora de compliance; depois do primeiro acesso, passo novo com a denúncia enviada pela rota
       pública do portal, caixa filtrada por "Recebida" até achar o protocolo e detalhe com o relato; a mesma e única
       entrada da Administradora e a desativação no fim (também em falha). Contar as entradas por conta numa execução de
       `npm run e2e:api` (no máximo 8 a cada 15 minutos), rodar `source ~/.e2e-canal && npm run e2e:api` uma vez e
       registrar resultado e contagem em `docs/validacoes/caixa-detalhe.md`
-- [ ] T032 [P] Medir o bundle (inicial do backoffice sem crescimento; chunks da caixa e do detalhe) e registrar em
+- [x] T032 [P] Medir o bundle (inicial do backoffice sem crescimento; chunks da caixa e do detalhe) e registrar em
       `docs/validacoes/bundle.md`
-- [ ] T033 [P] Atualizar `AGENTS.md` (entrada `@canal/shared/api/admin/reports`, contas e cenários de denúncias do
+- [x] T033 [P] Atualizar `AGENTS.md` (entrada `@canal/shared/api/admin/reports`, contas e cenários de denúncias do
       simulador) e `README.md` (telas implementadas, contas `gestora` e `dpo`)
-- [ ] T034 [P] Marcar os critérios de BREP-01, BREP-02 e BREP-06 em `docs/tarefas/06-backoffice-caixa-e-detalhe.md`,
+- [x] T034 [P] Marcar os critérios de BREP-01, BREP-02 e BREP-06 em `docs/tarefas/06-backoffice-caixa-e-detalhe.md`,
       com nota no filtro por categoria e na parte de conflito de interesse
-- [ ] T035 Verificação final do `quickstart.md`, cada checagem em separado: `lint`, `lint:rules`, `test`,
+- [x] T035 Verificação final do `quickstart.md`, cada checagem em separado: `lint`, `lint:rules`, `test`,
       `test:scripts`, `build`, `check:build`, `check:styles`, `api:check` e `e2e` (Chromium)
 
 ---

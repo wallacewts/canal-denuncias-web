@@ -17,15 +17,18 @@
 
 **Critérios de aceite**
 
-- [ ] Tabela com protocolo, categoria, tipo de denunciante, status, prioridade, responsável, recebimento e prazo.
+- [x] Tabela com protocolo, categoria, tipo de denunciante, status, prioridade, responsável, recebimento e prazo.
 - [ ] Filtros por status, categoria, prioridade, "atribuídas a mim" e "vencidas". Os filtros podem ir na query string,
       porque não são dados sensíveis.
       Pendência (feature 007): o filtro por categoria depende de uma lista de categorias legível com `reports.list` na
       API (ponto em aberto 10 do README); a caixa sai sem ele.
-- [ ] "Carregar mais" com o cursor da API (sem paginação por número de página).
-- [ ] Prazo vencido destacado. Em `AWAITING_REPORTER`, o prazo da equipe aparece como suspenso (decisão D23).
-- [ ] Datas com hora exata.
-- [ ] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).
+- [x] "Carregar mais" com o cursor da API (sem paginação por número de página).
+- [x] Prazo vencido destacado. Em `AWAITING_REPORTER`, o prazo da equipe aparece como suspenso (decisão D23).
+- [x] Datas com hora exata.
+- [x] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).
+
+> Feature 007: implementado e testado contra o simulador e contra a API real, menos o filtro por categoria (pendência
+> acima). Status, prioridade, "atribuídas a mim" e "vencidas" estão na query string.
 
 ### BREP-02 · Detalhe: relato
 
@@ -35,14 +38,17 @@
 
 **Critérios de aceite**
 
-- [ ] Mostra os metadados e o relato decifrado (descrição, quando, onde, sistemas, tipos de dados, envolvidos, como
+- [x] Mostra os metadados e o relato decifrado (descrição, quando, onde, sistemas, tipos de dados, envolvidos, como
       soube, evidências).
-- [ ] Indica se a denúncia tem identificação (`hasIdentity`), sem mostrar a identidade (ela só sai pelo fluxo de
+- [x] Indica se a denúncia tem identificação (`hasIdentity`), sem mostrar a identidade (ela só sai pelo fluxo de
       08-backoffice-identidade).
-- [ ] O DPO vê a denúncia em modo somente leitura, sem nenhum botão de ação (decisão D20).
-- [ ] Denúncia expurgada (410) mostra "Denúncia expurgada pela política de retenção".
-- [ ] Ao sair da tela, o relato é apagado da memória.
-- [ ] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).
+- [x] O DPO vê a denúncia em modo somente leitura, sem nenhum botão de ação (decisão D20).
+- [x] Denúncia expurgada (410) mostra "Denúncia expurgada pela política de retenção".
+- [x] Ao sair da tela, o relato é apagado da memória.
+- [x] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).
+
+> Feature 007: implementado e testado contra o simulador e contra a API real (detalhe só de leitura para todos os perfis
+> nesta versão; as ações chegam com a tratativa).
 
 ### BREP-03 · Detalhe: histórico
 
@@ -87,7 +93,9 @@
 
 **Critérios de aceite**
 
-- [ ] 403 e 404 no detalhe mostram a mesma mensagem ("Denúncia não encontrada ou sem acesso"), sem confirmar se ela
-      existe.
-- [ ] Depois de declarar conflito de interesse (BCASE-06), a tela volta para a caixa.
+- [x] 403 e 404 no detalhe mostram a mesma mensagem ("Denúncia não encontrada ou sem acesso"), sem confirmar se ela
+      existe. Pelo contrato da API, inexistente e fora do escopo são 404 (o 403 é falta de permissão, coberto pela
+      tela de acesso negado da feature 004); o id malformado (400) tem a mesma mensagem.
+- [ ] Depois de declarar conflito de interesse (BCASE-06), a tela volta para a caixa. Fica para a feature da
+      tratativa (depende de ACL-02 e BCASE-06).
 - [ ] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).

@@ -247,15 +247,18 @@ No portal, a página inicial, as etapas da nova denúncia, a revisão, a tela do
 estão implementados (feature 002), e a consulta e o acompanhamento também (feature 003). No backoffice, a entrada, o
 primeiro acesso, a proteção das telas por permissão, a expiração e "Meu perfil" estão implementados (feature 004), e
 "Usuários e perfis" também (feature 005): lista com filtros e "Carregar mais", cadastro com a senha provisória exibida
-uma única vez, nome, status, perfis e redefinição do segundo fator, com a própria linha protegida.
-O envio de denúncia, a entrada da equipe e "Usuários e perfis" já usam a API real (com o simulador nos e2e de
+uma única vez, nome, status, perfis e redefinição do segundo fator, com a própria linha protegida. A caixa de
+denúncias (tabela com filtros na URL e "Carregar mais") e o detalhe só de leitura com o relato também (feature 007).
+O envio de denúncia, a entrada da equipe, "Usuários e perfis", a caixa e o detalhe já usam a API real (com o simulador nos e2e de
 sempre); o acompanhamento segue contra o simulador até a API ter os endpoints. As demais telas são placeholders.
 
 O simulador tem contas de cenário da equipe (`pronta`, `primeiro-acesso`, `troca-com-autenticador`, `bloqueada`,
 `desativada`, `sem-permissoes`; senha `senha-correta-SIMULADA`, provisória `provisoria-SIMULADA`, código `123456`),
 relógio controlado e cenários (`contracts/auth-api.md` da feature 004). Para a equipe (feature 005), as contas `admin`,
 `admin-2` e `analista-com-denuncias` (3 denúncias atribuídas) e os cenários `users: many` (mais de uma página) e
-`users: only-admin` (`contracts/mock-users-api.md` da feature 005).
+`users: only-admin` (`contracts/mock-users-api.md` da feature 005). Para as denúncias (feature 007), as contas
+`gestora` (Gestora de compliance, 2 atribuídas) e `dpo`, 60 denúncias simuladas e os cenários `reports` e
+`reportDetail` (`contracts/mock-reports-api.md` da feature 007).
 
 ## Commits
 
