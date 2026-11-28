@@ -96,6 +96,6 @@
 - [x] 403 e 404 no detalhe mostram a mesma mensagem ("Denúncia não encontrada ou sem acesso"), sem confirmar se ela
       existe. Pelo contrato da API, inexistente e fora do escopo são 404 (o 403 é falta de permissão, coberto pela
       tela de acesso negado da feature 004); o id malformado (400) tem a mesma mensagem.
-- [ ] Depois de declarar conflito de interesse (BCASE-06), a tela volta para a caixa. Fica para a feature da
-      tratativa (depende de ACL-02 e BCASE-06).
+- [x] Depois de declarar conflito de interesse (BCASE-06), a tela volta para a caixa (feature 008: com o aviso "Conflito
+      declarado. Você não tem mais acesso a essa denúncia." e o relato descartado).
 - [ ] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).

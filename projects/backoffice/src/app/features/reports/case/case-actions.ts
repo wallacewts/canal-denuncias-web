@@ -24,11 +24,10 @@ import { ReportDue } from '../report-due';
 import { OUTCOME_LABELS, PRIORITY_LABELS, STATUS_LABELS, statusTone } from '../report-labels';
 import type { ReportDetail } from '../reports.types';
 import { AssigneeDialog, type AssigneeDialogData } from './assignee-dialog';
+import { CASE_DIALOG_WIDTH } from './case-dialog';
 import { closingResult, stayingMessage, type CaseResult } from './case-result';
+import { SelfConflictDialog, type SelfConflictDialogData } from './self-conflict-dialog';
 import { TransitionDialog, type TransitionDialogData } from './transition-dialog';
-
-/** Largura dos diálogos da tratativa (configuração do MatDialog, fora do check:styles; como o cadastro da equipe). */
-export const CASE_DIALOG_WIDTH = 'min(36rem, calc(100vw - 2rem))';
 
 /**
  * Bloco "Tratativa" do detalhe (feature 008, R6 e contracts/case-screens.md): o estado do caso em `dl` e, nas
@@ -130,6 +129,11 @@ export const CASE_DIALOG_WIDTH = 'min(36rem, calc(100vw - 2rem))';
           </div>
         </div>
       }
+      @if (canDeclare()) {
+        <button mat-button type="button" class="declare" (click)="openSelfConflict($event)">
+          Declarar conflito de interesse
+        </button>
+      }
       @if (refusal()) {
         <p class="refusal" role="alert">{{ refusal() }}</p>
       }
@@ -166,6 +170,9 @@ export const CASE_DIALOG_WIDTH = 'min(36rem, calc(100vw - 2rem))';
     .refusal {
       color: var(--mat-sys-error);
     }
+    .declare {
+      margin-top: var(--canal-space-100);
+    }
     .unmet {
       margin: var(--canal-space-025) 0 0;
       font: var(--mat-sys-body-small);
@@ -197,6 +204,11 @@ export class CaseActions {
     () => this.session.can('reports.triage') && this.report().closedAt === null,
   );
 
+  /** Autodeclaração de conflito: quem tria ou trata; o DPO, só com leitura, não vê o botão (D20, decisão do usuário). */
+  protected readonly canDeclare = computed(
+    () => this.session.can('reports.triage') || this.session.can('reports.treat'),
+  );
+
   constructor() {
     inject(DestroyRef).onDestroy(() => this.dialogs.forEach((ref) => ref.close()));
   }
@@ -207,6 +219,11 @@ export class CaseActions {
       currentId: this.report().assignedTo?.id ?? null,
     };
     this.track(AssigneeDialog, data, event);
+  }
+
+  protected openSelfConflict(event: Event): void {
+    const data: SelfConflictDialogData = { reportId: this.report().id };
+    this.track(SelfConflictDialog, data, event);
   }
 
   protected unassign(event: Event): void {

@@ -209,27 +209,27 @@ e desbloquear como Gestora (spec, US4).
 
 ### Testes (escrever antes e ver falhar)
 
-- [ ] T028 [P] [US4] `CASE/self-conflict-dialog.spec.ts` e `CASE/block-dialog.spec.ts`: aviso de perda imediata;
+- [x] T028 [P] [US4] `CASE/self-conflict-dialog.spec.ts` e `CASE/block-dialog.spec.ts`: aviso de perda imediata;
       motivo opcional (autodeclaração) e obrigatório (bloqueio), com contador; escolha só entre as analistas
       elegíveis (`/assignable-users`); aviso quando a escolhida é a responsável; 201 fecha com o estado, 204 com `self`; 409
       `ALREADY_BLOCKED`/`BLOCK_TARGET_INVALID` mantém aberto; envio único
-- [ ] T029 [P] [US4] `CASE/conflicts-panel.spec.ts` e, em `REPORTS/report-detail-page.spec.ts`, a saída por conflito:
+- [x] T029 [P] [US4] `CASE/conflicts-panel.spec.ts` e, em `REPORTS/report-detail-page.spec.ts`, a saída por conflito:
       lista com pessoa, autor ou "Autodeclarado", data e hora e motivo ("Sem motivo informado"); só busca ao abrir a
       aba; "Remover bloqueio" com confirmação aplica o estado e recarrega; `NOT_BLOCKED` recarrega; `self` (204) limpa o
       `ReportDetailState`, fecha diálogos, notifica "Conflito declarado. Você não tem mais acesso a essa denúncia." e
       navega para `/denuncias` com os filtros de origem; "Declarar conflito de interesse" só com `reports.triage` ou
       `reports.treat` (o DPO não vê nenhum botão, D20)
-- [ ] T030 [P] [US4] Em `e2e/backoffice/case.spec.ts` (conflito): Analista declara conflito e volta para a caixa sem a
+- [x] T030 [P] [US4] Em `e2e/backoffice/case.spec.ts` (conflito): Analista declara conflito e volta para a caixa sem a
       denúncia (e reabrir pelo endereço mostra "não encontrada ou sem acesso"); DPO sem o botão; Gestora bloqueia a
       responsável (aviso, "Sem responsável" depois), vê o motivo na lista e remove o bloqueio; Gestora bloqueia a si
       mesma e volta para a caixa; relato e motivo fora do DOM depois da saída e rastreados pelos guardas de privacidade
 
 ### Implementação
 
-- [ ] T031 [US4] `CASE/self-conflict-dialog.ts`, `CASE/block-dialog.ts` e `CASE/conflicts-panel.ts`; botão "Declarar
+- [x] T031 [US4] `CASE/self-conflict-dialog.ts`, `CASE/block-dialog.ts` e `CASE/conflicts-panel.ts`; botão "Declarar
       conflito de interesse" em `CASE/case-actions.ts`; saída por conflito em `REPORTS/report-detail-page.ts` (R10);
       T028 e T029 verdes
-- [ ] T032 [US4] Marcar o critério restante da BREP-06 em `docs/tarefas/06-backoffice-caixa-e-detalhe.md` e os de
+- [x] T032 [US4] Marcar o critério restante da BREP-06 em `docs/tarefas/06-backoffice-caixa-e-detalhe.md` e os de
       BCASE-06 em `docs/tarefas/07-backoffice-triagem-e-tratativa.md`, com as notas: só Analistas podem ser bloqueadas
       até a API ter a lista da equipe (pendência) e o DPO não declara conflito pela tela (D20; a Gestora registra)
 

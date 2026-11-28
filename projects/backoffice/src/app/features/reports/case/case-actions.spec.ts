@@ -12,6 +12,7 @@ import type { ReportDetail } from '../reports.types';
 import { CaseActions } from './case-actions';
 import type { CaseResult } from './case-result';
 import { AssigneeDialog } from './assignee-dialog';
+import { SelfConflictDialog } from './self-conflict-dialog';
 import { TransitionDialog } from './transition-dialog';
 
 export interface CaseActionsHarness {
@@ -256,5 +257,22 @@ describe('CaseActions: responsável (US3)', () => {
     expect(h.results).toEqual([
       { kind: 'changed', message: 'A denúncia foi encerrada. A tela foi atualizada.' },
     ]);
+  });
+});
+
+describe('CaseActions: autodeclaração de conflito (US4)', () => {
+  it('só para quem tria ou trata; o DPO não vê; abre o diálogo e repassa left', async () => {
+    const report = detail();
+    const dpo = await setupActions(report, ['reports.read', 'reports.list']);
+    expect(dpo.button('Declarar conflito de interesse')).toBeUndefined();
+    TestBed.resetTestingModule();
+    const analyst = await setupActions(report, ['reports.read', 'reports.treat']);
+    analyst.button('Declarar conflito de interesse')!.click();
+    expect(analyst.open).toHaveBeenCalledWith(
+      SelfConflictDialog,
+      expect.objectContaining({ data: { reportId: report.id } }),
+    );
+    analyst.closed.next({ kind: 'left' });
+    expect(analyst.results).toEqual([{ kind: 'left' }]);
   });
 });

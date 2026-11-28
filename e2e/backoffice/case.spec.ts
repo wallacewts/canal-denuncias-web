@@ -194,6 +194,71 @@ test.describe('responsável (US3)', () => {
   });
 });
 
+test.describe('conflito de interesse (US4)', () => {
+  test('Analista declara conflito: volta para a caixa com o aviso, sem a denúncia e sem o relato', async ({
+    page,
+    request,
+    privacyGuards,
+  }) => {
+    privacyGuards.trackSensitive('Motivo pessoal XQZ');
+    await signInByApi(page, request, STAFF.analistaComDenuncias);
+    await page.goto('/denuncias');
+    await page.getByRole('link', { name: 'DV-SIMUL-00002', exact: true }).click();
+    await expect(page.locator('h1')).toHaveText('Denúncia DV-SIMUL-00002');
+    await actions(page).getByRole('button', { name: 'Declarar conflito de interesse' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Declarar conflito de interesse?' });
+    await expect(dialog).toContainText('Você perde o acesso a esta denúncia na hora.');
+    await dialog.getByLabel('Motivo (opcional)').fill('Motivo pessoal XQZ');
+    await dialog.getByRole('button', { name: 'Declarar conflito' }).click();
+    await expect(page).toHaveURL(/\/denuncias$/);
+    await expect(page.getByTestId('announcer')).toHaveText(
+      'Conflito declarado. Você não tem mais acesso a essa denúncia.',
+    );
+    await expect(page.locator('h1')).toBeFocused();
+    await expect(page.getByTestId('report-row').first()).toBeVisible();
+    await expect(page.getByRole('link', { name: 'DV-SIMUL-00002', exact: true })).toHaveCount(0);
+    await expect(page.getByText('Relato SIMULADO da denúncia 2.')).toHaveCount(0);
+    await page.goto(reportUrl(2));
+    await expect(page.getByTestId('report-unavailable')).toHaveText(
+      'Denúncia não encontrada ou sem acesso.',
+    );
+  });
+
+  test('Gestora bloqueia a responsável (com aviso), vê o motivo e remove o bloqueio', async ({
+    page,
+    request,
+    privacyGuards,
+  }) => {
+    privacyGuards.trackSensitive('Citada no relato XQZ');
+    await signInByApi(page, request, STAFF.gestora);
+    await open(page, 5);
+    await page.getByRole('tab', { name: 'Conflitos de interesse' }).click();
+    const panel = page.getByTestId('conflicts');
+    await expect(panel).toContainText('Nenhum bloqueio ativo nesta denúncia.');
+    await panel.getByRole('button', { name: 'Bloquear pessoa' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Bloquear pessoa' });
+    await dialog.getByRole('radio', { name: 'Analista Ocupada SIMULADA' }).check();
+    await expect(dialog).toContainText(
+      'Analista Ocupada SIMULADA é a responsável. A atribuição será desfeita.',
+    );
+    await dialog.getByLabel('Motivo').fill('Citada no relato XQZ');
+    await dialog.getByRole('button', { name: 'Bloquear' }).click();
+    await expect(dialog).toHaveCount(0);
+    await expect(field(page, 'Responsável')).toHaveText('Sem responsável');
+    await expect(page.getByTestId('announcer')).toHaveText('Bloqueio registrado.');
+    const item = panel.getByTestId('block-item');
+    await expect(item).toContainText('Bloqueado por Gestora SIMULADA');
+    await expect(item).toContainText('Citada no relato XQZ');
+
+    await item
+      .getByRole('button', { name: 'Remover bloqueio de Analista Ocupada SIMULADA' })
+      .click();
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Remover bloqueio' }).click();
+    await expect(panel).toContainText('Nenhum bloqueio ativo nesta denúncia.');
+    await expect(page.getByTestId('announcer')).toHaveText('Bloqueio removido.');
+  });
+});
+
 for (const scheme of COLOR_SCHEMES) {
   test.describe(`acessibilidade da tratativa (${scheme})`, () => {
     test.use({ colorScheme: scheme });

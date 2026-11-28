@@ -22,6 +22,7 @@ import type { Subscription } from 'rxjs';
 import { StaffSession } from '../auth/staff-session';
 import { applyCaseState } from './case-state';
 import { CaseActions } from './case/case-actions';
+import { ConflictsPanel } from './case/conflicts-panel';
 import type { CaseResult } from './case/case-result';
 import { ReportDetailState } from './report-detail.state';
 import { CONFLICT_NOTICE } from './report-navigation';
@@ -61,6 +62,7 @@ const textOrNotInformed = (value: string | undefined): string =>
   selector: 'app-report-detail-page',
   imports: [
     CaseActions,
+    ConflictsPanel,
     LoadingState,
     MatButtonModule,
     MatTabsModule,
@@ -171,7 +173,14 @@ const textOrNotInformed = (value: string | undefined): string =>
             @if (canTriage()) {
               <mat-tab label="Conflitos de interesse">
                 <ng-template matTabContent>
-                  <div class="tab-body" data-testid="conflicts"></div>
+                  <div class="tab-body">
+                    <app-conflicts-panel
+                      [reportId]="r.id"
+                      [assignee]="r.assignedTo"
+                      [active]="tab() === 3"
+                      (result)="onResult($event)"
+                    />
+                  </div>
                 </ng-template>
               </mat-tab>
             }

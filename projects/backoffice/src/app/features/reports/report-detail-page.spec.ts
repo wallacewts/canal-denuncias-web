@@ -325,3 +325,21 @@ describe('ReportDetailPage (tratativa: estrutura, feature 008)', () => {
     expect(el.querySelector('[data-testid="report-content"]')).toBeNull();
   });
 });
+
+describe('ReportDetailPage (saída por conflito, US4)', () => {
+  it('left: limpa o relato e volta para a caixa com os filtros de origem e o aviso no estado', async () => {
+    const { fixture, router, respond, emit, render } = await setup({
+      inboxFilters: { status: 'RECEIVED' },
+    });
+    await respond(detail());
+    const state = fixture.debugElement.injector.get(ReportDetailState);
+    await emit({ kind: 'left' });
+    expect(state.value()).toBeNull();
+    await render();
+    expect(router.url).toBe('/denuncias?status=RECEIVED');
+    expect(TestBed.inject(Location).getState()).toMatchObject({
+      notice: 'conflict',
+      fromReport: ID,
+    });
+  });
+});

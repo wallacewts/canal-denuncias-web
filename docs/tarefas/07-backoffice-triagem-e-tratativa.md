@@ -85,10 +85,10 @@ desfecho.
 
 **Critérios de aceite**
 
-- [ ] O gestor bloqueia um usuário informando o motivo, e pode remover o bloqueio.
-- [ ] Qualquer pessoa da equipe com acesso pode declarar conflito sobre si mesma. O diálogo avisa que o acesso será
+- [x] O gestor bloqueia um usuário informando o motivo, e pode remover o bloqueio.
+- [x] Qualquer pessoa da equipe com acesso pode declarar conflito sobre si mesma. O diálogo avisa que o acesso será
       perdido na hora, e depois a tela volta para a caixa.
-- [ ] Bloquear o responsável atual avisa que a atribuição será desfeita.
+- [x] Bloquear o responsável atual avisa que a atribuição será desfeita.
 - [ ] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).
 
 > Decisões do usuário (feature 008): o DPO não tem nenhum botão no detalhe, nem o de declarar conflito (D20 ao pé da
