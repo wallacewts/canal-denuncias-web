@@ -4,7 +4,7 @@ import type {
   authControllerSignIn,
   meControllerMe,
 } from '@canal/shared/api/admin';
-import type { Observable } from 'rxjs';
+import type { ApiBody } from '@canal/shared/api/admin';
 
 /**
  * Modelo das respostas de autenticação, derivado do cliente gerado de `openapi/admin.json` (AUTH-01 a AUTH-05,
@@ -12,11 +12,10 @@ import type { Observable } from 'rxjs';
  * pela validação em tempo de execução abaixo (R10), com as chaves exatas do contrato: uma resposta inesperada vira
  * erro, nunca dado na tela. Nenhum token aparece aqui: a sessão é só o cookie HttpOnly da API (D53).
  */
-type BodyOf<F> = F extends (...args: never[]) => Observable<{ body: infer B }> ? B : never;
-type StepBody = BodyOf<typeof authControllerSignIn>;
-type MeBody = BodyOf<typeof meControllerMe>;
-type EnrollBody = BodyOf<typeof authControllerEnroll>;
-type ConfirmationBody = BodyOf<typeof authControllerConfirmEnrollment>;
+type StepBody = ApiBody<typeof authControllerSignIn>;
+type MeBody = ApiBody<typeof meControllerMe>;
+type EnrollBody = ApiBody<typeof authControllerEnroll>;
+type ConfirmationBody = ApiBody<typeof authControllerConfirmEnrollment>;
 type ExpiryKeys = 'idleExpiresAt' | 'absoluteExpiresAt';
 
 export type NextStep = StepBody['nextStep'];
@@ -174,25 +173,4 @@ export function toEnrollmentConfirmation(body: unknown): EnrollmentConfirmation 
     throw new InvalidAuthResponseError();
   }
   return { recoveryCodes: codes as string[], nextStep: step(r['nextStep']), ...expiry(r) };
-}
-
-/**
- * Códigos de erro de campo de uma resposta 422 (formato `ApiError` da API: `message` com `{ code, path }`). Só os
- * códigos: nunca o texto da API nem o que a pessoa enviou.
- */
-/**
- * Códigos de erro de uma resposta: `code` no topo do corpo (formato da API, D56) ou nos itens de `message` (erros de
- * validação). Só os códigos: nunca o texto da API nem o que a pessoa enviou.
- */
-export function errorCodes(body: unknown): string[] {
-  const top = typeof body === 'object' && body !== null ? (body as Json)['code'] : null;
-  return [...(typeof top === 'string' ? [top] : []), ...fieldErrorCodes(body)];
-}
-
-export function fieldErrorCodes(body: unknown): string[] {
-  const message = typeof body === 'object' && body !== null ? (body as Json)['message'] : null;
-  if (!Array.isArray(message)) return [];
-  return message
-    .map((item) => (typeof item === 'object' && item !== null ? (item as Json)['code'] : null))
-    .filter((code): code is string => typeof code === 'string');
 }

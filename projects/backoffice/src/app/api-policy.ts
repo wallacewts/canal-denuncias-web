@@ -1,6 +1,6 @@
 import { inject } from '@angular/core';
 import type { ApiPolicy } from '@canal/shared';
-import { errorCodes } from './features/auth/auth.types';
+import { errorCodes } from '@canal/shared/http';
 import { SignInFlow } from './features/auth/sign-in-flow';
 import { StaffSession } from './features/auth/staff-session';
 

@@ -14,7 +14,8 @@ import { MatInputModule } from '@angular/material/input';
 import { FieldErrorLink, FormFieldError, SensitiveInput } from '@canal/shared';
 import { finalize } from 'rxjs';
 import { AuthApi, type Timed } from './auth.api';
-import { type StepResponse, errorCodes } from './auth.types';
+import { errorCodes } from '@canal/shared/http';
+import type { StepResponse } from './auth.types';
 import { StaffSession } from './staff-session';
 
 /** Mínimo da política (AUTH-05). Só tamanho e confirmação são conferidos na tela; senha comum é decidida pela API. */

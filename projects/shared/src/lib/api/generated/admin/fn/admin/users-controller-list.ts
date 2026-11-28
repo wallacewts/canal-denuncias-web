@@ -15,7 +15,21 @@ export interface UsersControllerList$Params {
   role?: 'ADMIN' | 'COMPLIANCE_MANAGER' | 'ANALYST' | 'DPO' | 'AUDITOR';
 }
 
-export function usersControllerList(http: HttpClient, rootUrl: string, params?: UsersControllerList$Params, context?: HttpContext): Observable<StrictHttpResponse<void>> {
+export function usersControllerList(http: HttpClient, rootUrl: string, params?: UsersControllerList$Params, context?: HttpContext): Observable<StrictHttpResponse<{
+'items': Array<{
+'createdAt': string;
+'email': string;
+'id': string;
+'lastLoginAt': (string | null);
+'mfaEnabled': boolean;
+'name': string;
+'passwordChangeRequired': boolean;
+'roles': Array<'ADMIN' | 'COMPLIANCE_MANAGER' | 'ANALYST' | 'DPO' | 'AUDITOR'>;
+'status': 'ACTIVE' | 'BLOCKED' | 'DISABLED';
+'updatedAt': string;
+}>;
+'nextCursor': (string | null);
+}>> {
   const rb = new RequestBuilder(rootUrl, usersControllerList.PATH, 'get');
   if (params) {
     rb.query('limit', params.limit, {});
@@ -25,11 +39,25 @@ export function usersControllerList(http: HttpClient, rootUrl: string, params?: 
   }
 
   return http.request(
-    rb.build({ responseType: 'text', accept: '*/*', context })
+    rb.build({ responseType: 'json', accept: 'application/json', context })
   ).pipe(
     filter((r: any): r is HttpResponse<any> => r instanceof HttpResponse),
     map((r: HttpResponse<any>) => {
-      return (r as HttpResponse<any>).clone({ body: undefined }) as StrictHttpResponse<void>;
+      return r as StrictHttpResponse<{
+      'items': Array<{
+      'createdAt': string;
+      'email': string;
+      'id': string;
+      'lastLoginAt': (string | null);
+      'mfaEnabled': boolean;
+      'name': string;
+      'passwordChangeRequired': boolean;
+      'roles': Array<'ADMIN' | 'COMPLIANCE_MANAGER' | 'ANALYST' | 'DPO' | 'AUDITOR'>;
+      'status': 'ACTIVE' | 'BLOCKED' | 'DISABLED';
+      'updatedAt': string;
+      }>;
+      'nextCursor': (string | null);
+      }>;
     })
   );
 }

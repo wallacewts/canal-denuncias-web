@@ -11,3 +11,4 @@ export {
   ApiConfiguration as PublicApiConfiguration,
   provideApiConfiguration as providePublicApiConfiguration,
 } from '../lib/api/generated/public/api-configuration';
+export type { ApiBody } from './api-body';

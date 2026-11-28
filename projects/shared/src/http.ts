@@ -5,3 +5,4 @@
  * (feature 003: +100 kB). Use `@canal/shared/http` para estes símbolos.
  */
 export { API_CALLER_HANDLES } from './lib/http/error.interceptor';
+export { errorCodes, errorDetail, fieldErrorCodes } from './lib/http/api-error-codes';

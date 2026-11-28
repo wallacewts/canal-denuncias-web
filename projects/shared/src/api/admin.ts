@@ -10,3 +10,4 @@ export {
   ApiConfiguration as AdminApiConfiguration,
   provideApiConfiguration as provideAdminApiConfiguration,
 } from '../lib/api/generated/admin/api-configuration';
+export type { ApiBody } from './api-body';

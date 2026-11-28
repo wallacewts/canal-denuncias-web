@@ -16,18 +16,46 @@ export interface UsersControllerCreate$Params {
 }
 }
 
-export function usersControllerCreate(http: HttpClient, rootUrl: string, params: UsersControllerCreate$Params, context?: HttpContext): Observable<StrictHttpResponse<void>> {
+export function usersControllerCreate(http: HttpClient, rootUrl: string, params: UsersControllerCreate$Params, context?: HttpContext): Observable<StrictHttpResponse<{
+'temporaryPassword': string;
+'user': {
+'createdAt': string;
+'email': string;
+'id': string;
+'lastLoginAt': (string | null);
+'mfaEnabled': boolean;
+'name': string;
+'passwordChangeRequired': boolean;
+'roles': Array<'ADMIN' | 'COMPLIANCE_MANAGER' | 'ANALYST' | 'DPO' | 'AUDITOR'>;
+'status': 'ACTIVE' | 'BLOCKED' | 'DISABLED';
+'updatedAt': string;
+};
+}>> {
   const rb = new RequestBuilder(rootUrl, usersControllerCreate.PATH, 'post');
   if (params) {
     rb.body(params.body, 'application/json');
   }
 
   return http.request(
-    rb.build({ responseType: 'text', accept: '*/*', context })
+    rb.build({ responseType: 'json', accept: 'application/json', context })
   ).pipe(
     filter((r: any): r is HttpResponse<any> => r instanceof HttpResponse),
     map((r: HttpResponse<any>) => {
-      return (r as HttpResponse<any>).clone({ body: undefined }) as StrictHttpResponse<void>;
+      return r as StrictHttpResponse<{
+      'temporaryPassword': string;
+      'user': {
+      'createdAt': string;
+      'email': string;
+      'id': string;
+      'lastLoginAt': (string | null);
+      'mfaEnabled': boolean;
+      'name': string;
+      'passwordChangeRequired': boolean;
+      'roles': Array<'ADMIN' | 'COMPLIANCE_MANAGER' | 'ANALYST' | 'DPO' | 'AUDITOR'>;
+      'status': 'ACTIVE' | 'BLOCKED' | 'DISABLED';
+      'updatedAt': string;
+      };
+      }>;
     })
   );
 }
