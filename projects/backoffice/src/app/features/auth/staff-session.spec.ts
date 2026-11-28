@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
-import { of, throwError } from 'rxjs';
+import { Subject, of, throwError } from 'rxjs';
 import { HttpErrorResponse } from '@angular/common/http';
 import { AuthApi } from './auth.api';
 import type { CurrentUser } from './auth.types';
@@ -63,6 +63,32 @@ describe('StaffSession (R1 a R3)', () => {
     expect(session().user()?.email).toBe('p@x.test');
     expect(session().can('reports.list')).toBe(true);
     expect(session().can('users.manage')).toBe(false);
+  });
+
+  it('refresh relê o /me e atualiza o usuário e as permissões (perfil retirado durante o uso)', async () => {
+    const s = session();
+    s.establish({ ...user(Date.now()), abilities: ['users.manage'] }, Date.now());
+    expect(s.can('users.manage')).toBe(true);
+    me.mockReturnValue(
+      of({ value: { ...user(Date.now()), name: 'Nome Novo' }, serverNow: Date.now() }),
+    );
+    await s.refresh();
+    expect(me).toHaveBeenCalledTimes(1);
+    expect(s.user()?.name).toBe('Nome Novo');
+    expect(s.can('users.manage')).toBe(false);
+  });
+
+  it('refresh descarta a resposta se a sessão terminar no meio', async () => {
+    const s = session();
+    s.establish(user(Date.now()), Date.now());
+    const reply = new Subject<{ value: ReturnType<typeof user>; serverNow: number }>();
+    me.mockReturnValue(reply.asObservable());
+    const pending = s.refresh();
+    s.end('signed-out');
+    reply.next({ value: user(Date.now()), serverNow: Date.now() });
+    reply.complete();
+    await pending;
+    expect(s.user()).toBeNull();
   });
 
   it('restauração com troca de senha exigida (/me com passwordChangeRequired): etapa pendente, sem usuário', async () => {

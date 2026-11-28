@@ -8,6 +8,7 @@
 import { randomUUID } from 'node:crypto';
 import { createServer } from 'node:http';
 import { handleAuth, newAuthState } from './auth.mjs';
+import { handleUsers } from './users.mjs';
 import { pathToFileURL } from 'node:url';
 
 const html = (title, body, script) =>
@@ -250,6 +251,15 @@ async function handleApi(req, res, url) {
 
   if (
     await handleAuth(req, res, url, session.auth, {
+      json,
+      apiError,
+      readBody,
+      scenario: session.scenario,
+    })
+  )
+    return true;
+  if (
+    await handleUsers(req, res, url, session.auth, {
       json,
       apiError,
       readBody,

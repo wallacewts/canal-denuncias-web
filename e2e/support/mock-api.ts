@@ -25,6 +25,8 @@ export interface MockScenario {
   signIn?: 'ok' | 'rate-limited';
   /** Desafio do segundo fator: código recusado ou bloqueio temporário (423). */
   challenge?: 'ok' | 'invalid' | 'locked' | 'rate-limited';
+  /** Equipe (feature 005): mais de uma página de pessoas, ou só uma Administradora ativa. */
+  users?: 'default' | 'many' | 'only-admin';
 }
 
 /** Contadores do simulador (contracts/mock-api-tracking.md). */
@@ -43,6 +45,9 @@ export const STAFF = {
   desativada: 'desativada.SIMULADA@canal.test',
   semPermissoes: 'sem-permissoes.SIMULADA@canal.test',
   trocaComAutenticador: 'troca-com-autenticador.SIMULADA@canal.test',
+  admin: 'admin.SIMULADA@canal.test',
+  admin2: 'admin-2.SIMULADA@canal.test',
+  analistaComDenuncias: 'analista-com-denuncias.SIMULADA@canal.test',
   password: 'senha-correta-SIMULADA',
   provisionalPassword: 'provisoria-SIMULADA',
   totp: '123456',
@@ -85,6 +90,15 @@ export async function useMockSession(
       request.post(`${MOCK}/__mock/clock`, { headers, data: { advanceMs: ms } }),
     /** Encerra todas as sessões da equipe no simulador: a próxima chamada recebe 401. */
     revokeStaffSessions: () => request.post(`${MOCK}/__mock/auth/revoke`, { headers }),
+    /** Sessões vivas de uma pessoa da equipe (prova que bloquear e redefinir o segundo fator as encerram). */
+    userSessions: async (email: string) =>
+      (
+        (await (
+          await request.get(`${MOCK}/__mock/users/${encodeURIComponent(email)}/sessions`, {
+            headers,
+          })
+        ).json()) as { sessions: number }
+      ).sessions,
     authStats: async () =>
       (await (await request.get(`${MOCK}/__mock/auth/stats`, { headers })).json()) as {
         sessions: number;

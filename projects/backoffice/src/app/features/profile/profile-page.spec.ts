@@ -75,7 +75,7 @@ describe('ProfilePage (BPRF-01, BPRF-02)', () => {
     expect(el.querySelector('h1')?.textContent).toContain('Meu perfil');
     expect(text).toContain('Ana');
     expect(text).toContain('a@x.test');
-    expect(text).toContain('Gestão de compliance, Auditoria');
+    expect(text).toContain('Gestor de compliance, Auditor');
     expect(text).toMatch(/10\/01\/2026 \d{2}:00:00/);
   });
 

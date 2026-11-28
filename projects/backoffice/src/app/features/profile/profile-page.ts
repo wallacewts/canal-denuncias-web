@@ -1,17 +1,8 @@
 import { Component, inject, signal } from '@angular/core';
 import { PageHeader, StaffDateTimePipe } from '@canal/shared';
-import type { Role } from '../auth/auth.types';
 import { PasswordChangeForm } from '../auth/password-change-form';
 import { StaffSession } from '../auth/staff-session';
-
-/** Nomes dos perfis para exibição (os cinco perfis do USERS). Menu e rotas não usam perfis, só permissões (Q1). */
-const ROLE_LABELS: Record<Role, string> = {
-  ADMIN: 'Administração',
-  COMPLIANCE_MANAGER: 'Gestão de compliance',
-  ANALYST: 'Análise',
-  DPO: 'Encarregado de dados (DPO)',
-  AUDITOR: 'Auditoria',
-};
+import { roleLabels } from '../users/roles';
 
 /**
  * Meu perfil (BPRF-01, BPRF-02). Os dados vêm do `StaffSession` (carregados do `/me` ao entrar, só em memória). A troca
@@ -85,7 +76,7 @@ export class ProfilePage {
   protected readonly session = inject(StaffSession);
   protected readonly changed = signal(false);
 
-  protected roles(roles: readonly Role[]): string {
-    return roles.map((role) => ROLE_LABELS[role] ?? role).join(', ');
+  protected roles(roles: readonly string[]): string {
+    return roleLabels(roles);
   }
 }

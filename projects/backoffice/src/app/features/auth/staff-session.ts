@@ -150,6 +150,14 @@ export class StaffSession implements OnDestroy {
     if (this.isCurrent(generation)) this.establish(value, serverNow);
   }
 
+  /**
+   * Relê o `/me` (usuário e permissões), por exemplo depois de um 403 na tela da equipe ou ao corrigir o próprio nome
+   * (feature 005, research R5 e R9). A resposta é descartada se a sessão terminar no meio.
+   */
+  refresh(): Promise<void> {
+    return this.continueSession();
+  }
+
   /** Chamada administrativa bem-sucedida (desta aba ou de outra): adia o aviso de inatividade. */
   markActivity(broadcast = true): void {
     if (!this.userState()) return;

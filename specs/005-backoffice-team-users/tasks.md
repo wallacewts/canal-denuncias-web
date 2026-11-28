@@ -51,7 +51,7 @@ fluxos no simulador e na API real).
 
 ### Testes (escrever antes e ver falhar)
 
-- [ ] T005 [P] Testes do simulador em `tools/mock-api/users.test.mjs` (contracts/mock-users-api.md): 401 sem sessão e
+- [x] T005 [P] Testes do simulador em `tools/mock-api/users.test.mjs` (contracts/mock-users-api.md): 401 sem sessão e
       403 sem `users.manage`; escrita de outra origem 403; lista com filtros, cursor e 400 para cursor inválido; cadastro
       com validação, 409 `EMAIL_ALREADY_REGISTERED` sem diferenciar maiúsculas e senha provisória só na resposta 201
       (nunca em log nem em erro); nome com 404; status (403 para si mesmo, 409 `LAST_ACTIVE_ADMIN`, 409
@@ -60,27 +60,27 @@ fluxos no simulador e na API real).
       tirar `ANALYST`, permissões recalculadas pela cópia do catálogo da API ao mudar os perfis, contas iniciais com as
       permissões de hoje); redefinição do segundo fator (403 para si mesmo, 204,
       segundo fator e códigos apagados, sessões encerradas)
-- [ ] T006 [P] Teste de `projects/backoffice/src/app/features/users/users.api.spec.ts`: cada chamada no caminho do
+- [x] T006 [P] Teste de `projects/backoffice/src/app/features/users/users.api.spec.ts`: cada chamada no caminho do
       contrato (`api:/api/admin/v1/users...`), parâmetros da lista (`status`, `role`, `after`, `limit=50`) e os status
       declarados em `API_CALLER_HANDLES` (409 em cadastro, status e perfis; 404 nas ações sobre uma pessoa)
-- [ ] T007 [P] Teste em `projects/backoffice/src/app/features/auth/staff-session.spec.ts`: `refresh()` relê o `/me`,
+- [x] T007 [P] Teste em `projects/backoffice/src/app/features/auth/staff-session.spec.ts`: `refresh()` relê o `/me`,
       atualiza usuário e permissões e é descartado se a sessão terminar no meio (`isCurrent`)
 
 ### Implementação
 
-- [ ] T008 Simulador: `tools/mock-api/users.mjs` (rotas e regras de contracts/mock-users-api.md), contas novas
+- [x] T008 Simulador: `tools/mock-api/users.mjs` (rotas e regras de contracts/mock-users-api.md), contas novas
       (`admin`, `admin-2`, `analista-com-denuncias`) e cenários `users: many | only-admin` em `tools/mock-api/auth.mjs`,
       sessões encerradas por pessoa, cópia do mapa perfil → permissões do catálogo da API
       (`canal-denuncias-api/src/modules/access-control/abilities.ts`) usada só quando os perfis mudam, rota de controle
       `GET /__mock/users/:email/sessions` e ligação em `tools/mock-api/server.mjs`
-- [ ] T009 [P] Tipos e textos: `projects/backoffice/src/app/features/users/users.types.ts` (`StaffUser`,
+- [x] T009 [P] Tipos e textos: `projects/backoffice/src/app/features/users/users.types.ts` (`StaffUser`,
       `StaffUserPage`, `CreatedUser`, `Role`, `UserStatus` derivados com `ApiBody`), `roles.ts` (nomes e descrições,
       research R6) e `user-messages.ts` (recusas e sucessos de contracts/users-screens.md, com singular e plural)
-- [ ] T010 `projects/backoffice/src/app/features/users/users.api.ts` com as funções geradas e `API_CALLER_HANDLES`
+- [x] T010 `projects/backoffice/src/app/features/users/users.api.ts` com as funções geradas e `API_CALLER_HANDLES`
       (research R1 e R5)
-- [ ] T011 [P] `refresh()` em `projects/backoffice/src/app/features/auth/staff-session.ts`; "Meu perfil"
+- [x] T011 [P] `refresh()` em `projects/backoffice/src/app/features/auth/staff-session.ts`; "Meu perfil"
       (`features/profile/profile-page.ts`) passa a usar os nomes de `features/users/roles.ts`
-- [ ] T012 [P] `e2e/support/mock-api.ts`: contas da equipe em `STAFF`, cenário `users` em `MockScenario` e helper
+- [x] T012 [P] `e2e/support/mock-api.ts`: contas da equipe em `STAFF`, cenário `users` em `MockScenario` e helper
       `userSessions(email)`
 
 **Checkpoint**: simulador, serviço e sessão prontos; as histórias podem começar.

@@ -25,7 +25,7 @@ test('Meu perfil mostra nome, e-mail, perfis e a data de ativação do segundo f
   const data = page.getByTestId('profile-data');
   await expect(data).toContainText('Pessoa Pronta SIMULADA');
   await expect(data).toContainText(STAFF.pronta);
-  await expect(data).toContainText('Gestão de compliance');
+  await expect(data).toContainText('Gestor de compliance');
   await expect(data).toContainText(/10\/01\/2026 \d{2}:00:00/);
 });
 

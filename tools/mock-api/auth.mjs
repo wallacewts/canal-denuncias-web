@@ -30,19 +30,30 @@ const ALL_ABILITIES = [
   'audit.read',
 ];
 
-const account = (email, overrides) => ({
-  id: randomUUID(),
-  email,
-  name: 'Pessoa SIMULADA',
-  password: DEFAULT_PASSWORD,
-  status: 'ACTIVE',
-  roles: ['COMPLIANCE_MANAGER'],
-  abilities: ALL_ABILITIES,
-  mfaEnabledAt: '2026-01-10T12:00:00.000Z',
-  passwordChangeRequired: false,
-  recoveryCodes: ['SIMULADA-REC-0001', 'SIMULADA-REC-0002'],
-  ...overrides,
-});
+/** Ordem de criação das contas de cenário: datas fixas e crescentes, anteriores a qualquer cadastro feito no teste. */
+let seedSeq = 0;
+const seedDate = () => new Date(Date.UTC(2026, 0, 1) + seedSeq++ * 60_000).toISOString();
+
+export const account = (email, overrides) => {
+  const createdAt = seedDate();
+  return {
+    id: randomUUID(),
+    email,
+    name: 'Pessoa SIMULADA',
+    password: DEFAULT_PASSWORD,
+    status: 'ACTIVE',
+    roles: ['COMPLIANCE_MANAGER'],
+    abilities: ALL_ABILITIES,
+    mfaEnabledAt: '2026-01-10T12:00:00.000Z',
+    passwordChangeRequired: false,
+    recoveryCodes: ['SIMULADA-REC-0001', 'SIMULADA-REC-0002'],
+    assignedReports: 0,
+    lastLoginAt: null,
+    createdAt,
+    updatedAt: createdAt,
+    ...overrides,
+  };
+};
 
 /** Contas de cenário (contracts/auth-api.md). E-mail e nome levam a sentinela SIMULADA. */
 export const ACCOUNTS = {
@@ -52,7 +63,30 @@ export const ACCOUNTS = {
   desativada: 'desativada.SIMULADA@canal.test',
   semPermissoes: 'sem-permissoes.SIMULADA@canal.test',
   trocaComAutenticador: 'troca-com-autenticador.SIMULADA@canal.test',
+  admin: 'admin.SIMULADA@canal.test',
+  admin2: 'admin-2.SIMULADA@canal.test',
+  analistaComDenuncias: 'analista-com-denuncias.SIMULADA@canal.test',
 };
+
+/** Permissões dos perfis, cópia do catálogo da API (`src/modules/access-control/abilities.ts`, D55). */
+const ROLE_ABILITIES = {
+  'users.manage': ['ADMIN'],
+  'categories.manage': ['ADMIN'],
+  'settings.sla': ['ADMIN'],
+  'retention.manage': ['DPO'],
+  'reports.list': ['COMPLIANCE_MANAGER', 'ANALYST', 'DPO'],
+  'reports.read': ['COMPLIANCE_MANAGER', 'ANALYST', 'DPO'],
+  'reports.triage': ['COMPLIANCE_MANAGER'],
+  'reports.treat': ['COMPLIANCE_MANAGER', 'ANALYST'],
+  'identity.request': ['COMPLIANCE_MANAGER', 'ANALYST'],
+  'identity.approve': ['DPO'],
+  'audit.read': ['AUDITOR'],
+  'dashboard.read': ['COMPLIANCE_MANAGER', 'DPO', 'AUDITOR'],
+};
+export const abilitiesFor = (roles) =>
+  Object.entries(ROLE_ABILITIES)
+    .filter(([, owners]) => owners.some((role) => roles.includes(role)))
+    .map(([ability]) => ability);
 
 const newAccounts = () =>
   new Map(
@@ -80,8 +114,30 @@ const newAccounts = () =>
         roles: ['AUDITOR'],
         abilities: [],
       }),
+      account(ACCOUNTS.admin, {
+        name: 'Administradora SIMULADA',
+        roles: ['ADMIN'],
+        abilities: abilitiesFor(['ADMIN']),
+      }),
+      account(ACCOUNTS.admin2, {
+        name: 'Segunda Administradora SIMULADA',
+        roles: ['ADMIN'],
+        abilities: abilitiesFor(['ADMIN']),
+      }),
+      account(ACCOUNTS.analistaComDenuncias, {
+        name: 'Analista Ocupada SIMULADA',
+        roles: ['ANALYST'],
+        abilities: abilitiesFor(['ANALYST']),
+        assignedReports: 3,
+      }),
     ].map((a) => [a.email.toLowerCase(), a]),
   );
+
+/** Encerra todas as sessões de uma pessoa (bloqueio, desativação, redefinição do segundo fator). */
+export function revokeSessionsOf(auth, email) {
+  for (const [sid, s] of auth.sessions)
+    if (s.email.toLowerCase() === email.toLowerCase()) auth.sessions.delete(sid);
+}
 
 /** Estado de autenticação de uma sessão de teste do simulador. */
 export const newAuthState = () => ({
@@ -91,7 +147,7 @@ export const newAuthState = () => ({
   crossOriginRejections: 0,
 });
 
-const now = (auth) => Date.now() + auth.clockOffsetMs;
+export const now = (auth) => Date.now() + auth.clockOffsetMs;
 
 function cookieOf(req) {
   for (const part of String(req.headers.cookie ?? '').split(';')) {
@@ -131,7 +187,7 @@ function stepOf(acc, s) {
 const mfaCodeInvalid = (path) => fieldError('MFA_CODE_INVALID', path, 'Código inválido.');
 
 /** Sessão válida da requisição, ou null (cookie ausente, desconhecido ou expirado). */
-function currentSession(req, auth) {
+export function currentSession(req, auth) {
   const sid = cookieOf(req);
   const s = sid ? auth.sessions.get(sid) : null;
   if (!s) return null;
@@ -189,7 +245,7 @@ export function isCrossOriginWrite(req) {
   }
 }
 
-const readJson = async (req, readBody) => {
+export const readJson = async (req, readBody) => {
   try {
     const raw = await readBody(req);
     return raw ? JSON.parse(raw) : {};
@@ -380,6 +436,7 @@ export async function handleAuth(req, res, url, auth, helpers) {
     if (body.recoveryCode)
       acc.recoveryCodes = acc.recoveryCodes.filter((c) => c !== body.recoveryCode);
     s.mfa = 'verified';
+    acc.lastLoginAt = new Date(now(auth)).toISOString();
     s.lastActiveAt = now(auth);
     const next = rotate(auth, sid, s);
     return (
@@ -423,6 +480,7 @@ export async function handleAuth(req, res, url, auth, helpers) {
       (_, i) => `SIMULADA-${String(i + 1).padStart(4, '0')}-REC`,
     );
     s.mfa = 'verified';
+    acc.lastLoginAt = new Date(now(auth)).toISOString();
     s.enrolling = false;
     s.lastActiveAt = now(auth);
     const next = rotate(auth, sid, s);
