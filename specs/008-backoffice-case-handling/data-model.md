@@ -42,7 +42,7 @@ vazio, até 2.000).
 ## AssignableUser
 
 `ApiBody<typeof caseAdminControllerAssignable>['items'][number]`: `{ id, name }`. Lista do `AssigneeDialog` e do
-`BlockDialog` (com a responsável atual acrescentada no segundo, sem repetir).
+`BlockDialog` (só Analistas; a responsável atual já vem na lista quando é elegível).
 
 ## AccessBlock
 

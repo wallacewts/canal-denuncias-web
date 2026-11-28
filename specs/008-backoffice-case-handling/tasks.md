@@ -64,7 +64,8 @@ tratativa e abas) que todas as histórias usam.
       categoria e identidade, recusa id diferente; teste de tipo de que os campos de `ReportCaseState` existem em
       `ReportDetail` com o mesmo tipo
 - [ ] T006 [P] Testes de `REPORTS/case-labels.spec.ts` e `REPORTS/case-messages.spec.ts`: rótulo de ação para cada
-      `ReportStatus` (com "Retomar investigação" quando a origem é `AWAITING_REPORTER`); `unmetLabel` para `ASSIGNEE` e
+      `ReportStatus` ("Encaminhar para apuração", e "Retomar apuração" quando a origem é `AWAITING_REPORTER`);
+      `unmetLabel` para `ASSIGNEE` e `REPORTER_MESSAGE` ("Envie uma mensagem ao denunciante antes.") e
       texto genérico para código desconhecido; texto de cada tipo de evento e de autor, com fallback "Evento
       registrado"; mensagem de cada código de erro do contrato e da validação sem código (R5)
 
@@ -84,13 +85,16 @@ tratativa e abas) que todas as histórias usam.
       `tools/mock-api/auth.mjs`, ligação em `tools/mock-api/server.mjs`; T002 e T003 verdes
 - [ ] T011 [P] `e2e/support/mock-api.ts`: segunda Analista em `STAFF`; cenários `caseWrite`, `notes` e `unmet` no
       `MockScenario`
-- [ ] T012 Teste e implementação da nova estrutura do detalhe em `REPORTS/report-detail-page.spec.ts` e
-      `REPORTS/report-detail-page.ts` com `CASE/case-actions.ts` (só o `dl` da tratativa: status, desfecho, responsável,
-      prioridade, prazo, prazo de resposta, encerramento, expurgo) e abas (`mat-tab-group` "Seções da denúncia": "Relato"
-      com o conteúdo da 007, "Notas internas" e "Linha do tempo" vazias por enquanto, "Conflitos de interesse" só com
-      `reports.triage`; conteúdo sob demanda); sinal `caseVersion`; método da página que aplica um `ReportCaseState`,
-      trata `changed` (aviso e recarga) e `gone` (404/410 → estados da 007 e `clear()`); os testes da 007 continuam
-      verdes (R6, contracts/case-screens.md)
+- [ ] T012a Testes da nova estrutura do detalhe (escrever antes e ver falhar) em `REPORTS/report-detail-page.spec.ts` e
+      `CASE/case-actions.spec.ts`: `dl` da tratativa (status, desfecho, responsável, prioridade, prazo, prazo de resposta,
+      encerramento, expurgo, cada um só quando existe); abas "Relato", "Notas internas", "Linha do tempo" e "Conflitos de
+      interesse" só com `reports.triage`; aplicar um `ReportCaseState` atualiza a tela sem nova chamada a `detail`;
+      `changed` anuncia e recarrega; `gone` (404/410) leva aos estados da 007 e limpa o `ReportDetailState`; os testes da
+      007 continuam valendo
+- [ ] T012b Nova estrutura do detalhe em `REPORTS/report-detail-page.ts` e `CASE/case-actions.ts` (só o `dl`), abas
+      (`mat-tab-group` "Seções da denúncia", conteúdo sob demanda, "Notas internas" e "Linha do tempo" vazias por
+      enquanto), sinal `caseVersion` e os métodos de aplicar estado, `changed` e `gone`; T012a verde (R6,
+      contracts/case-screens.md)
 
 **Checkpoint**: tipos, serviço, rótulos, mensagens e simulador prontos; o detalhe mostra o bloco da tratativa e as abas;
 `npm run test:scripts` e os unitários verdes.
@@ -116,9 +120,9 @@ diálogos, atualização da tela e recusas (spec, US1).
       ligado por `aria-describedby` (genérico para código desconhecido); resultado aplicado sem nova busca do detalhe
       (uma única chamada a `detail`); anúncio "Status alterado para {status}."; `changed` recarrega e anuncia; prazo de
       resposta e prazo suspenso em `AWAITING_REPORTER`; encerramento e expurgo; foco no título quando o botão some
-- [ ] T015 [P] [US1] `e2e/backoffice/case.spec.ts` (status): Gestora percorre triagem → investigação (com
+- [ ] T015 [P] [US1] `e2e/backoffice/case.spec.ts` (status): Gestora percorre triagem → apuração (com
       responsável já definido no simulador) → aguardar → retomar → concluir com desfecho e justificativa → arquivar;
-      "Encaminhar para investigação" indisponível sem responsável, com o texto; texto genérico com `unmet: unknown`;
+      "Encaminhar para apuração" indisponível sem responsável, com o texto; texto genérico com `unmet: unknown`;
       Analista atribuída só com as ações de tratamento; DPO sem botões de status; `caseWrite: changed` explica e mostra
       o estado novo; `caseWrite: unavailable` mantém o diálogo com o texto; justificativa rastreada pelos guardas de
       privacidade (URL, título, armazenamento, console); axe com o diálogo aberto, claro e escuro
@@ -192,7 +196,7 @@ acesso (spec, US2).
 - [ ] T027 [US3] `CASE/assignee-dialog.ts` e o grupo "Responsável e prioridade" (parte do responsável) em
       `CASE/case-actions.ts` (R8); T024 e T025 verdes
 
-**Checkpoint**: a Gestora tria por completo (fila, responsável, investigação) no simulador.
+**Checkpoint**: a Gestora tria por completo (fila, responsável, apuração) no simulador.
 
 ---
 
@@ -200,23 +204,23 @@ acesso (spec, US2).
 
 **Goal**: autodeclaração com volta para a caixa; lista, bloqueio e desbloqueio pela Gestora.
 
-**Independent Test**: no simulador, declarar conflito como Analista, Gestora e DPO; bloquear a responsável e
-desbloquear como Gestora (spec, US4).
+**Independent Test**: no simulador, declarar conflito como Analista e Gestora (DPO sem o botão); bloquear a responsável
+e desbloquear como Gestora (spec, US4).
 
 ### Testes (escrever antes e ver falhar)
 
 - [ ] T028 [P] [US4] `CASE/self-conflict-dialog.spec.ts` e `CASE/block-dialog.spec.ts`: aviso de perda imediata;
-      motivo opcional (autodeclaração) e obrigatório (bloqueio), com contador; escolha entre elegíveis mais a
-      responsável sem repetir; aviso quando a escolhida é a responsável; 201 fecha com o estado, 204 com `self`; 409
+      motivo opcional (autodeclaração) e obrigatório (bloqueio), com contador; escolha só entre as analistas
+      elegíveis (`/assignable-users`); aviso quando a escolhida é a responsável; 201 fecha com o estado, 204 com `self`; 409
       `ALREADY_BLOCKED`/`BLOCK_TARGET_INVALID` mantém aberto; envio único
 - [ ] T029 [P] [US4] `CASE/conflicts-panel.spec.ts` e, em `REPORTS/report-detail-page.spec.ts`, a saída por conflito:
       lista com pessoa, autor ou "Autodeclarado", data e hora e motivo ("Sem motivo informado"); só busca ao abrir a
       aba; "Remover bloqueio" com confirmação aplica o estado e recarrega; `NOT_BLOCKED` recarrega; `self` (204) limpa o
       `ReportDetailState`, fecha diálogos, notifica "Conflito declarado. Você não tem mais acesso a essa denúncia." e
-      navega para `/denuncias` com os filtros de origem; "Declarar conflito de interesse" visível para quem abre o
-      detalhe (inclusive o DPO)
+      navega para `/denuncias` com os filtros de origem; "Declarar conflito de interesse" só com `reports.triage` ou
+      `reports.treat` (o DPO não vê nenhum botão, D20)
 - [ ] T030 [P] [US4] Em `e2e/backoffice/case.spec.ts` (conflito): Analista declara conflito e volta para a caixa sem a
-      denúncia (e reabrir pelo endereço mostra "não encontrada ou sem acesso"); DPO declara conflito; Gestora bloqueia a
+      denúncia (e reabrir pelo endereço mostra "não encontrada ou sem acesso"); DPO sem o botão; Gestora bloqueia a
       responsável (aviso, "Sem responsável" depois), vê o motivo na lista e remove o bloqueio; Gestora bloqueia a si
       mesma e volta para a caixa; relato e motivo fora do DOM depois da saída e rastreados pelos guardas de privacidade
 
@@ -226,7 +230,8 @@ desbloquear como Gestora (spec, US4).
       conflito de interesse" em `CASE/case-actions.ts`; saída por conflito em `REPORTS/report-detail-page.ts` (R10);
       T028 e T029 verdes
 - [ ] T032 [US4] Marcar o critério restante da BREP-06 em `docs/tarefas/06-backoffice-caixa-e-detalhe.md` e os de
-      BCASE-06 em `docs/tarefas/07-backoffice-triagem-e-tratativa.md`, com a nota sobre quem a Gestora pode bloquear
+      BCASE-06 em `docs/tarefas/07-backoffice-triagem-e-tratativa.md`, com as notas: só Analistas podem ser bloqueadas
+      até a API ter a lista da equipe (pendência) e o DPO não declara conflito pela tela (D20; a Gestora registra)
 
 **Checkpoint**: todas as histórias P1 funcionam no simulador.
 
@@ -284,7 +289,7 @@ desbloquear como Gestora (spec, US4).
 
 - [ ] T040 [P] [US7] `CASE/history-panel.spec.ts`: busca só ao abrir; texto de cada tipo, autor `STAFF`/`REPORTER`/
       `SYSTEM`, data e hora; justificativa e desfecho quando houver; tipo desconhecido com "Evento registrado"; vazia;
-      recarrega quando `caseVersion` muda (só se já aberta); erro com "Tentar de novo"
+      recarrega quando `caseVersion` muda só com a aba visível (aba oculta recarrega ao voltar a ficar visível, L3); erro com "Tentar de novo"
 - [ ] T041 [P] [US7] Em `e2e/backoffice/case.spec.ts` (linha do tempo): depois de uma transição com justificativa, uma
       atribuição e um bloqueio, a aba mostra os eventos em ordem, com "Denunciante" no recebimento e sem o motivo do
       bloqueio
@@ -304,10 +309,10 @@ desbloquear como Gestora (spec, US4).
 - [ ] T044 `e2e/backoffice/routes.ts`: detalhe com as abas abertas uma a uma (axe, 320 px e zoom de 200%, claro e
       escuro) e `e2e/backoffice/design-tokens.spec.ts` medindo a borda do aviso das notas e do bloco da tratativa
 - [ ] T045 e2e contra a API real no teste da equipe, `e2e/backoffice-api/users.spec.ts` (R16): perfil de Analista
-      acrescentado no passo "nome e perfis"; no passo da caixa, com a Gestora já logada, fila → "Iniciar triagem",
-      prioridade, atribuir a si mesma, encaminhar, nota, aguardar e retomar, concluir, linha do tempo e arquivar; segunda
+      acrescentado no passo "nome e perfis"; no passo da caixa, com a Gestora já logada, fila conferida (as duas listas) e
+      "Iniciar triagem" pelo detalhe (M2), prioridade, atribuir a si mesma, encaminhar, nota, aguardar e retomar, concluir, linha do tempo e arquivar; segunda
       denúncia pela rota pública com autodeclaração de conflito e volta para a caixa; `finally` que retira a atribuição
-      pela sessão da Gestora antes da desativação se o teste falhar no meio; nenhuma entrada nova (contar). Rodar
+      pela sessão da Gestora com `page.evaluate(fetch)` (mesma origem, M1) antes da desativação se o teste falhar no meio; nenhuma entrada nova (contar). Rodar
       `source ~/.e2e-canal && npm run e2e:api` uma vez, só no fim, e registrar resultado e contagem em
       `docs/validacoes/tratativa.md`
 - [ ] T046 [P] Medir o bundle (inicial do backoffice sem crescimento; chunks da fila e do detalhe) e registrar em
@@ -339,8 +344,8 @@ desbloquear como Gestora (spec, US4).
 ### Within Each User Story
 
 - Testes escritos antes e vistos falhando; implementação depois; checkpoint verde antes da próxima fase.
-- `CASE/case-actions.ts` e `.spec.ts` (T012, T014, T016, T025, T027, T031, T033, T035) e
-  `REPORTS/report-detail-page.ts` e `.spec.ts` (T012, T014, T029, T031): em sequência.
+- `CASE/case-actions.ts` e `.spec.ts` (T012a, T012b, T014, T016, T025, T027, T031, T033, T035) e
+  `REPORTS/report-detail-page.ts` e `.spec.ts` (T012a, T012b, T014, T029, T031): em sequência.
 - `e2e/backoffice/case.spec.ts` (T015, T026, T030, T034, T037, T041): em sequência.
 - `docs/design-system/README.md` (T017, T039, T043): em sequência.
 
@@ -378,7 +383,7 @@ Task: "T019 features/triage/triage-page.spec.ts"
 
 1. Setup e Foundational.
 2. US1 (status) e checkpoint: a equipe já trata a denúncia pelo detalhe.
-3. US2 (fila) e US3 (responsável): a Gestora tria do recebimento à investigação.
+3. US2 (fila) e US3 (responsável): a Gestora tria do recebimento à apuração.
 4. US4 (conflito): fecha o MVP (garantia de quem está envolvido não ver a denúncia).
 
 ### Incremental Delivery

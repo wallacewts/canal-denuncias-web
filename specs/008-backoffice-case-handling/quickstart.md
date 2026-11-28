@@ -10,14 +10,14 @@ Entre com `gestora.SIMULADA@canal.test` (senha e código do simulador, `tools/mo
 
 1. "Triagem e atribuição": duas listas; "Iniciar triagem" numa recebida e veja a linha passar para "Em triagem".
 2. Abra a denúncia: no bloco "Tratativa", defina a prioridade, "Alterar responsável" (escolha a Analista),
-   "Encaminhar para investigação". Sem responsável, o botão aparece indisponível com "Defina o responsável antes.".
+   "Encaminhar para apuração". Sem responsável, o botão aparece indisponível com "Defina o responsável antes.".
 3. "Notas internas": registre uma nota. "Linha do tempo": confira os eventos.
 4. "Concluir": o diálogo pede desfecho e justificativa e avisa que o denunciante verá o desfecho.
 5. "Conflitos de interesse": bloqueie a responsável (aviso de atribuição desfeita) e remova o bloqueio.
 6. "Declarar conflito de interesse": volte para a caixa com o aviso; a denúncia some.
 
 Entre com `analista-com-denuncias.SIMULADA@canal.test` (só ações de tratamento, sem responsável/prioridade/conflitos
-da Gestora) e com `dpo.SIMULADA@canal.test` (lê notas e linha do tempo; só "Declarar conflito de interesse").
+da Gestora) e com `dpo.SIMULADA@canal.test` (lê notas e linha do tempo; nenhum botão, D20).
 
 ## Testes
 

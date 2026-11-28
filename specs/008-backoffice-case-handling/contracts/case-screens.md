@@ -35,7 +35,8 @@ Mantém tudo da 007 (link "Voltar para a caixa", cabeçalho com foco, estados `n
   `disabled` e `<p id>` com o texto (`aria-describedby`).
 - Grupo "Responsável e prioridade", só com `reports.triage` e `closedAt` nulo: "Alterar responsável",
   "Remover responsável" (só com responsável), `select` "Prioridade" e "Salvar prioridade".
-- "Declarar conflito de interesse" (`mat-button`), para quem abre o detalhe.
+- "Declarar conflito de interesse" (`mat-button`), só com `reports.triage` ou `reports.treat` (o DPO não tem nenhum
+  botão, D20).
 - Região de anúncio da página (`data-testid="announcer"`): "Status alterado para {status}.", "Responsável alterado.",
   "Responsável removido.", "Prioridade alterada.", "Bloqueio registrado.", "Bloqueio removido.", "Nota registrada.",
   e a de mudança concorrente.

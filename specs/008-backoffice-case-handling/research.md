@@ -34,11 +34,12 @@ API; `docs/design-system/`; o código das features 005 e 007.
 
 - **Decision**: o bloco da tratativa desenha um botão por item de `allowedTransitions`, na ordem da API. O rótulo vem de
   `transitionLabel(to, from)` (`case-labels.ts`): `IN_TRIAGE` "Iniciar triagem", `UNDER_INVESTIGATION` "Encaminhar para
-  investigação" (ou "Retomar investigação" quando o status atual é `AWAITING_REPORTER`), `AWAITING_REPORTER` "Aguardar o
+  apuração" (ou "Retomar apuração" quando o status atual é `AWAITING_REPORTER`), `AWAITING_REPORTER` "Aguardar o
   denunciante", `CONCLUDED` "Concluir", `INVALID` "Marcar como inválida", `ARCHIVED` "Arquivar" e `RECEIVED` "Voltar para
   recebida" (a API nunca oferece, mas o `Record` exige rótulo). Item com `unmet` não vazio: botão desabilitado de verdade
   (`disabled`, sem foco) e, logo abaixo, o texto do que falta, ligado ao botão por `aria-describedby`;
-  `UNMET_LABELS: Partial<Record<string, string>>` com `ASSIGNEE` "Defina o responsável antes." e o texto genérico
+  `UNMET_LABELS: Partial<Record<string, string>>` com `ASSIGNEE` "Defina o responsável antes.",
+  `REPORTER_MESSAGE` "Envie uma mensagem ao denunciante antes." (antecipado da MSG-03, decisão do usuário) e o texto genérico
   "Falta cumprir uma condição antes desta mudança." para qualquer código desconhecido (a MSG-03 vai acrescentar
   `REPORTER_MESSAGE`, D82). A lista vazia não desenha o grupo de botões.
 - **Rationale**: princípio III e FR-001/FR-003; o rótulo só traduz o destino (e a origem, para o verbo), sem decidir
@@ -83,7 +84,7 @@ API; `docs/design-system/`; o código das features 005 e 007.
   | `JUSTIFICATION_REQUIRED`               | Escreva a justificativa para esta mudança.                                   |
   | `OUTCOME_REQUIRED`                     | Escolha o desfecho para concluir.                                            |
   | `OUTCOME_NOT_ALLOWED`                  | Esta mudança não aceita desfecho. Atualize a página e tente de novo.         |
-  | `ASSIGNEE_REQUIRED`                    | Defina o responsável antes de encaminhar para investigação.                  |
+  | `ASSIGNEE_REQUIRED`                    | Defina o responsável antes de encaminhar para apuração.                      |
   | `REPORT_CHANGED`, `INVALID_TRANSITION` | Essa denúncia mudou enquanto você trabalhava. A tela foi atualizada.         |
   | `REPORT_CLOSED`                        | A denúncia foi encerrada. A tela foi atualizada.                             |
   | `ASSIGNEE_NOT_ELIGIBLE`                | Essa pessoa não pode mais ser responsável. Escolha outra.                    |
@@ -119,14 +120,14 @@ API; `docs/design-system/`; o código das features 005 e 007.
 
 - **Decision**: os controles dependem só do `StaffSession.can()` e de campos da API:
 
-  | Controle                                   | Condição                                      |
-  | ------------------------------------------ | --------------------------------------------- |
-  | Botões de status                           | itens de `allowedTransitions`                 |
-  | Responsável (alterar/remover) e prioridade | `can('reports.triage')` e `closedAt === null` |
-  | Aba e ações de conflitos (lista, bloquear) | `can('reports.triage')`                       |
-  | "Declarar conflito de interesse"           | `can('reports.read')` (quem abre o detalhe)   |
-  | Campo de nota                              | `can('reports.treat')`                        |
-  | Aba de notas e linha do tempo (leitura)    | `can('reports.read')`                         |
+  | Controle                                   | Condição                                                             |
+  | ------------------------------------------ | -------------------------------------------------------------------- |
+  | Botões de status                           | itens de `allowedTransitions`                                        |
+  | Responsável (alterar/remover) e prioridade | `can('reports.triage')` e `closedAt === null`                        |
+  | Aba e ações de conflitos (lista, bloquear) | `can('reports.triage')`                                              |
+  | "Declarar conflito de interesse"           | `can('reports.triage') \|\| can('reports.treat')` (nunca o DPO, D20) |
+  | Campo de nota                              | `can('reports.treat')`                                               |
+  | Aba de notas e linha do tempo (leitura)    | `can('reports.read')`                                                |
 
   "Encerrada" é `closedAt !== null` (presente se, e somente se, a denúncia está encerrada, D83), não uma lista de status.
 
@@ -158,7 +159,7 @@ API; `docs/design-system/`; o código das features 005 e 007.
 
 - **Decision**:
   - **Autodeclaração**: "Declarar conflito de interesse" abre `SelfConflictDialog`: aviso "Você perde o acesso a esta
-    denúncia na hora. Só a Gestora de compliance pode desfazer.", motivo opcional (2.000 caracteres, contador), botões
+    denúncia na hora. Só o Gestor de compliance pode desfazer.", motivo opcional (2.000 caracteres, contador), botões
     "Voltar" e "Declarar conflito". `POST /access-blocks/me` → 204: o detalhe limpa o `ReportDetailState`, fecha os
     diálogos, mostra a notificação "Conflito declarado. Você não tem mais acesso a essa denúncia." (sem protocolo) e
     navega para `/denuncias` (com os filtros da caixa de origem, como o "Voltar para a caixa"). 404/410 → mesma saída
@@ -167,7 +168,7 @@ API; `docs/design-system/`; o código das features 005 e 007.
 /access-blocks`) com pessoa, "Bloqueado por {nome}" ou "Autodeclarado", data e hora e o motivo ("Sem motivo
     informado" quando nulo); "Remover bloqueio" com `ConfirmDialog` → `DELETE /access-blocks/:userId` → estado do caso
     aplicado e lista recarregada. "Bloquear pessoa" abre `BlockDialog`: escolha da pessoa entre as analistas elegíveis
-    (`GET /assignable-users`) mais a responsável atual (sem repetir), motivo obrigatório (2.000, contador); escolhida a
+    (`GET /assignable-users`, só Analistas; inclui a responsável atual), motivo obrigatório (2.000, contador); escolhida a
     responsável atual, aviso "{Nome} é a responsável. A atribuição será desfeita." antes de confirmar. `POST
 /access-blocks` → 201: estado aplicado e lista recarregada; 204 (a Gestora bloqueou a si mesma) → mesma saída da
     autodeclaração. 409 `ALREADY_BLOCKED`/`BLOCK_TARGET_INVALID` mantém o diálogo com a mensagem; `NOT_BLOCKED` recarrega.
@@ -191,7 +192,8 @@ API; `docs/design-system/`; o código das features 005 e 007.
 ## R12. Linha do tempo
 
 - **Decision**: `HistoryPanel` (aba): `GET /history` (sem paginação) ao abrir e de novo depois de cada escrita aceita
-  (a página incrementa um sinal `caseVersion` que o painel observa, só se já foi aberto). Lista ordenada (`ol`), um item
+  (a página incrementa um sinal `caseVersion`; o painel recarrega só se a aba dele estiver visível, e uma aba oculta
+  marca a versão e recarrega quando volta a ficar visível, L3). Lista ordenada (`ol`), um item
   por evento, com o texto do evento (`historyLabel`), autor (`STAFF` → nome; `REPORTER` → "Denunciante"; `SYSTEM` →
   "Sistema") e data e hora. `STATUS_CHANGED`: "Status: {de} → {para}" (ou "Status: {para}" com `from` nulo), desfecho e
   justificativa quando houver; `ASSIGNED` "{pessoa} passou a ser responsável"; `UNASSIGNED` "{pessoa} deixou de ser
@@ -251,19 +253,22 @@ API; `docs/design-system/`; o código das features 005 e 007.
   já logada no segundo contexto (nenhuma entrada a mais de ninguém). Mudanças:
   1. No passo "nome e perfis", a pessoa ganha também o perfil de Analista (além de Auditor), para ser elegível como
      responsável; a asserção do cartão passa a esperar os três perfis.
-  2. Depois de abrir o detalhe da denúncia enviada pelo portal: "Iniciar triagem" (pela fila `/triagem`), prioridade
-     "Alta", atribuir a si mesma, "Encaminhar para investigação", registrar uma nota, "Aguardar o denunciante" (prazo de
-     resposta visível, prazo da equipe suspenso), "Retomar investigação", "Concluir" com desfecho e justificativa,
+  2. Depois de abrir o detalhe da denúncia enviada pelo portal: "Iniciar triagem" pelo próprio detalhe (no banco de dev
+     há recebidas antigas de outras rodadas, e a nova ficaria no fim da fila; a fila é só conferida: a Gestora a abre e
+     vê as duas listas, M2), prioridade
+     "Alta", atribuir a si mesma, "Encaminhar para apuração", registrar uma nota, "Aguardar o denunciante" (prazo de
+     resposta visível, prazo da equipe suspenso), "Retomar apuração", "Concluir" com desfecho e justificativa,
      conferir a linha do tempo (eventos e justificativa), "Arquivar". Justificativa e nota marcadas como sensíveis.
   3. Uma segunda denúncia enviada pela rota pública (sem login); a Gestora abre, declara conflito e confere a volta para
      a caixa sem a denúncia (e o 404 ao reabrir pelo endereço, com a mensagem da 007).
   4. Limpeza: o caso termina arquivado (sem denúncia aberta atribuída, regra R4 da feature 005 da API). Se o teste falhar
-     no meio, o `finally` tenta retirar a atribuição pela sessão da Gestora (`DELETE /assignee` pelo `request` do
-     contexto dela) antes da desativação, para a pessoa não ficar ativa.
+     no meio, o `finally` tenta retirar a atribuição pela sessão da Gestora antes da desativação, com
+     `page.evaluate(fetch)` na página dela (mesma origem, com `Origin` e `Sec-Fetch-Site`, exigidos pela proteção por
+     origem da API, AUTH-07; o `request` do Playwright não os envia, M1), para a pessoa não ficar ativa.
      Entradas por execução continuam: Administradora 7, Gestora 5 (registro em `docs/validacoes/tratativa.md`).
 - **Rationale**: FR-024 e a regra do usuário (reaproveitar a Gestora, nenhuma entrada nova da Administradora).
 - **Alternatives considered**: teste separado com outra entrada (estoura o limite de 10 por 15 minutos); manter a
-  Gestora sem perfil de Analista (o caso pararia em "Em triagem", sem investigação nem conclusão no e2e real).
+  Gestora sem perfil de Analista (o caso pararia em "Em triagem", sem apuração nem conclusão no e2e real).
 
 ## R17. Design system
 

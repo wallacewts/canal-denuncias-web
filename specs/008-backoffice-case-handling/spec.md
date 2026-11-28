@@ -23,10 +23,10 @@ hold, RET-03), do marco Produção e ainda sem rota na API.
 ### User Story 1 - Mudar o status da denúncia (Priority: P1)
 
 Quem trata a denúncia abre o detalhe e vê, no bloco da tratativa, só as mudanças de status que a API diz que aquela
-pessoa pode fazer agora. A Gestora inicia a triagem, encaminha para investigação, marca como inválida ou arquiva; a
-responsável (ou a Gestora) passa a aguardar o denunciante, retoma a investigação e conclui com desfecho e
+pessoa pode fazer agora. A Gestora inicia a triagem, encaminha para apuração, marca como inválida ou arquiva; a
+responsável (ou a Gestora) passa a aguardar o denunciante, retoma a apuração e conclui com desfecho e
 justificativa. Cada mudança pede confirmação num diálogo, com os campos que aquela mudança exige. Quando falta uma
-condição (por exemplo, um responsável antes da investigação), a mudança aparece indisponível, com o que falta escrito.
+condição (por exemplo, um responsável antes da apuração), a mudança aparece indisponível, com o que falta escrito.
 
 **Why this priority**: sem mudar o status, nenhuma denúncia sai de "Recebida", o denunciante não vê andamento e nada é
 concluído. É o centro do marco do MVP (BCASE-04).
@@ -80,7 +80,7 @@ DPO e conferir que o menu não mostra o item e que o endereço mostra acesso neg
 **Acceptance Scenarios**:
 
 1. **Given** a Gestora, **When** abre a fila, **Then** vê a lista "Recebidas" e a lista "Em triagem", cada uma com
-   protocolo, categoria, tipo de denunciante, prioridade, responsável, recebimento e prazo, na ordem da API (prazo mais
+   protocolo, categoria, tipo de denunciante, status, prioridade, responsável, recebimento e prazo, na ordem da API (prazo mais
    próximo primeiro), com "Carregar mais" independente.
 2. **Given** uma denúncia recebida, **When** a Gestora escolhe "Iniciar triagem" na linha, **Then** a denúncia passa
    para a lista "Em triagem", a mudança é anunciada e o foco vai para um ponto previsível (a próxima linha das
@@ -98,7 +98,7 @@ DPO e conferir que o menu não mostra o item e que o endereço mostra acesso neg
 A Gestora escolhe o responsável entre as analistas que a API informa como elegíveis para aquela denúncia (ativas e sem
 conflito nela), troca ou retira o responsável. O responsável atual aparece no topo do detalhe para todos.
 
-**Why this priority**: a investigação exige responsável, e a Analista só enxerga o que lhe foi atribuído (BCASE-02).
+**Why this priority**: a apuração exige responsável, e a Analista só enxerga o que lhe foi atribuído (BCASE-02).
 
 **Independent Test**: com o simulador, atribuir, trocar e retirar como Gestora; conferir a lista de elegíveis, a
 confirmação da retirada e as recusas (encerrada, pessoa não elegível, pessoa bloqueada); conferir que Analista e DPO
@@ -122,20 +122,20 @@ não veem os controles.
 
 ### User Story 4 - Conflito de interesse (Priority: P1)
 
-Qualquer pessoa que alcança a denúncia pode declarar conflito sobre si mesma: o diálogo avisa que o acesso é perdido
-na hora, e depois a tela volta para a caixa, onde a denúncia não aparece mais. A Gestora, além disso, vê os bloqueios
+Quem trata a denúncia (Gestora ou Analista responsável) pode declarar conflito sobre si mesma: o diálogo avisa que o
+acesso é perdido na hora, e depois a tela volta para a caixa, onde a denúncia não aparece mais. A Gestora, além disso, vê os bloqueios
 ativos (pessoa, quem bloqueou, quando, se foi autodeclarado e o motivo), bloqueia uma pessoa informando o motivo e
 remove um bloqueio. Bloquear o responsável atual avisa que a atribuição será desfeita.
 
 **Why this priority**: é a garantia de que quem está envolvido não lê nem trata a denúncia (BCASE-06, BREP-06).
 
-**Independent Test**: com o simulador, declarar conflito como Analista responsável, como Gestora e como DPO e conferir a
-volta para a caixa sem a denúncia; como Gestora, bloquear a responsável (com o aviso), conferir a lista com o motivo,
+**Independent Test**: com o simulador, declarar conflito como Analista responsável e como Gestora e conferir a volta para a
+caixa sem a denúncia; conferir que o DPO não tem o botão; como Gestora, bloquear a responsável (com o aviso), conferir a lista com o motivo,
 remover o bloqueio. Contra a API real, a Gestora declara conflito sobre uma segunda denúncia e volta para a caixa.
 
 **Acceptance Scenarios**:
 
-1. **Given** uma pessoa que alcança a denúncia, **When** escolhe "Declarar conflito de interesse", **Then** o diálogo
+1. **Given** quem pode triar ou tratar a denúncia, **When** escolhe "Declarar conflito de interesse", **Then** o diálogo
    avisa que ela perde o acesso à denúncia na hora, oferece um motivo opcional (até 2.000 caracteres) e, confirmado, a
    tela vai para a caixa com o aviso "Conflito declarado. Você não tem mais acesso a essa denúncia." e o relato some da
    memória.
@@ -150,6 +150,8 @@ remover o bloqueio. Contra a API real, a Gestora declara conflito sobre uma segu
    lista e a mudança é anunciada.
 6. **Given** recusas (pessoa já bloqueada, sem bloqueio ativo, pessoa inexistente), **When** a resposta chega, **Then**
    a tela diz o motivo e recarrega a lista de bloqueios.
+7. **Given** o DPO, **When** abre o detalhe, **Then** não vê nenhum botão, nem o de declarar conflito (D20); o conflito
+   de um DPO é registrado pela Gestora (quando a API oferecer a lista da equipe, ver Assumptions).
 
 ---
 
@@ -177,7 +179,7 @@ Na aba "Notas internas", com o aviso fixo "Notas internas não são vistas pelo 
 registra notas, e quem lê a denúncia (inclusive o DPO) lê as notas, com autor e data e hora exatas, da mais antiga para
 a mais nova, carregando mais quando há muitas.
 
-**Why this priority**: registra a investigação, mas o fluxo de status funciona sem elas (BCASE-05).
+**Why this priority**: registra a apuração, mas o fluxo de status funciona sem elas (BCASE-05).
 
 **Independent Test**: com o simulador, registrar notas como Gestora e Analista, ler como DPO (sem o campo de escrita),
 conferir contador, limite, "Carregar mais" e que a nota não vai para URL, título, armazenamento ou console.
@@ -272,11 +274,12 @@ ordem, o autor (pessoa da equipe, "Denunciante" ou "Sistema") e que o motivo do 
 
 **Conflito de interesse (BCASE-06, BREP-06)**
 
-- **FR-014**: Toda pessoa que alcança a denúncia DEVE poder declarar conflito sobre si mesma, com motivo opcional, num
+- **FR-014**: Quem tem a permissão de triagem ou de tratamento e alcança a denúncia DEVE poder declarar conflito sobre si
+  mesma (o DPO, só com leitura, não vê o botão, D20), com motivo opcional, num
   diálogo que avisa a perda imediata do acesso; confirmada, a tela DEVE voltar para a caixa com aviso e descartar o
   relato, as notas e a linha do tempo da memória.
 - **FR-015**: Só quem tem a permissão de triagem DEVE ver a lista de bloqueios ativos (com o motivo), bloquear uma
-  pessoa com motivo obrigatório e remover um bloqueio com confirmação.
+  analista elegível da denúncia (lista da API) com motivo obrigatório e remover um bloqueio com confirmação.
 - **FR-016**: Bloquear o responsável atual DEVE avisar, antes de confirmar, que a atribuição será desfeita.
 - **FR-017**: Quando a pessoa bloqueada é quem pede, a tela DEVE agir como na autodeclaração.
 
@@ -306,7 +309,7 @@ ordem, o autor (pessoa da equipe, "Denunciante" ou "Sistema") e que o motivo do 
   zoom de 200%, teclado, foco visível e previsível depois de cada ação, sem violação séria ou crítica na verificação
   automática, nos temas claro e escuro.
 - **FR-024**: Os fluxos DEVEM ser verificados de ponta a ponta contra o simulador; contra a API real, a Gestora já
-  criada pelo teste da equipe percorre o caso (triagem, prioridade, atribuição, investigação, nota, aguardar e retomar,
+  criada pelo teste da equipe percorre o caso (triagem, prioridade, atribuição, apuração, nota, aguardar e retomar,
   conclusão, linha do tempo, arquivamento) e declara conflito sobre uma segunda denúncia, sem nenhuma entrada a mais da
   Administradora.
 
@@ -321,7 +324,8 @@ ordem, o autor (pessoa da equipe, "Denunciante" ou "Sistema") e que o motivo do 
 - **External requests**: nenhuma. Nenhum asset novo de terceiros.
 - **Permissions**: triagem, atribuição, prioridade e bloqueios exigem `reports.triage`; mudanças de status são as de
   `allowedTransitions` (a API decide por transição e por perfil, D80); notas escritas com `reports.treat` e lidas com
-  `reports.read`; autodeclaração de conflito com `reports.read`. A API garante tudo (escopo, bloqueio, concorrência); o
+  `reports.read`; autodeclaração de conflito na tela com `reports.triage` ou `reports.treat` (a API aceita com `reports.read`, mas o DPO
+  não tem nenhum botão, D20). A API garante tudo (escopo, bloqueio, concorrência); o
   front só reflete as permissões e a lista de transições e traduz os códigos de erro (D56).
 - **Accessibility**: diálogos com título, foco inicial e retorno do foco; campos com rótulo, contador e erro anunciado;
   ações indisponíveis com o motivo em texto associado; mudanças anunciadas pelo LiveAnnouncer; abas navegáveis por
@@ -344,7 +348,7 @@ ordem, o autor (pessoa da equipe, "Denunciante" ou "Sistema") e que o motivo do 
 ### Measurable Outcomes
 
 - **SC-001**: A Gestora tria uma denúncia recebida (inicia a triagem, define prioridade e responsável e encaminha para
-  investigação) em menos de 1 minuto a partir da fila.
+  apuração) em menos de 1 minuto a partir da fila.
 - **SC-002**: Em 100% dos testes, os botões de mudança de status são exatamente os da lista de transições da API, para
   cada perfil e status testado.
 - **SC-003**: Em 100% dos testes de mudança concorrente, nenhuma mudança é aplicada sobre o status antigo e a tela
@@ -369,11 +373,13 @@ ordem, o autor (pessoa da equipe, "Denunciante" ou "Sistema") e que o motivo do 
 - **"Iniciar triagem" na fila**: a linha da lista de recebidas não traz `allowedTransitions` (a caixa não tem esse
   campo); o botão aparece em toda linha de recebidas para quem tem a permissão de triagem (a rota já exige) e a API
   decide (recusa explicada e lista recarregada).
-- **Quem pode ser bloqueado pela Gestora**: a API não oferece à Gestora uma lista de toda a equipe; a escolha usa as
-  analistas elegíveis da denúncia mais o responsável atual. Bloquear outra Gestora ou o DPO fica fora até a API ter
-  essa lista.
-- **DPO e o conflito**: o DPO continua sem ações de tratativa (D20), mas pode declarar conflito sobre si mesmo, porque a
-  API permite a quem lê a denúncia (BCASE-06: "qualquer pessoa da equipe com acesso").
+- **Quem pode ser bloqueado pela Gestora (pendência dependente da API)**: a API não oferece à Gestora uma lista de toda
+  a equipe; a escolha usa só as analistas elegíveis da denúncia (`/assignable-users`, que inclui a responsável atual).
+  Bloquear outra Gestora ou o DPO fica pendente até a API ter essa lista (pedido registrado no backlog da API pelo
+  coordenador, decisão do usuário).
+- **DPO e o conflito** (decisão do usuário): o DPO não tem nenhum botão no detalhe, nem o de declarar conflito (D20 ao
+  pé da letra), embora a API aceite a autodeclaração de quem lê; o botão depende de `reports.triage` ou
+  `reports.treat`. O conflito de um DPO é registrado pela Gestora (depende da pendência acima).
 - **Responsável e prioridade em denúncia encerrada**: os controles somem quando a denúncia tem data de encerramento (o
   campo da API), sem copiar a lista de status encerrados.
 - **Testes contra a API real**: a Gestora criada pelo teste da equipe passa a ter também o perfil de Analista (para
