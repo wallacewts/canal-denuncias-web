@@ -51,6 +51,10 @@ export type { CaseAdminControllerUnassign$Params as CaseAdminControllerUnassign$
 export { caseAdminControllerUnassign as caseAdminControllerUnassign } from './fn/admin/case-admin-controller-unassign';
 export type { CaseNotesControllerHistory$Params as CaseNotesControllerHistory$Params } from './fn/admin/case-notes-controller-history';
 export { caseNotesControllerHistory as caseNotesControllerHistory } from './fn/admin/case-notes-controller-history';
+export type { StaffMessagesControllerList$Params as StaffMessagesControllerList$Params } from './fn/admin/staff-messages-controller-list';
+export { staffMessagesControllerList as staffMessagesControllerList } from './fn/admin/staff-messages-controller-list';
+export type { StaffMessagesControllerSend$Params as StaffMessagesControllerSend$Params } from './fn/admin/staff-messages-controller-send';
+export { staffMessagesControllerSend as staffMessagesControllerSend } from './fn/admin/staff-messages-controller-send';
 export type { CaseNotesControllerList$Params as CaseNotesControllerList$Params } from './fn/admin/case-notes-controller-list';
 export { caseNotesControllerList as caseNotesControllerList } from './fn/admin/case-notes-controller-list';
 export type { CaseNotesControllerCreate$Params as CaseNotesControllerCreate$Params } from './fn/admin/case-notes-controller-create';

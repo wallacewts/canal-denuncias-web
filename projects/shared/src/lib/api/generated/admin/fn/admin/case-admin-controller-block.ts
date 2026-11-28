@@ -20,7 +20,7 @@ export function caseAdminControllerBlock(http: HttpClient, rootUrl: string, para
 'allowedTransitions': Array<{
 'requires': Array<'JUSTIFICATION' | 'OUTCOME'>;
 'to': 'RECEIVED' | 'IN_TRIAGE' | 'UNDER_INVESTIGATION' | 'AWAITING_REPORTER' | 'CONCLUDED' | 'INVALID' | 'ARCHIVED';
-'unmet': Array<'ASSIGNEE'>;
+'unmet': Array<'ASSIGNEE' | 'REPORTER_MESSAGE'>;
 }>;
 'assignedTo': ({
 'id': string;
@@ -51,7 +51,7 @@ export function caseAdminControllerBlock(http: HttpClient, rootUrl: string, para
       'allowedTransitions': Array<{
       'requires': Array<'JUSTIFICATION' | 'OUTCOME'>;
       'to': 'RECEIVED' | 'IN_TRIAGE' | 'UNDER_INVESTIGATION' | 'AWAITING_REPORTER' | 'CONCLUDED' | 'INVALID' | 'ARCHIVED';
-      'unmet': Array<'ASSIGNEE'>;
+      'unmet': Array<'ASSIGNEE' | 'REPORTER_MESSAGE'>;
       }>;
       'assignedTo': ({
       'id': string;

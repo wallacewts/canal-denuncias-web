@@ -22,7 +22,7 @@ export function caseAdminControllerTransition(http: HttpClient, rootUrl: string,
 'allowedTransitions': Array<{
 'requires': Array<'JUSTIFICATION' | 'OUTCOME'>;
 'to': 'RECEIVED' | 'IN_TRIAGE' | 'UNDER_INVESTIGATION' | 'AWAITING_REPORTER' | 'CONCLUDED' | 'INVALID' | 'ARCHIVED';
-'unmet': Array<'ASSIGNEE'>;
+'unmet': Array<'ASSIGNEE' | 'REPORTER_MESSAGE'>;
 }>;
 'assignedTo': ({
 'id': string;
@@ -53,7 +53,7 @@ export function caseAdminControllerTransition(http: HttpClient, rootUrl: string,
       'allowedTransitions': Array<{
       'requires': Array<'JUSTIFICATION' | 'OUTCOME'>;
       'to': 'RECEIVED' | 'IN_TRIAGE' | 'UNDER_INVESTIGATION' | 'AWAITING_REPORTER' | 'CONCLUDED' | 'INVALID' | 'ARCHIVED';
-      'unmet': Array<'ASSIGNEE'>;
+      'unmet': Array<'ASSIGNEE' | 'REPORTER_MESSAGE'>;
       }>;
       'assignedTo': ({
       'id': string;
