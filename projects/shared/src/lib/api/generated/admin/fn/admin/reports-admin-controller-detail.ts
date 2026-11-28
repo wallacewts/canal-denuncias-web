@@ -13,6 +13,11 @@ export interface ReportsAdminControllerDetail$Params {
 }
 
 export function reportsAdminControllerDetail(http: HttpClient, rootUrl: string, params: ReportsAdminControllerDetail$Params, context?: HttpContext): Observable<StrictHttpResponse<{
+'allowedTransitions': Array<{
+'requires': Array<'JUSTIFICATION' | 'OUTCOME'>;
+'to': 'RECEIVED' | 'IN_TRIAGE' | 'UNDER_INVESTIGATION' | 'AWAITING_REPORTER' | 'CONCLUDED' | 'INVALID' | 'ARCHIVED';
+'unmet': Array<'ASSIGNEE'>;
+}>;
 'assignedTo': ({
 'id': string;
 'name': string;
@@ -44,7 +49,9 @@ export function reportsAdminControllerDetail(http: HttpClient, rootUrl: string, 
 'priority': ('LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL' | null);
 'protocol': string;
 'receivedAt': string;
+'replyDueAt': (string | null);
 'reporterType': 'EMPLOYEE' | 'PARTNER' | 'THIRD_PARTY';
+'retentionUntil': (string | null);
 'status': 'RECEIVED' | 'IN_TRIAGE' | 'UNDER_INVESTIGATION' | 'AWAITING_REPORTER' | 'CONCLUDED' | 'INVALID' | 'ARCHIVED';
 }>> {
   const rb = new RequestBuilder(rootUrl, reportsAdminControllerDetail.PATH, 'get');
@@ -58,6 +65,11 @@ export function reportsAdminControllerDetail(http: HttpClient, rootUrl: string, 
     filter((r: any): r is HttpResponse<any> => r instanceof HttpResponse),
     map((r: HttpResponse<any>) => {
       return r as StrictHttpResponse<{
+      'allowedTransitions': Array<{
+      'requires': Array<'JUSTIFICATION' | 'OUTCOME'>;
+      'to': 'RECEIVED' | 'IN_TRIAGE' | 'UNDER_INVESTIGATION' | 'AWAITING_REPORTER' | 'CONCLUDED' | 'INVALID' | 'ARCHIVED';
+      'unmet': Array<'ASSIGNEE'>;
+      }>;
       'assignedTo': ({
       'id': string;
       'name': string;
@@ -89,7 +101,9 @@ export function reportsAdminControllerDetail(http: HttpClient, rootUrl: string, 
       'priority': ('LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL' | null);
       'protocol': string;
       'receivedAt': string;
+      'replyDueAt': (string | null);
       'reporterType': 'EMPLOYEE' | 'PARTNER' | 'THIRD_PARTY';
+      'retentionUntil': (string | null);
       'status': 'RECEIVED' | 'IN_TRIAGE' | 'UNDER_INVESTIGATION' | 'AWAITING_REPORTER' | 'CONCLUDED' | 'INVALID' | 'ARCHIVED';
       }>;
     })

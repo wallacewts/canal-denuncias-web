@@ -141,6 +141,10 @@ const detail = (r) => ({
   hasIdentity: r.hasIdentity,
   outcome: r.outcome,
   closedAt: r.closedAt,
+  // Campos da gestão do caso (feature 011 da API); a tratativa simulada vem na feature 008 do front.
+  replyDueAt: null,
+  retentionUntil: null,
+  allowedTransitions: [],
   content: r.content,
 });
 

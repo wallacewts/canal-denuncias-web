@@ -27,6 +27,9 @@ export function detail(overrides: Partial<ReportDetail> = {}): ReportDetail {
     hasIdentity: false,
     outcome: null,
     closedAt: null,
+    replyDueAt: null,
+    retentionUntil: null,
+    allowedTransitions: [],
     content: { description: 'Relato de teste com <b>marcação</b> e detalhes suficientes.' },
     ...overrides,
   };
