@@ -230,3 +230,38 @@ describe('ReportInboxPage (US2, filtros)', () => {
     });
   });
 });
+
+describe('ReportInboxPage (US3, volta do detalhe)', () => {
+  it('foco no link do protocolo de origem; leva filtros e id ao abrir o detalhe', async () => {
+    const calls: { response: Subject<ReportPage> }[] = [];
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([
+          { path: 'denuncias', component: ReportInboxPage },
+          { path: 'denuncias/:id', children: [] },
+        ]),
+        {
+          provide: ReportsApi,
+          useValue: {
+            list: () => {
+              const response = new Subject<ReportPage>();
+              calls.push({ response });
+              return response;
+            },
+          },
+        },
+      ],
+    });
+    await TestBed.inject(Router).navigateByUrl('/denuncias?overdue=true', {
+      state: { fromReport: summary(2).id },
+    });
+    const fixture = TestBed.createComponent(ReportInboxPage);
+    document.body.appendChild(fixture.nativeElement);
+    fixture.detectChanges();
+    calls[0].response.next({ items: [summary(1), summary(2)], nextCursor: null });
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(document.activeElement).toBe(el.querySelector(`#report-link-${summary(2).id}`));
+  });
+});

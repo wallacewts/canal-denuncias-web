@@ -1,42 +1,287 @@
-import { Component, input } from '@angular/core';
-import { MatTabsModule } from '@angular/material/tabs';
-import { PagePlaceholder } from '@canal/shared';
+import { Location } from '@angular/common';
+import {
+  Component,
+  DestroyRef,
+  Injector,
+  afterNextRender,
+  computed,
+  effect,
+  inject,
+  input,
+  signal,
+  untracked,
+  viewChild,
+} from '@angular/core';
+import { MatButtonModule } from '@angular/material/button';
+import { RouterLink, convertToParamMap, type Params } from '@angular/router';
+import { LoadingState, PageHeader, StaffDateTimePipe, StatusChip } from '@canal/shared';
+import type { Subscription } from 'rxjs';
+import { ReportDue } from './report-due';
+import { ReportDetailState } from './report-detail.state';
+import { filtersFromParams, filtersToParams } from './report-filters';
+import {
+  DATA_TYPE_LABELS,
+  NOT_INFORMED,
+  OUTCOME_LABELS,
+  PRIORITY_LABELS,
+  REPORTER_TYPE_LABELS,
+  STATUS_LABELS,
+  occurredLabel,
+  statusTone,
+} from './report-labels';
+import { ReportsApi } from './reports.api';
+import type { ReportDetail } from './reports.types';
 
-/** Detalhe da denúncia. A aba Identidade só abre pelo fluxo de revelação (justificativa + aprovação do DPO). */
+type ViewState = 'loading' | 'ready' | 'error';
+
+const textOrNotInformed = (value: string | undefined): string =>
+  value && value.trim() !== '' ? value : NOT_INFORMED;
+
+/**
+ * Detalhe da denúncia (BREP-02), só de leitura nesta feature (FR-012; o DPO continua sem ações, D20). O relato fica no
+ * `ReportDetailState` desta rota e é buscado a cada abertura (research R5). O título da rota é fixo, sem protocolo.
+ */
 @Component({
   selector: 'app-report-detail-page',
-  imports: [MatTabsModule, PagePlaceholder],
+  imports: [
+    LoadingState,
+    MatButtonModule,
+    PageHeader,
+    ReportDue,
+    RouterLink,
+    StaffDateTimePipe,
+    StatusChip,
+  ],
+  providers: [ReportDetailState],
   template: `
-    <lib-page-placeholder
-      title="Detalhe da denúncia"
-      description="Relato, anexos, mensagens, notas internas, histórico e identidade lacrada."
+    <a
+      class="back"
+      routerLink="/denuncias"
+      [queryParams]="backParams"
+      [state]="{ fromReport: id() }"
+      >Voltar para a caixa</a
     >
-      <p class="id">Denúncia {{ id() }}</p>
-      <mat-tab-group>
-        @for (tab of tabs; track tab) {
-          <mat-tab [label]="tab"
-            ><p>{{ tab }}: em construção.</p></mat-tab
-          >
+    <lib-page-header #header [title]="title()" />
+
+    @switch (view()) {
+      @case ('loading') {
+        <lib-loading-state label="Abrindo a denúncia…" />
+      }
+      @case ('error') {
+        <div class="problem" role="alert">
+          <p>Não foi possível abrir a denúncia.</p>
+          <button mat-stroked-button type="button" (click)="load()">Tentar de novo</button>
+        </div>
+      }
+      @case ('ready') {
+        @if (report(); as r) {
+          <section aria-labelledby="report-meta-title">
+            <h2 id="report-meta-title">Dados da denúncia</h2>
+            <dl data-testid="report-detail">
+              <dt>Categoria</dt>
+              <dd>{{ r.category.name }}</dd>
+              <dt>Tipo de denunciante</dt>
+              <dd>{{ reporterTypes[r.reporterType] }}</dd>
+              <dt>Status</dt>
+              <dd><lib-status-chip [label]="statuses[r.status]" [tone]="tone(r)" /></dd>
+              @if (r.outcome) {
+                <dt>Desfecho</dt>
+                <dd>{{ outcomes[r.outcome] }}</dd>
+              }
+              <dt>Prioridade</dt>
+              <dd>{{ r.priority ? priorities[r.priority] : 'Sem prioridade' }}</dd>
+              <dt>Responsável</dt>
+              <dd>{{ r.assignedTo?.name ?? 'Sem responsável' }}</dd>
+              <dt>Recebida em</dt>
+              <dd>{{ r.receivedAt | staffDateTime }}</dd>
+              <dt>Prazo</dt>
+              <dd>
+                <app-report-due [status]="r.status" [dueAt]="r.dueAt" [overdue]="r.overdue" />
+              </dd>
+              @if (r.closedAt) {
+                <dt>Encerrada em</dt>
+                <dd>{{ r.closedAt | staffDateTime }}</dd>
+              }
+            </dl>
+          </section>
+          @if (r.hasIdentity) {
+            <p class="notice" data-testid="identity-notice">
+              O denunciante se identificou. A identidade fica lacrada e só é revelada pelo fluxo de
+              revelação, com justificativa e aprovação.
+            </p>
+          }
+          <section aria-labelledby="report-content-title">
+            <h2 id="report-content-title">Relato</h2>
+            <dl data-testid="report-content">
+              <dt>Descrição</dt>
+              <dd class="pre">{{ r.content.description }}</dd>
+              <dt>Quando aconteceu</dt>
+              <dd>{{ occurred(r) }}</dd>
+              @for (item of texts(r); track item.label) {
+                <dt>{{ item.label }}</dt>
+                <dd class="pre">{{ item.value }}</dd>
+              }
+              <dt>Tipos de dados</dt>
+              <dd>{{ dataTypes(r) }}</dd>
+              <dt>Envolvidos</dt>
+              <dd>
+                @if (involved(r).length) {
+                  <ul>
+                    @for (person of involved(r); track $index) {
+                      <li>{{ person }}</li>
+                    }
+                  </ul>
+                } @else {
+                  Nenhum informado
+                }
+              </dd>
+              @for (item of closingTexts(r); track item.label) {
+                <dt>{{ item.label }}</dt>
+                <dd class="pre">{{ item.value }}</dd>
+              }
+            </dl>
+          </section>
         }
-      </mat-tab-group>
-    </lib-page-placeholder>
+      }
+    }
   `,
   styles: `
-    .id {
-      font-family: monospace;
+    .back {
+      display: inline-block;
+      margin-bottom: var(--canal-space-075);
+    }
+    section {
+      margin-block-end: var(--canal-space-150);
+      max-width: 72ch;
+    }
+    h2 {
+      font: var(--mat-sys-title-medium);
+      margin: 0 0 var(--canal-space-050);
+    }
+    dl {
+      margin: 0;
+    }
+    dt {
+      font-weight: 700;
+    }
+    dd {
+      margin: 0 0 var(--canal-space-075);
+    }
+    dd ul {
+      margin: 0;
+      padding-inline-start: var(--canal-space-125);
+    }
+    .pre {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    .notice {
+      max-width: 72ch;
+      padding: var(--canal-space-075) var(--canal-space-100);
+      border: 1px solid var(--canal-border);
+      border-radius: var(--mat-sys-corner-small);
+      background: var(--mat-sys-surface-container);
+    }
+    .problem {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--canal-space-075) var(--canal-space-100);
+    }
+    .problem p {
+      margin: 0;
     }
   `,
 })
 export class ReportDetailPage {
-  /** Vem do parâmetro de rota :id (withComponentInputBinding). */
+  /** Vem do parâmetro de rota :id (withComponentInputBinding). É o id interno, nunca o protocolo. */
   readonly id = input.required<string>();
 
-  protected readonly tabs = [
-    'Relato',
-    'Anexos',
-    'Mensagens',
-    'Notas internas',
-    'Histórico',
-    'Identidade',
-  ];
+  private readonly api = inject(ReportsApi);
+  private readonly state = inject(ReportDetailState);
+  private readonly injector = inject(Injector);
+  private readonly header = viewChild.required<PageHeader>('header');
+  private subscription: Subscription | null = null;
+
+  protected readonly statuses = STATUS_LABELS;
+  protected readonly priorities = PRIORITY_LABELS;
+  protected readonly reporterTypes = REPORTER_TYPE_LABELS;
+  protected readonly outcomes = OUTCOME_LABELS;
+  protected readonly view = signal<ViewState>('loading');
+  protected readonly report = this.state.value;
+  protected readonly title = computed(() => {
+    const r = this.report();
+    return r ? `Denúncia ${r.protocol}` : 'Denúncia';
+  });
+
+  /** Filtros da caixa vindos no estado da navegação, saneados pela mesma regra da query string (contracts). */
+  protected readonly backParams: Params = filtersToParams(
+    filtersFromParams(convertToParamMap(this.inboxFilters())),
+  );
+
+  constructor() {
+    effect(() => {
+      this.id();
+      untracked(() => this.load());
+    });
+    inject(DestroyRef).onDestroy(() => this.subscription?.unsubscribe());
+  }
+
+  protected load(): void {
+    this.subscription?.unsubscribe();
+    this.state.clear();
+    this.view.set('loading');
+    this.subscription = this.api.detail(this.id()).subscribe({
+      next: (report) => {
+        this.state.set(report);
+        this.view.set('ready');
+        afterNextRender(() => this.header().focus(), { injector: this.injector });
+      },
+      error: () => this.view.set('error'),
+    });
+  }
+
+  protected tone(r: ReportDetail) {
+    return statusTone(r.status);
+  }
+
+  protected occurred(r: ReportDetail): string {
+    return occurredLabel(r.content.occurredOn);
+  }
+
+  protected texts(r: ReportDetail) {
+    return [
+      { label: 'Onde aconteceu', value: textOrNotInformed(r.content.location) },
+      { label: 'Sistemas afetados', value: textOrNotInformed(r.content.affectedSystems) },
+    ];
+  }
+
+  protected closingTexts(r: ReportDetail) {
+    return [
+      { label: 'Como soube', value: textOrNotInformed(r.content.howKnown) },
+      { label: 'Evidências', value: textOrNotInformed(r.content.evidenceNotes) },
+    ];
+  }
+
+  protected dataTypes(r: ReportDetail): string {
+    const types = r.content.dataTypes ?? [];
+    return types.length ? types.map((t) => DATA_TYPE_LABELS[t]).join(', ') : NOT_INFORMED;
+  }
+
+  protected involved(r: ReportDetail): string[] {
+    return (r.content.involved ?? [])
+      .map((p) => [p.name?.trim(), p.role?.trim()].filter(Boolean).join(' · '))
+      .filter((line) => line !== '');
+  }
+
+  private inboxFilters(): Record<string, string> {
+    const state = inject(Location).getState() as { inboxFilters?: unknown } | null;
+    const filters = state?.inboxFilters;
+    if (typeof filters !== 'object' || filters === null) return {};
+    return Object.fromEntries(
+      Object.entries(filters).filter(
+        (entry): entry is [string, string] => typeof entry[1] === 'string',
+      ),
+    );
+  }
 }

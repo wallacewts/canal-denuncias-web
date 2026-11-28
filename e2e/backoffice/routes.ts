@@ -3,7 +3,7 @@ export const BACKOFFICE_ROUTES = [
   '/login',
   '/painel',
   '/denuncias',
-  '/denuncias/0193a7b0-0000-7000-8000-000000000000',
+  '/denuncias/0193a7b0-0000-7000-8000-000000000001',
   '/triagem',
   '/relatorios',
   '/usuarios',

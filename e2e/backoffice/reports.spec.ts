@@ -155,3 +155,62 @@ test.describe('filtros da caixa (US2)', () => {
     await expect(rows(page)).toHaveCount(3);
   });
 });
+
+test.describe('detalhe da denúncia (US3)', () => {
+  test.beforeEach(({ privacyGuards }) => {
+    privacyGuards.trackSensitive('DV-SIMUL-00002');
+    privacyGuards.trackSensitive('marcação');
+  });
+
+  test('abre pela caixa, mostra o relato como texto, volta com os filtros e o foco no protocolo', async ({
+    page,
+    request,
+    privacyGuards,
+  }) => {
+    await signInByApi(page, request, STAFF.gestora);
+    await page.goto('/denuncias?assignedTo=me');
+    await expect(rows(page)).toHaveCount(2);
+    await page.goto('/denuncias?status=UNDER_INVESTIGATION');
+    const link = page.getByRole('link', { name: 'DV-SIMUL-00005' });
+    await link.click();
+    await expect(page).toHaveURL(/\/denuncias\/0193a7b0-0000-7000-8000-000000000005$/);
+    await expect(page.locator('h1')).toHaveText('Denúncia DV-SIMUL-00005');
+    await expect(page.locator('h1')).toBeFocused();
+    expect(await page.title()).toBe('Denúncia | Backoffice');
+    await expect(page.getByTestId('report-content')).toContainText(
+      'Relato SIMULADO da denúncia 5.',
+    );
+    await expect(page.locator('app-report-detail-page').getByRole('button')).toHaveCount(0);
+
+    await page.getByRole('link', { name: 'Voltar para a caixa' }).click();
+    await expect(page).toHaveURL(/\/denuncias\?status=UNDER_INVESTIGATION$/);
+    await expect(page.getByRole('link', { name: 'DV-SIMUL-00005' })).toBeFocused();
+    await expect(page.getByText('Relato SIMULADO da denúncia 5.')).toHaveCount(0);
+    await privacyGuards.checkStorage();
+  });
+
+  test('marcação como texto, identificação lacrada e relato máximo legível em 320 px', async ({
+    page,
+    request,
+  }) => {
+    await signInByApi(page, request, STAFF.gestora);
+    await page.goto('/denuncias/0193a7b0-0000-7000-8000-000000000002');
+    await expect(page.getByTestId('report-content')).toContainText('Relato com <b>marcação</b>');
+    await expect(page.getByTestId('report-content').locator('b')).toHaveCount(0);
+    await page.goto('/denuncias/0193a7b0-0000-7000-8000-000000000003');
+    await expect(page.getByTestId('identity-notice')).toContainText('identidade fica lacrada');
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.goto('/denuncias/0193a7b0-0000-7000-8000-000000000001');
+    await expect(page.getByTestId('report-content')).toContainText('Relato máximo SIMULADO');
+    await expect(page.getByTestId('report-content').locator('li')).toHaveCount(20);
+    await expectNoHorizontalScroll(page);
+  });
+
+  test('DPO: só leitura, sem nenhum botão de ação', async ({ page, request }) => {
+    await signInByApi(page, request, STAFF.dpo);
+    await page.goto('/denuncias/0193a7b0-0000-7000-8000-000000000004');
+    await expect(page.getByTestId('report-content')).toBeVisible();
+    await expect(page.getByTestId('report-content')).toContainText('Não informado');
+    await expect(page.locator('app-report-detail-page').getByRole('button')).toHaveCount(0);
+  });
+});

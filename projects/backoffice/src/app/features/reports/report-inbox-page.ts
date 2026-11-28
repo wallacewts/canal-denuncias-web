@@ -13,6 +13,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
+import { Location } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { EmptyState, LoadingState, PageHeader, StaffDateTimePipe, StatusChip } from '@canal/shared';
 import { Subject, catchError, map, of, switchMap } from 'rxjs';
@@ -284,6 +285,9 @@ export class ReportInboxPage {
   private readonly router = inject(Router);
   private readonly injector = inject(Injector);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly header = viewChild.required(PageHeader);
+  /** Denúncia de onde a pessoa voltou (estado da navegação do detalhe): recebe o foco uma vez (contracts). */
+  private returnFocusTo: string | null = this.originReport();
   private readonly moreButton = viewChild<string, ElementRef<HTMLButtonElement>>('moreButton', {
     read: ElementRef,
   });
@@ -423,7 +427,27 @@ export class ReportInboxPage {
     if (request.after !== null) {
       this.announcement.set(loaded(page.items.length));
       this.focusAfterMore(page.items[0]?.id);
+    } else if (this.returnFocusTo !== null) {
+      this.focusOrigin(this.returnFocusTo);
+      this.returnFocusTo = null;
     }
+  }
+
+  /** Volta do detalhe: foco no link do protocolo de origem; se ele não estiver carregado, no título da caixa. */
+  private focusOrigin(id: string): void {
+    afterNextRender(
+      () => {
+        const link = this.host.nativeElement.querySelector<HTMLElement>(`#report-link-${id}`);
+        if (link) link.focus();
+        else this.header().focus();
+      },
+      { injector: this.injector },
+    );
+  }
+
+  private originReport(): string | null {
+    const state = inject(Location).getState() as { fromReport?: unknown } | null;
+    return typeof state?.fromReport === 'string' ? state.fromReport : null;
   }
 
   /** Foco no botão enquanto houver mais; quando ele some, na primeira linha nova (research R9). */

@@ -153,12 +153,12 @@ dos fluxos no simulador e na API real, FR-019).
 
 ### Testes (escrever antes e ver falhar)
 
-- [ ] T023 [P] [US3] `REPORTS/report-detail-page.spec.ts`: metadados e relato com campos ausentes como "Não informado";
+- [x] T023 [P] [US3] `REPORTS/report-detail-page.spec.ts`: metadados e relato com campos ausentes como "Não informado";
       texto com marcação exibido como texto; aviso de identificação sem dados; nenhum botão além de "Voltar para a caixa";
       foco no título; `ReportDetailState` vazio depois de destruir o componente; título da rota sem protocolo; texto
       vazio como "Não informado"; "Voltar para a caixa" com os filtros do estado da navegação e sem estado vai a
       `/denuncias`
-- [ ] T024 [P] [US3] Em `e2e/backoffice/reports.spec.ts` (detalhe): abrir pela caixa, conferir o relato máximo legível
+- [x] T024 [P] [US3] Em `e2e/backoffice/reports.spec.ts` (detalhe): abrir pela caixa, conferir o relato máximo legível
       em 320 px (só a tabela rola, nunca a página), voltar com os filtros e o foco no link do protocolo de origem; abrir
       como DPO sem botões de ação; sair do detalhe e conferir que o texto do relato
       não está mais no DOM; guardas de privacidade com protocolo e trecho do relato rastreados (URL, título, armazenamento
@@ -166,12 +166,12 @@ dos fluxos no simulador e na API real, FR-019).
 
 ### Implementação
 
-- [ ] T025 [US3] `REPORTS/report-detail.state.ts` (`ScreenState<ReportDetail>`, R5)
-- [ ] T026 [US3] `REPORTS/report-detail-page.ts`: substitui o placeholder (sem abas, R12); busca a cada abertura,
+- [x] T025 [US3] `REPORTS/report-detail.state.ts` (`ScreenState<ReportDetail>`, R5)
+- [x] T026 [US3] `REPORTS/report-detail-page.ts`: substitui o placeholder (sem abas, R12); busca a cada abertura,
       seções "Dados da denúncia" e "Relato" em `dl`, aviso de identificação, "Voltar para a caixa" com os filtros do
       estado da navegação; na caixa, filtros e id de origem no estado ao abrir o detalhe e foco de volta no link do
       protocolo de origem (contracts/report-screens.md)
-- [ ] T027 [US3] `e2e/backoffice/routes.ts`: `/denuncias/:id` com uma denúncia do simulador nos testes de rotas,
+- [x] T027 [US3] `e2e/backoffice/routes.ts`: `/denuncias/:id` com uma denúncia do simulador nos testes de rotas,
       layout e axe
 
 **Checkpoint**: caixa e detalhe completos no simulador (MVP desta feature).
