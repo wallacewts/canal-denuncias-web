@@ -227,6 +227,10 @@ describe('UsersPage: lista da equipe (BADM-01)', () => {
       );
       expect(view.status()).toBe('Pessoa cadastrada.');
       expect(view.el.textContent).not.toContain(PASSWORD);
+      // O foco volta a "Cadastrar pessoa" (o diálogo do cadastro, que abriu o aviso, já fechou).
+      await vi.waitFor(() =>
+        expect(document.activeElement?.textContent?.trim()).toBe('Cadastrar pessoa'),
+      );
     });
 
     it('encerramento da sessão com o aviso aberto (a página é destruída na ida ao login): a senha some', async () => {

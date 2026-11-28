@@ -48,6 +48,19 @@ A feature segue `docs/design-system/` desde o fim da US1 (`docs/tarefas/13-desig
 que já era desenhado), `StatusChip` sem success e info no mesmo cartão (as duas cores ainda são iguais, DSYS-04) e
 confirmações com os dois botões dizendo o que fazem. Detalhes em `contracts/users-screens.md`.
 
+## Bundle inicial (medido na verificação final, T040)
+
+| App        | Antes da feature | Depois    | Diferença |
+| ---------- | ---------------- | --------- | --------- |
+| Portal     | 417,20 kB        | 417,20 kB | 0         |
+| Backoffice | 388,04 kB        | 392,45 kB | +4,41 kB  |
+
+O portal não mudou. No backoffice, os +4,41 kB vieram das fases anteriores (Setup a US3: `refresh()` do `StaffSession`,
+`errorCodes`/`errorDetail` na lib e o cliente administrativo por área); US4, US5 e o Polish não mudaram o bundle inicial
+(392,45 kB antes e depois), porque diálogos, funções da equipe, `mat-menu` e `mat-checkbox` ficam no chunk sob demanda
+de `/usuarios` (R10). Bem abaixo do aviso de 700 kB, e o `check:build` confirma que o barril da lib não entrou no bundle
+inicial.
+
 ## Constitution Check
 
 _GATE: Must pass before Phase 0 research. Re-check after Phase 1 design._

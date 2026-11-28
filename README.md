@@ -87,7 +87,10 @@ seguras). O host não precisa suportar o Playwright. Pré-requisito: `npm ci`.
 3000), `npm run e2e:api` roda só `e2e/backoffice-api/`, com o proxy `/api` do backoffice apontando para ela e o cookie
 real `__Host-sid`. Nesse modo o backoffice é servido por HTTPS (`https://backoffice-tls:8443`, certificado de teste),
 porque o Chromium não guarda o cookie `Secure` numa resposta HTTP. Os fluxos com usuário pedem uma conta de teste em `E2E_API_EMAIL` e `E2E_API_PASSWORD` (e
-`E2E_API_TOTP_SECRET` se o autenticador já estiver cadastrado).
+`E2E_API_TOTP_SECRET` se o autenticador já estiver cadastrado), carregadas no mesmo comando de um arquivo fora do
+repositório: `source ~/.e2e-canal && npm run e2e:api`. Os testes rodam num único processo, e cada entrada da mesma conta
+usa um passo novo do autenticador (a API recusa código repetido). Os da equipe (feature 005) precisam de uma
+Administradora com o autenticador cadastrado; as pessoas que eles criam ficam desativadas no banco da API no fim.
 
 ```text
 e2e/
@@ -186,12 +189,16 @@ estatísticas do esbuild e o `check:build` falha se o barril aparecer no bundle 
 
 No portal, a página inicial, as etapas da nova denúncia, a revisão, a tela do protocolo e o aviso de privacidade
 estão implementados (feature 002), e a consulta e o acompanhamento também (feature 003). No backoffice, a entrada, o
-primeiro acesso, a proteção das telas por permissão, a expiração e "Meu perfil" estão implementados (feature 004).
+primeiro acesso, a proteção das telas por permissão, a expiração e "Meu perfil" estão implementados (feature 004), e
+"Usuários e perfis" também (feature 005): lista com filtros e "Carregar mais", cadastro com a senha provisória exibida
+uma única vez, nome, status, perfis e redefinição do segundo fator, com a própria linha protegida.
 Tudo contra o servidor simulado até a API ter os endpoints. As demais telas são placeholders.
 
 O simulador tem contas de cenário da equipe (`pronta`, `primeiro-acesso`, `troca-com-autenticador`, `bloqueada`,
 `desativada`, `sem-permissoes`; senha `senha-correta-SIMULADA`, provisória `provisoria-SIMULADA`, código `123456`),
-relógio controlado e cenários (`contracts/auth-api.md` da feature 004).
+relógio controlado e cenários (`contracts/auth-api.md` da feature 004). Para a equipe (feature 005), as contas `admin`,
+`admin-2` e `analista-com-denuncias` (3 denúncias atribuídas) e os cenários `users: many` (mais de uma página) e
+`users: only-admin` (`contracts/mock-users-api.md` da feature 005).
 
 ## Commits
 

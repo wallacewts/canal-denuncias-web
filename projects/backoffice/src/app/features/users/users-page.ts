@@ -1,4 +1,12 @@
-import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  ElementRef,
+  computed,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import type { ComponentType } from '@angular/cdk/portal';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -124,7 +132,9 @@ type PageResult = { readonly page: StaffUserPage; readonly after: string | null 
       subtitle="Equipe interna, perfis de acesso e situação das contas."
     />
     <div class="toolbar">
-      <button mat-flat-button type="button" (click)="openCreate()">Cadastrar pessoa</button>
+      <button mat-flat-button type="button" #createButton (click)="openCreate()">
+        Cadastrar pessoa
+      </button>
     </div>
     <p role="alert" data-testid="refusal" class="refusal">{{ refusal() }}</p>
 
@@ -198,6 +208,8 @@ type PageResult = { readonly page: StaffUserPage; readonly after: string | null 
                       [matMenuTriggerFor]="actionsMenu"
                       [matMenuTriggerData]="{ user }"
                       [disabled]="busyId() === user.id"
+                      [disabledInteractive]="true"
+                      (click)="actionOrigin = $any($event.currentTarget)"
                       [attr.aria-label]="'Ações para ' + user.name"
                     >
                       Ações
@@ -241,16 +253,40 @@ type PageResult = { readonly page: StaffUserPage; readonly after: string | null 
     }
     <mat-menu #actionsMenu="matMenu">
       <ng-template matMenuContent let-user="user">
-        <button mat-menu-item type="button" (click)="openRename(user)">Corrigir nome</button>
-        <button mat-menu-item type="button" (click)="openRoles(user)">Perfis</button>
+        <button
+          mat-menu-item
+          type="button"
+          [disabled]="busyId() === user.id"
+          (click)="openRename(user)"
+        >
+          Corrigir nome
+        </button>
+        <button
+          mat-menu-item
+          type="button"
+          [disabled]="busyId() === user.id"
+          (click)="openRoles(user)"
+        >
+          Perfis
+        </button>
         @if (user.id !== selfId()) {
           @for (target of statusTargets(user); track target) {
-            <button mat-menu-item type="button" (click)="changeStatus(user, target)">
+            <button
+              mat-menu-item
+              type="button"
+              [disabled]="busyId() === user.id"
+              (click)="changeStatus(user, target)"
+            >
               {{ statusAction(target).menu }}
             </button>
           }
           @if (user.mfaEnabled) {
-            <button mat-menu-item type="button" (click)="resetMfa(user)">
+            <button
+              mat-menu-item
+              type="button"
+              [disabled]="busyId() === user.id"
+              (click)="resetMfa(user)"
+            >
               Redefinir segundo fator
             </button>
           }
@@ -351,6 +387,15 @@ export class UsersPage {
   private readonly dialog = inject(MatDialog);
   private readonly confirm = inject(ConfirmDialog);
   private readonly router = inject(Router);
+  private readonly createButton = viewChild.required('createButton', {
+    read: ElementRef<HTMLElement>,
+  });
+  /**
+   * Botão "Ações" que abriu a ação em andamento: o foco volta para ele quando o diálogo fecha (o item do menu, que
+   * tinha o foco ao abrir a confirmação, já não existe). Ele não é desabilitado de verdade durante a chamada
+   * (`disabledInteractive`), para o foco não cair no início da página.
+   */
+  protected actionOrigin: HTMLElement | null = null;
   /** Diálogos abertos por esta página: fechados quando ela é destruída (inclusive no encerramento da sessão). */
   private readonly dialogs = new Set<MatDialogRef<unknown, unknown>>();
   private readonly requests = new Subject<PageRequest>();
@@ -409,6 +454,7 @@ export class UsersPage {
         cancelLabel: action.cancelLabel,
       })
       .subscribe((confirmed) => {
+        this.restoreFocus();
         if (!confirmed) return;
         this.busyId.set(user.id);
         this.api
@@ -436,6 +482,7 @@ export class UsersPage {
         cancelLabel: 'Manter o atual',
       })
       .subscribe((confirmed) => {
+        this.restoreFocus();
         if (!confirmed) return;
         this.busyId.set(user.id);
         this.api
@@ -511,7 +558,9 @@ export class UsersPage {
   }
 
   protected openCreate(): void {
-    this.open<CreateUserDialog, void, CreatedUser>(CreateUserDialog, {})
+    this.open<CreateUserDialog, void, CreatedUser>(CreateUserDialog, {
+      restoreFocus: this.createButton().nativeElement,
+    })
       .afterClosed()
       .subscribe((created) => {
         if (created) this.showTemporaryPassword(created);
@@ -521,6 +570,9 @@ export class UsersPage {
   /** A senha vai direto para o aviso, sem passar por nenhum estado da página (research R2). */
   private showTemporaryPassword(created: CreatedUser): void {
     this.open<TemporaryPasswordDialog, TemporaryPasswordData, void>(TemporaryPasswordDialog, {
+      // Foco no título (a senha é lida em seguida) e, ao fechar, de volta a "Cadastrar pessoa".
+      autoFocus: 'first-heading',
+      restoreFocus: this.createButton().nativeElement,
       data: {
         name: created.user.name,
         email: created.user.email,
@@ -531,13 +583,19 @@ export class UsersPage {
       .subscribe(() => {
         this.reload();
         this.announcement.set(USER_MESSAGES.created);
+        this.createButton().nativeElement.focus();
       });
+  }
+
+  /** Devolve o foco ao botão "Ações" de origem, se ele ainda estiver na página. */
+  private restoreFocus(): void {
+    if (this.actionOrigin?.isConnected) this.actionOrigin.focus();
   }
 
   private open<C, D, R>(component: ComponentType<C>, config: MatDialogConfig<D>) {
     const ref = this.dialog.open<C, D, R>(component, {
       autoFocus: 'first-tabbable',
-      restoreFocus: true,
+      restoreFocus: this.actionOrigin?.isConnected ? this.actionOrigin : true,
       width: 'min(36rem, calc(100vw - 2rem))',
       maxWidth: 'calc(100vw - 2rem)',
       ...config,

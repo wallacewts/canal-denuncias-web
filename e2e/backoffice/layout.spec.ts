@@ -1,6 +1,7 @@
 import { expect, test } from '../fixtures/privacy-guards';
 import { expectNoHorizontalScroll, NARROW_VIEWPORTS } from '../support/layout';
 import { signInByApi } from './auth-helpers';
+import { STAFF } from '../support/mock-api';
 import { BACKOFFICE_ROUTES } from './routes';
 import { walkFirstAccessScreens, walkSignedInScreens, walkSignInScreens } from './screens';
 
@@ -35,4 +36,48 @@ for (const viewport of NARROW_VIEWPORTS) {
       await walk(page, request, () => expectNoHorizontalScroll(page));
     });
   }
+}
+
+/** Equipe (feature 005, T036): lista e diálogos abertos em 320 px e com zoom de 200%. */
+for (const viewport of NARROW_VIEWPORTS) {
+  test(`backoffice equipe: lista e diálogos sem rolagem horizontal em ${viewport.name}`, async ({
+    page,
+    request,
+    privacyGuards,
+  }) => {
+    await signInByApi(page, request, STAFF.admin, { users: 'many' });
+    await page.setViewportSize({ width: viewport.width, height: viewport.height });
+    await page.goto('/usuarios');
+    await expect(page.getByTestId('user-card').first()).toBeVisible();
+    await expectNoHorizontalScroll(page);
+
+    await page.getByRole('button', { name: 'Cadastrar pessoa' }).click();
+    const create = page.getByRole('dialog', { name: 'Cadastrar pessoa' });
+    // Diálogo aberto por inteiro: o foco vai ao primeiro campo no fim da animação de entrada.
+    await expect(create.getByLabel('Nome')).toBeFocused();
+    await create.getByRole('button', { name: 'Cadastrar' }).click();
+    await expect(create).toContainText('Informe o nome.');
+    await expectNoHorizontalScroll(page);
+    await create.getByLabel('Nome').fill('Pessoa Estreita SIMULADA');
+    await create.getByLabel('E-mail').fill('estreita.e2e.SIMULADA@canal.test');
+    await create.getByRole('checkbox', { name: /Analista/ }).check();
+    await create.getByRole('button', { name: 'Cadastrar' }).click();
+    const shown = page.getByTestId('temporary-password');
+    await expect(shown).toBeVisible();
+    privacyGuards.trackSensitive(((await shown.textContent()) ?? '').trim());
+    await expectNoHorizontalScroll(page);
+    await page.getByRole('button', { name: 'Fechar' }).click();
+
+    const card = page.getByTestId('user-card').filter({ hasText: STAFF.semPermissoes });
+    await card.getByTestId('user-actions').click();
+    await page.getByRole('menuitem', { name: 'Perfis' }).click();
+    await expect(page.getByRole('dialog', { name: /^Perfis de / })).toBeVisible();
+    await expectNoHorizontalScroll(page);
+    await page.getByRole('button', { name: 'Cancelar' }).click();
+
+    await card.getByTestId('user-actions').click();
+    await page.getByRole('menuitem', { name: 'Redefinir segundo fator' }).click();
+    await expect(page.getByRole('alertdialog')).toBeVisible();
+    await expectNoHorizontalScroll(page);
+  });
 }

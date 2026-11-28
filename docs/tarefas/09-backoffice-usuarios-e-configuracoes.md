@@ -9,6 +9,15 @@
 
 ---
 
+> **Validação (feature 005, `specs/005-backoffice-team-users/`):** BADM-01 a BADM-05 implementados e verificados com
+> testes unitários e e2e contra o simulador (lista, cadastro com a senha provisória uma vez, nome, status, perfis,
+> segundo fator, acessibilidade com axe, só com teclado, 320 px e zoom de 200%). O e2e contra a API real
+> (`e2e/backoffice-api/users.spec.ts`) está escrito, mas não rodou verde: a conta de teste estava sem o autenticador
+> cadastrado na API local (T034 pendente). Diferenças do contrato da API em relação a este backlog (o contrato vale): a
+> proteção da própria linha vale para status, perfis e segundo fator; a recusa por denúncias atribuídas também acontece
+> ao tirar o perfil de Analista; o e-mail não é editável; desativar quem tem denúncias atribuídas é recusado com a
+> quantidade, e bloquear continua permitido (regra de USERS-04); reativar está incluído.
+
 ### BADM-01 · Lista de usuários
 
 **Estimativa:** P · **Marco:** MVP · **Depende de:** BAUTH-05, USERS-03
@@ -17,9 +26,9 @@
 
 **Critérios de aceite**
 
-- [ ] Só para `ADMIN`. Mostra nome, e-mail, perfis, status, se tem MFA e último login.
-- [ ] Filtros por status e perfil, com "carregar mais" por cursor.
-- [ ] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).
+- [x] Só para `ADMIN`. Mostra nome, e-mail, perfis, status, se tem MFA e último login.
+- [x] Filtros por status e perfil, com "carregar mais" por cursor.
+- [x] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).
 
 ### BADM-02 · Criar usuário
 
@@ -29,10 +38,10 @@
 
 **Critérios de aceite**
 
-- [ ] Nome, e-mail e perfis.
-- [ ] A senha provisória da resposta aparece uma única vez, com botão de copiar e aviso para entregar por canal
+- [x] Nome, e-mail e perfis.
+- [x] A senha provisória da resposta aparece uma única vez, com botão de copiar e aviso para entregar por canal
       seguro. Ao fechar o diálogo, ela é apagada da memória.
-- [ ] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).
+- [x] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).
 
 ### BADM-03 · Editar nome e status
 
@@ -42,11 +51,11 @@
 
 **Critérios de aceite**
 
-- [ ] Bloquear e desativar pedem confirmação e avisam que as sessões da pessoa serão encerradas.
-- [ ] O ADMIN não vê a opção de desativar a si mesmo.
-- [ ] O caso de usuário com denúncias atribuídas segue a regra que o backend definir em USERS-04 (ponto em aberto),
+- [x] Bloquear e desativar pedem confirmação e avisam que as sessões da pessoa serão encerradas.
+- [x] O ADMIN não vê a opção de desativar a si mesmo.
+- [x] O caso de usuário com denúncias atribuídas segue a regra que o backend definir em USERS-04 (ponto em aberto),
       com mensagem clara para o 409.
-- [ ] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).
+- [x] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).
 
 ### BADM-04 · Perfis
 
@@ -56,12 +65,12 @@
 
 **Critérios de aceite**
 
-- [ ] Perfis em caixas de seleção, com a descrição de cada um.
-- [ ] Na própria linha, os controles ficam desabilitados com a explicação "Seus perfis só podem ser alterados por outro
+- [x] Perfis em caixas de seleção, com a descrição de cada um.
+- [x] Na própria linha, os controles ficam desabilitados com a explicação "Seus perfis só podem ser alterados por outro
       administrador" (decisão D21).
-- [ ] O ADMIN pode acumular perfis que leem denúncias (decisão D21).
-- [ ] Erro de "último ADMIN ativo" mostrado com mensagem própria.
-- [ ] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).
+- [x] O ADMIN pode acumular perfis que leem denúncias (decisão D21).
+- [x] Erro de "último ADMIN ativo" mostrado com mensagem própria.
+- [x] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).
 
 ### BADM-05 · Resetar MFA
 
@@ -71,8 +80,8 @@
 
 **Critérios de aceite**
 
-- [ ] Confirmação explicando que a pessoa vai cadastrar o MFA de novo no próximo login.
-- [ ] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).
+- [x] Confirmação explicando que a pessoa vai cadastrar o MFA de novo no próximo login.
+- [x] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).
 
 ### BADM-06 · Prazos e retenção
 

@@ -94,7 +94,11 @@ diálogo mantêm "Cancelar", porque não são confirmação.
 
 ## Foco e acessibilidade
 
-- Diálogos com foco no primeiro campo (formulários) ou no título (confirmações e senha), e retorno do foco ao botão
-  que abriu.
+- Diálogos com foco no primeiro campo (formulários) ou no título (senha provisória). As confirmações usam o
+  `ConfirmDialog` da lib, que põe o foco no botão que não muda nada ("Manter acesso", "Manter o atual"), o mais seguro
+  numa confirmação de ação destrutiva; a lib é compartilhada com as features 002 a 004 e não muda nesta feature.
+- Retorno do foco ao botão que abriu: "Cadastrar pessoa" depois do cadastro e da senha provisória; o botão "Ações" da
+  pessoa depois de qualquer ação do menu. Durante a chamada, esse botão fica indisponível sem perder o foco
+  (`disabledInteractive`, com os itens do menu desabilitados).
 - Controles desabilitados com a explicação ligada por `aria-describedby`.
 - Chips com texto; nada só por cor. Lista e diálogos usáveis em 320 px e com zoom de 200%, só com teclado.

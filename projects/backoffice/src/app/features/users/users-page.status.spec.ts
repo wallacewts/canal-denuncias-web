@@ -61,7 +61,9 @@ describe('UsersPage: nome e status (BADM-03)', () => {
       (card(name).querySelector('[data-testid="user-actions"]') as HTMLButtonElement).click();
       await settle();
       await vi.waitFor(() => expect(document.querySelector('.mat-mdc-menu-panel')).not.toBeNull());
-      return [...document.querySelectorAll('.mat-mdc-menu-panel [mat-menu-item]')] as HTMLElement[];
+      // O painel mais recente: o anterior pode continuar no DOM durante a animação de saída.
+      const panel = [...document.querySelectorAll('.mat-mdc-menu-panel')].at(-1);
+      return [...(panel?.querySelectorAll('[mat-menu-item]') ?? [])] as HTMLElement[];
     };
     const choose = async (name: string, action: string) => {
       const item = (await menuItems(name)).find((i) => i.textContent?.trim() === action);
@@ -143,15 +145,23 @@ describe('UsersPage: nome e status (BADM-03)', () => {
     const trigger = view
       .card('Ana Souza')
       .querySelector('[data-testid="user-actions"]') as HTMLButtonElement;
-    expect(trigger.disabled).toBe(true);
+    // Indisponível, mas ainda focável (o foco não cai no início da página): itens do menu desabilitados.
+    expect(trigger.getAttribute('aria-disabled')).toBe('true');
+    expect(trigger.disabled).toBe(false);
+    const busyItems = await view.menuItems('Ana Souza');
+    expect(busyItems.length).toBeGreaterThan(0);
+    expect(busyItems.every((i) => (i as HTMLButtonElement).disabled)).toBe(true);
+    await view.closeMenu();
     reply.next({ ...ANA, name: 'Ana Souza Lima', status: 'BLOCKED' });
     reply.complete();
     await view.settle();
     const updated = view.card('Ana Souza Lima');
     expect(updated.textContent).toContain('Bloqueada');
     expect(
-      (updated.querySelector('[data-testid="user-actions"]') as HTMLButtonElement).disabled,
-    ).toBe(false);
+      (updated.querySelector('[data-testid="user-actions"]') as HTMLButtonElement).getAttribute(
+        'aria-disabled',
+      ),
+    ).toBeNull();
     expect(view.announced()).toBe('Ana Souza Lima foi bloqueada.');
   });
 

@@ -138,3 +138,105 @@ test('primeiro acesso só com teclado: senha, autenticador, códigos e painel', 
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/\/painel$/);
 });
+
+/** Equipe (feature 005, T035): lista, diálogos, erros e recusas abertos, sem violação séria ou crítica. */
+test('equipe: lista, cadastro com erros, senha provisória, perfis da própria linha, confirmação e recusa', async ({
+  page,
+  request,
+  privacyGuards,
+}) => {
+  await signInByApi(page, request, STAFF.admin);
+  await page.goto('/usuarios');
+  await expect(page.getByTestId('user-card').first()).toBeVisible();
+  await expectNoBlocking(page, 'lista da equipe');
+
+  await page.getByRole('button', { name: 'Cadastrar pessoa' }).click();
+  const create = page.getByRole('dialog', { name: 'Cadastrar pessoa' });
+  await expect(create.getByLabel('Nome')).toBeFocused();
+  await create.getByRole('button', { name: 'Cadastrar' }).click();
+  await expect(create).toContainText('Marque ao menos um perfil.');
+  await expectNoBlocking(page, 'cadastro com erros');
+  await create.getByLabel('Nome').fill('Pessoa A11y SIMULADA');
+  await create.getByLabel('E-mail').fill('a11y.e2e.SIMULADA@canal.test');
+  await create.getByRole('checkbox', { name: /Auditor/ }).check();
+  await create.getByRole('button', { name: 'Cadastrar' }).click();
+  const shown = page.getByTestId('temporary-password');
+  await expect(shown).toBeVisible();
+  privacyGuards.trackSensitive(((await shown.textContent()) ?? '').trim());
+  await expectNoBlocking(page, 'senha provisória');
+  await page.getByRole('button', { name: 'Fechar' }).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+
+  const card = (email: string) => page.getByTestId('user-card').filter({ hasText: email });
+  await card(STAFF.admin).getByTestId('user-actions').click();
+  await page.getByRole('menuitem', { name: 'Perfis' }).click();
+  await expect(page.getByRole('dialog', { name: /^Perfis de / })).toContainText(
+    'Seus perfis só podem ser alterados por outro administrador.',
+  );
+  await expectNoBlocking(page, 'perfis da própria linha');
+  await page.getByRole('button', { name: 'Fechar' }).click();
+
+  await card(STAFF.analistaComDenuncias).getByTestId('user-actions').click();
+  await page.getByRole('menuitem', { name: 'Desativar' }).click();
+  await expect(page.getByRole('alertdialog')).toBeVisible();
+  await expectNoBlocking(page, 'confirmação de desativação');
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Desativar' }).click();
+  await expect(page.getByTestId('refusal')).toContainText('3 denúncias atribuídas');
+  await expectNoBlocking(page, 'recusa por denúncias atribuídas');
+});
+
+/** T037: cadastrar, copiar e fechar a senha e bloquear outra pessoa só com teclado, com o foco de volta à origem. */
+test('equipe só com teclado: cadastro, senha provisória e bloqueio, com o foco voltando ao botão de origem', async ({
+  page,
+  request,
+  privacyGuards,
+}) => {
+  await signInByApi(page, request, STAFF.admin);
+  await page.goto('/usuarios');
+  await expect(page.getByTestId('user-card').first()).toBeVisible();
+  const createButton = page.getByRole('button', { name: 'Cadastrar pessoa' });
+
+  await tabTo(page, /Cadastrar pessoa/);
+  await page.keyboard.press('Enter');
+  const create = page.getByRole('dialog', { name: 'Cadastrar pessoa' });
+  await expect(create.getByLabel('Nome')).toBeFocused();
+  await page.keyboard.type('Pessoa Teclado SIMULADA');
+  await tabTo(page, /E-mail/);
+  await page.keyboard.type('teclado.e2e.SIMULADA@canal.test');
+  await tabTo(page, /Analista/);
+  await page.keyboard.press('Space');
+  await expect(create.getByRole('checkbox', { name: /Analista/ })).toBeChecked();
+  await tabTo(page, /^\s*Cadastrar\s*$/);
+  await page.keyboard.press('Enter');
+
+  const passwordDialog = page.getByRole('dialog', { name: /^Senha provisória de / });
+  await expect(passwordDialog.getByRole('heading')).toBeFocused();
+  privacyGuards.trackSensitive(
+    ((await page.getByTestId('temporary-password').textContent()) ?? '').trim(),
+  );
+  await tabTo(page, /^\s*Copiar\s*$/);
+  await page.keyboard.press('Enter');
+  await expect(passwordDialog.getByRole('status')).toHaveText(/Senha copiada\.|copie manualmente/);
+  await tabTo(page, /^\s*Fechar\s*$/);
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(createButton).toBeFocused();
+
+  const trigger = page.getByRole('button', { name: 'Ações para Pessoa Sem Acesso SIMULADA' });
+  await tabTo(page, /Ações para Pessoa Sem Acesso SIMULADA/);
+  await page.keyboard.press('Enter');
+  const block = page.getByRole('menuitem', { name: 'Bloquear' });
+  for (let i = 0; i < 6 && !(await block.evaluate((el) => el === document.activeElement)); i++)
+    await page.keyboard.press('ArrowDown');
+  await expect(block).toBeFocused();
+  await page.keyboard.press('Enter');
+  const confirmDialog = page.getByRole('alertdialog');
+  await expect(confirmDialog.getByRole('button', { name: 'Manter acesso' })).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(confirmDialog.getByRole('button', { name: 'Bloquear' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(
+    page.getByTestId('user-card').filter({ hasText: STAFF.semPermissoes }),
+  ).toContainText('Bloqueada');
+  await expect(trigger).toBeFocused();
+});

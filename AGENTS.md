@@ -27,8 +27,13 @@ gera em vez de assumir APIs antigas (zoneless e componentes standalone são o pa
 - Testes de ponta a ponta: `npm run e2e` (Playwright no container oficial). Todo teste usa a fixture `privacyGuards` de
   `e2e/fixtures/privacy-guards.ts`. Nunca use `bypassCSP`. Por enquanto só no Chromium (`E2E_BROWSERS`, padrão
   `chromium`; o Firefox está desativado temporariamente, ver `docs/validacoes/navegadores-e2e.md`). Contra a API real
-  (com ela rodando no host): `npm run e2e:api`, só os testes de `e2e/backoffice-api/`.
-- Códigos de erro da API ficam no topo do corpo (`code`, D56); leia com `errorCodes` (`features/auth/auth.types.ts`).
+  (com ela rodando no host): `source ~/.e2e-canal && npm run e2e:api`, só os testes de `e2e/backoffice-api/`, num único
+  processo (`workers: 1`); entradas da mesma conta usam `freshTotp` (`e2e/support/totp.ts`), porque a API recusa um
+  código do autenticador já aceito. O arquivo de credenciais nunca é lido, impresso nem copiado.
+- Códigos de erro da API ficam no topo do corpo (`code`, D56); leia com `errorCodes` e os números de `details` com
+  `errorDetail`, os dois de `@canal/shared/http` (nunca mostre o `message` da API). O tipo do corpo de uma função gerada
+  é `ApiBody<F>` (`@canal/shared/api/admin` e `/public`); o cliente administrativo tem entradas por área
+  (`@canal/shared/api/admin/auth` e `/users`) para as funções da equipe não irem para o bundle inicial.
 - O servidor simulado da API fica em `tools/mock-api` (e2e e `npm run dev:mock-api`). Os apps nunca importam `tools/` nem
   `e2e/` (o lint reprova), e o `check:build` reprova sentinelas do simulador (`DV-SIMUL`, `SIMULADA`, `__mock`) no build.
 - O envio de denúncia usa tipos provisórios (`report-submission.types.ts`) até CAT-01 e REP-02 saírem no contrato da API;
@@ -57,6 +62,12 @@ gera em vez de assumir APIs antigas (zoneless e componentes standalone são o pa
   `withNoXsrfProtection()`; não volte a ligar a proteção XSRF do Angular). O proxy do backoffice repassa o `Host`
   original com a porta.
 - Arquivo de texto baixado no navegador: `downloadTextFile` de `@canal/shared/files`.
+- Senha provisória (gestão da equipe, feature 005): existe só nos dados do `TemporaryPasswordDialog`, nunca em estado
+  de página, serviço, arquivo ou log; a página fecha os próprios diálogos ao ser destruída, para a senha sumir também no
+  encerramento da sessão. Ações sobre a própria linha ficam escondidas (D21), mas quem decide é a API.
+- O simulador tem as rotas de equipe (`tools/mock-api/users.mjs`), as contas `admin`, `admin-2` e
+  `analista-com-denuncias`, os cenários `users: many | only-admin` e `userSessions(email)` para conferir sessões
+  encerradas.
 - O simulador tem contas da equipe (`STAFF` em `e2e/support/mock-api.ts`), cenários `signIn` e `challenge`, relógio
   (`advanceClock`) e revogação de sessões. Recarregar no e2e: `reloadWhenSettled` (`e2e/support/reload.ts`).
 - Toda tela nova segue o design system em `docs/design-system/` (tokens, componentes, voz e acessibilidade): use os

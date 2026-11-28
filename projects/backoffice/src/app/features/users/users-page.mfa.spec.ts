@@ -53,7 +53,9 @@ describe('UsersPage: redefinir o segundo fator (BADM-05)', () => {
       (card(name).querySelector('[data-testid="user-actions"]') as HTMLButtonElement).click();
       await settle();
       await vi.waitFor(() => expect(document.querySelector('.mat-mdc-menu-panel')).not.toBeNull());
-      return [...document.querySelectorAll('.mat-mdc-menu-panel [mat-menu-item]')] as HTMLElement[];
+      // O painel mais recente: o anterior pode continuar no DOM durante a animação de saída.
+      const panel = [...document.querySelectorAll('.mat-mdc-menu-panel')].at(-1);
+      return [...(panel?.querySelectorAll('[mat-menu-item]') ?? [])] as HTMLElement[];
     };
     const closeMenu = async () => {
       document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
@@ -121,16 +123,23 @@ describe('UsersPage: redefinir o segundo fator (BADM-05)', () => {
     const trigger = view
       .card('Ana Souza')
       .querySelector('[data-testid="user-actions"]') as HTMLButtonElement;
-    expect(trigger.disabled).toBe(true);
+    // Indisponível, mas ainda focável (o foco não cai no início da página): itens do menu desabilitados.
+    expect(trigger.getAttribute('aria-disabled')).toBe('true');
+    expect(trigger.disabled).toBe(false);
+    const busyItems = await view.menuItems('Ana Souza');
+    expect(busyItems.length).toBeGreaterThan(0);
+    expect(busyItems.every((i) => (i as HTMLButtonElement).disabled)).toBe(true);
+    await view.closeMenu();
     reply.next();
     reply.complete();
     await view.settle();
     expect(get).toHaveBeenCalledWith(ANA.id);
     expect(view.card('Ana Souza').textContent).toContain('Sem segundo fator');
     expect(
-      (view.card('Ana Souza').querySelector('[data-testid="user-actions"]') as HTMLButtonElement)
-        .disabled,
-    ).toBe(false);
+      (
+        view.card('Ana Souza').querySelector('[data-testid="user-actions"]') as HTMLButtonElement
+      ).getAttribute('aria-disabled'),
+    ).toBeNull();
     expect(view.announced()).toBe('Segundo fator de Ana Souza redefinido.');
   });
 

@@ -59,6 +59,8 @@ test.describe('cadastro (US2)', () => {
   async function openCreate(page: Page, name: string, email: string) {
     await page.getByRole('button', { name: 'Cadastrar pessoa' }).click();
     const dialog = page.getByRole('dialog', { name: 'Cadastrar pessoa' });
+    // Diálogo aberto por inteiro: o foco vai ao primeiro campo no fim da animação de entrada.
+    await expect(dialog.getByLabel('Nome')).toBeFocused();
     await dialog.getByLabel('Nome').fill(name);
     await dialog.getByLabel('E-mail').fill(email);
     await dialog.getByRole('checkbox', { name: /Analista/ }).check();
