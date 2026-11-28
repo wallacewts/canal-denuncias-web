@@ -317,8 +317,8 @@ type PageResult = { readonly page: StaffUserPage; readonly after: string | null 
       gap: 0.75rem;
     }
     article {
-      /* Borda que delimita o cartão: outline (≥ 4,27:1 sobre a superfície), nunca outline-variant (docs/design-system). */
-      border: 1px solid var(--mat-sys-outline);
+      /* Borda que delimita o cartão: token do canal (≥ 3:1 nos quatro temas, docs/design-system). */
+      border: 1px solid var(--canal-border);
       border-radius: var(--mat-sys-corner-small);
       padding: 1rem;
     }

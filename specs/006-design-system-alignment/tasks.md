@@ -85,21 +85,21 @@ escuro; acompanhamento com mensagens, placeholder e lista da equipe com bordas n
 
 ### Testes (escrever antes e ver falhar)
 
-- [ ] T009 [P] [US1] `e2e/portal/design-tokens.spec.ts` (bloco "borda"), em `light` e `dark` (`test.use({ colorScheme
+- [x] T009 [P] [US1] `e2e/portal/design-tokens.spec.ts` (bloco "borda"), em `light` e `dark` (`test.use({ colorScheme
 })`): `--canal-border` ≥ 3:1 sobre `surface`, `surface-container` e `surface-container-high`; no acompanhamento com
       mensagens (`openTracking`), `border-top-color` de um cartão da equipe e de um do denunciante ≥ 3:1 sobre o fundo
       efetivo do cartão e sobre a página; `privacyGuards` ativo
-- [ ] T010 [P] [US1] `e2e/backoffice/design-tokens.spec.ts` (bloco "borda"), em `light` e `dark`: o mesmo para o token;
+- [x] T010 [P] [US1] `e2e/backoffice/design-tokens.spec.ts` (bloco "borda"), em `light` e `dark`: o mesmo para o token;
       borda do `mat-card` de um placeholder (ex.: `/painel`) e de um cartão de `/usuarios` ≥ 3:1
 
 ### Implementação
 
-- [ ] T011 [P] [US1] Cartões de mensagem com `1px solid var(--canal-border)` em
+- [x] T011 [P] [US1] Cartões de mensagem com `1px solid var(--canal-border)` em
       `projects/portal/src/app/features/tracking/tracking-messages.ts`, e o quadro de prazo com `2px solid
 var(--canal-border)` em `projects/portal/src/app/features/tracking/tracking-status.ts`
-- [ ] T012 [P] [US1] Cartões da equipe com `var(--canal-border)` em
+- [x] T012 [P] [US1] Cartões da equipe com `var(--canal-border)` em
       `projects/backoffice/src/app/features/users/users-page.ts` (o comentário passa a citar o token)
-- [ ] T013 [US1] Demais ocorrências do levantamento (T008) que delimitam conteúdo passam a `--canal-border` (inclusive
+- [x] T013 [US1] Demais ocorrências do levantamento (T008) que delimitam conteúdo passam a `--canal-border` (inclusive
       overrides de componentes do Material, se houver); os divisores decorativos que ficam com `outline-variant` entram
       na lista de exceções do `scripts/check-styles.mjs` com o motivo. No mesmo commit da história (regra do `AGENTS.md`,
       analyze H1): `docs/design-system/tokens.json` ganha `canal-border` e o `usage` de `mat-sys-outline-variant` passa a

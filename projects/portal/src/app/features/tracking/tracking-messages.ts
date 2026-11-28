@@ -113,7 +113,7 @@ export const MAX_MESSAGE_LENGTH = 5_000;
     }
     .messages li {
       padding: 0.75rem 1rem;
-      border: 1px solid var(--mat-sys-outline-variant);
+      border: 1px solid var(--canal-border);
       border-radius: 8px;
     }
     .messages li.team {

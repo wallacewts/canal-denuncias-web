@@ -1,4 +1,4 @@
-import type { Locator, Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 
 /**
  * Cores calculadas pelo navegador (feature 006, research R2). As variáveis do tema são `light-dark(#claro, #escuro)`:
@@ -102,3 +102,45 @@ export const CARD_SURFACES = [
 export const MIN_BORDER_CONTRAST = 3;
 export const MIN_TEXT_CONTRAST = 4.5;
 export const MIN_TONE_DELTA_E = 10;
+
+/** Borda do canal com pelo menos 3:1 sobre cada superfície com cartão (DSYS-02). */
+export async function expectBorderToken(page: Page): Promise<void> {
+  const border = await resolveColor(page, 'var(--canal-border)');
+  for (const surface of CARD_SURFACES) {
+    const ratio = contrast(border, await resolveColor(page, surface));
+    expect(ratio, `--canal-border sobre ${surface}: ${ratio.toFixed(2)}:1`).toBeGreaterThanOrEqual(
+      MIN_BORDER_CONTRAST,
+    );
+  }
+}
+
+/**
+ * Os cinco tons de status (DSYS-04): texto com pelo menos 4,5:1 sobre o fundo, fundos a ΔE ≥ 10 entre si e terciária
+ * diferente da primária.
+ */
+export async function expectStatusTones(page: Page): Promise<void> {
+  const backgrounds: [string, Rgb][] = [];
+  for (const [tone, [bg, fg]] of Object.entries(STATUS_PAIRS)) {
+    const background = await resolveColor(page, bg);
+    const ratio = contrast(await resolveColor(page, fg), background);
+    expect(ratio, `${tone}: texto sobre o fundo, ${ratio.toFixed(2)}:1`).toBeGreaterThanOrEqual(
+      MIN_TEXT_CONTRAST,
+    );
+    backgrounds.push([tone, background]);
+  }
+  for (let i = 0; i < backgrounds.length; i++) {
+    for (let j = i + 1; j < backgrounds.length; j++) {
+      const [a, colorA] = backgrounds[i];
+      const [b, colorB] = backgrounds[j];
+      const distance = deltaE(colorA, colorB);
+      expect(distance, `ΔE entre ${a} e ${b}: ${distance.toFixed(1)}`).toBeGreaterThanOrEqual(
+        MIN_TONE_DELTA_E,
+      );
+    }
+  }
+  const primary = await resolveColor(page, 'var(--mat-sys-primary)');
+  const tertiary = await resolveColor(page, 'var(--mat-sys-tertiary)');
+  expect(deltaE(primary, tertiary), 'terciária diferente da primária').toBeGreaterThanOrEqual(
+    MIN_TONE_DELTA_E,
+  );
+}

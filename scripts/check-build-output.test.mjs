@@ -104,3 +104,23 @@ test('reprova função gerada de outra área (não de entrada) no bundle inicial
   ])
     assert.equal(check({ 'main.js': 'ok' }, withFn(file)).status, 0, file);
 });
+
+// Feature 006 (analyze M3): borda fraca do Material (outline-variant) só como reserva do token do cartão com contorno,
+// que o tema troca por --canal-border.
+test('reprova outline-variant usado como borda no build', () => {
+  const css = check({ 'chunk-a.js': 'var s=".a{border:1px solid var(--mat-sys-outline-variant)}";' });
+  assert.equal(css.status, 1);
+  assert.match(css.stderr, /outline-variant/);
+  assert.match(css.stderr, /chunk-a\.js/);
+});
+
+test('aceita outline-variant como reserva do token do cartão e na definição do papel', () => {
+  const result = check({
+    'styles.css':
+      'html{--mat-sys-outline-variant: light-dark(#c4c6d0, #44474e)}' +
+      '.mat-mdc-card-outlined{border-color: var(--mat-card-outlined-outline-color, var(--mat-sys-outline-variant))}',
+    'chunk-b.js':
+      'var s="border-color: var(--%NS%mat-card-outlined-outline-color, var(--%NS%mat-sys-outline-variant))";',
+  });
+  assert.equal(result.status, 0, result.stderr);
+});

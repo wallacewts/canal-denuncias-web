@@ -71,7 +71,7 @@ const today = () => {
     .deadline {
       margin-block-start: 1rem;
       padding: 1rem;
-      border: 2px solid var(--mat-sys-outline);
+      border: 2px solid var(--canal-border);
       border-radius: 8px;
     }
   `,

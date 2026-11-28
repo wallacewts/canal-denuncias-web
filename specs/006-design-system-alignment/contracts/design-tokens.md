@@ -15,6 +15,7 @@ build) e pelos e2e `design-tokens.spec.ts` (cores calculadas).
 | `border-radius`                                                                  | `0`, `var(--mat-sys-corner-*)`                                                                                           |
 | `font-weight`                                                                    | `400`, `500`, `700`, `normal`, `bold`, `inherit`                                                                         |
 | `font`                                                                           | `var(--mat-sys-<escala>)`, `inherit`                                                                                     |
+| `font-size`                                                                      | nenhum literal: use `font: var(--mat-sys-<escala>)`                                                                      |
 | larguras e pontos de quebra                                                      | literais com nome em `tokens.json` (`65ch`, `72ch`, `28rem`, `32rem`, `36rem`, `959.98px`…)                              |
 
 Status: sempre `lib-status-chip` com `label` (texto obrigatório) e um dos tons `neutral`, `info`, `success`, `warning`,

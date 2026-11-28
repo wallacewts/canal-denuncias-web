@@ -1,6 +1,6 @@
 // Confere o build de produção (FTRV-11, constituição I e VII): sem source maps publicados, sem referência a domínio
-// externo, sem nada do servidor simulado da API (feature 002, research R1) e sem o barril da lib no bundle inicial
-// (feature 003). Uso: npm run build && node scripts/check-build-output.mjs [diretórios...]
+// externo, sem nada do servidor simulado da API (feature 002, research R1), sem o barril da lib no bundle inicial
+// (feature 003) e sem borda outline-variant fora da reserva do token do cartão (feature 006). Uso: npm run build && node scripts/check-build-output.mjs [diretórios...]
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 
@@ -42,7 +42,25 @@ for (const app of APPS) {
       if (!ALLOWED.some((re) => re.test(url)))
         problems.push(`referência externa em ${file}: ${url}`);
     }
+    if (/\.(js|css)$/.test(file)) problems.push(...weakBorders(file, content));
   }
+}
+
+// Borda fraca (feature 006, DSYS-02 e analyze M3): outline-variant tem 1,62:1 sobre a superfície. No build, só pode
+// aparecer como reserva de um token de componente que o tema sobrescreve com --canal-border (hoje, o do cartão com
+// contorno); qualquer outro uso traria de volta uma borda abaixo de 3:1.
+function weakBorders(file, content) {
+  const found = [];
+  const use = /var\(--[\w%-]*mat-sys-outline-variant\)/g;
+  const overriddenFallback = /var\(--[\w%-]*mat-card-outlined-outline-color,\s*$/;
+  for (const match of content.matchAll(use)) {
+    const before = content.slice(Math.max(0, match.index - 80), match.index);
+    if (!overriddenFallback.test(before))
+      found.push(
+        `outline-variant fora da reserva de um token sobrescrito pelo tema em ${file} (use --canal-border)`,
+      );
+  }
+  return [...new Set(found)];
 }
 
 // Barril da lib no bundle inicial (feature 003): quando código carregado sob demanda importa de `@canal/shared` um
