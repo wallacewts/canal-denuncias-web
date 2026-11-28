@@ -147,6 +147,10 @@ const apiError = (status, error, message) => ({
 });
 
 const isText = (v, max) => typeof v === 'string' && v.length <= max;
+const isFilledText = (v, max) => isText(v, max) && v.length > 0;
+
+/** Nome e função de cada envolvido: de 1 a 200 caracteres, como a API (feature 009; PNEW-09 do front). */
+const INVOLVED_TEXT_MAX = 200;
 
 /** Valida o corpo como REP-02. Devolve as issues (código e caminho), nunca o valor recebido. */
 function validateSubmission(body) {
@@ -187,9 +191,10 @@ function validateSubmission(body) {
         (p) =>
           typeof p === 'object' &&
           p !== null &&
+          Object.keys(p).length > 0 &&
           Object.keys(p).every((k) => k === 'name' || k === 'role') &&
-          (!('name' in p) || isText(p.name, 2_000)) &&
-          (!('role' in p) || isText(p.role, 2_000)),
+          (!('name' in p) || isFilledText(p.name, INVOLVED_TEXT_MAX)) &&
+          (!('role' in p) || isFilledText(p.role, INVOLVED_TEXT_MAX)),
       );
     if (!ok) issue('involved', 'invalid_value');
   }
@@ -285,6 +290,17 @@ async function handleApi(req, res, url) {
     }
     if (session.scenario.submit === 'error')
       return (json(res, 500, apiError(500, 'Internal Server Error', 'Erro interno.')), true);
+    // 409 PROTOCOL_UNAVAILABLE (colisões seguidas de protocolo) e 413 (corpo acima do limite), com mensagem fixa.
+    if (session.scenario.submit === 'conflict')
+      return (
+        json(res, 409, {
+          ...apiError(409, 'Conflict', 'Não foi possível gerar o protocolo.'),
+          code: 'PROTOCOL_UNAVAILABLE',
+        }),
+        true
+      );
+    if (session.scenario.submit === 'too-large')
+      return (json(res, 413, apiError(413, 'Payload Too Large', 'Corpo grande demais.')), true);
     const issues =
       session.scenario.submit === 'invalid'
         ? [{ path: 'description', code: 'invalid_length', message: 'Campo inválido: description' }]

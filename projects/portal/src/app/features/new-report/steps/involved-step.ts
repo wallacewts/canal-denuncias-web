@@ -5,10 +5,10 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { PageHeader, SensitiveInput } from '@canal/shared';
-import { MAX_INVOLVED, ReportDraftState } from '../report-draft.state';
+import { INVOLVED_TEXT_MAX, MAX_INVOLVED, ReportDraftState } from '../report-draft.state';
 import { STEP_STYLES } from './step-styles';
 
-/** Etapa 4 (PNEW-05): envolvidos, opcional, até 20, tudo por teclado. */
+/** Etapa 4 (PNEW-05): envolvidos, opcional, até 20, tudo por teclado; nome e função até 200 caracteres (PNEW-09). */
 @Component({
   selector: 'app-involved-step',
   imports: [
@@ -38,15 +38,21 @@ import { STEP_STYLES } from './step-styles';
                 formControlName="name"
                 appSensitiveInput
               />
+              <mat-hint align="end"
+                >{{ row.controls.name.value.length }} de {{ textMax }} caracteres</mat-hint
+              >
               @if (row.controls.name.hasError('maxlength')) {
-                <mat-error>Use no máximo 2.000 caracteres.</mat-error>
+                <mat-error>Use no máximo {{ textMax }} caracteres.</mat-error>
               }
             </mat-form-field>
             <mat-form-field appearance="outline">
               <mat-label>Função do envolvido {{ i + 1 }}</mat-label>
               <input matInput type="text" formControlName="role" appSensitiveInput />
+              <mat-hint align="end"
+                >{{ row.controls.role.value.length }} de {{ textMax }} caracteres</mat-hint
+              >
               @if (row.controls.role.hasError('maxlength')) {
-                <mat-error>Use no máximo 2.000 caracteres.</mat-error>
+                <mat-error>Use no máximo {{ textMax }} caracteres.</mat-error>
               }
             </mat-form-field>
             <button mat-button type="button" (click)="remove(i)">
@@ -106,6 +112,7 @@ export class InvolvedStep {
   protected readonly form = this.draft.form;
   protected readonly involved = this.draft.involved;
   protected readonly max = MAX_INVOLVED;
+  protected readonly textMax = INVOLVED_TEXT_MAX;
 
   protected atLimit(): boolean {
     return this.involved.length >= MAX_INVOLVED;

@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
-import { MAX_INVOLVED, ReportDraftState } from '../report-draft.state';
+import { INVOLVED_TEXT_MAX, MAX_INVOLVED, ReportDraftState } from '../report-draft.state';
 import { InvolvedStep } from './involved-step';
 
 async function setup() {
@@ -55,4 +55,34 @@ describe('InvolvedStep', () => {
     expect(button('Adicionar envolvido').disabled).toBe(true);
     expect(el.textContent).toContain('no máximo 20 envolvidos');
   });
+
+  it('nome e função aceitam 200 caracteres e mostram o contador (PNEW-09)', async () => {
+    const { fixture, el, button, click, draft } = await setup();
+    await click(button('Adicionar envolvido'));
+    draft.involved.at(0).setValue({ name: 'n'.repeat(200), role: 'r'.repeat(200) });
+    fixture.detectChanges();
+    await click(button('Continuar'));
+    expect(draft.isComplete('involved')).toBe(true);
+    expect(el.textContent).toContain(`200 de ${INVOLVED_TEXT_MAX} caracteres`);
+    expect(TestBed.inject(Router).navigate).toHaveBeenCalled();
+  });
+
+  it.each(['name', 'role'] as const)(
+    '%s com 201 caracteres: erro ligado ao campo, sem cortar o texto e sem avançar (PNEW-09)',
+    async (field) => {
+      const { fixture, el, button, click, draft } = await setup();
+      await click(button('Adicionar envolvido'));
+      draft.involved.at(0).controls[field].setValue('x'.repeat(201));
+      await click(button('Continuar'));
+      fixture.detectChanges();
+      expect(draft.isComplete('involved')).toBe(false);
+      expect(draft.involved.at(0).controls[field].value).toHaveLength(201);
+      const error = el.querySelector('mat-error');
+      expect(error?.textContent).toContain('Use no máximo 200 caracteres.');
+      const input = el.querySelectorAll<HTMLInputElement>('input')[field === 'name' ? 0 : 1];
+      expect(input.getAttribute('aria-describedby')).toContain(error!.id);
+      expect(input.hasAttribute('maxlength')).toBe(false);
+      expect(TestBed.inject(Router).navigate).not.toHaveBeenCalled();
+    },
+  );
 });

@@ -3,10 +3,10 @@ import { Router, provideRouter } from '@angular/router';
 import { Subject, of, throwError } from 'rxjs';
 import { ReportDraftState } from '../report-draft.state';
 import { ReportSubmissionApi } from '../report-submission.api';
-import type { ProvisionalCategory } from '../report-submission.types';
+import type { Category } from '../report-submission.model';
 import { CategoryStep } from './category-step';
 
-const CATEGORIES: ProvisionalCategory[] = [
+const CATEGORIES: Category[] = [
   { code: 'B', name: 'Segunda', description: 'Descrição B' },
   { code: 'A', name: 'Primeira', description: null },
 ];
@@ -34,7 +34,7 @@ function setup(categories: () => ReturnType<ReportSubmissionApi['categories']>) 
 
 describe('CategoryStep', () => {
   it('mostra o carregamento enquanto a lista não chega', () => {
-    const pending = new Subject<ProvisionalCategory[]>();
+    const pending = new Subject<Category[]>();
     const { el } = setup(() => pending);
     expect(el.querySelector('lib-loading-state')).not.toBeNull();
   });

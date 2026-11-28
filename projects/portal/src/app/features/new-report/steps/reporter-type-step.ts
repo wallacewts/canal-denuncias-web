@@ -5,7 +5,7 @@ import { MatRadioModule } from '@angular/material/radio';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FieldErrorLink, FormFieldError, PageHeader } from '@canal/shared';
 import { ReportDraftState } from '../report-draft.state';
-import type { ReporterType } from '../report-submission.types';
+import type { ReporterType } from '../report-submission.model';
 import { STEP_STYLES } from './step-styles';
 
 const OPTIONS: readonly { value: ReporterType; label: string; hint: string }[] = [

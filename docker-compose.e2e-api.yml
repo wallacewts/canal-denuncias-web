@@ -1,4 +1,4 @@
-# e2e do backoffice contra a API real (T048 da feature 004). Use: npm run e2e:api (scripts/e2e-api.sh), com a API do
+# e2e do backoffice e do portal contra a API real (T048 da feature 004, T050 da feature 002). Use: npm run e2e:api (scripts/e2e-api.sh), com a API do
 # repositório canal-denuncias-api rodando no host (docker compose --profile app up, porta 3000).
 # Aplicado por cima de docker-compose.yml e docker-compose.e2e.yml: o proxy /api do backoffice aponta para a API real, e
 # o backoffice é servido por HTTPS (backoffice-tls), porque o cookie real `__Host-sid` é sempre Secure e o Chromium não o
@@ -27,6 +27,14 @@ services:
       retries: 30
 
   backoffice:
+    environment:
+      APP_API_UPSTREAM: http://host.docker.internal:3000
+    extra_hosts:
+      - 'host.docker.internal:host-gateway'
+
+  # Envio de denúncia contra a API real (T050 da feature 002): o proxy /api do portal aponta para ela, com as mesmas
+  # garantias de sempre (sem IP e sem cookies).
+  portal:
     environment:
       APP_API_UPSTREAM: http://host.docker.internal:3000
     extra_hosts:

@@ -27,7 +27,8 @@ gera em vez de assumir APIs antigas (zoneless e componentes standalone são o pa
 - Testes de ponta a ponta: `npm run e2e` (Playwright no container oficial). Todo teste usa a fixture `privacyGuards` de
   `e2e/fixtures/privacy-guards.ts`. Nunca use `bypassCSP`. Por enquanto só no Chromium (`E2E_BROWSERS`, padrão
   `chromium`; o Firefox está desativado temporariamente, ver `docs/validacoes/navegadores-e2e.md`). Contra a API real
-  (com ela rodando no host): `source ~/.e2e-canal && npm run e2e:api`, só os testes de `e2e/backoffice-api/`, num único
+  (com ela rodando no host): `source ~/.e2e-canal && npm run e2e:api`, só os testes de `e2e/backoffice-api/` e
+  `e2e/portal-api/` (o envio real cria uma denúncia de teste no banco da API), num único
   processo (`workers: 1`); entradas da mesma conta usam `freshTotp` (`e2e/support/totp.ts`), porque a API recusa um
   código do autenticador já aceito. O arquivo de credenciais nunca é lido, impresso nem copiado.
 - Ambiente de desenvolvimento em Docker: `docker-compose.dev.yml` (`npm run dev:up`, `dev:up:mock`, `dev:test`,
@@ -39,12 +40,13 @@ gera em vez de assumir APIs antigas (zoneless e componentes standalone são o pa
   `docs/validacoes/ambiente-dev.md`.
 - Códigos de erro da API ficam no topo do corpo (`code`, D56); leia com `errorCodes` e os números de `details` com
   `errorDetail`, os dois de `@canal/shared/http` (nunca mostre o `message` da API). O tipo do corpo de uma função gerada
-  é `ApiBody<F>` (`@canal/shared/api/admin` e `/public`); o cliente administrativo tem entradas por área
-  (`@canal/shared/api/admin/auth` e `/users`) para as funções da equipe não irem para o bundle inicial.
+  é `ApiBody<F>` (`@canal/shared/api/admin` e `/public`); as funções geradas ficam em entradas por área
+  (`@canal/shared/api/admin/auth`, `/users` e `@canal/shared/api/public/reports`) para não irem para o bundle inicial.
 - O servidor simulado da API fica em `tools/mock-api` (e2e e `npm run dev:mock-api`). Os apps nunca importam `tools/` nem
   `e2e/` (o lint reprova), e o `check:build` reprova sentinelas do simulador (`DV-SIMUL`, `SIMULADA`, `__mock`) no build.
-- O envio de denúncia usa tipos provisórios (`report-submission.types.ts`) até CAT-01 e REP-02 saírem no contrato da API;
-  a troca pelo cliente gerado é a T048 da feature 002. O acompanhamento usa a mesma exceção provisória em
+- O envio de denúncia usa o cliente gerado (`@canal/shared/api/public/reports`), com os tipos derivados em
+  `features/new-report/report-submission.model.ts`; 409 e 413 do envio têm mensagem genérica na revisão. O simulador
+  é conferido contra `openapi/public.json` (`tools/mock-api/contract.test.mjs`). O acompanhamento usa uma exceção provisória em
   `features/tracking/tracking.types.ts` (até PUB-01, PUB-03, MSG-01 e MSG-02; remoção na T037 da feature 003). O acesso
   da equipe já usa o cliente gerado (`@canal/shared/api/admin`); `features/auth/auth.types.ts` só valida as respostas e
   deriva o modelo dos tipos gerados. Não crie outros tipos de resposta da API escritos à mão.

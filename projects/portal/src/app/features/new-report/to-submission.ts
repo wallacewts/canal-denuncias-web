@@ -1,5 +1,5 @@
 import type { ReportDraftValue } from './report-draft.state';
-import type { ProvisionalInvolved, ProvisionalReportSubmission } from './report-submission.types';
+import type { Involved, ReportSubmission } from './report-submission.model';
 
 const filled = (v: string) => v.trim().length > 0;
 
@@ -7,7 +7,7 @@ const filled = (v: string) => v.trim().length > 0;
  * Monta o corpo de `POST /api/public/v1/reports` a partir do rascunho (data-model.md). Só os campos previstos em
  * REP-02; opcionais vazios não são enviados; textos vão como digitados. Nunca inclui identificação.
  */
-export function toSubmission(draft: ReportDraftValue): ProvisionalReportSubmission {
+export function toSubmission(draft: ReportDraftValue): ReportSubmission {
   const { type } = draft.reporterType;
   const { code } = draft.category;
   if (!type || !code)
@@ -21,7 +21,7 @@ export function toSubmission(draft: ReportDraftValue): ProvisionalReportSubmissi
         ? `${c.occurredYear}-${c.occurredMonth}`
         : '';
 
-  const involved: ProvisionalInvolved[] = draft.involved
+  const involved: Involved[] = draft.involved
     .filter((p) => filled(p.name) || filled(p.role))
     .map((p) => ({
       ...(filled(p.name) ? { name: p.name } : {}),

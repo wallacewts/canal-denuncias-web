@@ -49,7 +49,7 @@ fica só em memória e nada do relato passa pela URL.
 - [x] Mostra nome e descrição de cada categoria ativa, na ordem da API.
 - [x] Estados de carregamento e de erro, com opção de tentar de novo.
 
-> Feature 002: implementado e testado contra o servidor simulado (`tools/mock-api`). A integração com a API real é a T050, bloqueada por CAT-01 e REP-02.
+> Feature 002: implementado e testado contra o servidor simulado (`tools/mock-api`) e integrado à API real pelo cliente gerado (T047 a T050; `docs/validacoes/integracao-envio.md`).
 
 ### PNEW-04 · Etapa: relato
 
@@ -67,7 +67,7 @@ evidências.
       anônima.
 - [x] Mensagens de validação ligadas aos campos e anunciadas (FTRV-07).
 
-> Feature 002: implementado e testado contra o servidor simulado (`tools/mock-api`). A integração com a API real é a T050, bloqueada por CAT-01 e REP-02.
+> Feature 002: implementado e testado contra o servidor simulado (`tools/mock-api`) e integrado à API real pelo cliente gerado (T047 a T050; `docs/validacoes/integracao-envio.md`).
 
 ### PNEW-05 · Etapa: envolvidos
 
@@ -77,10 +77,10 @@ evidências.
 
 - [x] Etapa opcional. Até 20 envolvidos, cada um com nome e função opcionais.
 - [x] Adicionar e remover por teclado, com o foco indo para a linha nova.
-- [ ] Nome e função de cada envolvido com até 200 caracteres (não 2.000), decisão da API na feature 009 (minimização);
+- [x] Nome e função de cada envolvido com até 200 caracteres (não 2.000), decisão da API na feature 009 (minimização);
       ajuste na PNEW-09.
 
-> Feature 002: concluído. O novo limite de 200 caracteres para nome e função entra pela PNEW-09.
+> Feature 002: concluído. O limite de 200 caracteres para nome e função entrou pela PNEW-09.
 
 ### PNEW-06 · Revisão e envio
 
@@ -100,7 +100,7 @@ evidências.
       `/nova-denuncia/protocolo` (PACC-01).
 - [x] Com erro, o rascunho continua intacto e a mensagem segue FTRV-02.
 
-> Feature 002: implementado e testado contra o servidor simulado (`tools/mock-api`). A integração com a API real é a T050, bloqueada por CAT-01 e REP-02.
+> Feature 002: implementado e testado contra o servidor simulado (`tools/mock-api`) e integrado à API real pelo cliente gerado (T047 a T050; `docs/validacoes/integracao-envio.md`).
 
 ### PNEW-07 · Etapa: anexos
 
@@ -143,10 +143,13 @@ e não 2.000 como os demais textos do relato (minimização de dados).
 
 **Critérios de aceite**
 
-- [ ] Etapa de envolvidos com `maxlength` de 200 em nome e função, contador e validação ligada ao campo ("Use no máximo
+- [x] Etapa de envolvidos com `maxlength` de 200 em nome e função, contador e validação ligada ao campo ("Use no máximo
       200 caracteres."), sem afetar os outros textos do relato (continuam até 2.000).
-- [ ] Revisão e rascunho em memória respeitam o mesmo limite; nada é cortado em silêncio.
-- [ ] Simulador (`tools/mock-api`) recusa nome ou função com mais de 200 caracteres, como a API (400 de validação).
-- [ ] Testes unitários e e2e com os limites (200 aceito, 201 recusado) no wizard e no simulador.
-- [ ] Conferido contra `openapi/public.json` na integração (T050 da feature 002).
-- [ ] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).
+- [x] Revisão e rascunho em memória respeitam o mesmo limite; nada é cortado em silêncio.
+- [x] Simulador (`tools/mock-api`) recusa nome ou função com mais de 200 caracteres, como a API (400 de validação).
+- [x] Testes unitários e e2e com os limites (200 aceito, 201 recusado) no wizard e no simulador.
+- [x] Conferido contra `openapi/public.json` na integração (T050 da feature 002).
+- [x] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).
+
+> Concluída com a integração do envio (T047 a T050 da feature 002). O limite é um validador (`Validators.maxLength`),
+> sem o atributo `maxlength`, que cortaria o texto colado em silêncio; o contador fica no `mat-hint` de cada campo.

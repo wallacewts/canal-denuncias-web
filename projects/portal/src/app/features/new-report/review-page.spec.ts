@@ -1,20 +1,21 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { Subject } from 'rxjs';
 import { ReceiptState } from './receipt.state';
 import { ReportDraftState } from './report-draft.state';
 import { ReportSubmissionApi } from './report-submission.api';
-import type { ProvisionalReportReceipt } from './report-submission.types';
+import type { ReportReceipt } from './report-submission.model';
 import { ReviewPage } from './review-page';
 
-const RECEIPT: ProvisionalReportReceipt = {
+const RECEIPT: ReportReceipt = {
   protocol: 'DV-AB12C-3DE45',
   accessKey: 'K',
   receivedOn: '2026-11-28',
 };
 
 function setup() {
-  const response = new Subject<ProvisionalReportReceipt>();
+  const response = new Subject<ReportReceipt>();
   const api = { submit: vi.fn(() => response) };
   TestBed.configureTestingModule({
     imports: [ReviewPage],
@@ -101,5 +102,29 @@ describe('ReviewPage', () => {
     expect(receipt.receipt()).toEqual(RECEIPT);
     expect(draft.hasData()).toBe(false);
     expect(navigate).toHaveBeenCalledWith(['../protocolo'], expect.anything());
+  });
+
+  it.each([
+    [500, 'Não foi possível enviar. O seu rascunho continua aqui'],
+    [409, 'Não foi possível registrar a denúncia agora'],
+    [413, 'A denúncia ficou maior do que o canal aceita'],
+  ])('erro %i: mensagem genérica, rascunho intacto e "Tentar de novo"', (status, message) => {
+    const { fixture, el, response, navigate, draft, send } = setup();
+    send().click();
+    response.error(
+      new HttpErrorResponse({
+        status,
+        error: { statusCode: status, code: 'PROTOCOL_UNAVAILABLE', message: 'Relato <b>curto</b>' },
+      }),
+    );
+    fixture.detectChanges();
+    const alert = el.querySelector('[role="alert"]');
+    expect(alert?.textContent).toContain(message);
+    expect(alert?.textContent).not.toContain('Relato');
+    expect(alert?.textContent).not.toContain('PROTOCOL_UNAVAILABLE');
+    expect(draft.hasData()).toBe(true);
+    expect(navigate).not.toHaveBeenCalled();
+    expect(send().textContent).toContain('Tentar de novo');
+    expect(send().disabled).toBe(false);
   });
 });

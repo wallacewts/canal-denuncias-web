@@ -34,8 +34,8 @@ npm run start:backoffice   # http://localhost:4300
 ```
 
 Em desenvolvimento, `ng serve` repassa `/api` para `http://localhost:3000` (ver `proxy.conf.json`), então a API fica
-no mesmo domínio, como em produção. Enquanto a API não tiver os endpoints de categorias e de envio (CAT-01 e REP-02),
-`npm run dev:mock-api` sobe o servidor simulado nessa porta, com protocolo e chave simulados (`DV-SIMUL-ADO00`).
+no mesmo domínio, como em produção. Sem a API, `npm run dev:mock-api` sobe o servidor simulado nessa porta, com
+protocolo e chave simulados (`DV-SIMUL-ADO00`).
 
 Para rodar como em produção (nginx com os cabeçalhos de segurança e o proxy `/api`), com a API rodando no host em
 `http://localhost:3000`:
@@ -122,7 +122,7 @@ usa o primeiro). Decisão e motivos: `docs/validacoes/ambiente-dev.md`.
 | `npm run api:check`                         | Regera sem rede e falha se o cliente estiver desatualizado                                                |
 | `npm run test:scripts`                      | Testes dos scripts (`api:sync`, `check:build`) e do simulador                                             |
 | `npm run e2e`                               | Testes de ponta a ponta no container do Playwright                                                        |
-| `npm run e2e:api`                           | e2e do backoffice contra a API real (`e2e/backoffice-api/`)                                               |
+| `npm run e2e:api`                           | e2e do backoffice e do envio do portal contra a API real (`e2e/backoffice-api/`, `e2e/portal-api/`)       |
 
 ## Testes de ponta a ponta
 
@@ -137,8 +137,9 @@ seguras). O host não precisa suportar o Playwright. Pré-requisito: `npm ci`.
 `docs/validacoes/navegadores-e2e.md`.
 
 **Contra a API real:** com a API do `canal-denuncias-api` rodando no host (`docker compose --profile app up -d`, porta
-3000), `npm run e2e:api` roda só `e2e/backoffice-api/`, com o proxy `/api` do backoffice apontando para ela e o cookie
-real `__Host-sid`. Nesse modo o backoffice é servido por HTTPS (`https://backoffice-tls:8443`, certificado de teste),
+3000), `npm run e2e:api` roda só `e2e/backoffice-api/` e `e2e/portal-api/`, com o proxy `/api` do backoffice e o do
+portal apontando para ela e o cookie real `__Host-sid`. O envio real do portal (`e2e/portal-api/`) cria uma denúncia de
+teste no banco da API a cada execução. Nesse modo o backoffice é servido por HTTPS (`https://backoffice-tls:8443`, certificado de teste),
 porque o Chromium não guarda o cookie `Secure` numa resposta HTTP. Os fluxos com usuário pedem uma conta de teste em `E2E_API_EMAIL` e `E2E_API_PASSWORD` (e
 `E2E_API_TOTP_SECRET` se o autenticador já estiver cadastrado), carregadas no mesmo comando de um arquivo fora do
 repositório: `source ~/.e2e-canal && npm run e2e:api`. Os testes rodam num único processo, e cada entrada da mesma conta
@@ -151,8 +152,10 @@ e2e/
 ├── fixtures/privacy-guards.ts # guardas automáticas: rede, URL, CSP/Trusted Types, armazenamento e console
 ├── support/                   # utilitários de layout e de chamada à API (o servidor simulado fica em tools/mock-api)
 ├── portal/                    # rotas, acessibilidade (axe), proxy /api, envio de denúncia, página inicial, COOP
-└── backoffice/                # rotas, layout, acessibilidade (axe), proxy /api, entrada, primeiro acesso, guards,
-                               # expiração e abas, perfil, escrita de outra origem
+├── backoffice/                # rotas, layout, acessibilidade (axe), proxy /api, entrada, primeiro acesso, guards,
+│                              # expiração e abas, perfil, escrita de outra origem
+├── backoffice-api/            # backoffice contra a API real (npm run e2e:api)
+└── portal-api/                # envio de denúncia contra a API real (npm run e2e:api)
 ```
 
 O relatório fica em `e2e/report/` (fora do Git). No CI, o job `e2e` publica o relatório como artefato.
@@ -245,7 +248,8 @@ estão implementados (feature 002), e a consulta e o acompanhamento também (fea
 primeiro acesso, a proteção das telas por permissão, a expiração e "Meu perfil" estão implementados (feature 004), e
 "Usuários e perfis" também (feature 005): lista com filtros e "Carregar mais", cadastro com a senha provisória exibida
 uma única vez, nome, status, perfis e redefinição do segundo fator, com a própria linha protegida.
-Tudo contra o servidor simulado até a API ter os endpoints. As demais telas são placeholders.
+O envio de denúncia, a entrada da equipe e "Usuários e perfis" já usam a API real (com o simulador nos e2e de
+sempre); o acompanhamento segue contra o simulador até a API ter os endpoints. As demais telas são placeholders.
 
 O simulador tem contas de cenário da equipe (`pronta`, `primeiro-acesso`, `troca-com-autenticador`, `bloqueada`,
 `desativada`, `sem-permissoes`; senha `senha-correta-SIMULADA`, provisória `provisoria-SIMULADA`, código `123456`),

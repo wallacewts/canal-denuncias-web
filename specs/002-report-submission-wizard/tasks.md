@@ -197,18 +197,21 @@ a US1.
 
 ---
 
-## Phase 6: Integração com a API (bloqueada)
+## Phase 6: Integração com a API
 
 **Purpose**: trocar o simulado pelo real quando a API publicar os endpoints.
 
-- [ ] T047 ⛔ CAT-01, REP-02: `npm run api:sync && npm run api:generate`; conferir os endpoints no cliente público e
-      reexportar as `functions` em `projects/shared/src/api/public.ts`
-- [ ] T048 ⛔ CAT-01, REP-02: `FLOW/report-submission.api.ts` passa a usar o cliente gerado; apagar
-      `FLOW/report-submission.types.ts` e tirar a exceção de "Complexity Tracking" do `plan.md`
-- [ ] T049 ⛔ CAT-01, REP-02: teste `tools/mock-api/contract.test.mjs` que valida as respostas do simulador contra os
+- [x] T047 CAT-01, REP-02: `npm run api:sync && npm run api:generate`; conferir os endpoints no cliente público e
+      reexportar as `functions` em `projects/shared/src/api/public.ts` (feito numa entrada própria,
+      `@canal/shared/api/public/reports`, como as do cliente administrativo da feature 005, R10)
+- [x] T048 CAT-01, REP-02: `FLOW/report-submission.api.ts` passa a usar o cliente gerado; apagar
+      `FLOW/report-submission.types.ts` e tirar a exceção de "Complexity Tracking" do `plan.md` (tipos derivados em
+      `FLOW/report-submission.model.ts`; 409 e 413 com mensagem genérica na revisão; PNEW-09 junto)
+- [x] T049 CAT-01, REP-02: teste `tools/mock-api/contract.test.mjs` que valida as respostas do simulador contra os
       schemas de `openapi/public.json`
-- [ ] T050 ⛔ CAT-01, REP-02: rodar `e2e/portal/new-report.spec.ts` contra a API real (`APP_API_UPSTREAM`) e registrar o
-      resultado em `docs/validacoes/integracao-envio.md`
+- [x] T050 CAT-01, REP-02: rodar `e2e/portal/new-report.spec.ts` contra a API real (`APP_API_UPSTREAM`) e registrar o
+      resultado em `docs/validacoes/integracao-envio.md` (feito com `e2e/portal-api/new-report.spec.ts`, no
+      `npm run e2e:api`)
 
 ---
 

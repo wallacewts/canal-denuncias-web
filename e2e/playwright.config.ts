@@ -8,11 +8,14 @@ import { defineConfig, devices } from '@playwright/test';
  */
 /**
  * Áreas. Por padrão, tudo contra o servidor simulado. Com `E2E_TARGET=api` (npm run e2e:api), só os testes de
- * `backoffice-api/`, com o backoffice apontando para a API real (docker-compose.e2e-api.yml).
+ * `backoffice-api/` e `portal-api/`, com o backoffice e o portal apontando para a API real (docker-compose.e2e-api.yml).
  */
 const againstRealApi = process.env['E2E_TARGET'] === 'api';
 const areas: Record<string, { testDir: string; baseURL: string }> = againstRealApi
-  ? { 'backoffice-api': { testDir: './backoffice-api', baseURL: 'https://backoffice-tls:8443' } }
+  ? {
+      'backoffice-api': { testDir: './backoffice-api', baseURL: 'https://backoffice-tls:8443' },
+      'portal-api': { testDir: './portal-api', baseURL: 'http://portal:8080' },
+    }
   : {
       fixture: { testDir: './fixtures', baseURL: 'http://e2e-api:3000' },
       portal: { testDir: './portal', baseURL: 'http://portal:8080' },

@@ -25,7 +25,7 @@ conta e sem nada guardado no navegador.
       chave são apagados da memória.
 - [x] Protocolo e chave nunca aparecem na URL, no título da página nem no console.
 
-> Feature 002: implementado e testado contra o servidor simulado (`tools/mock-api`). A integração com a API real é a T050, bloqueada por CAT-01 e REP-02.
+> Feature 002: implementado e testado contra o servidor simulado (`tools/mock-api`) e integrado à API real pelo cliente gerado (T047 a T050; `docs/validacoes/integracao-envio.md`).
 
 ### PACC-02 · Consultar denúncia
 

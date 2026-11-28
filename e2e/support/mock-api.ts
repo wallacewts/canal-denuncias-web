@@ -6,7 +6,8 @@ const MOCK = 'http://e2e-api:3000';
 
 export interface MockScenario {
   categories?: 'ok' | 'empty' | 'error';
-  submit?: 'ok' | 'invalid' | 'error' | 'slow';
+  /** Envio: 400, 500, 409 `PROTOCOL_UNAVAILABLE`, 413 ou 201 depois de esperar. */
+  submit?: 'ok' | 'invalid' | 'error' | 'conflict' | 'too-large' | 'slow';
   access?: 'ok' | 'invalid' | 'rate-limited' | 'error' | 'slow';
   me?: 'ok' | 'unauthorized';
   report?:

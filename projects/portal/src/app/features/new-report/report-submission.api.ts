@@ -1,28 +1,43 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpContext } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { map, type Observable } from 'rxjs';
+import { PublicApiConfiguration } from '@canal/shared/api/public';
 import {
-  type ProvisionalCategory,
-  type ProvisionalReportReceipt,
-  type ProvisionalReportSubmission,
-  toCategories,
-  toReceipt,
-} from './report-submission.types';
+  categoriesPublicControllerList,
+  reportsPublicControllerSubmit,
+} from '@canal/shared/api/public/reports';
+import { API_CALLER_HANDLES } from '@canal/shared/http';
+import { map, type Observable } from 'rxjs';
+import type { Category, ReportReceipt, ReportSubmission } from './report-submission.model';
 
 /**
- * Chamadas do envio de denúncia. PROVISÓRIO: usa os tipos escritos à mão até CAT-01 e REP-02 saírem no contrato da
- * API; a T048 troca pelas funções do cliente gerado. As chamadas passam pelos interceptors da lib (portal sem cookies,
- * erros padronizados).
+ * Status do envio que a revisão trata sozinha, com mensagem própria e genérica (sem nada do relato): 409
+ * `PROTOCOL_UNAVAILABLE` (colisões seguidas de protocolo; pode reenviar) e 413 (corpo acima do limite da API).
+ */
+export const SUBMIT_HANDLED_STATUSES = [409, 413] as const;
+
+const body = <T>(source: Observable<{ body: T }>): Observable<T> => source.pipe(map((r) => r.body));
+
+/**
+ * Chamadas do envio de denúncia (CAT-01 e REP-02) pelo cliente gerado. Passam pelos interceptors da lib (portal sem
+ * cookies, erros padronizados).
  */
 @Injectable({ providedIn: 'root' })
 export class ReportSubmissionApi {
   private readonly http = inject(HttpClient);
+  private readonly root = inject(PublicApiConfiguration).rootUrl;
 
-  categories(): Observable<ProvisionalCategory[]> {
-    return this.http.get<unknown>('api:/public/v1/categories').pipe(map(toCategories));
+  categories(): Observable<Category[]> {
+    return body(categoriesPublicControllerList(this.http, this.root));
   }
 
-  submit(body: ProvisionalReportSubmission): Observable<ProvisionalReportReceipt> {
-    return this.http.post<unknown>('api:/public/v1/reports', body).pipe(map(toReceipt));
+  submit(report: ReportSubmission): Observable<ReportReceipt> {
+    return body(
+      reportsPublicControllerSubmit(
+        this.http,
+        this.root,
+        { body: report },
+        new HttpContext().set(API_CALLER_HANDLES, SUBMIT_HANDLED_STATUSES),
+      ),
+    );
   }
 }

@@ -9,13 +9,15 @@ import {
   type ValidatorFn,
   Validators,
 } from '@angular/forms';
-import type { DataType, ReporterType } from './report-submission.types';
+import type { DataType, ReporterType } from './report-submission.model';
 
 /** Limites iguais aos da API (REP-02): o navegador valida por conveniência, a API valida de novo. */
 export const DESCRIPTION_MIN = 100;
 export const DESCRIPTION_MAX = 10_000;
 export const TEXT_MAX = 2_000;
 export const MAX_INVOLVED = 20;
+/** Nome e função de cada envolvido: 200, não 2.000 (minimização, decisão da API na feature 009; PNEW-09). */
+export const INVOLVED_TEXT_MAX = 200;
 
 export type OccurredKind = 'none' | 'date' | 'month';
 
@@ -161,8 +163,8 @@ export class ReportDraftState implements OnDestroy {
     if (this.involved.length >= MAX_INVOLVED) return false;
     this.involved.push(
       this.fb.group({
-        name: this.fb.control('', Validators.maxLength(TEXT_MAX)),
-        role: this.fb.control('', Validators.maxLength(TEXT_MAX)),
+        name: this.fb.control('', Validators.maxLength(INVOLVED_TEXT_MAX)),
+        role: this.fb.control('', Validators.maxLength(INVOLVED_TEXT_MAX)),
       }),
     );
     return true;

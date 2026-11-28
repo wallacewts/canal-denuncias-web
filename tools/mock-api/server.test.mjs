@@ -77,7 +77,7 @@ test('envio com todos os campos opcionais dentro dos limites é aceito', async (
     location: 'y'.repeat(2_000),
     affectedSystems: 'ERP',
     dataTypes: ['PERSONAL', 'FINANCIAL', 'CREDENTIALS', 'OTHER'],
-    involved: Array.from({ length: 20 }, () => ({ name: 'A', role: 'B' })),
+    involved: Array.from({ length: 20 }, () => ({ name: 'n'.repeat(200), role: 'r'.repeat(200) })),
     howKnown: 'vi',
     evidenceNotes: 'log',
   });
@@ -88,7 +88,23 @@ const invalid = [
   ['descrição com 99 caracteres', { ...VALID, description: 'x'.repeat(99) }, 'description'],
   ['descrição com 10.001 caracteres', { ...VALID, description: 'x'.repeat(10_001) }, 'description'],
   ['texto opcional com 2.001 caracteres', { ...VALID, location: 'y'.repeat(2_001) }, 'location'],
-  ['21 envolvidos', { ...VALID, involved: Array.from({ length: 21 }, () => ({})) }, 'involved'],
+  [
+    '21 envolvidos',
+    { ...VALID, involved: Array.from({ length: 21 }, () => ({ name: 'A' })) },
+    'involved',
+  ],
+  [
+    'nome de envolvido com 201 caracteres',
+    { ...VALID, involved: [{ name: 'y'.repeat(201) }] },
+    'involved',
+  ],
+  [
+    'função de envolvido com 201 caracteres',
+    { ...VALID, involved: [{ role: 'y'.repeat(201) }] },
+    'involved',
+  ],
+  ['envolvido vazio', { ...VALID, involved: [{}] }, 'involved'],
+  ['nome de envolvido vazio', { ...VALID, involved: [{ name: '' }] }, 'involved'],
   ['tipo de denunciante desconhecido', { ...VALID, reporterType: 'BOSS' }, 'reporterType'],
   ['tipo de dado desconhecido', { ...VALID, dataTypes: ['HEALTH'] }, 'dataTypes'],
   ['data em formato errado', { ...VALID, occurredOn: '10/2026' }, 'occurredOn'],
@@ -120,11 +136,17 @@ test('JSON malformado com texto curto: 400 sem repetir o texto', async () => {
   assert.ok(!(await res.text()).includes('RELATO'));
 });
 
-test('cenários de envio: invalid (400), error (500) e slow (201 depois de esperar)', async () => {
+test('cenários de envio: invalid (400), error (500), conflict (409), too-large (413) e slow', async () => {
   await scenario({ submit: 'invalid' });
   assert.equal((await submit(VALID)).status, 400);
   await scenario({ submit: 'error' });
   assert.equal((await submit(VALID)).status, 500);
+  await scenario({ submit: 'conflict' });
+  const conflict = await submit(VALID);
+  assert.equal(conflict.status, 409);
+  assert.equal((await conflict.json()).code, 'PROTOCOL_UNAVAILABLE');
+  await scenario({ submit: 'too-large' });
+  assert.equal((await submit(VALID)).status, 413);
   await scenario({ submit: 'slow' });
   const started = Date.now();
   assert.equal((await submit(VALID)).status, 201);

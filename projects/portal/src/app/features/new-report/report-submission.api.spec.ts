@@ -4,9 +4,9 @@ import { provideApi } from '@canal/shared';
 import { firstValueFrom } from 'rxjs';
 import { PORTAL_API_POLICY } from '../../api-policy';
 import { ReportSubmissionApi } from './report-submission.api';
-import { InvalidApiResponseError } from './report-submission.types';
+import { API_CALLER_HANDLES } from '@canal/shared/http';
 
-describe('ReportSubmissionApi (provisório até CAT-01 e REP-02)', () => {
+describe('ReportSubmissionApi (cliente gerado, CAT-01 e REP-02)', () => {
   let api: ReportSubmissionApi;
   let httpTesting: HttpTestingController;
 
@@ -23,7 +23,7 @@ describe('ReportSubmissionApi (provisório até CAT-01 e REP-02)', () => {
 
   afterEach(() => httpTesting.verify());
 
-  it('busca as categorias sem credenciais e valida a resposta', async () => {
+  it('busca as categorias sem credenciais', async () => {
     const result = firstValueFrom(api.categories());
     const req = httpTesting.expectOne('/api/public/v1/categories');
     expect(req.request.method).toBe('GET');
@@ -56,9 +56,14 @@ describe('ReportSubmissionApi (provisório até CAT-01 e REP-02)', () => {
     });
   });
 
-  it('resposta fora do formato vira erro, sem virar dado na tela', async () => {
-    const result = firstValueFrom(api.categories());
-    httpTesting.expectOne('/api/public/v1/categories').flush({ itens: [] });
-    await expect(result).rejects.toBeInstanceOf(InvalidApiResponseError);
+  it('409 e 413 ficam com a revisão: o interceptor não mostra a mensagem padrão', () => {
+    api
+      .submit({ reporterType: 'EMPLOYEE', categoryCode: 'A', description: 'x'.repeat(100) })
+      .subscribe({
+        error: () => undefined,
+      });
+    const req = httpTesting.expectOne('/api/public/v1/reports');
+    expect(req.request.context.get(API_CALLER_HANDLES)).toEqual([409, 413]);
+    req.flush(null, { status: 409, statusText: 'Conflict' });
   });
 });

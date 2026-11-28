@@ -15,7 +15,7 @@ import {
   TEXT_MAX,
   localToday,
 } from '../report-draft.state';
-import { DATA_TYPES, type DataType } from '../report-submission.types';
+import { DATA_TYPES, type DataType } from '../report-submission.model';
 import { STEP_STYLES } from './step-styles';
 
 const DATA_TYPE_LABELS: Record<DataType, string> = {

@@ -76,6 +76,58 @@ test.describe('rascunho sem rastro e sem perda por engano', () => {
     });
   }
 
+  for (const [submit, message] of [
+    ['conflict', 'Não foi possível registrar a denúncia agora'],
+    ['too-large', 'A denúncia ficou maior do que o canal aceita'],
+  ] as const) {
+    test(`envio com ${submit}: mensagem genérica só na tela, rascunho intacto`, async ({
+      page,
+      request,
+    }) => {
+      const mock = await useMockSession(page, request, { submit });
+      await fillMinimalReport(page);
+      await page.getByRole('button', { name: 'Enviar denúncia' }).click();
+      const alert = page.getByRole('alert');
+      await expect(alert).toContainText(message);
+      await expect(alert).not.toContainText('PROTOCOL_UNAVAILABLE');
+      await expect(alert).not.toContainText('CPFs');
+      // Tratado pela revisão: sem a mensagem padrão do errorInterceptor.
+      await expect(page.getByText('Essa informação mudou')).toHaveCount(0);
+      await expect(page.getByText('Algo deu errado do nosso lado')).toHaveCount(0);
+      await expect(page.getByText('Planilha com CPFs')).toBeVisible();
+      await mock.setScenario({ submit: 'ok' });
+      await page.getByRole('button', { name: 'Tentar de novo' }).click();
+      await expect(page.locator('h1')).toHaveText('Protocolo gerado');
+    });
+  }
+
+  test('envolvidos: nome e função aceitam 200 caracteres e recusam 201, sem cortar (PNEW-09)', async ({
+    page,
+    request,
+  }) => {
+    const mock = await useMockSession(page, request);
+    await fillMinimalReport(page);
+    await page.getByRole('link', { name: 'Editar envolvidos' }).click();
+    await expectStep(page, 'Envolvidos', 4);
+    await page.getByRole('button', { name: 'Adicionar envolvido' }).click();
+    const name = page.getByLabel('Nome do envolvido 1');
+    const role = page.getByLabel('Função do envolvido 1');
+    await name.fill('n'.repeat(201));
+    await role.fill('r'.repeat(200));
+    await page.getByRole('button', { name: 'Continuar' }).click();
+    await expect(name).toHaveValue('n'.repeat(201));
+    await expect(page.getByText('Use no máximo 200 caracteres.')).toBeVisible();
+    await expect(page.getByText('200 de 200 caracteres')).toBeVisible();
+    await expect(page.locator('h1')).toHaveText('Envolvidos');
+
+    await name.fill('n'.repeat(200));
+    await page.getByRole('button', { name: 'Continuar' }).click();
+    await expectStep(page, 'Revisão', 5);
+    await page.getByRole('button', { name: 'Enviar denúncia' }).click();
+    await expect(page.locator('h1')).toHaveText('Protocolo gerado');
+    expect((await mock.stats()).submissions).toBe(1);
+  });
+
   test('recarregar ou abrir o protocolo direto mostra só o aviso', async ({ page, request }) => {
     await page.goto('/nova-denuncia/protocolo');
     await expect(page.getByText('O protocolo e a chave não podem mais ser exibidos')).toBeVisible();

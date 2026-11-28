@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
@@ -7,7 +8,7 @@ import { PrivacyNoticeDialog } from '../privacy/privacy-notice-dialog';
 import { ReceiptState } from './receipt.state';
 import { ReportDraftState } from './report-draft.state';
 import { ReportSubmissionApi } from './report-submission.api';
-import type { DataType, ReporterType } from './report-submission.types';
+import type { DataType, ReporterType } from './report-submission.model';
 import { toSubmission } from './to-submission';
 
 const REPORTER_LABELS: Record<ReporterType, string> = {
@@ -21,6 +22,26 @@ const DATA_TYPE_LABELS: Record<DataType, string> = {
   CREDENTIALS: 'Credenciais',
   OTHER: 'Outros',
 };
+type SubmitFailure = 'generic' | 'conflict' | 'too-large';
+
+/**
+ * Mensagens do erro de envio, todas genéricas: nenhuma repete dado do relato nem o `message` da API. O 409
+ * (`PROTOCOL_UNAVAILABLE`) e o 413 são tratados só aqui; os demais também ganham a mensagem padrão do errorInterceptor.
+ */
+const FAILURE_MESSAGES: Record<SubmitFailure, string> = {
+  generic: 'Não foi possível enviar. O seu rascunho continua aqui: tente de novo.',
+  conflict:
+    'Não foi possível registrar a denúncia agora. O seu rascunho continua aqui: tente de novo em alguns instantes.',
+  'too-large':
+    'A denúncia ficou maior do que o canal aceita. O seu rascunho continua aqui: encurte os textos mais longos e tente de novo.',
+};
+
+function failureOf(error: unknown): SubmitFailure {
+  if (error instanceof HttpErrorResponse && error.status === 409) return 'conflict';
+  if (error instanceof HttpErrorResponse && error.status === 413) return 'too-large';
+  return 'generic';
+}
+
 const MONTHS = [
   'janeiro',
   'fevereiro',
@@ -92,15 +113,13 @@ const MONTHS = [
       Antes de enviar, leia como os seus dados são tratados.
       <button mat-button type="button" (click)="openPrivacy()">Ler o aviso de privacidade</button>
     </p>
-    @if (failed()) {
-      <p class="error" role="alert">
-        Não foi possível enviar. O seu rascunho continua aqui: tente de novo.
-      </p>
+    @if (failure(); as reason) {
+      <p class="error" role="alert">{{ failureMessages[reason] }}</p>
     }
     <div class="actions">
       <a mat-button routerLink="../envolvidos">Voltar</a>
       <button mat-flat-button type="button" [disabled]="submitting()" (click)="submit()">
-        {{ failed() ? 'Tentar de novo' : 'Enviar denúncia' }}
+        {{ failure() ? 'Tentar de novo' : 'Enviar denúncia' }}
       </button>
     </div>
     <p role="status" class="status">{{ submitting() ? 'Enviando a denúncia…' : '' }}</p>
@@ -141,7 +160,8 @@ export class ReviewPage {
   private readonly dialog = inject(MatDialog);
   protected readonly draft = inject(ReportDraftState);
   protected readonly submitting = signal(false);
-  protected readonly failed = signal(false);
+  protected readonly failure = signal<SubmitFailure | null>(null);
+  protected readonly failureMessages = FAILURE_MESSAGES;
 
   private readonly snapshot = signal(this.draft.value());
   protected readonly reporterLabel = computed(() => {
@@ -183,17 +203,17 @@ export class ReviewPage {
   protected submit(): void {
     if (this.submitting()) return;
     this.submitting.set(true);
-    this.failed.set(false);
+    this.failure.set(null);
     this.api.submit(toSubmission(this.draft.value())).subscribe({
       next: (receipt) => {
         this.receipt.set(receipt);
         this.draft.clear();
         void this.router.navigate(['../protocolo'], { relativeTo: this.route });
       },
-      error: () => {
-        // O rascunho fica intacto; a mensagem do erro vem do errorInterceptor (FTRV-02).
+      error: (error: unknown) => {
+        // O rascunho fica intacto. Fora o 409 e o 413, a mensagem do status vem também do errorInterceptor (FTRV-02).
         this.submitting.set(false);
-        this.failed.set(true);
+        this.failure.set(failureOf(error));
       },
     });
   }

@@ -78,13 +78,25 @@ describe('ReportDraftState', () => {
     expect(state.form.controls.involved.length).toBe(MAX_INVOLVED);
   });
 
-  it('nome e função de envolvido aceitam 2.000 e recusam 2.001 caracteres', () => {
+  it('nome e função de envolvido aceitam 200 e recusam 201 caracteres (PNEW-09)', () => {
     state.addInvolved();
     const row = state.form.controls.involved.at(0);
-    row.controls.name.setValue('n'.repeat(2_001));
-    expect(row.valid).toBe(false);
-    row.controls.name.setValue('n'.repeat(2_000));
-    expect(row.valid).toBe(true);
+    for (const field of ['name', 'role'] as const) {
+      row.controls[field].setValue('n'.repeat(201));
+      expect(row.valid).toBe(false);
+      row.controls[field].setValue('n'.repeat(200));
+      expect(row.valid).toBe(true);
+    }
+  });
+
+  it('o limite de 200 vale só para os envolvidos: os textos do relato continuam até 2.000', () => {
+    const content = state.form.controls.content.controls;
+    for (const field of ['location', 'affectedSystems', 'howKnown', 'evidenceNotes'] as const) {
+      content[field].setValue('y'.repeat(2_000));
+      expect(content[field].valid).toBe(true);
+      content[field].setValue('y'.repeat(2_001));
+      expect(content[field].valid).toBe(false);
+    }
   });
 
   it('marca "rascunho com dados" ao preencher qualquer campo, inclusive um curto', () => {

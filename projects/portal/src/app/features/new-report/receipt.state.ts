@@ -1,5 +1,5 @@
 import { Injectable, type OnDestroy, computed, signal } from '@angular/core';
-import type { ProvisionalReportReceipt } from './report-submission.types';
+import type { ReportReceipt } from './report-submission.model';
 
 /**
  * Comprovante do envio (protocolo, chave e data), SÓ em memória e com escopo de tela: fornecido pelo
@@ -8,14 +8,14 @@ import type { ProvisionalReportReceipt } from './report-submission.types';
  */
 @Injectable()
 export class ReceiptState implements OnDestroy {
-  private readonly receiptState = signal<ProvisionalReportReceipt | null>(null);
+  private readonly receiptState = signal<ReportReceipt | null>(null);
   private readonly acknowledgedState = signal(false);
 
   readonly receipt = this.receiptState.asReadonly();
   readonly acknowledged = this.acknowledgedState.asReadonly();
   readonly hasReceipt = computed(() => this.receiptState() !== null);
 
-  set(receipt: ProvisionalReportReceipt): void {
+  set(receipt: ReportReceipt): void {
     this.receiptState.set(receipt);
     this.acknowledgedState.set(false);
   }

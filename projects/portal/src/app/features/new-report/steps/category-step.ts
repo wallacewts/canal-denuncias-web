@@ -12,7 +12,7 @@ import {
 } from '@canal/shared';
 import { ReportDraftState } from '../report-draft.state';
 import { ReportSubmissionApi } from '../report-submission.api';
-import type { ProvisionalCategory } from '../report-submission.types';
+import type { Category } from '../report-submission.model';
 import { STEP_STYLES } from './step-styles';
 
 type LoadStatus = 'loading' | 'error' | 'ready';
@@ -95,7 +95,7 @@ export class CategoryStep implements OnInit {
   private readonly draft = inject(ReportDraftState);
   protected readonly group = this.draft.form.controls.category;
   protected readonly status = signal<LoadStatus>('loading');
-  protected readonly categories = signal<ProvisionalCategory[]>([]);
+  protected readonly categories = signal<Category[]>([]);
 
   ngOnInit(): void {
     this.load();

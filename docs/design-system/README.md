@@ -39,6 +39,8 @@ Interface do Canal de Denúncias de Vazamento de Dados: um **portal público** p
 
 Erros de campo são imperativos e específicos: "Descreva o que aconteceu.", "Escolha uma opção para continuar.", "Use no máximo 5.000 caracteres.". Sem texto próprio, o padrão é "Revise este campo.".
 
+**Limite de caracteres.** Contador visível ("120 de 200 caracteres", no `mat-hint` do campo ou numa linha abaixo dele) e validador de tamanho com a mensagem "Use no máximo N caracteres.". Nunca o atributo `maxlength`: ele corta em silêncio o texto colado.
+
 **Botões começam com verbo** e dizem o resultado: "Fazer uma denúncia", "Continuar", "Copiar chave", "Baixar comprovante (.txt)", "Enviar mensagem". Na confirmação, os dois botões dizem o que fazem ("Sair" / "Ficar"), nunca "OK" / "Cancelar".
 
 **Autor das mensagens.** Para o denunciante, a equipe aparece **só como "Equipe de apuração"**, sem nome, cargo ou foto. O próprio denunciante aparece como "Você".
