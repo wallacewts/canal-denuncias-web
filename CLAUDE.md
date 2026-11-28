@@ -4,5 +4,5 @@
 
 For additional context about technologies to be used, project structure,
 shell commands, and other important information, read the current plan
-at specs/006-design-system-alignment/plan.md
+at specs/007-backoffice-report-inbox/plan.md
 <!-- SPECKIT END -->
