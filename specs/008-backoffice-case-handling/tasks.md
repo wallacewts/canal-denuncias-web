@@ -148,22 +148,22 @@ acesso (spec, US2).
 
 ### Testes (escrever antes e ver falhar)
 
-- [ ] T018 [P] [US2] `REPORTS/report-table.spec.ts`: colunas, rótulos, `ReportDue`, link do protocolo e coluna de ação
+- [x] T018 [P] [US2] `REPORTS/report-table.spec.ts`: colunas, rótulos, `ReportDue`, link do protocolo e coluna de ação
       opcional; e `REPORTS/report-inbox-page.spec.ts` continua verde com a tabela extraída (mesmo DOM)
-- [ ] T019 [P] [US2] `projects/backoffice/src/app/features/triage/triage-page.spec.ts`: duas listas com
+- [x] T019 [P] [US2] `projects/backoffice/src/app/features/triage/triage-page.spec.ts`: duas listas com
       `status=RECEIVED` e `status=IN_TRIAGE`, ordem da API, "Carregar mais" independente sem dupla busca; "Iniciar
       triagem" envia `{ to: 'IN_TRIAGE', from: 'RECEIVED' }`, tira a linha, recarrega "Em triagem", anuncia e move o
       foco; 409 e 404 anunciam e recarregam as duas; envio único por linha; vazias e erro com "Tentar de novo"
-- [ ] T020 [P] [US2] `e2e/backoffice/triage.spec.ts`: Gestora vê as duas listas, inicia a triagem e a denúncia aparece
+- [x] T020 [P] [US2] `e2e/backoffice/triage.spec.ts`: Gestora vê as duas listas, inicia a triagem e a denúncia aparece
       em "Em triagem"; `caseWrite: changed` explica e recarrega; Analista e DPO sem item no menu e com acesso negado em
       `/triagem`; axe, 320 px e zoom de 200%, claro e escuro
 
 ### Implementação
 
-- [ ] T021 [US2] `REPORTS/report-table.ts` extraída de `REPORTS/report-inbox-page.ts` (R13); T018 verde
-- [ ] T022 [US2] `projects/backoffice/src/app/features/triage/triage-page.ts`: substitui o placeholder
+- [x] T021 [US2] `REPORTS/report-table.ts` extraída de `REPORTS/report-inbox-page.ts` (R13); T018 verde
+- [x] T022 [US2] `projects/backoffice/src/app/features/triage/triage-page.ts`: substitui o placeholder
       (contracts/case-screens.md); T019 verde
-- [ ] T023 [US2] `/triagem` deixa de ser placeholder em `e2e/backoffice/routes.ts` (rotas, layout e axe com a fila
+- [x] T023 [US2] `/triagem` deixa de ser placeholder em `e2e/backoffice/routes.ts` (rotas, layout e axe com a fila
       respondida pelo simulador) e nos testes que contavam com o placeholder (`e2e/backoffice/guards.spec.ts`,
       `projects/backoffice/src/app/layout/shell.spec.ts`), conferidos
 

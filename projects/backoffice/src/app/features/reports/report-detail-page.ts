@@ -24,6 +24,7 @@ import { applyCaseState } from './case-state';
 import { CaseActions } from './case/case-actions';
 import type { CaseResult } from './case/case-result';
 import { ReportDetailState } from './report-detail.state';
+import { CONFLICT_NOTICE } from './report-navigation';
 import { filtersFromParams, filtersToParams } from './report-filters';
 import {
   DATA_TYPE_LABELS,
@@ -50,9 +51,6 @@ function viewForError(error: unknown): ViewState {
 
 const textOrNotInformed = (value: string | undefined): string =>
   value && value.trim() !== '' ? value : NOT_INFORMED;
-
-/** Aviso da caixa depois de declarar conflito (estado da navegação, nunca na URL; feature 008, R10). */
-export const CONFLICT_NOTICE = 'conflict';
 
 /**
  * Detalhe da denúncia (BREP-02) com a tratativa (feature 008): bloco "Tratativa" e abas. O relato fica no

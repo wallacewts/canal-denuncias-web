@@ -180,7 +180,8 @@ test.describe('detalhe da denúncia (US3)', () => {
     await expect(page.getByTestId('report-content')).toContainText(
       'Relato SIMULADO da denúncia 5.',
     );
-    await expect(page.locator('app-report-detail-page').getByRole('button')).toHaveCount(0);
+    // Desde a feature 008 a Gestora tem as ações da tratativa (o DPO segue sem botões, teste abaixo).
+    await expect(page.getByTestId('case-actions')).toBeVisible();
 
     await page.getByRole('link', { name: 'Voltar para a caixa' }).click();
     await expect(page).toHaveURL(/\/denuncias\?status=UNDER_INVESTIGATION$/);

@@ -14,19 +14,13 @@ import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { Location } from '@angular/common';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { EmptyState, LoadingState, PageHeader, StaffDateTimePipe, StatusChip } from '@canal/shared';
+import { ActivatedRoute, Router } from '@angular/router';
+import { EmptyState, LoadingState, PageHeader } from '@canal/shared';
 import { Subject, catchError, map, of, switchMap } from 'rxjs';
-import { ReportDue } from './report-due';
 import { filtersFromParams, filtersToParams, hasFilters, NO_FILTERS } from './report-filters';
-import {
-  PRIORITIES,
-  PRIORITY_LABELS,
-  REPORTER_TYPE_LABELS,
-  REPORT_STATUSES,
-  STATUS_LABELS,
-  statusTone,
-} from './report-labels';
+import { CONFLICT_NOTICE, CONFLICT_NOTICE_TEXT } from './report-navigation';
+import { PRIORITIES, PRIORITY_LABELS, REPORT_STATUSES, STATUS_LABELS } from './report-labels';
+import { ReportTable } from './report-table';
 import { ReportsApi } from './reports.api';
 import type {
   Priority,
@@ -61,10 +55,7 @@ const loaded = (n: number) => (n === 1 ? '1 denúncia carregada.' : `${n} denún
     MatFormFieldModule,
     MatInputModule,
     PageHeader,
-    ReportDue,
-    RouterLink,
-    StaffDateTimePipe,
-    StatusChip,
+    ReportTable,
   ],
   template: `
     <lib-page-header
@@ -134,55 +125,12 @@ const loaded = (n: number) => (n === 1 ? '1 denúncia carregada.' : `${n} denún
             <lib-empty-state title="Nenhuma denúncia por aqui." />
           }
         } @else {
-          <div class="table-region" role="region" aria-label="Tabela de denúncias" tabindex="0">
-            <table>
-              <caption class="visually-hidden">
-                Denúncias
-              </caption>
-              <thead>
-                <tr>
-                  <th scope="col">Protocolo</th>
-                  <th scope="col">Categoria</th>
-                  <th scope="col">Tipo de denunciante</th>
-                  <th scope="col">Status</th>
-                  <th scope="col">Prioridade</th>
-                  <th scope="col">Responsável</th>
-                  <th scope="col">Recebida em</th>
-                  <th scope="col">Prazo</th>
-                </tr>
-              </thead>
-              <tbody>
-                @for (report of items(); track report.id) {
-                  <tr data-testid="report-row">
-                    <td>
-                      <a
-                        class="protocol"
-                        [id]="'report-link-' + report.id"
-                        [routerLink]="['/denuncias', report.id]"
-                        [state]="{ inboxFilters: navigationFilters(), fromReport: report.id }"
-                        >{{ report.protocol }}</a
-                      >
-                    </td>
-                    <td>{{ report.category.name }}</td>
-                    <td>{{ reporterTypes[report.reporterType] }}</td>
-                    <td>
-                      <lib-status-chip [label]="statuses[report.status]" [tone]="tone(report)" />
-                    </td>
-                    <td>{{ report.priority ? priorities[report.priority] : 'Sem prioridade' }}</td>
-                    <td>{{ report.assignedTo?.name ?? 'Sem responsável' }}</td>
-                    <td class="nowrap">{{ report.receivedAt | staffDateTime }}</td>
-                    <td>
-                      <app-report-due
-                        [status]="report.status"
-                        [dueAt]="report.dueAt"
-                        [overdue]="report.overdue"
-                      />
-                    </td>
-                  </tr>
-                }
-              </tbody>
-            </table>
-          </div>
+          <app-report-table
+            caption="Denúncias"
+            regionLabel="Tabela de denúncias"
+            [items]="items()"
+            [linkState]="linkState"
+          />
           @if (moreFailed()) {
             <div class="problem" role="alert">
               <p>Não foi possível carregar mais denúncias.</p>
@@ -206,42 +154,6 @@ const loaded = (n: number) => (n === 1 ? '1 denúncia carregada.' : `${n} denún
     <p role="status" data-testid="announcer" class="announcer">{{ announcement() }}</p>
   `,
   styles: `
-    .table-region {
-      overflow-x: auto;
-      border: 1px solid var(--canal-border);
-      border-radius: var(--mat-sys-corner-small);
-    }
-    .table-region:focus-visible {
-      outline: 2px solid var(--mat-sys-primary);
-      outline-offset: 2px;
-    }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font: var(--mat-sys-body-medium);
-    }
-    th,
-    td {
-      padding: var(--canal-space-050) var(--canal-space-075);
-      text-align: start;
-      vertical-align: middle;
-      border-bottom: 1px solid var(--canal-border);
-    }
-    tbody tr:last-child td {
-      border-bottom: none;
-    }
-    th {
-      font: var(--mat-sys-title-small);
-      white-space: nowrap;
-      background: var(--mat-sys-surface-container);
-    }
-    .protocol {
-      font-weight: 500;
-      white-space: nowrap;
-    }
-    .nowrap {
-      white-space: nowrap;
-    }
     .filters {
       display: flex;
       flex-wrap: wrap;
@@ -269,14 +181,6 @@ const loaded = (n: number) => (n === 1 ? '1 denúncia carregada.' : `${n} denún
     .announcer:empty {
       margin: 0;
     }
-    .visually-hidden {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip-path: inset(50%);
-      white-space: nowrap;
-    }
   `,
 })
 export class ReportInboxPage {
@@ -296,7 +200,6 @@ export class ReportInboxPage {
 
   protected readonly statuses = STATUS_LABELS;
   protected readonly priorities = PRIORITY_LABELS;
-  protected readonly reporterTypes = REPORTER_TYPE_LABELS;
   protected readonly statusOptions = REPORT_STATUSES;
   protected readonly priorityOptions = PRIORITIES;
   protected readonly filters = signal<ReportFilters>(NO_FILTERS);
@@ -305,7 +208,8 @@ export class ReportInboxPage {
   protected readonly state = signal<'loading' | 'ready' | 'error'>('loading');
   protected readonly loadingMore = signal(false);
   protected readonly moreFailed = signal(false);
-  protected readonly announcement = signal('');
+  /** Aviso vindo do detalhe depois de declarar conflito (estado da navegação; feature 008, R10). */
+  protected readonly announcement = signal(this.notice());
 
   constructor() {
     this.requests
@@ -368,14 +272,11 @@ export class ReportInboxPage {
     return hasFilters(this.filters());
   }
 
-  /** Filtros levados ao detalhe no estado da navegação (nunca na URL do detalhe), para a volta (contracts). */
-  protected navigationFilters(): Record<string, string> {
-    return filtersToParams(this.filters()) as Record<string, string>;
-  }
-
-  protected tone(report: ReportSummary) {
-    return statusTone(report.status);
-  }
+  /** Filtros e id de origem levados ao detalhe no estado da navegação (nunca na URL do detalhe), para a volta. */
+  protected readonly linkState = (report: ReportSummary) => ({
+    inboxFilters: filtersToParams(this.filters()) as Record<string, string>,
+    fromReport: report.id,
+  });
 
   /** Uma busca por vez: um segundo clique durante a carga é ignorado (FR-004). */
   protected loadMore(): void {
@@ -443,6 +344,11 @@ export class ReportInboxPage {
       },
       { injector: this.injector },
     );
+  }
+
+  private notice(): string {
+    const state = inject(Location).getState() as { notice?: unknown } | null;
+    return state?.notice === CONFLICT_NOTICE ? CONFLICT_NOTICE_TEXT : '';
   }
 
   private originReport(): string | null {
