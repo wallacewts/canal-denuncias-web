@@ -23,20 +23,20 @@ test('entrada completa: senha, código do autenticador e painel', async ({ page,
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Painel');
 });
 
-test('etapa da senha: a mesma mensagem e o mesmo estado para as cinco falhas', async ({
+test('etapa da senha: a mesma mensagem e o mesmo estado para as quatro falhas de credencial', async ({
   page,
   request,
 }) => {
-  const cases: { email: string; password: string; rateLimited?: boolean }[] = [
+  // O 429 (excesso de tentativas) tem mensagem própria com a espera desde a feature 010 (BAUTH-08): teste abaixo.
+  const cases: { email: string; password: string }[] = [
     { email: 'ninguem.SIMULADA@canal.test', password: STAFF.password },
     { email: STAFF.pronta, password: 'XQZ' },
     { email: STAFF.bloqueada, password: STAFF.password },
     { email: STAFF.desativada, password: STAFF.password },
-    { email: STAFF.pronta, password: STAFF.password, rateLimited: true },
   ];
   const observed: string[] = [];
   for (const c of cases) {
-    await useMockSession(page, request, c.rateLimited ? { signIn: 'rate-limited' } : {});
+    await useMockSession(page, request);
     await signIn(page, c.email, c.password);
     const alert = page.getByRole('alert');
     await expect(alert).toBeVisible();
@@ -79,18 +79,52 @@ test('código errado e bloqueio temporário do desafio têm mensagens próprias'
   await mock.setScenario({ challenge: 'locked' });
   await page.getByLabel('Código de seis dígitos').fill(STAFF.totp);
   await page.getByRole('button', { name: 'Verificar' }).click();
+  // 423 (bloqueio do segundo fator): sem espera informada, na voz do design system (feature 010).
   await expect(page.getByRole('alert')).toHaveText(
-    'Muitas tentativas. Aguarde alguns minutos e entre de novo.',
-  );
-  await expect(page).toHaveURL(/\/login\/codigo$/);
-  // 429 (limite de tentativas): a mensagem genérica de excesso de tentativas, sem encerrar a sessão pendente.
-  await mock.setScenario({ challenge: 'rate-limited' });
-  await page.getByLabel('Código de seis dígitos').fill(STAFF.totp);
-  await page.getByRole('button', { name: 'Verificar' }).click();
-  await expect(page.locator('mat-snack-bar-container')).toContainText(
     'Muitas tentativas em pouco tempo. Aguarde alguns minutos e tente de novo.',
   );
+  await expect(page.getByRole('button', { name: 'Verificar' })).toBeEnabled();
   await expect(page).toHaveURL(/\/login\/codigo$/);
+  // 429 (limite de tentativas): a espera do Retry-After na tela, sem snackbar e sem encerrar a sessão pendente.
+  await mock.setScenario({ challenge: 'rate-limited', rateLimitRetryAfter: 120 });
+  await page.getByLabel('Código de seis dígitos').fill(STAFF.totp);
+  await page.getByRole('button', { name: 'Verificar' }).click();
+  await expect(page.getByRole('alert')).toHaveText(
+    'Muitas tentativas em pouco tempo. Aguarde 2 minutos e tente de novo.',
+  );
+  await expect(page.getByRole('button', { name: 'Verificar' })).toBeDisabled();
+  await expect(page.locator('mat-snack-bar-container')).toHaveCount(0);
+  await expect(page).toHaveURL(/\/login\/codigo$/);
+});
+
+test.describe('excesso de tentativas na senha (BAUTH-08, feature 010)', () => {
+  test('429 mostra a espera em minutos e deixa "Entrar" indisponível até o fim', async ({
+    page,
+    request,
+  }) => {
+    await page.clock.install();
+    await useMockSession(page, request, { signIn: 'rate-limited' });
+    await signIn(page, STAFF.pronta, STAFF.password);
+    await expect(page.getByTestId('too-many-attempts')).toHaveText(
+      'Muitas tentativas em pouco tempo. Aguarde 14 minutos e tente de novo.',
+    );
+    await expect(page.getByText('E-mail ou senha inválidos.')).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Entrar' })).toBeDisabled();
+    await expect(page.getByLabel('Senha')).toHaveValue('');
+    await expect(page).toHaveURL(/\/login$/);
+    await page.clock.runFor(840_000);
+    await expect(page.getByRole('button', { name: 'Entrar' })).toBeEnabled();
+    await expect(page.getByTestId('too-many-attempts')).toHaveCount(0);
+  });
+
+  test('429 sem Retry-After: texto padrão e botão disponível', async ({ page, request }) => {
+    await useMockSession(page, request, { signIn: 'rate-limited', rateLimitRetryAfter: 'none' });
+    await signIn(page, STAFF.pronta, STAFF.password);
+    await expect(page.getByTestId('too-many-attempts')).toHaveText(
+      'Muitas tentativas em pouco tempo. Aguarde alguns minutos e tente de novo.',
+    );
+    await expect(page.getByRole('button', { name: 'Entrar' })).toBeEnabled();
+  });
 });
 
 test('o desafio não abre pelo endereço sem passar pela senha', async ({ page, request }) => {

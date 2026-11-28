@@ -1,5 +1,12 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { type AfterViewInit, Component, inject, signal, viewChild } from '@angular/core';
+import {
+  type AfterViewInit,
+  Component,
+  DestroyRef,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -9,6 +16,7 @@ import { FieldErrorLink, FormFieldError, PageHeader, SensitiveInput } from '@can
 import { finalize } from 'rxjs';
 import { AuthApi } from './auth.api';
 import { SignInFlow } from './sign-in-flow';
+import { AttemptsWait } from './too-many-attempts';
 
 const TOTP = /^\d{6}$/;
 
@@ -17,7 +25,8 @@ const INVALID_CODE = 'Código inválido. Confira e tente de novo.';
 /**
  * Desafio do segundo fator (BAUTH-02): código de seis dígitos do aplicativo autenticador ou um código de recuperação.
  * Código errado (422 `MFA_CODE_INVALID`) é erro no campo, com a sessão pendente mantida; o bloqueio temporário (423) tem
- * mensagem própria, sem dizer o motivo. O 401 significa só sessão ausente ou expirada e volta ao login pela política
+ * mensagem própria, sem dizer o motivo e sem espera (a API não manda `Retry-After` nele); o excesso de tentativas (429)
+ * mostra a espera do `Retry-After` e deixa "Verificar" indisponível até lá (BAUTH-08, feature 010). O 401 significa só sessão ausente ou expirada e volta ao login pela política
  * do backoffice, com a mensagem de sessão encerrada.
  */
 @Component({
@@ -72,12 +81,14 @@ const INVALID_CODE = 'Código inválido. Confira e tente de novo.';
                 }
           "
         />
-        @if (failure(); as message) {
+        @if (wait.message() ?? failure(); as message) {
           <p role="alert" class="error">{{ message }}</p>
         }
         <p role="status" class="status">{{ submitting() ? 'Verificando…' : '' }}</p>
         <div class="actions">
-          <button mat-flat-button type="submit" [disabled]="submitting()">Verificar</button>
+          <button mat-flat-button type="submit" [disabled]="submitting() || wait.blocked()">
+            Verificar
+          </button>
           <button mat-button type="button" data-testid="use-recovery" (click)="toggleRecovery()">
             {{ recovery() ? 'Usar o código do aplicativo' : 'Usar um código de recuperação' }}
           </button>
@@ -119,12 +130,17 @@ export class MfaChallengePage implements AfterViewInit {
   protected readonly recovery = signal(false);
   protected readonly submitting = signal(false);
   protected readonly failure = signal<string | null>(null);
+  protected readonly wait = new AttemptsWait();
   protected readonly form = new FormGroup({
     code: new FormControl('', {
       nonNullable: true,
       validators: [Validators.required, Validators.pattern(TOTP)],
     }),
   });
+
+  constructor() {
+    inject(DestroyRef).onDestroy(() => this.wait.clear());
+  }
 
   /** Foco no título ao chegar na etapa, para o leitor de tela anunciar onde a pessoa está (FR-028). */
   ngAfterViewInit(): void {
@@ -142,12 +158,13 @@ export class MfaChallengePage implements AfterViewInit {
   }
 
   protected submit(): void {
-    if (this.submitting()) return;
+    if (this.submitting() || this.wait.blocked()) return;
     this.form.markAllAsTouched();
     if (this.form.invalid) return;
     const value = this.form.controls.code.value.trim();
     this.form.controls.code.reset();
     this.failure.set(null);
+    this.wait.clear();
     this.submitting.set(true);
     this.api
       .challenge(this.recovery() ? { recoveryCode: value } : { code: value })
@@ -156,8 +173,13 @@ export class MfaChallengePage implements AfterViewInit {
         next: (step) => void this.flow.advance(step),
         error: (error: unknown) => {
           if (!(error instanceof HttpErrorResponse)) return;
-          if (error.status === 423) {
-            this.failure.set('Muitas tentativas. Aguarde alguns minutos e entre de novo.');
+          if (error.status === 429) {
+            this.wait.start(error.headers.get('Retry-After'));
+          } else if (error.status === 423) {
+            // Bloqueio por falhas do segundo fator: sem espera informada pela API (feature 010, achado A5).
+            this.failure.set(
+              'Muitas tentativas em pouco tempo. Aguarde alguns minutos e tente de novo.',
+            );
           } else if (error.status === 422) {
             // MFA_CODE_INVALID: erro no campo, sessão pendente mantida. O 401 é da política (sessão encerrada).
             const code = this.form.controls.code;

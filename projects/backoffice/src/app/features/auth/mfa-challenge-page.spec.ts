@@ -1,4 +1,4 @@
-import { HttpErrorResponse } from '@angular/common/http';
+import { HttpErrorResponse, HttpHeaders } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
@@ -105,8 +105,41 @@ describe('MfaChallengePage (BAUTH-02)', () => {
     type('000000');
     await submit();
     expect(el.querySelector('[role="alert"]')?.textContent?.trim()).toBe(
-      'Muitas tentativas. Aguarde alguns minutos e entre de novo.',
+      'Muitas tentativas em pouco tempo. Aguarde alguns minutos e tente de novo.',
     );
+    // 423 não tem espera (a API não manda Retry-After): o botão continua disponível.
+    expect((el.querySelector('button[type="submit"]') as HTMLButtonElement).disabled).toBe(false);
+  });
+
+  it('429 TOO_MANY_ATTEMPTS mostra a espera e desabilita "Verificar" até o fim (BAUTH-08)', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    try {
+      challenge.mockReturnValue(
+        throwError(
+          () =>
+            new HttpErrorResponse({
+              status: 429,
+              error: { code: 'TOO_MANY_ATTEMPTS' },
+              headers: new HttpHeaders({ 'Retry-After': '61' }),
+            }),
+        ),
+      );
+      const { el, type, submit } = await render();
+      type('123456');
+      await submit();
+      const button = () => el.querySelector('button[type="submit"]') as HTMLButtonElement;
+      expect(el.querySelector('[role="alert"]')?.textContent?.trim()).toBe(
+        'Muitas tentativas em pouco tempo. Aguarde 2 minutos e tente de novo.',
+      );
+      expect(button().disabled).toBe(true);
+      vi.advanceTimersByTime(61_000);
+      await submit(); // campo vazio: nada é enviado, só atualiza a tela
+      expect(button().disabled).toBe(false);
+      expect(el.querySelector('[role="alert"]')?.textContent ?? '').not.toContain('Aguarde 2');
+      expect(challenge).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('código de recuperação errado (422) também fica no campo', async () => {

@@ -52,7 +52,10 @@ export class AuthApi {
   private readonly http = inject(HttpClient);
   private readonly root = inject(AdminApiConfiguration).rootUrl;
 
-  /** 401 e 429 recebem a mesma mensagem genérica na tela (etapa da senha sem mensagem própria de bloqueio). */
+  /**
+   * 401 (qualquer falha de credencial, inclusive bloqueio da conta) tem a mensagem genérica; 429 (`TOO_MANY_ATTEMPTS`)
+   * mostra a espera do `Retry-After` (BAUTH-08, feature 010: o limite conta igual para qualquer e-mail).
+   */
   signIn(email: string, password: string): Observable<Timed<StepResponse>> {
     return authControllerSignIn(
       this.http,
@@ -63,12 +66,12 @@ export class AuthApi {
   }
 
   /**
-   * 422 `MFA_CODE_INVALID` (código errado, erro no campo) e 423 (bloqueio temporário) são tratados pela tela. O 429
-   * (`TOO_MANY_ATTEMPTS`) fica com a mensagem genérica da base de erros; o 401 (só sessão ausente ou expirada) segue
-   * para a política de sessão encerrada.
+   * 422 `MFA_CODE_INVALID` (código errado, erro no campo), 423 (bloqueio temporário) e 429 (`TOO_MANY_ATTEMPTS`, com a
+   * espera do `Retry-After`, BAUTH-08) são tratados pela tela; o 401 (só sessão ausente ou expirada) segue para a
+   * política de sessão encerrada.
    */
   challenge(body: { code: string } | { recoveryCode: string }): Observable<Timed<StepResponse>> {
-    return authControllerChallenge(this.http, this.root, { body }, handles(422, 423)).pipe(
+    return authControllerChallenge(this.http, this.root, { body }, handles(422, 423, 429)).pipe(
       timed(toStepResponse),
     );
   }

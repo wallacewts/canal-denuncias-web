@@ -47,7 +47,7 @@ describe('AuthApi (cliente gerado)', () => {
   it('desafio e cadastro: 422 (e 423 no desafio) tratados pela tela; o 401 segue para a política', () => {
     api.challenge({ code: '123456' }).subscribe();
     const challenge = http.expectOne('api:/api/admin/v1/auth/mfa/challenge');
-    expect(challenge.request.context.get(API_CALLER_HANDLES)).toEqual([422, 423]);
+    expect(challenge.request.context.get(API_CALLER_HANDLES)).toEqual([422, 423, 429]);
     challenge.flush({ nextStep: 'DONE', ...EXPIRY });
     api.startEnrollment().subscribe();
     http.expectOne('api:/api/admin/v1/auth/mfa/enrollment').flush({
