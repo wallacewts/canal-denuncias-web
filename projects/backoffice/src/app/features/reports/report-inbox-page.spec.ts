@@ -167,3 +167,66 @@ describe('ReportInboxPage (US1)', () => {
     expect(el.textContent).toContain('Nenhuma denúncia por aqui.');
   });
 });
+
+describe('ReportInboxPage (US2, filtros)', () => {
+  it('lê os filtros da URL ao abrir e ignora valores desconhecidos', async () => {
+    const { calls, el } = await setup('/denuncias?status=IN_TRIAGE&priority=URGENTE&overdue=true');
+    expect(calls[0].filters).toEqual({
+      status: 'IN_TRIAGE',
+      priority: null,
+      mine: false,
+      overdue: true,
+    });
+    expect((el.querySelector('#filter-status') as HTMLSelectElement).value).toBe('IN_TRIAGE');
+    expect((el.querySelector('#filter-priority') as HTMLSelectElement).value).toBe('');
+  });
+
+  it('cada filtro vai para a query string e recomeça a lista; página antiga é descartada', async () => {
+    const { el, calls, router, render, respond, rows } = await setup();
+    const select = el.querySelector('#filter-status') as HTMLSelectElement;
+    select.value = 'RECEIVED';
+    select.dispatchEvent(new Event('change'));
+    await render();
+    expect(router.url).toBe('/denuncias?status=RECEIVED');
+    expect(calls.at(-1)!.filters.status).toBe('RECEIVED');
+    expect(calls.at(-1)!.after).toBeNull();
+    // A resposta da primeira busca (sem filtro) chega depois: é descartada.
+    calls[0].response.next({ items: [summary(99)], nextCursor: null });
+    await render();
+    expect(rows().length).toBe(0);
+    await respond({ items: [summary(1)], nextCursor: null });
+    expect(rows().length).toBe(1);
+
+    (el.querySelector('#filter-mine input') as HTMLInputElement).click();
+    await render();
+    expect(router.url).toBe('/denuncias?status=RECEIVED&assignedTo=me');
+    (el.querySelector('#filter-overdue input') as HTMLInputElement).click();
+    await render();
+    expect(router.url).toBe('/denuncias?status=RECEIVED&assignedTo=me&overdue=true');
+    const priority = el.querySelector('#filter-priority') as HTMLSelectElement;
+    priority.value = 'CRITICAL';
+    priority.dispatchEvent(new Event('change'));
+    await render();
+    expect(calls.at(-1)!.filters).toEqual({
+      status: 'RECEIVED',
+      priority: 'CRITICAL',
+      mine: true,
+      overdue: true,
+    });
+  });
+
+  it('lista vazia com filtros oferece "Limpar filtros", que volta à caixa completa', async () => {
+    const { el, router, respond, button, render, calls } = await setup('/denuncias?overdue=true');
+    await respond({ items: [], nextCursor: null });
+    expect(el.textContent).toContain('Nenhuma denúncia com esses filtros.');
+    button('Limpar filtros')!.click();
+    await render();
+    expect(router.url).toBe('/denuncias');
+    expect(calls.at(-1)!.filters).toEqual({
+      status: null,
+      priority: null,
+      mine: false,
+      overdue: false,
+    });
+  });
+});

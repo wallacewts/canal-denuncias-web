@@ -125,18 +125,18 @@ dos fluxos no simulador e na API real, FR-019).
 
 ### Testes (escrever antes e ver falhar)
 
-- [ ] T019 [P] [US2] Em `REPORTS/report-inbox-page.spec.ts`: cada filtro navega com a query string e recomeça a lista;
+- [x] T019 [P] [US2] Em `REPORTS/report-inbox-page.spec.ts`: cada filtro navega com a query string e recomeça a lista;
       página antiga descartada ao trocar o filtro (`switchMap`); filtros lidos da URL ao abrir; valor desconhecido
       ignorado sem erro; "Limpar filtros" e lista vazia com filtros
-- [ ] T020 [P] [US2] Em `e2e/backoffice/reports.spec.ts` (filtros): status e prioridade combinados, "Atribuídas a mim"
+- [x] T020 [P] [US2] Em `e2e/backoffice/reports.spec.ts` (filtros): status e prioridade combinados, "Atribuídas a mim"
       (Gestora com atribuídas no simulador) e "Vencidas"; recarregar mantém; voltar do navegador desfaz o último filtro;
       endereço com `status=QUALQUER` abre sem o filtro; a URL nunca leva protocolo nem texto do relato
 
 ### Implementação
 
-- [ ] T021 [US2] Filtros em `REPORTS/report-inbox-page.ts` (seção "Filtros" com selects nativos e checkboxes,
+- [x] T021 [US2] Filtros em `REPORTS/report-inbox-page.ts` (seção "Filtros" com selects nativos e checkboxes,
       `report-filters.ts`, navegação com `queryParams`, R2)
-- [ ] T022 [US2] Pendência do filtro por categoria registrada em `docs/tarefas/06-backoffice-caixa-e-detalhe.md`
+- [x] T022 [US2] Pendência do filtro por categoria registrada em `docs/tarefas/06-backoffice-caixa-e-detalhe.md`
       (BREP-01) e em `docs/tarefas/README.md`, com a rota de categorias legível por `reports.list` como dependência da
       API (R3)
 

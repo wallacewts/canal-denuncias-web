@@ -20,6 +20,8 @@
 - [ ] Tabela com protocolo, categoria, tipo de denunciante, status, prioridade, responsável, recebimento e prazo.
 - [ ] Filtros por status, categoria, prioridade, "atribuídas a mim" e "vencidas". Os filtros podem ir na query string,
       porque não são dados sensíveis.
+      Pendência (feature 007): o filtro por categoria depende de uma lista de categorias legível com `reports.list` na
+      API (ponto em aberto 10 do README); a caixa sai sem ele.
 - [ ] "Carregar mais" com o cursor da API (sem paginação por número de página).
 - [ ] Prazo vencido destacado. Em `AWAITING_REPORTER`, o prazo da equipe aparece como suspenso (decisão D23).
 - [ ] Datas com hora exata.

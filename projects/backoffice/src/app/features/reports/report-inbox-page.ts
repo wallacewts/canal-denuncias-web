@@ -10,14 +10,30 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { HttpErrorResponse } from '@angular/common/http';
 import { MatButtonModule } from '@angular/material/button';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { MatCheckboxModule } from '@angular/material/checkbox';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { EmptyState, LoadingState, PageHeader, StaffDateTimePipe, StatusChip } from '@canal/shared';
 import { Subject, catchError, map, of, switchMap } from 'rxjs';
 import { ReportDue } from './report-due';
 import { filtersFromParams, filtersToParams, hasFilters, NO_FILTERS } from './report-filters';
-import { PRIORITY_LABELS, REPORTER_TYPE_LABELS, STATUS_LABELS, statusTone } from './report-labels';
+import {
+  PRIORITIES,
+  PRIORITY_LABELS,
+  REPORTER_TYPE_LABELS,
+  REPORT_STATUSES,
+  STATUS_LABELS,
+  statusTone,
+} from './report-labels';
 import { ReportsApi } from './reports.api';
-import type { ReportFilters, ReportPage, ReportSummary } from './reports.types';
+import type {
+  Priority,
+  ReportFilters,
+  ReportPage,
+  ReportStatus,
+  ReportSummary,
+} from './reports.types';
 
 interface PageRequest {
   readonly filters: ReportFilters;
@@ -40,6 +56,9 @@ const loaded = (n: number) => (n === 1 ? '1 denúncia carregada.' : `${n} denún
     EmptyState,
     LoadingState,
     MatButtonModule,
+    MatCheckboxModule,
+    MatFormFieldModule,
+    MatInputModule,
     PageHeader,
     ReportDue,
     RouterLink,
@@ -52,6 +71,48 @@ const loaded = (n: number) => (n === 1 ? '1 denúncia carregada.' : `${n} denún
       title="Caixa de denúncias"
       subtitle="Denúncias que o seu perfil pode ver, vencidas primeiro."
     />
+
+    <section class="filters" aria-label="Filtros" data-testid="report-filters">
+      <mat-form-field appearance="outline">
+        <mat-label>Status</mat-label>
+        <select matNativeControl id="filter-status" (change)="setStatus($any($event.target).value)">
+          <option value="">Todos</option>
+          @for (status of statusOptions; track status) {
+            <option [value]="status" [selected]="filters().status === status">
+              {{ statuses[status] }}
+            </option>
+          }
+        </select>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Prioridade</mat-label>
+        <select
+          matNativeControl
+          id="filter-priority"
+          (change)="setPriority($any($event.target).value)"
+        >
+          <option value="">Todas</option>
+          @for (priority of priorityOptions; track priority) {
+            <option [value]="priority" [selected]="filters().priority === priority">
+              {{ priorities[priority] }}
+            </option>
+          }
+        </select>
+      </mat-form-field>
+      <mat-checkbox id="filter-mine" [checked]="filters().mine" (change)="setMine($event.checked)">
+        Atribuídas a mim
+      </mat-checkbox>
+      <mat-checkbox
+        id="filter-overdue"
+        [checked]="filters().overdue"
+        (change)="setOverdue($event.checked)"
+      >
+        Vencidas
+      </mat-checkbox>
+      @if (filtered()) {
+        <button mat-button type="button" (click)="clearFilters()">Limpar filtros</button>
+      }
+    </section>
 
     @switch (state()) {
       @case ('loading') {
@@ -67,6 +128,7 @@ const loaded = (n: number) => (n === 1 ? '1 denúncia carregada.' : `${n} denún
         @if (items().length === 0) {
           @if (filtered()) {
             <lib-empty-state title="Nenhuma denúncia com esses filtros." />
+            <button mat-button type="button" (click)="clearFilters()">Limpar filtros</button>
           } @else {
             <lib-empty-state title="Nenhuma denúncia por aqui." />
           }
@@ -179,6 +241,17 @@ const loaded = (n: number) => (n === 1 ? '1 denúncia carregada.' : `${n} denún
     .nowrap {
       white-space: nowrap;
     }
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0 var(--canal-space-100);
+      margin-bottom: var(--canal-space-050);
+    }
+    .filters mat-form-field {
+      flex: 0 1 14rem;
+      min-width: 0;
+    }
     .more {
       margin-top: var(--canal-space-100);
     }
@@ -208,6 +281,7 @@ const loaded = (n: number) => (n === 1 ? '1 denúncia carregada.' : `${n} denún
 export class ReportInboxPage {
   private readonly api = inject(ReportsApi);
   private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
   private readonly injector = inject(Injector);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly moreButton = viewChild<string, ElementRef<HTMLButtonElement>>('moreButton', {
@@ -219,6 +293,8 @@ export class ReportInboxPage {
   protected readonly statuses = STATUS_LABELS;
   protected readonly priorities = PRIORITY_LABELS;
   protected readonly reporterTypes = REPORTER_TYPE_LABELS;
+  protected readonly statusOptions = REPORT_STATUSES;
+  protected readonly priorityOptions = PRIORITIES;
   protected readonly filters = signal<ReportFilters>(NO_FILTERS);
   protected readonly items = signal<readonly ReportSummary[]>([]);
   protected readonly nextCursor = signal<string | null>(null);
@@ -251,6 +327,37 @@ export class ReportInboxPage {
         this.filters.set(filters);
         this.request({ filters, after: null });
       });
+  }
+
+  protected setStatus(value: string): void {
+    this.changeFilters({ ...this.filters(), status: (value || null) as ReportStatus | null });
+  }
+
+  protected setPriority(value: string): void {
+    this.changeFilters({ ...this.filters(), priority: (value || null) as Priority | null });
+  }
+
+  protected setMine(mine: boolean): void {
+    this.changeFilters({ ...this.filters(), mine });
+  }
+
+  protected setOverdue(overdue: boolean): void {
+    this.changeFilters({ ...this.filters(), overdue });
+  }
+
+  protected clearFilters(): void {
+    this.changeFilters(NO_FILTERS);
+  }
+
+  /**
+   * Filtros na query string (research R2): uma entrada no histórico por mudança, e a lista recomeça quando a rota
+   * entrega os novos parâmetros.
+   */
+  private changeFilters(filters: ReportFilters): void {
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: filtersToParams(filters),
+    });
   }
 
   protected filtered(): boolean {

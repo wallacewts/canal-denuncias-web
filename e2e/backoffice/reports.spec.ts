@@ -100,3 +100,58 @@ test.describe('caixa de denúncias (US1)', () => {
     expect(await region.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
   });
 });
+
+test.describe('filtros da caixa (US2)', () => {
+  test('combinados, na URL, mantidos ao recarregar, desfeitos pelo voltar e limpáveis', async ({
+    page,
+    request,
+  }) => {
+    await signInByApi(page, request, STAFF.gestora);
+    await page.goto('/denuncias');
+    await expect(rows(page).first()).toBeVisible();
+
+    await page.getByLabel('Status').selectOption('RECEIVED');
+    await expect(page).toHaveURL(/\/denuncias\?status=RECEIVED$/);
+    await page.getByLabel('Prioridade').selectOption('HIGH');
+    await expect(page).toHaveURL(/status=RECEIVED&priority=HIGH$/);
+    await expect(rows(page).first()).toBeVisible();
+    for (const row of await rows(page).all()) {
+      await expect(row).toContainText('Recebida');
+      await expect(row).toContainText('Alta');
+    }
+
+    await page.reload();
+    await expect(page.getByLabel('Status')).toHaveValue('RECEIVED');
+    await expect(page.getByLabel('Prioridade')).toHaveValue('HIGH');
+
+    await page.goBack();
+    await expect(page).toHaveURL(/\/denuncias\?status=RECEIVED$/);
+    await expect(page.getByLabel('Prioridade')).toHaveValue('');
+
+    await page.getByRole('button', { name: 'Limpar filtros' }).click();
+    await expect(page).toHaveURL(/\/denuncias$/);
+    await page.getByRole('checkbox', { name: 'Atribuídas a mim' }).check();
+    await expect(page).toHaveURL(/assignedTo=me$/);
+    await expect(rows(page)).toHaveCount(2);
+    await page.getByRole('checkbox', { name: 'Atribuídas a mim' }).uncheck();
+    await page.getByRole('checkbox', { name: 'Vencidas' }).check();
+    await expect(page).toHaveURL(/overdue=true$/);
+    await expect(rows(page).first()).toBeVisible();
+    for (const row of await rows(page).all())
+      await expect(row.getByTestId('report-due')).toContainText('Vencida');
+  });
+
+  test('filtro desconhecido no endereço é ignorado; lista vazia oferece limpar', async ({
+    page,
+    request,
+  }) => {
+    await signInByApi(page, request, STAFF.analistaComDenuncias);
+    await page.goto('/denuncias?status=QUALQUER');
+    await expect(rows(page)).toHaveCount(3);
+    await expect(page.getByLabel('Status')).toHaveValue('');
+    await page.goto('/denuncias?status=ARCHIVED&priority=CRITICAL');
+    await expect(page.getByText('Nenhuma denúncia com esses filtros.')).toBeVisible();
+    await page.getByRole('button', { name: 'Limpar filtros' }).last().click();
+    await expect(rows(page)).toHaveCount(3);
+  });
+});
