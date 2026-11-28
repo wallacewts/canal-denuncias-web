@@ -362,3 +362,76 @@ test('nenhuma senha aparece nas respostas de erro', async () => {
   const bad = await signIn(ACCOUNTS.pronta, 'XQZ-senha-enviada');
   assert.ok(!bad.text.includes('XQZ-senha-enviada'));
 });
+
+// Feature 010: Retry-After no 429 da entrada e sessões da própria pessoa (contracts/mock-admin-api.md).
+test('429 da entrada e do desafio trazem Retry-After (padrão 840 s, configurável, ou ausente)', async () => {
+  await scenario({ signIn: 'rate-limited' });
+  const first = await signIn(ACCOUNTS.pronta, DEFAULT_PASSWORD);
+  assert.equal(first.status, 429);
+  assert.equal(first.body.code, 'TOO_MANY_ATTEMPTS');
+  assert.equal(first.res.headers.get('retry-after'), '840');
+  await scenario({ rateLimitRetryAfter: 61 });
+  assert.equal(
+    (await signIn(ACCOUNTS.pronta, DEFAULT_PASSWORD)).res.headers.get('retry-after'),
+    '61',
+  );
+  await scenario({ rateLimitRetryAfter: 'none' });
+  assert.equal(
+    (await signIn(ACCOUNTS.pronta, DEFAULT_PASSWORD)).res.headers.get('retry-after'),
+    null,
+  );
+  await scenario({ signIn: 'ok', rateLimitRetryAfter: 120, challenge: 'rate-limited' });
+  const pending = await signIn(ACCOUNTS.pronta, DEFAULT_PASSWORD);
+  const challenge = await call('POST', `${ADMIN}/auth/mfa/challenge`, {
+    body: { code: VALID_TOTP },
+    sid: pending.sid,
+  });
+  assert.equal(challenge.status, 429);
+  assert.equal(challenge.res.headers.get('retry-after'), '120');
+});
+
+test('sessões próprias: só da conta, mais recente primeiro, id público, current e encerramento', async () => {
+  const older = await signedIn(ACCOUNTS.admin);
+  await call('POST', '/__mock/clock', { body: { advanceMs: 60_000 } });
+  const current = await signedIn(ACCOUNTS.admin);
+  await signedIn(ACCOUNTS.dpo);
+  const list = await call('GET', `${ADMIN}/me/sessions`, { sid: current });
+  assert.equal(list.status, 200);
+  assert.equal(list.body.length, 2);
+  assert.deepEqual(
+    list.body.map((s) => s.current),
+    [true, false],
+  );
+  for (const s of list.body) {
+    assert.match(s.id, /^[0-9a-f]{32}$/);
+    assert.ok(!list.text.includes(older) && !list.text.includes(current));
+    assert.deepEqual(Object.keys(s).sort(), [
+      'createdAt',
+      'current',
+      'id',
+      'ip',
+      'lastActiveAt',
+      'userAgent',
+    ]);
+  }
+  assert.ok(list.body[0].createdAt > list.body[1].createdAt);
+  const other = list.body[1].id;
+  assert.equal((await call('DELETE', `${ADMIN}/me/sessions/xyz`, { sid: current })).status, 400);
+  const dpo = await signedIn(ACCOUNTS.dpo);
+  assert.equal((await call('DELETE', `${ADMIN}/me/sessions/${other}`, { sid: dpo })).status, 404);
+  const revoked = await call('DELETE', `${ADMIN}/me/sessions/${other}`, { sid: current });
+  assert.equal(revoked.status, 204);
+  assert.equal(revoked.res.headers.get('set-cookie'), null);
+  assert.equal((await call('GET', `${ADMIN}/me`, { sid: older })).status, 401);
+  assert.equal(
+    (await call('DELETE', `${ADMIN}/me/sessions/${other}`, { sid: current })).status,
+    404,
+  );
+  assert.equal((await call('GET', `${ADMIN}/me/sessions`)).status, 401);
+});
+
+test('sessões próprias: cenário sessions error responde 500', async () => {
+  const sid = await signedIn(ACCOUNTS.admin);
+  await scenario({ sessions: 'error' });
+  assert.equal((await call('GET', `${ADMIN}/me/sessions`, { sid })).status, 500);
+});

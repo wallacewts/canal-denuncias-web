@@ -1,13 +1,17 @@
 // Rotas de autenticação do backoffice simuladas (AUTH-01 a AUTH-05, USERS-07), conforme
 // specs/004-backoffice-sign-in/contracts/auth-api.md. Só para desenvolvimento e e2e: o build dos apps nunca importa
 // este arquivo, e as sentinelas (SIMULADA, __mock) fazem o check:build reprovar qualquer vazamento.
-import { randomBytes, randomUUID } from 'node:crypto';
+import { createHash, randomBytes, randomUUID } from 'node:crypto';
 
 const IDLE_MS = 15 * 60_000;
 const ABSOLUTE_MS = 8 * 60 * 60_000;
 const MAX_CURRENT_PASSWORD_ERRORS = 5;
 const COOKIE = 'sid';
 const ADMIN = '/api/admin/v1';
+/** Espera padrão do 429 da entrada (`Retry-After`, em segundos), como o limite por conta da API (10 a cada 15 min). */
+const RATE_LIMIT_RETRY_AFTER = 840;
+/** IP de documentação (RFC 5737) mostrado nas sessões próprias simuladas. */
+const SESSION_IP = '203.0.113.10';
 
 /** Código TOTP aceito pelo simulador (o aplicativo autenticador da pessoa de teste "mostra" este número). */
 export const VALID_TOTP = '123456';
@@ -363,6 +367,8 @@ export async function handleAuth(req, res, url, auth, helpers) {
         true
       );
     }
+    if (path === `${ADMIN}/me/sessions` || path.startsWith(`${ADMIN}/me/sessions/`))
+      return handleOwnSessions(req, res, path, auth, helpers);
     return false;
   }
   // O front corrige a diferença de relógio pelo cabeçalho Date (R3): ele acompanha o relógio simulado, como na API real
@@ -388,7 +394,12 @@ export async function handleAuth(req, res, url, auth, helpers) {
   if (path === `${ADMIN}/auth/sign-in` && req.method === 'POST') {
     if (scenario.signIn === 'rate-limited') {
       return (
-        json(res, 429, coded(429, 'Too Many Requests', 'Muitas tentativas.', 'TOO_MANY_ATTEMPTS')),
+        json(
+          res,
+          429,
+          coded(429, 'Too Many Requests', 'Muitas tentativas.', 'TOO_MANY_ATTEMPTS'),
+          rateLimitHeaders(scenario),
+        ),
         true
       );
     }
@@ -400,7 +411,9 @@ export async function handleAuth(req, res, url, auth, helpers) {
       return (unauthorized(), true);
     const old = cookieOf(req);
     if (old) auth.sessions.delete(old);
-    const { sid, s } = openSession(auth, acc.email);
+    const { sid, s } = openSession(auth, acc.email, {
+      userAgent: req.headers['user-agent'] ? String(req.headers['user-agent']).slice(0, 255) : null,
+    });
     return (
       json(
         res,
@@ -430,12 +443,10 @@ export async function handleAuth(req, res, url, auth, helpers) {
     if (stepOf(acc, s) !== 'MFA_REQUIRED') return (stepNotAllowed(), true);
     if (scenario.challenge === 'rate-limited') {
       return (
-        json(
-          res,
-          429,
-          coded(429, 'Too Many Requests', 'Muitas tentativas.', 'TOO_MANY_ATTEMPTS'),
-          noStore,
-        ),
+        json(res, 429, coded(429, 'Too Many Requests', 'Muitas tentativas.', 'TOO_MANY_ATTEMPTS'), {
+          ...noStore,
+          ...rateLimitHeaders(scenario),
+        }),
         true
       );
     }
@@ -598,5 +609,66 @@ export async function handleAuth(req, res, url, auth, helpers) {
     return (json(res, 200, currentUser(auth, acc, s), noStore), true);
   }
 
+  return false;
+}
+
+/** `Retry-After` do 429 da entrada (feature 010): padrão de 840 s, `rateLimitRetryAfter` numérico ou `'none'`. */
+function rateLimitHeaders(scenario) {
+  const value = scenario.rateLimitRetryAfter ?? RATE_LIMIT_RETRY_AFTER;
+  return value === 'none' ? {} : { 'Retry-After': String(value) };
+}
+
+/** Id público da sessão (32 hex), derivado do sid como a API deriva do id interno: nunca o valor do cookie. */
+const publicIdOf = (sid) =>
+  createHash('sha256').update(`SIMULADA:${sid}`).digest('hex').slice(0, 32);
+
+/**
+ * Sessões da própria pessoa (AUTH-02 da API, feature 010): `GET /me/sessions` e `DELETE /me/sessions/:id`. O
+ * encerramento por id não apaga o cookie (como a API); a sessão encerrada passa a responder 401.
+ */
+function handleOwnSessions(req, res, path, auth, helpers) {
+  const { json, apiError, scenario } = helpers;
+  const noStore = { 'Cache-Control': 'no-store' };
+  if (isCrossOriginWrite(req)) {
+    auth.crossOriginRejections += 1;
+    return (json(res, 403, apiError(403, 'Forbidden', 'Origem não permitida.')), true);
+  }
+  const cur = currentSession(req, auth);
+  if (!cur || cur.s.mfa !== 'verified')
+    return (json(res, 401, apiError(401, 'Unauthorized', 'Não autenticado.'), noStore), true);
+  const mine = [...auth.sessions].filter(
+    ([, s]) =>
+      s.email.toLowerCase() === cur.acc.email.toLowerCase() &&
+      s.mfa === 'verified' &&
+      alive(auth, s),
+  );
+  if (path === `${ADMIN}/me/sessions` && req.method === 'GET') {
+    if (scenario.sessions === 'error')
+      return (json(res, 500, apiError(500, 'Internal Server Error', 'Erro interno.')), true);
+    cur.s.lastActiveAt = now(auth);
+    const list = mine
+      .sort(([, a], [, b]) => b.createdAt - a.createdAt)
+      .map(([sid, s]) => ({
+        id: publicIdOf(sid),
+        createdAt: new Date(s.createdAt).toISOString(),
+        lastActiveAt: new Date(s.lastActiveAt).toISOString(),
+        ip: SESSION_IP,
+        userAgent: s.userAgent ?? null,
+        current: sid === cur.sid,
+      }));
+    return (json(res, 200, list, noStore), true);
+  }
+  const id = path.slice(`${ADMIN}/me/sessions/`.length);
+  if (req.method === 'DELETE' && path.startsWith(`${ADMIN}/me/sessions/`) && !id.includes('/')) {
+    if (!/^[0-9a-f]{32}$/.test(id))
+      return (json(res, 400, apiError(400, 'Bad Request', 'Id inválido.'), noStore), true);
+    const target = mine.find(([sid]) => publicIdOf(sid) === id);
+    if (!target)
+      return (json(res, 404, apiError(404, 'Not Found', 'Sessão não encontrada.'), noStore), true);
+    auth.sessions.delete(target[0]);
+    res.writeHead(204, noStore);
+    res.end();
+    return true;
+  }
   return false;
 }
