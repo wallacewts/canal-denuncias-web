@@ -15,6 +15,12 @@ export type { AuthControllerSignIn$Params as AuthControllerSignIn$Params } from 
 export { authControllerSignIn as authControllerSignIn } from './fn/admin/auth-controller-sign-in';
 export type { AuthControllerSignOut$Params as AuthControllerSignOut$Params } from './fn/admin/auth-controller-sign-out';
 export { authControllerSignOut as authControllerSignOut } from './fn/admin/auth-controller-sign-out';
+export type { CategoriesAdminControllerList$Params as CategoriesAdminControllerList$Params } from './fn/admin/categories-admin-controller-list';
+export { categoriesAdminControllerList as categoriesAdminControllerList } from './fn/admin/categories-admin-controller-list';
+export type { CategoriesAdminControllerCreate$Params as CategoriesAdminControllerCreate$Params } from './fn/admin/categories-admin-controller-create';
+export { categoriesAdminControllerCreate as categoriesAdminControllerCreate } from './fn/admin/categories-admin-controller-create';
+export type { CategoriesAdminControllerUpdate$Params as CategoriesAdminControllerUpdate$Params } from './fn/admin/categories-admin-controller-update';
+export { categoriesAdminControllerUpdate as categoriesAdminControllerUpdate } from './fn/admin/categories-admin-controller-update';
 export type { MeControllerMe$Params as MeControllerMe$Params } from './fn/admin/me-controller-me';
 export { meControllerMe as meControllerMe } from './fn/admin/me-controller-me';
 export type { MeSecurityControllerChangePassword$Params as MeSecurityControllerChangePassword$Params } from './fn/admin/me-security-controller-change-password';
@@ -25,6 +31,14 @@ export type { MeSecurityControllerRevokeAll$Params as MeSecurityControllerRevoke
 export { meSecurityControllerRevokeAll as meSecurityControllerRevokeAll } from './fn/admin/me-security-controller-revoke-all';
 export type { MeSecurityControllerRevokeSession$Params as MeSecurityControllerRevokeSession$Params } from './fn/admin/me-security-controller-revoke-session';
 export { meSecurityControllerRevokeSession as meSecurityControllerRevokeSession } from './fn/admin/me-security-controller-revoke-session';
+export type { ReportsAdminControllerList$Params as ReportsAdminControllerList$Params } from './fn/admin/reports-admin-controller-list';
+export { reportsAdminControllerList as reportsAdminControllerList } from './fn/admin/reports-admin-controller-list';
+export type { ReportsAdminControllerDetail$Params as ReportsAdminControllerDetail$Params } from './fn/admin/reports-admin-controller-detail';
+export { reportsAdminControllerDetail as reportsAdminControllerDetail } from './fn/admin/reports-admin-controller-detail';
+export type { SettingsControllerList$Params as SettingsControllerList$Params } from './fn/admin/settings-controller-list';
+export { settingsControllerList as settingsControllerList } from './fn/admin/settings-controller-list';
+export type { SettingsControllerUpdate$Params as SettingsControllerUpdate$Params } from './fn/admin/settings-controller-update';
+export { settingsControllerUpdate as settingsControllerUpdate } from './fn/admin/settings-controller-update';
 export type { UsersControllerList$Params as UsersControllerList$Params } from './fn/admin/users-controller-list';
 export { usersControllerList as usersControllerList } from './fn/admin/users-controller-list';
 export type { UsersControllerCreate$Params as UsersControllerCreate$Params } from './fn/admin/users-controller-create';
