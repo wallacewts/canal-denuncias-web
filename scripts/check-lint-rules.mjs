@@ -61,6 +61,19 @@ const cases = [
     rule: 'no-restricted-imports',
     expect: false,
   },
+  // As entradas por área do cliente administrativo também são proibidas no portal (feature 005).
+  {
+    file: 'projects/portal/src/app/probe.ts',
+    code: "import * as users from '@canal/shared/api/admin/users';\nexport const x = users;",
+    rule: 'no-restricted-imports',
+    expect: true,
+  },
+  {
+    file: 'projects/backoffice/src/app/probe.ts',
+    code: "import * as users from '@canal/shared/api/admin/users';\nexport const x = users;",
+    rule: 'no-restricted-imports',
+    expect: false,
+  },
   // Os apps nunca importam o servidor simulado nem o código dos testes e2e (feature 002, research R1).
   {
     file: 'projects/portal/src/app/probe.ts',

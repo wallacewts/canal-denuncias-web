@@ -96,18 +96,18 @@ lista vazia e erro; `sem-permissoes.SIMULADA` sem o item no menu e com acesso ne
 
 ### Testes (escrever antes e ver falhar)
 
-- [ ] T013 [P] [US1] Unitário de `projects/backoffice/src/app/features/users/users-page.spec.ts`: campos de cada cartão
+- [x] T013 [P] [US1] Unitário de `projects/backoffice/src/app/features/users/users-page.spec.ts`: campos de cada cartão
       (perfis em português, chips com texto, "Aguardando o primeiro acesso", "Último acesso" ou "Nunca entrou"),
       marcação "Você" na própria linha, filtros que recomeçam a lista, "Carregar mais" que acrescenta e some sem
       próxima página, página atrasada descartada ao trocar o filtro, vazia com "Limpar filtros", erro com "Tentar de
       novo"
-- [ ] T014 [P] [US1] E2E em `e2e/backoffice/users.spec.ts` (lista): colunas, filtros por status e perfil, "Carregar
+- [x] T014 [P] [US1] E2E em `e2e/backoffice/users.spec.ts` (lista): colunas, filtros por status e perfil, "Carregar
       mais" até o fim sem repetição, nenhum filtro na URL, e acesso negado (menu e endereço) para quem não tem a
       permissão (conta `sem-permissoes`; `pronta` tem todas as permissões no simulador e os e2e da 004 dependem disso)
 
 ### Implementação
 
-- [ ] T015 [US1] `projects/backoffice/src/app/features/users/users-page.ts` substitui o placeholder: cabeçalho, filtros,
+- [x] T015 [US1] `projects/backoffice/src/app/features/users/users-page.ts` substitui o placeholder: cabeçalho, filtros,
       lista em cartões, "Carregar mais", estados de carregamento, vazio e erro, menu "Ações" (vazio de ações nesta
       história) e região `role="status"` para anúncios
 

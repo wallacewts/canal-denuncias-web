@@ -1,7 +1,7 @@
 import { HttpClient, HttpContext, type HttpResponse } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
+import { AdminApiConfiguration } from '@canal/shared/api/admin';
 import {
-  AdminApiConfiguration,
   authControllerChallenge,
   authControllerConfirmEnrollment,
   authControllerEnroll,
@@ -9,7 +9,7 @@ import {
   authControllerSignOut,
   meControllerMe,
   meSecurityControllerChangePassword,
-} from '@canal/shared/api/admin';
+} from '@canal/shared/api/admin/auth';
 import { API_CALLER_HANDLES } from '@canal/shared/http';
 import { map, type Observable } from 'rxjs';
 import {

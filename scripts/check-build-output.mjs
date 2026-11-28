@@ -51,6 +51,12 @@ for (const app of APPS) {
 // o barril passa a aparecer entre as entradas do chunk `main` (mesmo com 0 byte próprio), seguido dos componentes da
 // lib. Num build saudável, o `main` usa os arquivos da lib diretamente e o barril não aparece.
 const BARREL = 'projects/shared/src/public-api.ts';
+// Funções geradas no bundle inicial (feature 005, research R10): só as de entrada da equipe (guards e sessão). As das
+// telas carregadas sob demanda entram no bundle inicial quando são alcançadas a partir dele por um índice com todas as
+// funções; cada área importa as suas por uma entrada própria (`@canal/shared/api/admin/auth`, `/users`).
+const GENERATED_FN = /generated\/admin\/fn\/admin\/([^/]+\.ts)$/;
+const INITIAL_FN =
+  /^(auth-controller-[a-z-]+|me-controller-me|me-security-controller-change-password)\.ts$/;
 for (const app of APPS) {
   const statsFile = join(dirname(app), `${basename(app)}-stats.json`);
   if (!existsSync(statsFile)) {
@@ -62,6 +68,14 @@ for (const app of APPS) {
   const outputs = JSON.parse(readFileSync(statsFile, 'utf8')).outputs ?? {};
   for (const [name, output] of Object.entries(outputs)) {
     if (!/(^|\/)main-[^/]*\.js$/.test(name)) continue;
+    for (const input of Object.keys(output.inputs ?? {})) {
+      const fn = GENERATED_FN.exec(input)?.[1];
+      if (fn && !INITIAL_FN.test(fn))
+        problems.push(
+          `função gerada ${fn} no bundle inicial de ${app}: importe as funções de cada área pela entrada própria ` +
+            '(@canal/shared/api/admin/<área>), nunca por um índice com todas as funções',
+        );
+    }
     if (Object.keys(output.inputs ?? {}).some((input) => input.endsWith(BARREL)))
       problems.push(
         `barril @canal/shared no bundle inicial de ${app}: código carregado sob demanda importa do barril um símbolo que ` +

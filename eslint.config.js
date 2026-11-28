@@ -89,7 +89,13 @@ module.exports = defineConfig([
               message: 'O portal não pode importar o cliente administrativo da API.',
             },
           ],
-          patterns: [NO_TEST_TOOLS],
+          patterns: [
+            NO_TEST_TOOLS,
+            {
+              group: ['@canal/shared/api/admin/*'],
+              message: 'O portal não pode importar o cliente administrativo da API.',
+            },
+          ],
         },
       ],
     },

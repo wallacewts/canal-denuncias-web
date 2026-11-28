@@ -1,0 +1,160 @@
+import { signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { Subject, of, throwError } from 'rxjs';
+import { StaffSession } from '../auth/staff-session';
+import { UsersApi } from './users.api';
+import { UsersPage } from './users-page';
+import type { StaffUser, StaffUserPage } from './users.types';
+
+export const staffUser = (overrides: Partial<StaffUser> = {}): StaffUser => ({
+  id: '0193a7b0-0000-7000-8000-000000000001',
+  name: 'Ana Souza',
+  email: 'ana@x.test',
+  roles: ['ANALYST'],
+  status: 'ACTIVE',
+  mfaEnabled: true,
+  passwordChangeRequired: false,
+  lastLoginAt: '2026-11-20T15:30:00.000Z',
+  createdAt: '2026-11-01T12:00:00.000Z',
+  updatedAt: '2026-11-01T12:00:00.000Z',
+  ...overrides,
+});
+
+const SELF_ID = '0193a7b0-0000-7000-8000-0000000000aa';
+const page = (items: StaffUser[], nextCursor: string | null = null): StaffUserPage => ({
+  items,
+  nextCursor,
+});
+
+describe('UsersPage: lista da equipe (BADM-01)', () => {
+  const list = vi.fn();
+
+  async function render() {
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        { provide: UsersApi, useValue: { list } },
+        {
+          provide: StaffSession,
+          useValue: { user: signal({ id: SELF_ID }), refresh: vi.fn(), can: () => true },
+        },
+      ],
+    });
+    const fixture = TestBed.createComponent(UsersPage);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const settle = async () => {
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+    };
+    const cards = () => [...el.querySelectorAll('[data-testid="user-card"]')] as HTMLElement[];
+    const button = (name: string) =>
+      [...el.querySelectorAll('button')].find((b) => b.textContent?.trim() === name);
+    const select = async (label: string, value: string) => {
+      const field = [...el.querySelectorAll('select')].find(
+        (s) => s.getAttribute('aria-label') === label || s.id === `filter-${label}`,
+      ) as HTMLSelectElement;
+      field.value = value;
+      field.dispatchEvent(new Event('change'));
+      await settle();
+    };
+    const status = () =>
+      el.querySelector('[role="status"][data-testid="announcer"]')?.textContent?.trim();
+    return { fixture, el, cards, button, select, settle, status };
+  }
+
+  beforeEach(() => list.mockReset());
+
+  it('mostra nome, e-mail, perfis em português, status e segundo fator em texto, primeiro acesso e último acesso', async () => {
+    list.mockReturnValue(
+      of(
+        page([
+          staffUser(),
+          staffUser({
+            id: SELF_ID,
+            name: 'Eu Mesma',
+            roles: ['ADMIN', 'DPO'],
+            status: 'BLOCKED',
+            mfaEnabled: false,
+            passwordChangeRequired: true,
+            lastLoginAt: null,
+          }),
+        ]),
+      ),
+    );
+    const { cards } = await render();
+    expect(list).toHaveBeenCalledWith({ status: null, role: null }, null);
+    const [ana, self] = cards();
+    expect(ana.textContent).toContain('Ana Souza');
+    expect(ana.textContent).toContain('ana@x.test');
+    expect(ana.textContent).toContain('Analista');
+    expect(ana.textContent).toContain('Ativa');
+    expect(ana.textContent).toContain('Segundo fator cadastrado');
+    expect(ana.textContent).toMatch(/Último acesso: 20\/11\/2026 \d{2}:30:00/);
+    expect(ana.textContent).not.toContain('Você');
+    expect(ana.textContent).not.toContain('Aguardando o primeiro acesso');
+    expect(self.textContent).toContain('Você');
+    expect(self.textContent).toContain('Administrador, Encarregado de dados (DPO)');
+    expect(self.textContent).toContain('Bloqueada');
+    expect(self.textContent).toContain('Sem segundo fator');
+    expect(self.textContent).toContain('Aguardando o primeiro acesso');
+    expect(self.textContent).toContain('Nunca entrou');
+  });
+
+  it('filtros recomeçam a lista do início e podem ser limpos', async () => {
+    list.mockReturnValue(of(page([staffUser()], 'c1')));
+    const { select, cards, button } = await render();
+    list.mockReturnValue(of(page([staffUser({ id: 'b', name: 'Bia', status: 'BLOCKED' })])));
+    await select('status', 'BLOCKED');
+    expect(list).toHaveBeenLastCalledWith({ status: 'BLOCKED', role: null }, null);
+    expect(cards().map((c) => c.querySelector('h2')?.textContent?.trim())).toEqual(['Bia']);
+    await select('role', 'DPO');
+    expect(list).toHaveBeenLastCalledWith({ status: 'BLOCKED', role: 'DPO' }, null);
+    button('Limpar filtros')?.click();
+    expect(list).toHaveBeenLastCalledWith({ status: null, role: null }, null);
+  });
+
+  it('"Carregar mais" acrescenta a página seguinte, anuncia e some sem próxima página', async () => {
+    list.mockReturnValue(of(page([staffUser()], 'c1')));
+    const { button, cards, settle, status } = await render();
+    list.mockReturnValue(of(page([staffUser({ id: 'b', name: 'Bia' })], null)));
+    button('Carregar mais')?.click();
+    await settle();
+    expect(list).toHaveBeenLastCalledWith({ status: null, role: null }, 'c1');
+    expect(cards()).toHaveLength(2);
+    expect(status()).toBe('Mais 1 pessoa carregada.');
+    expect(button('Carregar mais')).toBeUndefined();
+  });
+
+  it('página que chega depois de trocar o filtro é descartada', async () => {
+    const slow = new Subject<StaffUserPage>();
+    list.mockReturnValue(slow.asObservable());
+    const { select, cards, settle } = await render();
+    list.mockReturnValue(of(page([staffUser({ id: 'b', name: 'Bia' })])));
+    await select('status', 'BLOCKED');
+    slow.next(page([staffUser({ id: 'velha', name: 'Velha' })]));
+    await settle();
+    expect(cards().map((c) => c.querySelector('h2')?.textContent?.trim())).toEqual(['Bia']);
+  });
+
+  it('lista vazia com filtros oferece limpar; erro oferece tentar de novo', async () => {
+    list.mockReturnValue(of(page([])));
+    const { el, select, button, settle } = await render();
+    await select('status', 'DISABLED');
+    expect(el.textContent).toContain('Ninguém com esses filtros.');
+    expect(button('Limpar filtros')).toBeDefined();
+
+    list.mockReturnValue(throwError(() => new Error('rede')));
+    await select('status', 'ACTIVE');
+    expect(el.textContent).toContain('Não foi possível carregar a equipe.');
+    list.mockReturnValue(of(page([staffUser()])));
+    button('Tentar de novo')?.click();
+    await settle();
+    expect(list).toHaveBeenLastCalledWith({ status: 'ACTIVE', role: null }, null);
+    expect(el.textContent).toContain('Ana Souza');
+  });
+});

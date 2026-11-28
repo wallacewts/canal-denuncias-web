@@ -82,3 +82,25 @@ test('reprova o build sem as estatísticas (a checagem do barril não pode ser p
   assert.equal(result.status, 1);
   assert.match(result.stderr, /estatísticas do build ausentes/);
 });
+
+test('reprova função gerada de outra área (não de entrada) no bundle inicial do backoffice', () => {
+  const withFn = (file) => {
+    const s = stats(false);
+    s.outputs['main-ABC.js'].inputs[
+      `projects/shared/src/lib/api/generated/admin/fn/admin/${file}`
+    ] = {
+      bytesInOutput: 300,
+    };
+    return s;
+  };
+  const users = check({ 'main.js': 'ok' }, withFn('users-controller-list.ts'));
+  assert.equal(users.status, 1);
+  assert.match(users.stderr, /users-controller-list\.ts/);
+  assert.match(users.stderr, /@canal\/shared\/api\/admin\//);
+  for (const file of [
+    'auth-controller-sign-in.ts',
+    'me-controller-me.ts',
+    'me-security-controller-change-password.ts',
+  ])
+    assert.equal(check({ 'main.js': 'ok' }, withFn(file)).status, 0, file);
+});

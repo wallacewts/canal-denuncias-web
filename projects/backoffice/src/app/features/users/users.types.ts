@@ -1,10 +1,10 @@
+import type { ApiBody } from '@canal/shared/api/admin';
 import type {
-  ApiBody,
   usersControllerCreate,
   usersControllerGet,
   usersControllerList,
   UsersControllerList$Params,
-} from '@canal/shared/api/admin';
+} from '@canal/shared/api/admin/users';
 
 /**
  * Tipos da tela da equipe, derivados do cliente gerado de `openapi/admin.json` (USERS-02 a USERS-06): nenhum formato de

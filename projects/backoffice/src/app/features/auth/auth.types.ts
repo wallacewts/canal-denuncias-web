@@ -3,7 +3,7 @@ import type {
   authControllerEnroll,
   authControllerSignIn,
   meControllerMe,
-} from '@canal/shared/api/admin';
+} from '@canal/shared/api/admin/auth';
 import type { ApiBody } from '@canal/shared/api/admin';
 
 /**

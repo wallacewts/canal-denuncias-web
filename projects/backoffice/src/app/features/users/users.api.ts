@@ -1,7 +1,7 @@
 import { HttpClient, HttpContext } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
+import { AdminApiConfiguration } from '@canal/shared/api/admin';
 import {
-  AdminApiConfiguration,
   usersControllerChangeRoles,
   usersControllerChangeStatus,
   usersControllerCreate,
@@ -9,7 +9,7 @@ import {
   usersControllerList,
   usersControllerResetMfa,
   usersControllerUpdateName,
-} from '@canal/shared/api/admin';
+} from '@canal/shared/api/admin/users';
 import { API_CALLER_HANDLES } from '@canal/shared/http';
 import { map, type Observable } from 'rxjs';
 import type {
