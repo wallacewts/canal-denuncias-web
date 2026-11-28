@@ -40,6 +40,14 @@ API (D21, princípio III)
 perfis e a confirmação da lib), 1 serviço de API, 1 módulo do simulador; bundle inicial do backoffice sem crescimento
 relevante (R10; hoje 388,04 kB, aviso em 700 kB)
 
+## Design system (decisão do usuário, depois da US1)
+
+A feature segue `docs/design-system/` desde o fim da US1 (`docs/tarefas/13-design-system.md`): borda dos cartões em
+`mat-sys-outline` (≥ 4,27:1 sobre a superfície; `outline-variant` dá 1,62:1 e não passa de 3:1), raio
+`mat-sys-corner-small`, títulos em `mat-sys-title-medium`, nenhum `font-weight: 600` (os termos da lista usam 700, o peso
+que já era desenhado), `StatusChip` sem success e info no mesmo cartão (as duas cores ainda são iguais, DSYS-04) e
+confirmações com os dois botões dizendo o que fazem. Detalhes em `contracts/users-screens.md`.
+
 ## Constitution Check
 
 _GATE: Must pass before Phase 0 research. Re-check after Phase 1 design._

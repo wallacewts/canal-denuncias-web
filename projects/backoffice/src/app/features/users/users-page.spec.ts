@@ -105,6 +105,36 @@ describe('UsersPage: lista da equipe (BADM-01)', () => {
     expect(self.textContent).toContain('Nunca entrou');
   });
 
+  it('design system: status da conta em tons diferentes e nenhum par success + info no mesmo cartão', async () => {
+    list.mockReturnValue(
+      of(
+        page([
+          staffUser({ id: 'a', status: 'ACTIVE' }),
+          staffUser({
+            id: 'b',
+            status: 'BLOCKED',
+            mfaEnabled: false,
+            passwordChangeRequired: true,
+          }),
+          staffUser({ id: SELF_ID, status: 'DISABLED' }),
+        ]),
+      ),
+    );
+    const { cards } = await render();
+    const tones = (card: HTMLElement) =>
+      [...card.querySelectorAll('lib-status-chip')].map(
+        (chip) => chip.className.match(/tone-(\w+)/)?.[1],
+      );
+    const statusTone = (card: HTMLElement) =>
+      tones(card)[card.textContent?.includes('Você') ? 1 : 0];
+    expect(new Set(cards().map(statusTone)).size).toBe(3);
+    for (const card of cards()) {
+      const used = tones(card);
+      // O tema atual tem success e info com a mesma cor (docs/design-system): os dois nunca convivem num cartão.
+      expect(used.includes('success') && used.includes('info')).toBe(false);
+    }
+  });
+
   it('filtros recomeçam a lista do início e podem ser limpos', async () => {
     list.mockReturnValue(of(page([staffUser()], 'c1')));
     const { select, cards, button } = await render();

@@ -33,6 +33,11 @@ interface PageRequest {
 type PageResult = { readonly page: StaffUserPage; readonly after: string | null } | 'error';
 
 /**
+ * Status em `StatusChip` (docs/design-system): o significado está no texto. Como o tema ainda tem success e info com a
+ * mesma cor (DSYS-04), o cartão usa success só para "Ativa", warning para o que pede atenção e neutral para o resto.
+ */
+
+/**
  * Usuários e perfis (BADM-01 a BADM-05). A equipe vive só nesta página: filtros e cursor ficam em memória (nunca na
  * URL) e tudo some com a página no encerramento da sessão (research R3 e R9). Trocar um filtro recomeça a lista, e uma
  * página que chega depois da troca é descartada (`switchMap`).
@@ -115,7 +120,7 @@ type PageResult = { readonly page: StaffUserPage; readonly after: string | null 
                   <header class="card-header">
                     <h2 [id]="'user-' + user.id">{{ user.name }}</h2>
                     @if (user.id === selfId()) {
-                      <lib-status-chip label="Você" tone="info" />
+                      <lib-status-chip label="Você" tone="neutral" />
                     }
                   </header>
                   <p class="email" data-testid="user-email">{{ user.email }}</p>
@@ -123,10 +128,10 @@ type PageResult = { readonly page: StaffUserPage; readonly after: string | null 
                     <lib-status-chip [label]="statusOf(user).label" [tone]="statusOf(user).tone" />
                     <lib-status-chip
                       [label]="user.mfaEnabled ? 'Segundo fator cadastrado' : 'Sem segundo fator'"
-                      [tone]="user.mfaEnabled ? 'success' : 'warning'"
+                      [tone]="user.mfaEnabled ? 'neutral' : 'warning'"
                     />
                     @if (user.passwordChangeRequired) {
-                      <lib-status-chip label="Aguardando o primeiro acesso" tone="info" />
+                      <lib-status-chip label="Aguardando o primeiro acesso" tone="warning" />
                     }
                   </div>
                   <dl>
@@ -175,8 +180,9 @@ type PageResult = { readonly page: StaffUserPage; readonly after: string | null 
       gap: 0.75rem;
     }
     article {
-      border: 1px solid var(--mat-sys-outline-variant);
-      border-radius: 0.75rem;
+      /* Borda que delimita o cartão: outline (≥ 4,27:1 sobre a superfície), nunca outline-variant (docs/design-system). */
+      border: 1px solid var(--mat-sys-outline);
+      border-radius: var(--mat-sys-corner-small);
       padding: 1rem;
     }
     .card-header {
@@ -187,7 +193,7 @@ type PageResult = { readonly page: StaffUserPage; readonly after: string | null 
     }
     h2 {
       margin: 0;
-      font-size: 1.125rem;
+      font: var(--mat-sys-title-medium);
       overflow-wrap: anywhere;
     }
     .email {
@@ -206,7 +212,7 @@ type PageResult = { readonly page: StaffUserPage; readonly after: string | null 
       margin: 0.75rem 0 0;
     }
     dt {
-      font-weight: 500;
+      font-weight: 700;
     }
     dd {
       margin: 0;

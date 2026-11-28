@@ -29,15 +29,15 @@ Backoffice". Sem rotas novas: cadastro, edição e confirmações são diálogos
 ## Textos das confirmações
 
 - **Bloquear**: título "Bloquear <nome>?"; mensagem "A pessoa não consegue entrar enquanto estiver bloqueada, e as
-  sessões abertas dela são encerradas agora. Você pode reativar depois."; botões "Bloquear" e "Cancelar".
+  sessões abertas dela são encerradas agora. Você pode reativar depois."; botões "Bloquear" e "Manter acesso".
 - **Desativar**: título "Desativar <nome>?"; mensagem "Use quando a pessoa sai da equipe. Ela não consegue mais entrar,
   e as sessões abertas dela são encerradas agora. O cadastro continua no histórico e pode ser reativado."; botões
-  "Desativar" e "Cancelar".
+  "Desativar" e "Manter acesso".
 - **Reativar**: título "Reativar <nome>?"; mensagem "A pessoa volta a poder entrar com a senha e o segundo fator que
-  já tem."; botões "Reativar" e "Cancelar".
+  já tem."; botões "Reativar" e "Manter como está".
 - **Redefinir segundo fator**: título "Redefinir o segundo fator de <nome>?"; mensagem "O aplicativo autenticador e os
   códigos de recuperação atuais deixam de valer, e as sessões abertas dela são encerradas. No próximo login, ela vai
-  cadastrar o autenticador de novo."; botões "Redefinir" e "Cancelar".
+  cadastrar o autenticador de novo."; botões "Redefinir" e "Manter o atual".
 
 ## Cadastro
 
@@ -82,6 +82,15 @@ Backoffice". Sem rotas novas: cadastro, edição e confirmações são diálogos
 
 "Pessoa cadastrada.", "Nome atualizado.", "Perfis atualizados.", "<nome> foi bloqueada.", "<nome> foi desativada.",
 "<nome> foi reativada.", "Segundo fator de <nome> redefinido."
+
+## Design system
+
+A tela segue `docs/design-system/`: confirmações com os dois botões dizendo o que fazem (nunca "Cancelar" ou "OK");
+cartões com borda `mat-sys-outline` (≥ 4,27:1; `outline-variant` não passa de 3:1) e raio `mat-sys-corner-small`; nome
+da pessoa em `mat-sys-title-medium`; termos da lista (`dt`) em 700 (só 400, 500 e 700 estão no bundle); `StatusChip`
+com success só em "Ativa", warning em "Bloqueada", "Sem segundo fator" e "Aguardando o primeiro acesso" e neutral em
+"Desativada", "Você" e "Segundo fator cadastrado" (success e info têm a mesma cor até a DSYS-04). Formulários em
+diálogo mantêm "Cancelar", porque não são confirmação.
 
 ## Foco e acessibilidade
 
