@@ -347,3 +347,19 @@ describe('CaseActions: prioridade (US5)', () => {
     expect(h.el.querySelector('#case-priority')).toBeNull();
   });
 });
+
+describe('CaseActions: mensagem ao denunciante antes de aguardar (feature 012 da API)', () => {
+  it('unmet REPORTER_MESSAGE do tipo gerado: botão indisponível com o texto próprio', async () => {
+    const h = await setupActions(
+      detail({
+        status: 'UNDER_INVESTIGATION',
+        allowedTransitions: [transition('AWAITING_REPORTER', { unmet: ['REPORTER_MESSAGE'] })],
+      }),
+      ['reports.treat'],
+    );
+    expect(h.button('Aguardar o denunciante')!.disabled).toBe(true);
+    expect(h.el.querySelector('[data-testid="transition-unmet"]')?.textContent?.trim()).toBe(
+      'Envie uma mensagem ao denunciante antes.',
+    );
+  });
+});

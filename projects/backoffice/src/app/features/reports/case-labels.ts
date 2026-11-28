@@ -1,4 +1,4 @@
-import type { HistoryActor, HistoryEvent } from './case.types';
+import type { HistoryActor, HistoryEvent, UnmetCondition } from './case.types';
 import { STATUS_LABELS } from './report-labels';
 import type { ReportStatus } from './reports.types';
 
@@ -25,15 +25,17 @@ export const transitionDone = (to: ReportStatus): string =>
   `Status alterado para ${STATUS_LABELS[to]}.`;
 
 /**
- * Condições pendentes (`unmet`). Parcial de propósito: a API pode acrescentar códigos antes de o cliente ser regerado
- * (D82); `REPORTER_MESSAGE` já tem texto (MSG-03, feature 012 da API) e o resto cai no texto genérico.
+ * Condições pendentes (`unmet`). O `Record` sobre o tipo gerado obriga um texto para cada código do contrato
+ * (`ASSIGNEE` e, desde a feature 012 da API, `REPORTER_MESSAGE`); a leitura é por `string`, porque a API pode mandar um
+ * código novo antes de o cliente ser regerado (D82), que cai no texto genérico.
  */
-const UNMET_LABELS: Partial<Record<string, string>> = {
+const UNMET_LABELS: Record<UnmetCondition, string> = {
   ASSIGNEE: 'Defina o responsável antes.',
   REPORTER_MESSAGE: 'Envie uma mensagem ao denunciante antes.',
 };
+const UNMET_BY_CODE: Partial<Record<string, string>> = UNMET_LABELS;
 export const UNMET_FALLBACK = 'Falta cumprir uma condição antes desta mudança.';
-export const unmetLabel = (code: string): string => UNMET_LABELS[code] ?? UNMET_FALLBACK;
+export const unmetLabel = (code: string): string => UNMET_BY_CODE[code] ?? UNMET_FALLBACK;
 
 export function actorLabel(actor: HistoryActor): string {
   switch (actor.type) {

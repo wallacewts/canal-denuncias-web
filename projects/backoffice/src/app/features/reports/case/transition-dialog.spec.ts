@@ -171,3 +171,18 @@ describe('TransitionDialog (US1, R4)', () => {
     );
   });
 });
+
+describe('TransitionDialog: 400 REPORTER_MESSAGE_REQUIRED (feature 012 da API)', () => {
+  it('continua aberto com a mensagem própria', async () => {
+    const { el, ref, calls, submit, render, httpError } = await setup(
+      transition('AWAITING_REPORTER'),
+    );
+    await submit();
+    calls[0].error(httpError(400, 'REPORTER_MESSAGE_REQUIRED'));
+    await render();
+    expect(ref.close).not.toHaveBeenCalled();
+    expect(el.querySelector('[role="alert"]')?.textContent).toContain(
+      'Envie uma mensagem ao denunciante antes de aguardar a resposta dele.',
+    );
+  });
+});
