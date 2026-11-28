@@ -7,6 +7,7 @@
 //   e emite um cookie de teste (cookie-de-teste), para provar o repasse de cookies pelo proxy do backoffice.
 import { randomBytes, randomUUID } from 'node:crypto';
 import { createServer } from 'node:http';
+import { handleAudit } from './audit.mjs';
 import { handleAuth, newAuthState } from './auth.mjs';
 import { handleCase } from './case.mjs';
 import { handleReports } from './reports.mjs';
@@ -106,6 +107,8 @@ const DEFAULT_SCENARIO = {
   caseWrite: 'ok', // ok | changed (409 REPORT_CHANGED uma vez) | unavailable (503 uma vez)
   notes: 'some', // some | many (120 notas na denúncia 1)
   unmet: 'known', // known | unknown (código desconhecido no unmet)
+  audit: 'default', // default | empty | error (500) — trilha de auditoria (feature 011)
+  verification: 'ok', // ok | broken | anchored | error (500) | slow
 };
 
 const daysFromToday = (n) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10);
@@ -289,6 +292,10 @@ async function handleApi(req, res, url) {
   )
     return true;
   if (handleReports(req, res, url, session.auth, { json, apiError, scenario: session.scenario }))
+    return true;
+  if (
+    await handleAudit(req, res, url, session.auth, { json, apiError, scenario: session.scenario })
+  )
     return true;
   if (
     await handleSettings(req, res, url, session.auth, {

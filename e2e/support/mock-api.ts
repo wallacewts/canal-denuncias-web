@@ -55,6 +55,10 @@ export interface MockScenario {
   notes?: 'some' | 'many';
   /** Acrescenta um código desconhecido às condições pendentes (texto genérico na tela). */
   unmet?: 'known' | 'unknown';
+  /** Trilha de auditoria (feature 011): lista vazia ou erro 500. */
+  audit?: 'default' | 'empty' | 'error';
+  /** Verificação da cadeia: quebrada, ancorada depois de expurgo, erro 500 ou íntegra depois de 1,5 s. */
+  verification?: 'ok' | 'broken' | 'anchored' | 'error' | 'slow';
 }
 
 /** Contadores do simulador (contracts/mock-api-tracking.md). */
@@ -83,6 +87,8 @@ export const STAFF = {
   dpo: 'dpo.SIMULADA@canal.test',
   /** Tratativa (feature 008): segunda Analista, elegível como responsável. */
   analista2: 'analista-2.SIMULADA@canal.test',
+  /** Trilha de auditoria (feature 011): Auditora, a única com `audit.read`. */
+  auditora: 'auditora.SIMULADA@canal.test',
   password: 'senha-correta-SIMULADA',
   provisionalPassword: 'provisoria-SIMULADA',
   totp: '123456',

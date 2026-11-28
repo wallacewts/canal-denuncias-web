@@ -24,7 +24,8 @@
       "@canal/shared/api/admin/reports": ["./projects/shared/src/api/admin-reports.ts"],
       "@canal/shared/api/admin/case": ["./projects/shared/src/api/admin-case.ts"],
       "@canal/shared/api/admin/settings": ["./projects/shared/src/api/admin-settings.ts"],
-      "@canal/shared/api/admin/sessions": ["./projects/shared/src/api/admin-sessions.ts"]
+      "@canal/shared/api/admin/sessions": ["./projects/shared/src/api/admin-sessions.ts"],
+      "@canal/shared/api/admin/audit": ["./projects/shared/src/api/admin-audit.ts"]
     },
     "target": "ES2022",
     "module": "preserve"

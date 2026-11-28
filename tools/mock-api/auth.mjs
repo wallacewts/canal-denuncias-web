@@ -73,6 +73,8 @@ export const ACCOUNTS = {
   gestora: 'gestora.SIMULADA@canal.test',
   dpo: 'dpo.SIMULADA@canal.test',
   analista2: 'analista-2.SIMULADA@canal.test',
+  // Trilha de auditoria (feature 011): Auditora, a única com `audit.read`.
+  auditora: 'auditora.SIMULADA@canal.test',
 };
 
 /** Permissões dos perfis, cópia do catálogo da API (`src/modules/access-control/abilities.ts`, D55). */
@@ -153,6 +155,11 @@ const newAccounts = () =>
         name: 'Beatriz Analista SIMULADA',
         roles: ['ANALYST'],
         abilities: abilitiesFor(['ANALYST']),
+      }),
+      account(ACCOUNTS.auditora, {
+        name: 'Auditora SIMULADA',
+        roles: ['AUDITOR'],
+        abilities: abilitiesFor(['AUDITOR']),
       }),
     ].map((a) => [a.email.toLowerCase(), a]),
   );
