@@ -117,6 +117,23 @@ test.describe('equipe com usuário de teste', () => {
         await page.getByLabel('Perfil').selectOption('COMPLIANCE_MANAGER');
       });
 
+      // Feature 010 (T039): só leitura, sem gravar parâmetros nem categorias e sem entrada nova.
+      await test.step('configurações e sessões abertas, só leitura', async () => {
+        await page.goto('/configuracoes');
+        await expect(page.getByRole('heading', { level: 1 })).toHaveText('Configurações');
+        await expect(page.getByRole('spinbutton', { name: 'Prazo de triagem' })).toBeVisible();
+        await expect(page.getByTestId('retention-notice')).toBeVisible();
+        await expect(page.getByTestId('category-row').first()).toBeVisible();
+        await page.goto('/perfil');
+        await expect(
+          page.getByTestId('session-row').filter({ hasText: 'Esta sessão' }),
+        ).toHaveCount(1);
+        await page.goto('/usuarios');
+        await expect(page.getByRole('heading', { level: 1 })).toHaveText('Usuários e perfis');
+        await page.getByLabel('Status').selectOption('ACTIVE');
+        await page.getByLabel('Perfil').selectOption('COMPLIANCE_MANAGER');
+      });
+
       let temporary = '';
       await test.step('cadastro: a senha provisória aparece uma vez e some ao fechar', async () => {
         const created = page.waitForResponse(
@@ -347,6 +364,7 @@ test.describe('equipe com usuário de teste', () => {
           await expect(gp.getByTestId('report-row')).not.toHaveCount(before);
         }
         await link.click();
+        await expect(gp.getByRole('heading', { level: 1 })).toHaveText(`Denúncia ${second}`);
         const secondUrl = gp.url();
         await gp.getByRole('button', { name: 'Declarar conflito de interesse' }).click();
         await gp.getByRole('dialog').getByRole('button', { name: 'Declarar conflito' }).click();
