@@ -98,7 +98,7 @@ export const MAX_MESSAGE_LENGTH = 5_000;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 0.5rem;
+      gap: var(--canal-space-050);
     }
     h2 {
       font: var(--mat-sys-title-medium);
@@ -106,21 +106,21 @@ export const MAX_MESSAGE_LENGTH = 5_000;
     }
     .messages {
       list-style: none;
-      margin: 0 0 1rem;
+      margin: 0 0 var(--canal-space-100);
       padding: 0;
       display: grid;
-      gap: 0.75rem;
+      gap: var(--canal-space-075);
     }
     .messages li {
-      padding: 0.75rem 1rem;
+      padding: var(--canal-space-075) var(--canal-space-100);
       border: 1px solid var(--canal-border);
-      border-radius: 8px;
+      border-radius: var(--mat-sys-corner-small);
     }
     .messages li.team {
       background: var(--mat-sys-surface-container);
     }
     .meta {
-      margin: 0 0 0.25rem;
+      margin: 0 0 var(--canal-space-025);
       font: var(--mat-sys-body-small);
     }
     .body {
@@ -130,7 +130,7 @@ export const MAX_MESSAGE_LENGTH = 5_000;
     }
     form {
       display: grid;
-      gap: 0.25rem;
+      gap: var(--canal-space-025);
     }
     .live:empty,
     .status:empty {

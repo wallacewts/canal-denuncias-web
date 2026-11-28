@@ -25,21 +25,21 @@ import { WIZARD_STEPS } from './wizard-steps';
   `,
   styles: `
     .summary {
-      margin: 0 0 0.5rem;
+      margin: 0 0 var(--canal-space-050);
       font: var(--mat-sys-label-large);
     }
     .steps {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.25rem 1rem;
+      gap: var(--canal-space-025) var(--canal-space-100);
       list-style: none;
-      margin: 0 0 1.5rem;
+      margin: 0 0 var(--canal-space-150);
       padding: 0;
       font: var(--mat-sys-body-small);
       color: var(--mat-sys-on-surface-variant);
     }
     .number {
-      margin-inline-end: 0.25rem;
+      margin-inline-end: var(--canal-space-025);
     }
     .current {
       color: var(--mat-sys-on-surface);

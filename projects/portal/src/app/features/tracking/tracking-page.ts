@@ -49,18 +49,18 @@ import { TrackingMessages } from './tracking-messages';
   styles: `
     :host {
       display: grid;
-      gap: 1.5rem;
+      gap: var(--canal-space-150);
     }
     .top {
       display: flex;
       flex-wrap: wrap;
       align-items: flex-start;
       justify-content: space-between;
-      gap: 0.5rem;
+      gap: var(--canal-space-050);
     }
     .guidance h2 {
       font: var(--mat-sys-title-medium);
-      margin: 0 0 0.5rem;
+      margin: 0 0 var(--canal-space-050);
     }
     .guidance p {
       max-width: 65ch;

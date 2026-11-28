@@ -194,36 +194,36 @@ medido.
 
 ### Testes (escrever antes e ver falhar)
 
-- [ ] T025 [US4] `e2e/portal/a11y.spec.ts` passa a usar `e2e/support/a11y.ts` e a rodar todos os testes num laço por
+- [x] T025 [US4] `e2e/portal/a11y.spec.ts` passa a usar `e2e/support/a11y.ts` e a rodar todos os testes num laço por
       esquema (`light`, `dark`, com o esquema no nome do teste), inclusive rotas, envio com o aviso aberto, protocolo,
       acompanhamento, consulta com erro e saída (fim do acesso na consulta); em cada tela analisada, nenhum botão com nome
       "OK" (voz, analyze M2); rodar e registrar as violações novas (2.2 e escuro) que aparecerem
-- [ ] T026 [US4] `e2e/portal/layout.spec.ts` (e os testes de rolagem de `a11y.spec.ts`) em `light` e `dark`, 320 px e
+- [x] T026 [US4] `e2e/portal/layout.spec.ts` (e os testes de rolagem de `a11y.spec.ts`) em `light` e `dark`, 320 px e
       zoom de 200%, cobrindo início, etapas, revisão, protocolo, consulta, acompanhamento e mensagens
 
 ### Implementação
 
-- [ ] T027 [P] [US4] Lib: `projects/shared/src/lib/ui/page-header.ts`, `empty-state.ts`, `loading-state.ts`,
+- [x] T027 [P] [US4] Lib: `projects/shared/src/lib/ui/page-header.ts`, `empty-state.ts`, `loading-state.ts`,
       `form-field-error.ts` e `page-placeholder.ts` (largura `var(--canal-content-max-width)`) só com tokens de espaço
-- [ ] T028 [P] [US4] Casca do portal em `projects/portal/src/app/app.ts`: espaços com tokens e `max(var(--canal-gutter-
+- [x] T028 [P] [US4] Casca do portal em `projects/portal/src/app/app.ts`: espaços com tokens e `max(var(--canal-gutter-
 inline), env(safe-area-inset-left))`; rodapé com `font: var(--mat-sys-body-medium)` no lugar de `0.875rem`
-- [ ] T029 [P] [US4] Início, ajuda e aviso de privacidade: `projects/portal/src/app/features/home/home-page.ts`
+- [x] T029 [P] [US4] Início, ajuda e aviso de privacidade: `projects/portal/src/app/features/home/home-page.ts`
       (`gap: 0.35rem` → `var(--canal-space-025)`), `projects/portal/src/app/features/privacy/privacy-notice-content.ts`
-- [ ] T030 [P] [US4] Nova denúncia: `projects/portal/src/app/features/new-report/steps/step-styles.ts`,
+- [x] T030 [P] [US4] Nova denúncia: `projects/portal/src/app/features/new-report/steps/step-styles.ts`,
       `steps/category-step.ts`, `steps/description-step.ts` (margem negativa como `calc(-1 * var(--canal-space-075))`),
       `steps/involved-step.ts`, `steps/reporter-type-step.ts`, `wizard-progress.ts`, `review-page.ts` e
       `protocol-issued-page.ts` (todos em `projects/portal/src/app/features/new-report/`)
-- [ ] T031 [P] [US4] Acompanhamento: `projects/portal/src/app/features/tracking/tracking-access-page.ts`,
+- [x] T031 [P] [US4] Acompanhamento: `projects/portal/src/app/features/tracking/tracking-access-page.ts`,
       `tracking-page.ts`, `tracking-status.ts` (raio `var(--mat-sys-corner-small)`), `tracking-messages.ts` (raio),
       `tracking-timeline.ts` e `expiry-banner.ts` (raio)
-- [ ] T032 [US4] Corrigir as violações de axe e de rolagem encontradas na T025 e na T026 com tokens; se alguma exigir
+- [x] T032 [US4] Corrigir as violações de axe e de rolagem encontradas na T025 e na T026 com tokens; se alguma exigir
       mudança de layout grande, parar e perguntar ao usuário (plan.md, Riscos)
-- [ ] T033 [US4] Revisão da voz (research R9) nas telas do portal com a lista de regras verificáveis (analyze M2):
+- [x] T033 [US4] Revisão da voz (research R9) nas telas do portal com a lista de regras verificáveis (analyze M2):
       (1) maiúscula só no início da frase e em nomes; (2) tratamento por "você"; (3) botão começa com verbo; (4)
       confirmação com os dois botões dizendo o que fazem, nunca "OK"/"Cancelar"; (5) erro com o que aconteceu e o que
       fazer, ou um dos textos padronizados; (6) sem emoji. Corrigir desvios no componente e no teste que cita o texto;
       listar no commit as telas revistas e as regras que falharam
-- [ ] T034 [US4] `npm run check:styles -- --warn` sem aviso em `projects/portal` e `projects/shared`; testes unitários
+- [x] T034 [US4] `npm run check:styles -- --warn` sem aviso em `projects/portal` e `projects/shared`; testes unitários
       do portal e da lib verdes; testes de privacidade do portal (`privacy-guards`, rotas, `tracking-session`) sem
       mudança no que verificam. No mesmo commit (analyze H1): `tokens.json` com `canal-space-*` e `canal-gutter-inline`
       como tokens do tema e os componentes da lib afetados (`PageHeader`, `EmptyState`, `LoadingState`, `FormFieldError`)

@@ -195,17 +195,17 @@ const OPTIONAL_FIELDS = [
         max-width: 65ch;
       }
       .counter {
-        margin: -0.75rem 0 0;
+        margin: calc(-1 * var(--canal-space-075)) 0 0;
         font: var(--mat-sys-body-small);
         color: var(--mat-sys-on-surface-variant);
       }
       .row {
         display: flex;
         flex-wrap: wrap;
-        gap: 0 1rem;
+        gap: 0 var(--canal-space-100);
       }
       fieldset {
-        margin-block: 1rem;
+        margin-block: var(--canal-space-100);
       }
     `,
   ],

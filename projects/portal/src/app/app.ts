@@ -36,8 +36,8 @@ import { RouterLink, RouterOutlet } from '@angular/router';
       height: auto;
       min-height: var(--mat-toolbar-standard-height, 64px);
       white-space: normal;
-      row-gap: 0.25rem;
-      padding-block: 0.5rem;
+      row-gap: var(--canal-space-025);
+      padding-block: var(--canal-space-050);
     }
     .brand {
       color: inherit;
@@ -53,14 +53,14 @@ import { RouterLink, RouterOutlet } from '@angular/router';
     }
     .content {
       flex: 1;
-      padding: 1.5rem max(16px, env(safe-area-inset-left));
+      padding: var(--canal-space-150) max(var(--canal-gutter-inline), env(safe-area-inset-left));
     }
     .footer {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.5rem 1.5rem;
-      padding: 1rem max(16px, env(safe-area-inset-left));
-      font-size: 0.875rem;
+      gap: var(--canal-space-050) var(--canal-space-150);
+      padding: var(--canal-space-100) max(var(--canal-gutter-inline), env(safe-area-inset-left));
+      font: var(--mat-sys-body-medium);
     }
   `,
 })

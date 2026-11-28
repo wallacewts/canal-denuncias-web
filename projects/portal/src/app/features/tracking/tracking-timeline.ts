@@ -22,11 +22,11 @@ import type { ProvisionalTimelineEntry } from './tracking.types';
   styles: `
     h2 {
       font: var(--mat-sys-title-medium);
-      margin: 0 0 0.5rem;
+      margin: 0 0 var(--canal-space-050);
     }
     ol {
       margin: 0;
-      padding-inline-start: 1.25rem;
+      padding-inline-start: var(--canal-space-125);
     }
     .date {
       font-variant-numeric: tabular-nums;

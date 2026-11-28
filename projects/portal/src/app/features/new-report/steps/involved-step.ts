@@ -72,16 +72,16 @@ import { STEP_STYLES } from './step-styles';
     `
       .rows {
         list-style: none;
-        margin: 0 0 1rem;
+        margin: 0 0 var(--canal-space-100);
         padding: 0;
         display: flex;
         flex-direction: column;
-        gap: 0.5rem;
+        gap: var(--canal-space-050);
       }
       .row {
         display: flex;
         flex-wrap: wrap;
-        gap: 0 1rem;
+        gap: 0 var(--canal-space-100);
         align-items: center;
       }
       .row mat-form-field {

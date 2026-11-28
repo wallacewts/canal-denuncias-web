@@ -12,7 +12,7 @@ import { Component, input } from '@angular/core';
   styles: `
     :host {
       display: block;
-      padding: 2rem 1rem;
+      padding: var(--canal-space-200) var(--canal-space-100);
       text-align: center;
     }
     p {
@@ -22,7 +22,7 @@ import { Component, input } from '@angular/core';
       font: var(--mat-sys-title-medium);
     }
     .description {
-      margin-top: 0.5rem;
+      margin-top: var(--canal-space-050);
       color: var(--mat-sys-on-surface-variant);
     }
   `,

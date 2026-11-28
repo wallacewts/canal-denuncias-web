@@ -3,8 +3,8 @@ export const STEP_STYLES = `
   .options {
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
-    margin-block: 1rem;
+    gap: var(--canal-space-075);
+    margin-block: var(--canal-space-100);
   }
   .hint {
     display: block;
@@ -14,9 +14,9 @@ export const STEP_STYLES = `
   .actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.75rem 1rem;
+    gap: var(--canal-space-075) var(--canal-space-100);
     align-items: center;
-    margin-block-start: 1.5rem;
+    margin-block-start: var(--canal-space-150);
   }
   fieldset {
     border: 0;
@@ -26,6 +26,6 @@ export const STEP_STYLES = `
   }
   legend {
     font: var(--mat-sys-title-small);
-    margin-block-end: 0.25rem;
+    margin-block-end: var(--canal-space-025);
   }
 `;

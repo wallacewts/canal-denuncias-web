@@ -21,7 +21,7 @@ import { MatCardModule } from '@angular/material/card';
   `,
   styles: `
     .placeholder {
-      max-width: 72ch;
+      max-width: var(--canal-content-max-width);
     }
     h1 {
       margin: 0;

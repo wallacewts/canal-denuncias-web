@@ -15,9 +15,9 @@ import { ReporterAccess } from './reporter-access';
   styles: `
     .banner {
       margin: 0;
-      padding: 0.75rem 1rem;
+      padding: var(--canal-space-075) var(--canal-space-100);
       border: 2px solid var(--mat-sys-error);
-      border-radius: 8px;
+      border-radius: var(--mat-sys-corner-small);
       background: var(--mat-sys-error-container);
       color: var(--mat-sys-on-error-container);
       font-weight: 700;

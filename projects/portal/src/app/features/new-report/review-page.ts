@@ -107,17 +107,17 @@ const MONTHS = [
   `,
   styles: `
     section {
-      margin-block-end: 1.5rem;
+      margin-block-end: var(--canal-space-150);
     }
     h2 {
       font: var(--mat-sys-title-medium);
-      margin: 0 0 0.25rem;
+      margin: 0 0 var(--canal-space-025);
     }
     dt {
       font-weight: 700;
     }
     dd {
-      margin: 0 0 0.5rem;
+      margin: 0 0 var(--canal-space-050);
     }
     .pre {
       white-space: pre-wrap;
@@ -129,7 +129,7 @@ const MONTHS = [
     .actions {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.75rem 1rem;
+      gap: var(--canal-space-075) var(--canal-space-100);
     }
   `,
 })

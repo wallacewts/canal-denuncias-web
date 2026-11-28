@@ -72,26 +72,26 @@ import { PageHeader } from '@canal/shared';
     .actions {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.75rem 1rem;
-      margin-block: 0 2rem;
+      gap: var(--canal-space-075) var(--canal-space-100);
+      margin-block: 0 var(--canal-space-200);
     }
     section {
-      margin-block-end: 1.5rem;
+      margin-block-end: var(--canal-space-150);
       max-width: 70ch;
     }
     h2 {
       font: var(--mat-sys-title-medium);
-      margin: 0 0 0.5rem;
+      margin: 0 0 var(--canal-space-050);
     }
     ul {
       margin: 0;
-      padding-inline-start: 1.25rem;
+      padding-inline-start: var(--canal-space-125);
       display: flex;
       flex-direction: column;
-      gap: 0.35rem;
+      gap: var(--canal-space-025);
     }
     .tip {
-      margin-block-start: 0.75rem;
+      margin-block-start: var(--canal-space-075);
     }
   `,
 })

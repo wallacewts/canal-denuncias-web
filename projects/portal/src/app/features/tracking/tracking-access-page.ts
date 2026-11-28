@@ -123,14 +123,14 @@ export class TrackingAccessForm implements OnDestroy {
   styles: `
     form {
       display: grid;
-      gap: 0.25rem;
+      gap: var(--canal-space-025);
       max-width: 32rem;
     }
     .key-row {
       display: flex;
       flex-wrap: wrap;
       align-items: flex-start;
-      gap: 0.5rem;
+      gap: var(--canal-space-050);
     }
     .key-row mat-form-field {
       flex: 1 1 16rem;
@@ -144,7 +144,7 @@ export class TrackingAccessForm implements OnDestroy {
       margin: 0;
     }
     .guidance {
-      margin-block-start: 2rem;
+      margin-block-start: var(--canal-space-200);
       max-width: 65ch;
     }
     .guidance h2 {

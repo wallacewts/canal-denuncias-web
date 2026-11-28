@@ -16,7 +16,7 @@ import { Component, type ElementRef, input, viewChild } from '@angular/core';
   `,
   styles: `
     .page-header {
-      margin-block-end: 1.5rem;
+      margin-block-end: var(--canal-space-150);
     }
     h1 {
       margin: 0;
@@ -24,7 +24,7 @@ import { Component, type ElementRef, input, viewChild } from '@angular/core';
       overflow-wrap: anywhere;
     }
     .subtitle {
-      margin: 0.25rem 0 0;
+      margin: var(--canal-space-025) 0 0;
       color: var(--mat-sys-on-surface-variant);
     }
   `,

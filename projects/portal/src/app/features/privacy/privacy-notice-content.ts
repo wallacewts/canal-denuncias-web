@@ -34,7 +34,7 @@ import { Component } from '@angular/core';
   styles: `
     h2 {
       font: var(--mat-sys-title-medium);
-      margin: 1.25rem 0 0.25rem;
+      margin: var(--canal-space-125) 0 var(--canal-space-025);
     }
     p {
       margin: 0;

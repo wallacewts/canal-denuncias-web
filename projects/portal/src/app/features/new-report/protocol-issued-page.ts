@@ -83,7 +83,7 @@ const COPY_LABELS: Record<CopyTarget, string> = { protocol: 'Protocolo', accessK
       font-weight: 700;
     }
     dd {
-      margin: 0 0 0.75rem;
+      margin: 0 0 var(--canal-space-075);
     }
     .value {
       font: var(--mat-sys-title-medium);
@@ -94,8 +94,8 @@ const COPY_LABELS: Record<CopyTarget, string> = { protocol: 'Protocolo', accessK
     .actions {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.75rem 1rem;
-      margin-block: 1rem;
+      gap: var(--canal-space-075) var(--canal-space-100);
+      margin-block: var(--canal-space-100);
     }
     .status {
       min-height: 1.25rem;

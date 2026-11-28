@@ -53,12 +53,12 @@ const today = () => {
   styles: `
     h2 {
       font: var(--mat-sys-title-medium);
-      margin: 0 0 0.5rem;
+      margin: 0 0 var(--canal-space-050);
     }
     dl {
       display: grid;
       grid-template-columns: max-content 1fr;
-      gap: 0.5rem 1rem;
+      gap: var(--canal-space-050) var(--canal-space-100);
       margin: 0;
     }
     dt {
@@ -69,10 +69,10 @@ const today = () => {
       overflow-wrap: anywhere;
     }
     .deadline {
-      margin-block-start: 1rem;
-      padding: 1rem;
+      margin-block-start: var(--canal-space-100);
+      padding: var(--canal-space-100);
       border: 2px solid var(--canal-border);
-      border-radius: 8px;
+      border-radius: var(--mat-sys-corner-small);
     }
   `,
 })
