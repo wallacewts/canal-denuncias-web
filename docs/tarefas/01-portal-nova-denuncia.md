@@ -77,8 +77,10 @@ evidências.
 
 - [x] Etapa opcional. Até 20 envolvidos, cada um com nome e função opcionais.
 - [x] Adicionar e remover por teclado, com o foco indo para a linha nova.
+- [ ] Nome e função de cada envolvido com até 200 caracteres (não 2.000), decisão da API na feature 009 (minimização);
+      ajuste na PNEW-09.
 
-> Feature 002: concluído.
+> Feature 002: concluído. O novo limite de 200 caracteres para nome e função entra pela PNEW-09.
 
 ### PNEW-06 · Revisão e envio
 
@@ -92,7 +94,9 @@ evidências.
 - [x] Mostra tudo o que será enviado, com link para editar cada etapa.
 - [x] Link para o aviso de privacidade antes do botão de enviar.
 - [x] O botão fica desabilitado durante o envio (sem envio duplicado).
-- [x] Com 201, guarda `protocol`, `accessKey` e `receivedOn` só em memória, limpa o rascunho e vai para
+- [x] Com 201, guarda `protocol`, `accessKey` e `receivedOn` só em memória (confirmado na API, feature 009: a chave tem
+      28 caracteres em 7 grupos de 4, igual ao simulador, e `receivedOn` é a data no fuso `America/Sao_Paulo`), limpa o
+      rascunho e vai para
       `/nova-denuncia/protocolo` (PACC-01).
 - [x] Com erro, o rascunho continua intacto e a mensagem segue FTRV-02.
 
@@ -127,4 +131,22 @@ aberto automaticamente com o protocolo e a chave recém-criados.
 - [ ] Explica que a identidade fica lacrada, que só é revelada com justificativa e aprovação de outra pessoa, e que
       toda revelação é auditada.
 - [ ] Campos: nome, contato e cargo, todos opcionais. A revisão mostra se a pessoa se identificou.
+- [ ] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).
+
+### PNEW-09 · Limite de 200 caracteres para os envolvidos
+
+**Estimativa:** P · **Marco:** MVP · **Prioridade:** entra junto com a integração do envio (T047 a T050 da feature 002),
+quando a API publicar a rota · **Depende de:** PNEW-05, REP-02 (feature 009 da API)
+
+A API decidiu, na feature 009 (envio de denúncias), que `name` e `role` de cada envolvido têm no máximo 200 caracteres,
+e não 2.000 como os demais textos do relato (minimização de dados).
+
+**Critérios de aceite**
+
+- [ ] Etapa de envolvidos com `maxlength` de 200 em nome e função, contador e validação ligada ao campo ("Use no máximo
+      200 caracteres."), sem afetar os outros textos do relato (continuam até 2.000).
+- [ ] Revisão e rascunho em memória respeitam o mesmo limite; nada é cortado em silêncio.
+- [ ] Simulador (`tools/mock-api`) recusa nome ou função com mais de 200 caracteres, como a API (400 de validação).
+- [ ] Testes unitários e e2e com os limites (200 aceito, 201 recusado) no wizard e no simulador.
+- [ ] Conferido contra `openapi/public.json` na integração (T050 da feature 002).
 - [ ] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).

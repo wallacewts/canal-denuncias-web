@@ -36,7 +36,7 @@ registro de decisões do projeto (D01 a D26).
 | #   | Arquivo                                                                                | Área                                 | Tarefas | MVP    | Produção | Evolução |
 | --- | -------------------------------------------------------------------------------------- | ------------------------------------ | ------- | ------ | -------- | -------- |
 | 00  | [00-transversal.md](00-transversal.md)                                                 | Transversal (`@canal/shared`)        | 11      | 10     | 0        | 1        |
-| 01  | [01-portal-nova-denuncia.md](01-portal-nova-denuncia.md)                               | Portal: nova denúncia                | 8       | 6      | 2        | 0        |
+| 01  | [01-portal-nova-denuncia.md](01-portal-nova-denuncia.md)                               | Portal: nova denúncia                | 9       | 7      | 2        | 0        |
 | 02  | [02-portal-protocolo-e-consulta.md](02-portal-protocolo-e-consulta.md)                 | Portal: protocolo e consulta         | 4       | 3      | 1        | 0        |
 | 03  | [03-portal-acompanhamento.md](03-portal-acompanhamento.md)                             | Portal: acompanhamento               | 4       | 3      | 1        | 0        |
 | 04  | [04-portal-paginas-institucionais.md](04-portal-paginas-institucionais.md)             | Portal: páginas institucionais       | 4       | 1      | 3        | 0        |
@@ -49,15 +49,17 @@ registro de decisões do projeto (D01 a D26).
 | 11  | [11-backoffice-dashboard-e-relatorios.md](11-backoffice-dashboard-e-relatorios.md)     | Backoffice: painel e relatórios      | 4       | 1      | 2        | 1        |
 | 12  | [12-perfil.md](12-perfil.md)                                                           | Backoffice: meu perfil               | 3       | 2      | 1        | 0        |
 | 13  | [13-design-system.md](13-design-system.md)                                             | Design system (prioridade)           | 7       | 7      | 0        | 0        |
-|     |                                                                                        | **Total**                            | **81**  | **56** | **23**   | **2**    |
+|     |                                                                                        | **Total**                            | **82**  | **57** | **23**   | **2**    |
 
-Estimativas: 41 P e 40 M.
+Estimativas: 42 P e 40 M.
 
 ## Ordem de implementação
 
 O front pode começar antes da API ficar pronta, usando o documento OpenAPI e respostas simuladas nos testes. Cada
 etapa abaixo só fecha quando as tarefas do backend da coluna da direita estiverem prontas. A etapa DS (design system) é
-prioridade: entra antes da etapa 6, depois de fechar a etapa 5 em andamento.
+prioridade: entra antes da etapa 6, depois de fechar a etapa 5 em andamento. A PNEW-09 (limite de 200 caracteres para os
+envolvidos, decisão da feature 009 da API) também é prioritária e entra junto com a integração do envio (T047 a T050 da
+feature 002), quando a API publicar a rota.
 
 | Etapa | Front                                                                                                  | Espera do backend                                                                                                                |
 | ----- | ------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
