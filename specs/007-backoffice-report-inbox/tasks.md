@@ -186,14 +186,14 @@ dos fluxos no simulador e na API real, FR-019).
 
 ### Testes (escrever antes e ver falhar)
 
-- [ ] T028 [P] [US4] Em `REPORTS/report-detail-page.spec.ts`: 404 e 400 com a mesma mensagem e sem snackbar; 410 com a
+- [x] T028 [P] [US4] Em `REPORTS/report-detail-page.spec.ts`: 404 e 400 com a mesma mensagem e sem snackbar; 410 com a
       mensagem de expurgo; 503/500 com "Tentar de novo" e nenhum dado parcial
-- [ ] T029 [P] [US4] Em `e2e/backoffice/reports.spec.ts`: inexistente e fora do escopo (Analista) com textos idênticos
+- [x] T029 [P] [US4] Em `e2e/backoffice/reports.spec.ts`: inexistente e fora do escopo (Analista) com textos idênticos
       (comparação do conteúdo principal); id malformado; expurgada; detalhe com `reportDetail: unavailable`
 
 ### Implementação
 
-- [ ] T030 [US4] Estados `not-found`, `shredded` e `error` em `REPORTS/report-detail-page.ts`, com `errorCodes` para
+- [x] T030 [US4] Estados `not-found`, `shredded` e `error` em `REPORTS/report-detail-page.ts`, com `errorCodes` para
       `REPORT_SHREDDED` (R6)
 
 **Checkpoint**: todas as histórias funcionam no simulador.

@@ -163,3 +163,49 @@ describe('ReportDetailPage (US3)', () => {
     expect(api.detail).toHaveBeenCalledTimes(2);
   });
 });
+
+describe('ReportDetailPage (US4, inexistente, fora do alcance ou expurgada)', () => {
+  it.each([404, 400])(
+    '%i: a mesma mensagem, sem dados e com o caminho de volta',
+    async (status) => {
+      const { el, fail } = await setup();
+      await fail(status, {
+        statusCode: status,
+        error: 'X',
+        message: 'detalhe técnico',
+        requestId: 'r',
+      });
+      expect(el.querySelector('[data-testid="report-unavailable"]')?.textContent?.trim()).toBe(
+        'Denúncia não encontrada ou sem acesso.',
+      );
+      expect(el.textContent).not.toContain('detalhe técnico');
+      expect(el.querySelector('[data-testid="report-content"]')).toBeNull();
+      expect(el.querySelectorAll('button').length).toBe(0);
+      expect([...el.querySelectorAll('a')].some((a) => a.textContent?.includes('Voltar'))).toBe(
+        true,
+      );
+    },
+  );
+
+  it('410 REPORT_SHREDDED: denúncia expurgada pela política de retenção', async () => {
+    const { el, fail } = await setup();
+    await fail(410, {
+      statusCode: 410,
+      code: 'REPORT_SHREDDED',
+      error: 'Gone',
+      message: 'x',
+      requestId: 'r',
+    });
+    expect(el.querySelector('[data-testid="report-unavailable"]')?.textContent?.trim()).toBe(
+      'Denúncia expurgada pela política de retenção.',
+    );
+    expect(el.querySelector('[data-testid="report-content"]')).toBeNull();
+  });
+
+  it('500: erro genérico com "Tentar de novo", nunca a mensagem de não encontrada', async () => {
+    const { el, fail } = await setup();
+    await fail(500);
+    expect(el.textContent).toContain('Não foi possível abrir a denúncia.');
+    expect(el.querySelector('[data-testid="report-unavailable"]')).toBeNull();
+  });
+});

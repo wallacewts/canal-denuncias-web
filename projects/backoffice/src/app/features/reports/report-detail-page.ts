@@ -1,4 +1,5 @@
 import { Location } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
 import {
   Component,
   DestroyRef,
@@ -15,6 +16,7 @@ import {
 import { MatButtonModule } from '@angular/material/button';
 import { RouterLink, convertToParamMap, type Params } from '@angular/router';
 import { LoadingState, PageHeader, StaffDateTimePipe, StatusChip } from '@canal/shared';
+import { errorCodes } from '@canal/shared/http';
 import type { Subscription } from 'rxjs';
 import { ReportDue } from './report-due';
 import { ReportDetailState } from './report-detail.state';
@@ -32,7 +34,19 @@ import {
 import { ReportsApi } from './reports.api';
 import type { ReportDetail } from './reports.types';
 
-type ViewState = 'loading' | 'ready' | 'error';
+type ViewState = 'loading' | 'ready' | 'error' | 'not-found' | 'shredded';
+
+/**
+ * Erros que a tela trata (research R6): inexistente, fora do escopo e id malformado têm a mesma mensagem, sem confirmar
+ * se a denúncia existe (BREP-06); 410 `REPORT_SHREDDED` é a denúncia expurgada. O resto segue o errorInterceptor.
+ */
+function viewForError(error: unknown): ViewState {
+  if (!(error instanceof HttpErrorResponse)) return 'error';
+  if (error.status === 404 || error.status === 400) return 'not-found';
+  if (error.status === 410 && errorCodes(error.error).includes('REPORT_SHREDDED'))
+    return 'shredded';
+  return 'error';
+}
 
 const textOrNotInformed = (value: string | undefined): string =>
   value && value.trim() !== '' ? value : NOT_INFORMED;
@@ -66,6 +80,16 @@ const textOrNotInformed = (value: string | undefined): string =>
     @switch (view()) {
       @case ('loading') {
         <lib-loading-state label="Abrindo a denúncia…" />
+      }
+      @case ('not-found') {
+        <p class="unavailable" data-testid="report-unavailable">
+          Denúncia não encontrada ou sem acesso.
+        </p>
+      }
+      @case ('shredded') {
+        <p class="unavailable" data-testid="report-unavailable">
+          Denúncia expurgada pela política de retenção.
+        </p>
       }
       @case ('error') {
         <div class="problem" role="alert">
@@ -188,6 +212,9 @@ const textOrNotInformed = (value: string | undefined): string =>
       align-items: center;
       gap: var(--canal-space-075) var(--canal-space-100);
     }
+    .unavailable {
+      font: var(--mat-sys-title-medium);
+    }
     .problem p {
       margin: 0;
     }
@@ -237,7 +264,7 @@ export class ReportDetailPage {
         this.view.set('ready');
         afterNextRender(() => this.header().focus(), { injector: this.injector });
       },
-      error: () => this.view.set('error'),
+      error: (error: unknown) => this.view.set(viewForError(error)),
     });
   }
 

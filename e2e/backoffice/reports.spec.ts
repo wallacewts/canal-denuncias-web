@@ -214,3 +214,39 @@ test.describe('detalhe da denúncia (US3)', () => {
     await expect(page.locator('app-report-detail-page').getByRole('button')).toHaveCount(0);
   });
 });
+
+test.describe('denúncia inexistente, fora do alcance ou expurgada (US4)', () => {
+  const unavailable = (page: Page) => page.getByTestId('report-unavailable');
+
+  test('inexistente e fora do escopo com a mesma mensagem; id malformado também', async ({
+    page,
+    request,
+  }) => {
+    await signInByApi(page, request, STAFF.analistaComDenuncias);
+    await page.goto('/denuncias/0193a7b0-0000-7000-8000-00000000ffff');
+    await expect(unavailable(page)).toBeVisible();
+    const missing = await page.locator('app-report-detail-page').innerText();
+    // Denúncia 1 é da Gestora: fora do escopo da Analista.
+    await page.goto('/denuncias/0193a7b0-0000-7000-8000-000000000001');
+    await expect(unavailable(page)).toBeVisible();
+    expect(await page.locator('app-report-detail-page').innerText()).toBe(missing);
+    await expect(unavailable(page)).toHaveText('Denúncia não encontrada ou sem acesso.');
+    await page.goto('/denuncias/nao-e-um-id');
+    await expect(unavailable(page)).toHaveText('Denúncia não encontrada ou sem acesso.');
+    await page.getByRole('link', { name: 'Voltar para a caixa' }).click();
+    await expect(rows(page)).toHaveCount(3);
+  });
+
+  test('expurgada e cofre indisponível', async ({ page, request }) => {
+    const mock = await signInByApi(page, request, STAFF.gestora);
+    await page.goto('/denuncias/0193a7b0-0000-7000-8000-000000000009');
+    await expect(unavailable(page)).toHaveText('Denúncia expurgada pela política de retenção.');
+    await mock.setScenario({ reportDetail: 'unavailable' });
+    await page.goto('/denuncias/0193a7b0-0000-7000-8000-000000000005');
+    await expect(page.getByText('Não foi possível abrir a denúncia.')).toBeVisible();
+    await expect(page.getByTestId('report-content')).toHaveCount(0);
+    await mock.setScenario({ reportDetail: 'ok' });
+    await page.getByRole('button', { name: 'Tentar de novo' }).click();
+    await expect(page.getByTestId('report-content')).toBeVisible();
+  });
+});
