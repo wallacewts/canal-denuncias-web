@@ -31,6 +31,8 @@ jobs:
       - run: npm run lint
       - name: Regras de privacidade do lint continuam valendo
         run: npm run lint:rules
+      - name: Estilos só com tokens do design system (cor, espaço, raio, peso)
+        run: npm run check:styles
       - name: Testes dos scripts (api:sync)
         run: npm run test:scripts
       - name: Cliente da API em dia com openapi/ (gerado sem rede)
