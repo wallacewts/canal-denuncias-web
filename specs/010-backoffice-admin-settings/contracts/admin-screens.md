@@ -88,4 +88,5 @@ sempre visível na seção Retenção, sem `role="alert"`:
   ("Entrar" / "Verificar") `disabled` até o fim; sem `Retry-After` válido: "Muitas tentativas em pouco tempo. Aguarde
   alguns minutos e tente de novo.", botão disponível.
 - No código, o 429 deixa de ir para a base de erros (sem snackbar).
-- 401 da senha: "E-mail ou senha inválidos." (sem mudança). 423 do código: sem mudança.
+- 401 da senha: "E-mail ou senha inválidos." (sem mudança). 423 do código: "Muitas tentativas em pouco tempo. Aguarde
+  alguns minutos e tente de novo.", sem espera e com o botão disponível.

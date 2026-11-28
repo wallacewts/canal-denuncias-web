@@ -34,7 +34,7 @@ diálogos e páginas; e2e de cada história no simulador; leitura na API real).
 **Purpose**: estado do Spec Kit e entradas do cliente gerado.
 
 - [ ] T001 Apontar `.specify/feature.json` e o bloco do plano em `CLAUDE.md` para `specs/010-backoffice-admin-settings`
-      (só depois de a feature 008 terminar; edição pontual, R12)
+      (por último, só se a feature 008 já tiver terminado; senão fica pendente; edição pontual, R12)
 - [ ] T002 [P] Entradas `@canal/shared/api/admin/settings` em `projects/shared/src/api/admin-settings.ts` (as 5
       funções `settings-controller-*` e `categories-admin-controller-*`) e `@canal/shared/api/admin/sessions` em
       `projects/shared/src/api/admin-sessions.ts` (`me-security-controller-list-sessions` e `-revoke-session`), cada
@@ -80,7 +80,8 @@ diálogos e páginas; e2e de cada história no simulador; leitura na API real).
 - [ ] T010 `routeAllowed` e `permissionGuard` com lista em `AUTH/auth.guards.ts`, `canAny` e `signOut()` em
       `AUTH/staff-session.ts`, menu por `routeAllowed` e "Sair" pelo `signOut()` em `APP/layout/shell.ts`, e
       `/configuracoes` com `['settings.sla', 'retention.manage', 'categories.manage']` em `APP/app.routes.ts` (edições
-      pontuais); T006 e T007 verdes (R2, R7)
+      pontuais, relendo cada arquivo logo antes, num commit curto só com esta tarefa: a feature 008 mexe neles);
+      T006 e T007 verdes (R2, R7)
 
 **Checkpoint**: simulador e contrato verdes (`npm run test:scripts`); DPO vê "Configurações" no menu (ainda o
 placeholder); os unitários verdes.
@@ -100,7 +101,8 @@ requisição; DPO vê os prazos só para leitura (spec, US1).
       chave, sem ajuda; unidade por extenso no singular e no plural; limites formatados em pt-BR ("3.650"); grupo por
       prefixo
 - [ ] T012 [P] [US1] `SETTINGS/settings.api.spec.ts`: `list` e `update` chamam a rota e o corpo certos (`{ value }`, só
-      a chave); `API_CALLER_HANDLES` com 400, 403 e 404 no `update`
+      a chave); `API_CALLER_HANDLES` com 400, 403 e 404 no `update`, e sem handles no `list` (FR-016: 500 e 403
+      da lista seguem a base de erros)
 - [ ] T013 [P] [US1] `SETTINGS/setting-row.spec.ts`: editável só com `editable: true`; rótulo com o nome, sufixo com a
       unidade, dica com os limites, "Alterado em" com `staffDateTime`; erros "Informe um valor.", "Use um número
       inteiro.", "Use um valor de {min} a {max} {unidade}." sem requisição; "Salvar" indisponível sem mudança, inválido
@@ -108,7 +110,8 @@ requisição; DPO vê os prazos só para leitura (spec, US1).
       campo; 403/404 avisam e pedem recarga; sem `maxlength`
 - [ ] T014 [P] [US1] `SETTINGS/settings-page.spec.ts`: seções por permissão (sem `settings.sla` nem `retention.manage`,
       nenhuma seção de prazos e nenhuma chamada a `/settings`); grupos e ordem da API; carregando, erro com "Tentar de
-      novo" e recarga depois de 403/404
+      novo" e recarga depois de 403/404; lista vazia → nenhuma seção de prazos; chave desconhecida (cast no teste,
+      porque o `key` gerado é fechado) aparece pela própria chave, sem quebrar
 
 ### Implementação
 
@@ -204,7 +207,8 @@ vê a seção (spec, US3).
 
 - [ ] T030 [US4] `PROFILE/sessions.types.ts`, `PROFILE/sessions.api.ts` e `PROFILE/own-sessions-section.ts`, ligada em
       `PROFILE/profile-page.ts`; T027 a T029 verdes (R7)
-- [ ] T031 [US4] e2e em `e2e/backoffice/profile.spec.ts`: dois contextos da mesma conta; a lista mostra as duas com a
+- [ ] T031 [US4] e2e em `e2e/backoffice/profile.spec.ts`: dois contextos da mesma conta, com o mesmo
+      `x-mock-session` (mesmo estado do simulador); a lista mostra as duas com a
       atual marcada; encerrar a outra com confirmação; o outro contexto vai para o login na próxima ação; "Sair desta
       sessão" leva ao login com "Você saiu do backoffice."
 
@@ -216,8 +220,8 @@ vê a seção (spec, US3).
 
 **Goal**: 429 com a espera do `Retry-After` e botão indisponível até lá, na senha e no código.
 
-**Pré-condição**: confirmação do usuário sobre a mudança da decisão da feature 004 (spec, Assumptions). Se ele mantiver
-a decisão, retirar a etapa da senha de T032 a T035.
+**Decisão**: o usuário confirmou que a BAUTH-08 substitui a decisão da feature 004 no 429 (spec, Clarifications).
+Registrar a mudança também em `specs/004-backoffice-sign-in/spec.md` e em `docs/tarefas/05-backoffice-auth.md` (T041).
 
 **Independent Test**: no simulador com `signIn: 'rate-limited'` e `challenge: 'rate-limited'` (spec, US5).
 
@@ -230,7 +234,8 @@ a decisão, retirar a etapa da senha de T032 a T035.
       texto padrão e botão disponível; 401 continua "E-mail ou senha inválidos."; nada da espera na URL; o timer é
       cancelado ao destruir o componente
 - [ ] T034 [P] [US5] `AUTH/mfa-challenge-page.spec.ts` e `AUTH/auth.api.spec.ts`: o `challenge` põe 429 em
-      `API_CALLER_HANDLES`; a tela mostra a espera e desabilita "Verificar"; 423 e 422 sem mudança
+      `API_CALLER_HANDLES`; a tela mostra a espera e desabilita "Verificar"; 423 com o texto "Muitas tentativas em
+      pouco tempo. Aguarde alguns minutos e tente de novo." e sem espera; 422 sem mudança
 
 ### Implementação
 
@@ -238,7 +243,7 @@ a decisão, retirar a etapa da senha de T032 a T035.
       `AUTH/mfa-challenge-page.ts`; T032 a T034 verdes (R8)
 - [ ] T036 [US5] e2e em `e2e/backoffice/sign-in.spec.ts`: o caso `rateLimited` sai da comparação "mesma mensagem" e
       ganha teste próprio (mensagem com 14 minutos, "Entrar" indisponível, `page.clock` para o fim da espera); o 429 do
-      desafio sem snackbar, com a espera; 429 sem `Retry-After` (`rateLimitRetryAfter: 'none'`)
+      desafio sem snackbar, com a espera; o 423 do desafio com o texto novo; 429 sem `Retry-After` (`rateLimitRetryAfter: 'none'`)
 
 **Checkpoint**: US5 verde.
 
@@ -255,7 +260,8 @@ a decisão, retirar a etapa da senha de T032 a T035.
       "Configurações", ver os parâmetros e as categorias, abrir "Meu perfil" e ver a sessão atual marcada; sem gravar e
       sem entrada nova (roda pela trava do e2e, por último)
 - [ ] T040 Bundle: medir o bundle inicial do backoffice e registrar em `docs/validacoes/bundle.md`
-- [ ] T041 Documentação (edições pontuais): critérios de BADM-06, BADM-07 em `docs/tarefas/09-*.md`, BPRF-03 em
+- [ ] T041 Documentação (edições pontuais): critérios de BADM-06, BADM-07 em `docs/tarefas/09-*.md`, nota da decisão do 429 em
+      `specs/004-backoffice-sign-in/spec.md` (Clarifications e Assumptions, apontando para a 010), BPRF-03 em
       `docs/tarefas/12-perfil.md`, BAUTH-08 em `docs/tarefas/05-backoffice-auth.md`; ponto em aberto 9 do
       `docs/tarefas/README.md` (efeito da retenção decidido pela API, FR-016); `AGENTS.md` (rota por qualquer uma das
       permissões, `editable`, sessão atual pelo "Sair", 429 com espera, simulador) e `README.md` (telas, contas e
@@ -276,8 +282,7 @@ a decisão, retirar a etapa da senha de T032 a T035.
 - **US2 (Phase 4)**: depende da US1 (mesma linha de parâmetro e mesma página).
 - **US3 (Phase 5)**: depende da Foundational e da página da US1 (T016).
 - **US4 (Phase 6)**: depende da Foundational (`signOut()` de T010); independe das US1 a US3.
-- **US5 (Phase 7)**: depende da Foundational (cenário `rateLimitRetryAfter`) e da confirmação do usuário; independe das
-  outras.
+- **US5 (Phase 7)**: depende da Foundational (cenário `rateLimitRetryAfter`); independe das outras.
 - **Polish (Phase 8)**: depende das histórias; T039 por último entre os e2e.
 
 ### Within Each User Story

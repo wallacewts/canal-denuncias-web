@@ -17,6 +17,19 @@ tentativas da entrada (feature 006 dela, AUTH-02 e AUTH-08, contrato em
 setup desta feature). Onde o backlog do front e o contrato diferem, vale o contrato. Fica fora a BADM-08 (próximos
 expurgos), porque depende da RET-04, que a API ainda não tem.
 
+## Clarifications
+
+### Session 2026-11-28 (depois do analyze do setup)
+
+- Q: A BAUTH-08 substitui a decisão da feature 004 de dar ao 429 da senha a mesma mensagem da senha errada? → A: sim.
+  Na etapa da senha e na do código, o 429 mostra a espera do `Retry-After` em minutos e desabilita o botão até lá. O
+  limite da API conta igual para qualquer e-mail (IP e HMAC do e-mail normalizado, exista a conta ou não), então a
+  mensagem não revela a existência da conta. O bloqueio por falhas (401 genérico na senha, 423 no código) continua sem
+  espera; o texto do 423 passa à voz do design system ("Muitas tentativas em pouco tempo. Aguarde alguns minutos e tente
+  de novo.").
+- Q: Ordem das categorias, navegador da sessão e parâmetros não editáveis? → A: ordem como número no diálogo; user agent
+  cru; quem não edita vê o parâmetro só para leitura, pelo `editable`.
+
 ## User Scenarios & Testing _(mandatory)_
 
 ### User Story 1 - Ajustar prazos de atendimento (Priority: P1)
@@ -292,13 +305,9 @@ espera em minutos e o botão indisponível; avançar o relógio e conferir que o
 - O navegador aparece como o texto do user agent devolvido pela API, sem interpretação (nenhuma biblioteca nova para
   isso).
 - "Encerrar todas as sessões" (`DELETE /me/sessions`) fica fora: não está nos critérios da BPRF-03.
-- **Muda uma decisão da feature 004 (confirmar com o usuário):** na feature 004, o 429 da etapa da senha recebia a
-  mesma mensagem da senha errada, "para não revelar se o e-mail existe" (decisão do usuário, 2026-11-28). A BAUTH-08
-  pede o contrário (espera e botão indisponível). A API conta o limite por IP e pelo HMAC do e-mail normalizado, exista
-  a conta ou não, e responde igual para qualquer e-mail (`throttle.module.ts` e `auth-throttle.guard.ts` da API); por
-  isso a mensagem de espera não revela a existência da conta. O bloqueio da conta por falhas de senha continua como 401
-  genérico. Esta spec segue a BAUTH-08; se o usuário mantiver a decisão da 004, a US5 fica só na etapa do código.
-- O 423 `MFA_LOCKED` (bloqueio temporário do segundo fator) continua com o tratamento da feature 004; esta feature
-  trata só o 429.
+- **Muda uma decisão da feature 004 (decidido pelo usuário, 2026-11-28, ver Clarifications):** o 429 da etapa da
+  senha deixa de ter a mesma mensagem da senha errada e passa a mostrar a espera (BAUTH-08).
+- O 423 `MFA_LOCKED` (bloqueio temporário do segundo fator) continua sem espera (a API não manda `Retry-After` nele);
+  só o texto passa à voz do design system.
 - O e2e contra a API real das telas novas entra no teste da equipe já existente, quando a conta de teste puder;
   não é preciso rodá-lo no setup.

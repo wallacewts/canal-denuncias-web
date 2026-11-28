@@ -122,12 +122,14 @@ Decisões da feature 010. Fontes: `openapi/admin.json` (sincronizado no commit `
   para qualquer e-mail, existente ou não, com a mesma mensagem (`auth-throttle.guard.ts`); mostrar "muitas tentativas"
   não revela se a conta existe. O bloqueio por falhas da conta continua como 401 genérico.
 - **Decisão anterior**: a feature 004 (spec, Clarifications e Assumptions) deu ao 429 da senha a mesma mensagem da
-  senha errada, por decisão do usuário. A BAUTH-08 substitui isso só para o 429; a mudança precisa da confirmação do
-  usuário antes do implement (pergunta no relatório do setup). Os testes que fixam a mensagem igual para 401 e 429
+  senha errada, por decisão do usuário. A BAUTH-08 substitui isso só para o 429; o usuário confirmou a mudança
+  (2026-11-28). Os testes que fixam a mensagem igual para 401 e 429
   (`login-page.spec.ts` e `e2e/backoffice/sign-in.spec.ts`, caso `rateLimited`) mudam junto.
 - **Não reaproveitar o do portal**: mover `too-many-attempts.ts` do portal para a lib mexeria no acompanhamento, que a
   feature de mensagens do portal está alterando agora. Fica a duplicação de uma função de 10 linhas, com teste próprio;
   a unificação na lib pode vir depois (registrada como dívida no plano).
+- **423 do código**: continua sem espera (a API não manda `Retry-After` no `MFA_LOCKED`); o texto passa a "Muitas
+  tentativas em pouco tempo. Aguarde alguns minutos e tente de novo." (voz do design system, achado A5).
 - **Relógio**: `Retry-After` é relativo (segundos), então a correção de relógio pelo `Date` da API não se aplica.
 - **Alternativas**: contagem regressiva visível a cada segundo seria ruído para leitor de tela; a mensagem com os
   minutos basta (critério da BAUTH-08).
@@ -176,6 +178,6 @@ Decisões da feature 010. Fontes: `openapi/admin.json` (sincronizado no commit `
 ## R12. Estado do Spec Kit compartilhado
 
 - `.specify/feature.json` e o bloco do `CLAUDE.md` apontam para a feature 008, que outro agente está implementando.
-  Esta feature não os altera no setup (os scripts do Spec Kit gravariam o `feature.json`); os artefatos foram criados à
-  mão em `specs/010-backoffice-admin-settings/`. Ao começar o implement desta feature (com a 008 concluída), apontar o
-  `feature.json` e o `CLAUDE.md` para a 010.
+  Esta feature não os altera no setup nem no implement (decisão do usuário) (os scripts do Spec Kit gravariam o `feature.json`); os artefatos foram criados à
+  mão em `specs/010-backoffice-admin-settings/`. O implement roda à mão, apontando para a pasta da 010; a T001 só é
+  feita no fim e só se a 008 já tiver terminado (senão fica registrada como pendente).
