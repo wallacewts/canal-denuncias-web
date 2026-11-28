@@ -41,7 +41,7 @@ conta e sem nada guardado no navegador.
       ou expurgada.
 - [x] Com sucesso, guarda o token em memória (PACC-03) e vai para `/acompanhamento`.
 
-> Feature 003: implementado e testado contra o servidor simulado (`tools/mock-api`). A integração com a API real é a T039, bloqueada por PUB-01, PUB-03, MSG-01 e MSG-02.
+> Feature 003: implementado e testado contra o servidor simulado (`tools/mock-api`) e integrado à API real pelo cliente gerado (PUB-01 a PUB-04; T036 a T039, `docs/validacoes/integracao-acompanhamento.md`). O 429 da API (`TOO_MANY_ATTEMPTS`, igual para protocolo existente ou não) tem a mensagem de muitas tentativas, com a espera do `Retry-After` em minutos; 400 e 401 continuam com a genérica.
 
 ### PACC-03 · Sessão do denunciante em memória
 
@@ -57,7 +57,7 @@ conta e sem nada guardado no navegador.
       com uma mensagem.
 - [x] Botão "Sair" limpa o token e os dados da tela.
 
-> Feature 003: implementado e testado contra o servidor simulado (`tools/mock-api`). A integração com a API real é a T039, bloqueada por PUB-01, PUB-03, MSG-01 e MSG-02.
+> Feature 003: implementado e testado contra o servidor simulado (`tools/mock-api`) e integrado à API real pelo cliente gerado (PUB-01 a PUB-04; T036 a T039, `docs/validacoes/integracao-acompanhamento.md`).
 
 ### PACC-04 · Encerrar o acesso no servidor
 
@@ -67,4 +67,6 @@ conta e sem nada guardado no navegador.
 
 **Critérios de aceite**
 
-- [ ] "Sair" chama o endpoint antes de limpar a memória. Se a chamada falhar, a memória é limpa do mesmo jeito.
+- [x] "Sair" chama o endpoint antes de limpar a memória. Se a chamada falhar, a memória é limpa do mesmo jeito.
+
+> Feature 003 (T037): o `ReporterAccess` chama o `DELETE` no "Sair" e quando a página volta do cache de navegação, sem esperar a resposta nem mostrar erro; ao expirar ou receber 401, não chama nada. Conferido contra a API real (`e2e/portal-api/tracking.spec.ts`: 204 e, depois, 401 para a mesma credencial).

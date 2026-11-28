@@ -23,9 +23,9 @@ const TICK_MS = 15_000;
  * 401, clicar em "Sair" ou a página voltar do cache de navegação apagam a credencial, cancelam os temporizadores e
  * levam à consulta com `replaceUrl`. "Sair" e a volta do cache pedem antes à API que apague a credencial
  * (`DELETE /tracking/sessions/current`, PUB-04), sem esperar a resposta; expirar e 401 não chamam nada (a credencial
- * já não vale). A função gerada do encerramento é carregada sob demanda ao abrir o acesso (o mesmo chunk da consulta),
- * para o construtor de requisições do cliente gerado (~5,7 kB) não ir para o bundle inicial. A credencial fica só na `ReporterSession` (memória); este serviço nunca guarda o
- * andamento nem as mensagens. O motivo do encerramento é lido uma vez pela tela de consulta (único mecanismo de
+ * já não vale). A função gerada do encerramento é carregada sob demanda ao abrir o acesso (chunk já baixado pela
+ * consulta), para o construtor de requisições do cliente gerado (~5 kB) não ir para o bundle inicial. A credencial fica
+ * só na `ReporterSession` (memória); este serviço nunca guarda o andamento nem as mensagens. O motivo do encerramento é lido uma vez pela tela de consulta (único mecanismo de
  * mensagem, analyze I3).
  */
 @Injectable({ providedIn: 'root' })

@@ -190,17 +190,35 @@ nenhum dado.
 
 ---
 
-## Phase 6: Integração com a API (bloqueada)
+## Phase 6: Integração com a API (parcial: PUB-01 a PUB-04 integrados; MSG-01 e MSG-02 bloqueadas)
 
-- [ ] T036 ⛔ PUB-01, PUB-03, MSG-01, MSG-02: `npm run api:sync` e `npm run api:generate` e conferência de que as
-      quatro rotas existem em `projects/shared/src/lib/api/generated/`
-- [ ] T037 ⛔ Trocar `TRK/tracking.types.ts` e as chamadas de `TRK/tracking.api.ts` pelo cliente gerado, apagar o
-      arquivo de tipos provisórios e a linha do Complexity Tracking em `specs/003-report-tracking/plan.md`
-- [ ] T038 ⛔ Conferir as respostas do simulador contra `openapi/public.json` (incluindo `canReply`, códigos de status
-      e desfecho e as datas sem hora do MSG-02) em `tools/mock-api/contract.test.mjs`, e ajustar
-      `TRK/tracking-labels.ts` se os códigos reais forem outros
-- [ ] T039 ⛔ Rodar os e2e das três histórias contra a API real (compose da API) e registrar o resultado em
-      `docs/validacoes/integracao.md`
+A API concluiu a feature 010 (PUB-01 a PUB-04) em 2026-11-28. As mensagens (MSG-01 e MSG-02) ainda não existem no
+contrato; a parte delas foi separada na T045. Resultado em `docs/validacoes/integracao-acompanhamento.md`.
+
+- [x] T036 PUB-01, PUB-03 e PUB-04: `npm run api:sync` e `npm run api:generate`; abertura, andamento e encerramento
+      existem em `projects/shared/src/lib/api/generated/` e na entrada `@canal/shared/api/public/tracking` (MSG-01 e
+      MSG-02 seguem na T045)
+- [x] T037 Trocar os tipos de acesso e andamento e as chamadas de `TRK/tracking.api.ts` pelo cliente gerado: tipos
+      derivados e validadores (`toAccessGrant`, `toTrackingReport`) em `TRK/tracking.model.ts`; `TRK/tracking.types.ts`
+      apagado; a linha do Complexity Tracking do `plan.md` passa a valer só para as mensagens
+      (`TRK/tracking-messages.types.ts`). Junto: "Sair" e `pageshow` chamam o `DELETE /tracking/sessions/current` pelo
+      `ReporterAccess` antes de limpar a memória, sem bloquear a saída (PACC-04); 429 com a espera do `Retry-After`;
+      503 sem `code` com a mensagem padrão; falha das mensagens não esconde o andamento
+- [x] T038 Conferir o simulador contra `openapi/public.json` em `tools/mock-api/tracking-contract.test.mjs` (abertura,
+      andamento de todos os cenários, códigos `INVALID_CREDENTIALS`, `TOO_MANY_ATTEMPTS` e `REPORTER_UNAUTHORIZED`, 503
+      sem `code`, encerramento e corpos aceitos); simulador com token opaco, `Retry-After` e linha do tempo sem status
+      repetido em sequência. Status e desfecho reais iguais aos de `TRK/tracking-labels.ts` (nada a ajustar). A parte
+      das mensagens (autor e datas do MSG-02) fica na T045
+- [x] T039 e2e real `e2e/portal-api/tracking.spec.ts` (envio, consulta com o protocolo e a chave recebidos, "Recebida"
+      e linha do tempo, "Sair" com 204 e 401 depois, nada na URL, no título ou no armazenamento), verde com
+      `npm run e2e:api`; resultado em `docs/validacoes/integracao-acompanhamento.md`. As mensagens contra a API real
+      ficam na T045
+- [ ] T045 ⛔ MSG-01, MSG-02: `npm run api:sync` e `npm run api:generate`; trocar `TRK/tracking-messages.types.ts` e
+      as chamadas `messages()`/`send()` de `TRK/tracking.api.ts` pelo cliente gerado (entrada
+      `@canal/shared/api/public/tracking`), apagar o arquivo provisório, o tratamento do 404 das mensagens e a linha do
+      Complexity Tracking; conferir as mensagens simuladas contra o contrato (autor em código, datas sem hora, 409) em
+      `tools/mock-api/tracking-contract.test.mjs`; estender `e2e/portal-api/tracking.spec.ts` com o envio de uma
+      mensagem e tirar a exceção do `AGENTS.md`
 
 ---
 
@@ -230,7 +248,8 @@ nenhum dado.
 - **US2 (Phase 4)**: depende da Phase 2; a integração na tela (T031) depende da T023 da US1. Os testes e componentes
   da US2 (T025–T030) podem começar junto com a US1.
 - **US3 (Phase 5)**: depende da Phase 2 e da T023 (tela de acompanhamento).
-- **Integração (Phase 6)**: bloqueada pela API; não bloqueia nada.
+- **Integração (Phase 6)**: T036 a T039 feitas (PUB-01 a PUB-04); T045 bloqueada por MSG-01 e MSG-02; não bloqueia
+  nada.
 - **Polish (Phase 7)**: depois das histórias.
 
 ### Within Each User Story

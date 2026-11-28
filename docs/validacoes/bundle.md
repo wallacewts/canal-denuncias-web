@@ -51,3 +51,18 @@ Medido com `npm run build` (produção) no fim de cada uma.
 - **Backoffice:** caixa e detalhe ficam sob demanda (`report-inbox-page` 11,17 kB e `report-detail-page` 8,15 kB, mais
   `mat-checkbox` e o select nativo em chunks compartilhados). O inicial caiu porque o placeholder do detalhe deixou de
   usar `MatTabsModule`. Nenhum TypeScript novo no bundle inicial.
+
+## Acompanhamento integrado (T037 da feature 003) · 2026-11-28
+
+Medido com `npm run build` (produção).
+
+| App        | Antes     | Depois    | Diferença |
+| ---------- | --------- | --------- | --------- |
+| Portal     | 417,74 kB | 418,25 kB | +0,51 kB  |
+| Backoffice | 392,23 kB | 392,28 kB | +0,05 kB  |
+
+- **Portal:** o `ReporterAccess` (inicial) passou a chamar o encerramento no servidor. Com a função gerada importada
+  direto, o construtor de requisições do cliente gerado foi para o inicial (423,11 kB, +5,4 kB); com o carregamento sob
+  demanda ao abrir o acesso, fica num chunk compartilhado com a consulta. As funções e os validadores do acompanhamento
+  continuam nos chunks da consulta e do acompanhamento.
+- **Os dois apps:** `bearerFor` em lista no `credentialsInterceptor` da lib.

@@ -23,7 +23,7 @@
 - [x] Linha do tempo só com datas, sem hora e sem nome de quem tratou.
 - [x] Mostra a categoria e a data de recebimento. O relato original não é exibido.
 
-> Feature 003: implementado e testado contra o servidor simulado (`tools/mock-api`). A integração com a API real é a T039, bloqueada por PUB-01, PUB-03, MSG-01 e MSG-02.
+> Feature 003: implementado e testado contra o servidor simulado (`tools/mock-api`) e integrado à API real pelo cliente gerado (PUB-01 a PUB-04; T036 a T039, `docs/validacoes/integracao-acompanhamento.md`).
 
 ### PTRK-02 · Mensagens com a equipe
 
@@ -41,7 +41,7 @@
 - [x] Aviso, antes de a credencial do denunciante expirar (`ReporterSession.expiresAt`), de que o texto não enviado
       será perdido. Vem do 001-shared-foundation (pendência G2 do analyze).
 
-> Feature 003: implementado e testado contra o servidor simulado (`tools/mock-api`). A integração com a API real é a T039, bloqueada por PUB-01, PUB-03, MSG-01 e MSG-02.
+> Feature 003: implementado e testado contra o servidor simulado (`tools/mock-api`). MSG-01 e MSG-02 ainda não existem na API: as mensagens seguem com tipos provisórios e o simulador (T045 da feature 003). Contra a API real, a tela mostra o andamento e avisa que as mensagens não puderam ser carregadas.
 
 ### PTRK-03 · Complementos com anexos
 
@@ -67,4 +67,4 @@
       mostra de novo.
 - [x] Texto com orientações para computador compartilhado (fechar a aba, não salvar a chave no navegador).
 
-> Feature 003: implementado e testado contra o servidor simulado (`tools/mock-api`). A integração com a API real é a T039, bloqueada por PUB-01, PUB-03, MSG-01 e MSG-02.
+> Feature 003: implementado e testado contra o servidor simulado (`tools/mock-api`) e integrado à API real pelo cliente gerado (PUB-01 a PUB-04; T036 a T039, `docs/validacoes/integracao-acompanhamento.md`). O "Sair" também encerra a credencial na API (PACC-04).

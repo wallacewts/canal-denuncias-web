@@ -13,6 +13,11 @@ pelo botão "Atualizar" e datas sem hora. Como PUB-01 a PUB-03, MSG-01 e MSG-02 
 estende o servidor simulado da 002, com tipos provisórios e validação em tempo de execução; a integração com o cliente
 gerado fica bloqueada até os endpoints saírem no contrato.
 
+**Integração (2026-11-28, Phase 6).** A API concluiu a feature 010 (PUB-01 a PUB-04). Consulta, andamento e "Sair"
+usam o cliente gerado (`@canal/shared/api/public/tracking`), com os tipos derivados em `tracking.model.ts`; "Sair"
+encerra a credencial também no servidor (PUB-04, PACC-04). As mensagens (MSG-01 e MSG-02) ainda não existem na API e
+continuam com os tipos provisórios e o simulador (T045).
+
 ## Technical Context
 
 **Language/Version**: TypeScript 6, Angular 22.3 (standalone, zoneless, signals)
@@ -58,7 +63,8 @@ Confira cada portão contra `.specify/memory/constitution.md`. Marque ✅ ou exp
 - [x] IV. Acessibilidade: erro genérico anunciado, contador e erro ligados ao campo, mensagens novas e aviso de
       expiração anunciados, status em texto, foco no título, fluxo só com teclado, 320 px e zoom de 200%.
 - [ ] V. Padrões Angular: standalone, signals, zoneless, lazy loading e Reactive Forms tipados ✅. **Cliente gerado**:
-      os endpoints ainda não existem no contrato; tipos provisórios até lá (ver Complexity Tracking).
+      consulta, andamento e encerramento já usam o cliente gerado (T037); só as mensagens seguem com tipos provisórios
+      até MSG-01 e MSG-02 (ver Complexity Tracking).
 - [x] VI. Testes: cada regra de privacidade com teste que falha se quebrar (URL, título, armazenamento, console,
       mensagem genérica, apagamento ao sair, expirar, 401 e voltar); e2e das três histórias.
 - [x] VII. Qualidade: lint, testes, build, `check:build`, `api:check` e e2e verdes; orçamento respeitado (R11).
@@ -74,7 +80,7 @@ Confira cada portão contra `.specify/memory/constitution.md`. Marque ✅ ou exp
 - [x] III. `canReply` proposto ao backend para não copiar a regra do MSG-01 (R9); rótulos derivados de códigos
       públicos (R10).
 - [x] IV. Aviso de expiração não modal, para não tirar o foco da digitação (R6).
-- [ ] V. Mantida a exceção dos tipos provisórios, com remoção prevista (R2).
+- [ ] V. Mantida a exceção dos tipos provisórios só para as mensagens, com remoção prevista (R2, T045).
 - [x] VI. Cenários do simulador cobrem cada status, 401, 409, 429, erro, lentidão e mensagem nova; `page.clock` cobre
       aviso e expiração.
 - [x] VII. Meta de bundle definida e medida em cada fase.
@@ -107,8 +113,11 @@ projects/portal/src/app/
     ├── reporter-access.ts                 # novo: abrir, aviso aos 13 min, expirar, 401, sair, pageshow
     ├── reporter-access.guard.ts           # novo: canActivate de /acompanhamento
     ├── normalize-protocol.ts              # novo: função pura
-    ├── tracking.types.ts                  # novo: tipos provisórios + validação em tempo de execução (R2)
-    ├── tracking.api.ts                    # novo: chamadas das 4 rotas com os tipos provisórios
+    ├── tracking.model.ts                  # tipos derivados do cliente gerado + toAccessGrant/toTrackingReport (T037)
+    ├── tracking-messages.types.ts         # PROVISÓRIO: tipos das mensagens até MSG-01 e MSG-02 (T045)
+    ├── tracking-validation.ts             # erro de resposta inválida e conferências comuns
+    ├── too-many-attempts.ts               # mensagem do 429 com a espera do Retry-After
+    ├── tracking.api.ts                    # acesso e andamento pelo cliente gerado; mensagens provisórias
     ├── tracking-labels.ts                 # novo: código público → texto (R10)
     ├── tracking-access-page.ts            # substitui o placeholder (PACC-02)
     ├── tracking-page.ts                   # substitui o placeholder (PTRK-01, PTRK-02, PTRK-04)
@@ -153,11 +162,23 @@ O excesso de 0,8 kB sobre a meta não pede ação: a folga até o aviso da D52 c
 o bundle inicial a 516,9 kB (acima do erro de 500 kB). A entrada secundária `@canal/shared/http` resolveu, e o
 `check:build` passou a reprovar o barril no bundle inicial (testado com o build real: com o import pelo barril, falha).
 
+## Medição do bundle na integração (T037)
+
+| Bundle                | Antes     | Depois    | Diferença |
+| --------------------- | --------- | --------- | --------- |
+| Inicial do portal     | 417,74 kB | 418,25 kB | +0,51 kB  |
+| Inicial do backoffice | 392,23 kB | 392,28 kB | +0,05 kB  |
+
+O `ReporterAccess` (bundle inicial) chama o encerramento no servidor. Importar a função gerada direto levaria o
+construtor de requisições do cliente gerado para o inicial (+5,4 kB medidos); ela é carregada sob demanda ao abrir o
+acesso (o chunk já é o da consulta). Sobra no inicial a chamada e o carregamento (+0,4 kB) e o `bearerFor` em lista na
+lib (+0,05 kB nos dois apps).
+
 ## Complexity Tracking
 
-| Violation                                                                  | Why Needed                                                                                                                          | Simpler Alternative Rejected Because                                                                                                                                                    |
-| -------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Tipos de resposta da API escritos à mão (`tracking.types.ts`), princípio V | PUB-01 a PUB-03, MSG-01 e MSG-02 ainda não existem no contrato; o usuário escolheu seguir com o simulador (mesma estratégia da 002) | Esperar os endpoints pararia o front por várias features. A exceção tem validação em tempo de execução e uma tarefa bloqueada que troca os tipos pelo cliente gerado e remove o arquivo |
+| Violation                                                                                  | Why Needed                                                                                                                                                                    | Simpler Alternative Rejected Because                                                                                                                                       |
+| ------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Tipos de resposta das mensagens escritos à mão (`tracking-messages.types.ts`), princípio V | MSG-01 e MSG-02 ainda não existem no contrato (acesso e andamento já usam o cliente gerado desde a T037); o usuário escolheu seguir com o simulador (mesma estratégia da 002) | Esperar os endpoints pararia o front. A exceção tem validação em tempo de execução e uma tarefa bloqueada (T045) que troca os tipos pelo cliente gerado e remove o arquivo |
 
 ## Premissas levadas ao backend
 
