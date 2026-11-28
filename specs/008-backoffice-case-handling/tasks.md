@@ -287,17 +287,17 @@ e desbloquear como Gestora (spec, US4).
 
 ### Testes (escrever antes e ver falhar)
 
-- [ ] T040 [P] [US7] `CASE/history-panel.spec.ts`: busca só ao abrir; texto de cada tipo, autor `STAFF`/`REPORTER`/
+- [x] T040 [P] [US7] `CASE/history-panel.spec.ts`: busca só ao abrir; texto de cada tipo, autor `STAFF`/`REPORTER`/
       `SYSTEM`, data e hora; justificativa e desfecho quando houver; tipo desconhecido com "Evento registrado"; vazia;
       recarrega quando `caseVersion` muda só com a aba visível (aba oculta recarrega ao voltar a ficar visível, L3); erro com "Tentar de novo"
-- [ ] T041 [P] [US7] Em `e2e/backoffice/case.spec.ts` (linha do tempo): depois de uma transição com justificativa, uma
+- [x] T041 [P] [US7] Em `e2e/backoffice/case.spec.ts` (linha do tempo): depois de uma transição com justificativa, uma
       atribuição e um bloqueio, a aba mostra os eventos em ordem, com "Denunciante" no recebimento e sem o motivo do
       bloqueio
 
 ### Implementação
 
-- [ ] T042 [US7] `CASE/history-panel.ts` na aba "Linha do tempo" (R12); T040 verde
-- [ ] T043 [US7] Padrão `CaseTimeline` em `docs/design-system/components/CaseTimeline/` (README e preview), citado em
+- [x] T042 [US7] `CASE/history-panel.ts` na aba "Linha do tempo" (R12); T040 verde
+- [x] T043 [US7] Padrão `CaseTimeline` em `docs/design-system/components/CaseTimeline/` (README e preview), citado em
       `docs/design-system/README.md`
 
 **Checkpoint**: todas as histórias funcionam no simulador.

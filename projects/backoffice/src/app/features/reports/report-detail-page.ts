@@ -23,6 +23,7 @@ import { StaffSession } from '../auth/staff-session';
 import { applyCaseState } from './case-state';
 import { CaseActions } from './case/case-actions';
 import { ConflictsPanel } from './case/conflicts-panel';
+import { HistoryPanel } from './case/history-panel';
 import { NotesPanel } from './case/notes-panel';
 import type { CaseResult } from './case/case-result';
 import { ReportDetailState } from './report-detail.state';
@@ -64,6 +65,7 @@ const textOrNotInformed = (value: string | undefined): string =>
   imports: [
     CaseActions,
     ConflictsPanel,
+    HistoryPanel,
     NotesPanel,
     LoadingState,
     MatButtonModule,
@@ -176,7 +178,14 @@ const textOrNotInformed = (value: string | undefined): string =>
             </mat-tab>
             <mat-tab label="Linha do tempo">
               <ng-template matTabContent>
-                <div class="tab-body" data-testid="history"></div>
+                <div class="tab-body">
+                  <app-history-panel
+                    [reportId]="r.id"
+                    [active]="tab() === 2"
+                    [version]="caseVersion()"
+                    (result)="onResult($event)"
+                  />
+                </div>
               </ng-template>
             </mat-tab>
             @if (canTriage()) {

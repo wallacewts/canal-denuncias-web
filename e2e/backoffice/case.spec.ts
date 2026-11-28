@@ -336,6 +336,57 @@ test.describe('notas internas (US6)', () => {
   }
 });
 
+test.describe('linha do tempo (US7)', () => {
+  test('transição com justificativa, atribuição e bloqueio aparecem em ordem, sem o motivo do bloqueio', async ({
+    page,
+    request,
+    privacyGuards,
+  }) => {
+    privacyGuards.trackSensitive('Justificativa da linha XQZ');
+    privacyGuards.trackSensitive('Motivo da linha XQZ');
+    await signInByApi(page, request, STAFF.gestora);
+    await open(page, 21);
+    await page.getByRole('tab', { name: 'Linha do tempo' }).click();
+    const history = page.getByTestId('history');
+    await expect(history.getByTestId('history-item').first()).toContainText('Status: Recebida');
+    await expect(history.getByTestId('history-item').first()).toContainText('Denunciante');
+
+    await actions(page).getByRole('button', { name: 'Alterar responsável' }).click();
+    const assign = page.getByRole('dialog', { name: 'Alterar responsável' });
+    await assign.getByRole('radio', { name: 'Beatriz Analista SIMULADA' }).check();
+    await assign.getByRole('button', { name: 'Atribuir' }).click();
+    await expect(history.getByTestId('history-item').last()).toContainText(
+      'Beatriz Analista SIMULADA passou a ser responsável',
+    );
+
+    await page.getByRole('tab', { name: 'Conflitos de interesse' }).click();
+    await page.getByRole('button', { name: 'Bloquear pessoa' }).click();
+    const block = page.getByRole('dialog', { name: 'Bloquear pessoa' });
+    await block.getByRole('radio', { name: 'Beatriz Analista SIMULADA' }).check();
+    await block.getByLabel('Motivo').fill('Motivo da linha XQZ');
+    await block.getByRole('button', { name: 'Bloquear' }).click();
+    await expect(block).toHaveCount(0);
+
+    await actions(page).getByRole('button', { name: 'Marcar como inválida' }).click();
+    const invalid = page.getByRole('dialog');
+    await invalid.getByLabel('Justificativa').fill('Justificativa da linha XQZ');
+    await invalid.getByRole('button', { name: 'Marcar como inválida' }).click();
+    await expect(invalid).toHaveCount(0);
+
+    await page.getByRole('tab', { name: 'Linha do tempo' }).click();
+    const items = history.getByTestId('history-item');
+    await expect(items.last()).toContainText('Status: Em triagem → Inválida');
+    await expect(items.last()).toContainText('Justificativa: Justificativa da linha XQZ');
+    await expect(items.nth(-2)).toContainText(
+      'Beatriz Analista SIMULADA foi bloqueada por conflito de interesse',
+    );
+    await expect(items.nth(-3)).toContainText(
+      'Beatriz Analista SIMULADA deixou de ser responsável',
+    );
+    await expect(history).not.toContainText('Motivo da linha XQZ');
+  });
+});
+
 for (const scheme of COLOR_SCHEMES) {
   test.describe(`acessibilidade da tratativa (${scheme})`, () => {
     test.use({ colorScheme: scheme });
