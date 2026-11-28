@@ -27,10 +27,10 @@ dos fluxos no simulador e na API real, FR-019).
 
 **Purpose**: cliente gerado por área e validador de schema reaproveitável.
 
-- [ ] T001 Entrada `@canal/shared/api/admin/reports` em `projects/shared/src/api/admin-reports.ts` (funções
+- [x] T001 Entrada `@canal/shared/api/admin/reports` em `projects/shared/src/api/admin-reports.ts` (funções
       `reports-admin-controller-list` e `-detail`, importadas do arquivo de cada rota) e caminho em `tsconfig.json`;
       conferir `npm run api:check` verde (research R1)
-- [ ] T002 [P] Extrair o validador de schema de `tools/mock-api/contract.test.mjs` para `tools/mock-api/schema.mjs`
+- [x] T002 [P] Extrair o validador de schema de `tools/mock-api/contract.test.mjs` para `tools/mock-api/schema.mjs`
       (`validate(value, schema, contract, skipPattern)`), sem mudar o resultado do teste de contrato do envio (R10)
 
 ---

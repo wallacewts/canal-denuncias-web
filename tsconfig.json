@@ -19,7 +19,8 @@
       "@canal/shared/files": ["./projects/shared/src/files.ts"],
       "@canal/shared/api/admin": ["./projects/shared/src/api/admin.ts"],
       "@canal/shared/api/admin/auth": ["./projects/shared/src/api/admin-auth.ts"],
-      "@canal/shared/api/admin/users": ["./projects/shared/src/api/admin-users.ts"]
+      "@canal/shared/api/admin/users": ["./projects/shared/src/api/admin-users.ts"],
+      "@canal/shared/api/admin/reports": ["./projects/shared/src/api/admin-reports.ts"]
     },
     "target": "ES2022",
     "module": "preserve"

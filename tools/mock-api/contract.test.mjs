@@ -1,76 +1,12 @@
 // Contrato do simulador × openapi/public.json (T049 da feature 002). As respostas do envio e das categorias simuladas
 // precisam caber nos schemas do contrato da API, e o simulador precisa aceitar e recusar os mesmos corpos que o schema.
-// Uso: node --test tools/mock-api/ (npm run test:scripts). Sem dependência nova: o validador abaixo cobre só as
-// palavras-chave que o contrato usa.
+// Uso: node --test tools/mock-api/ (npm run test:scripts). Validador em schema.mjs.
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { after, before, beforeEach, test } from 'node:test';
+import { loadContract } from './schema.mjs';
 import { createMockApi } from './server.mjs';
 
-const contract = JSON.parse(
-  readFileSync(join(import.meta.dirname, '../../openapi/public.json'), 'utf8'),
-);
-
-const resolve = (schema) =>
-  schema.$ref ? resolve(contract.components.schemas[schema.$ref.split('/').pop()]) : schema;
-
-const typeOf = (v) =>
-  v === null ? 'null' : Array.isArray(v) ? 'array' : Number.isInteger(v) ? 'integer' : typeof v;
-
-/** Erros do valor contra o schema (caminho e palavra-chave). `skipPattern` lista caminhos sem conferência de padrão. */
-function validate(value, rawSchema, path = '$', skipPattern = new Set()) {
-  const schema = resolve(rawSchema);
-  const errors = [];
-  const fail = (keyword) => errors.push(`${path}: ${keyword}`);
-  if (schema.anyOf || schema.oneOf) {
-    const options = schema.anyOf ?? schema.oneOf;
-    const passing = options.filter((o) => validate(value, o, path, skipPattern).length === 0);
-    if (schema.anyOf ? passing.length === 0 : passing.length !== 1)
-      fail(schema.anyOf ? 'anyOf' : 'oneOf');
-    return errors;
-  }
-  const actual = typeOf(value);
-  if (
-    schema.type &&
-    !(schema.type === actual || (schema.type === 'number' && actual === 'integer'))
-  )
-    return (fail(`type ${schema.type}`), errors);
-  if (schema.enum && !schema.enum.includes(value)) fail('enum');
-  if (actual === 'string') {
-    if (schema.minLength !== undefined && value.length < schema.minLength) fail('minLength');
-    if (schema.maxLength !== undefined && value.length > schema.maxLength) fail('maxLength');
-    if (schema.pattern && !skipPattern.has(path) && !new RegExp(schema.pattern).test(value))
-      fail('pattern');
-    if (schema.format === 'uuid' && !/^[0-9a-f-]{36}$/i.test(value)) fail('format uuid');
-  }
-  if (actual === 'integer' || actual === 'number') {
-    if (schema.minimum !== undefined && value < schema.minimum) fail('minimum');
-    if (schema.maximum !== undefined && value > schema.maximum) fail('maximum');
-  }
-  if (actual === 'array') {
-    if (schema.maxItems !== undefined && value.length > schema.maxItems) fail('maxItems');
-    if (schema.items)
-      value.forEach((item, i) =>
-        errors.push(...validate(item, schema.items, `${path}[${i}]`, skipPattern)),
-      );
-  }
-  if (actual === 'object') {
-    for (const key of schema.required ?? []) if (!(key in value)) fail(`required ${key}`);
-    for (const [key, item] of Object.entries(value)) {
-      const child = schema.properties?.[key];
-      if (child) errors.push(...validate(item, child, `${path}.${key}`, skipPattern));
-      else if (schema.additionalProperties === false) fail(`additionalProperties ${key}`);
-      else if (typeof schema.additionalProperties === 'object')
-        errors.push(...validate(item, schema.additionalProperties, `${path}.${key}`, skipPattern));
-    }
-  }
-  return errors;
-}
-
-const operation = (path, method) => contract.paths[path][method];
-const responseSchema = (path, method, status) =>
-  operation(path, method).responses[status].content['application/json'].schema;
+const { validate, operation, responseSchema } = loadContract('public.json');
 const REPORTS = '/api/public/v1/reports';
 const CATEGORIES = '/api/public/v1/categories';
 const requestSchema = operation(REPORTS, 'post').requestBody.content['application/json'].schema;
