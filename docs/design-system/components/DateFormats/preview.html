@@ -1,0 +1,48 @@
+<!-- @dsCard group="Dados" height=150 -->
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>DateFormats</title>
+    <style>
+      dl {
+        display: grid;
+        grid-template-columns: max-content 1fr;
+        gap: var(--space-050) var(--space-100);
+        margin: 0;
+      }
+      dt {
+        font-weight: 600;
+        font-family: var(--font-mono);
+        font-size: 0.875rem;
+        padding-top: 2px;
+      }
+      dd {
+        margin: 0;
+        display: grid;
+        gap: 2px;
+      }
+      .num {
+        font: var(--mat-sys-title-medium);
+        font-variant-numeric: tabular-nums;
+      }
+      .note {
+        color: var(--mat-sys-on-surface-variant);
+        font: var(--mat-sys-body-small);
+      }
+    </style>
+  </head>
+  <body>
+    <dl>
+      <dt>portalDate</dt>
+      <dd>
+        <span class="num">28/11/2026</span><span class="note">Portal: só o dia, sem hora</span>
+      </dd>
+      <dt>staffDateTime</dt>
+      <dd>
+        <span class="num">28/11/2026 14:05:09</span
+        ><span class="note">Backoffice: data e hora exatas, 24 h</span>
+      </dd>
+    </dl>
+  </body>
+</html>

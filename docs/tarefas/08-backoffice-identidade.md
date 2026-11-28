@@ -21,6 +21,7 @@ o fluxo é o mesmo.
 - [ ] A aba só aparece quando `hasIdentity` é verdadeiro.
 - [ ] Justificativa de 50 a 2.000 caracteres, com aviso de que o pedido e cada visualização ficam na auditoria.
 - [ ] Com um pedido pendente, mostra o status em vez de um novo formulário.
+- [ ] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).
 
 ### BIDV-02 · Fila de pedidos do DPO
 
@@ -33,6 +34,7 @@ o fluxo é o mesmo.
 
 - [ ] Lista protocolo, solicitante, data do pedido e status, com filtro por status.
 - [ ] Abre o pedido com a justificativa e um link para a denúncia (somente leitura, decisão D20).
+- [ ] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).
 
 ### BIDV-03 · Aprovar ou rejeitar
 
@@ -44,6 +46,7 @@ o fluxo é o mesmo.
 
 - [ ] Quem fez o pedido não vê os botões de decisão no próprio pedido. Se tentar pela API, o 403 é tratado.
 - [ ] Aprovar mostra a duração da janela (`identityReveal.windowMinutes`) e pede confirmação.
+- [ ] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).
 
 ### BIDV-04 · Ver a identidade dentro da janela
 
@@ -58,3 +61,4 @@ o fluxo é o mesmo.
       auditado.
 - [ ] Ao fim da janela, ao sair da aba ou ao encerrar a sessão, a identidade some da tela e da memória.
 - [ ] Nada da identidade vai para a URL, o título da página ou o console.
+- [ ] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).

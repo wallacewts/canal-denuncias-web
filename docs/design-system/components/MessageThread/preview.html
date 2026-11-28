@@ -1,0 +1,82 @@
+<!-- @dsCard group="Fluxos" height=400 -->
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>MessageThread</title>
+    <style>
+      .heading {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-050);
+      }
+      h2 {
+        font: var(--mat-sys-title-medium);
+        margin: 0;
+      }
+      .live {
+        margin: var(--space-050) 0;
+      }
+      .messages {
+        list-style: none;
+        margin: 0 0 var(--space-100);
+        padding: 0;
+        display: grid;
+        gap: var(--space-075);
+      }
+      .messages li {
+        padding: var(--space-075) var(--space-100);
+        border: var(--border-hairline) solid var(--mat-sys-outline-variant);
+        border-radius: var(--mat-sys-corner-small);
+      }
+      .messages li.team {
+        background: var(--mat-sys-surface-container);
+      }
+      .meta {
+        margin: 0 0 var(--space-025);
+        font: var(--mat-sys-body-small);
+      }
+      .body {
+        margin: 0;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
+      .cd-field {
+        max-width: none;
+      }
+      .tall {
+        min-height: 120px;
+      }
+      .send {
+        margin-top: var(--space-050);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="heading">
+      <h2>Mensagens</h2>
+      <button class="cd-btn cd-btn--stroked" type="button">Atualizar</button>
+    </div>
+    <p aria-live="polite" class="live">1 mensagem nova</p>
+    <ol class="messages">
+      <li>
+        <p class="meta"><strong>Você</strong> · <span>20/11/2026</span></p>
+        <p class="body">Enviei os detalhes que lembrava sobre o acesso.</p>
+      </li>
+      <li class="team">
+        <p class="meta"><strong>Equipe de apuração</strong> · <span>26/11/2026</span></p>
+        <p class="body">Obrigado. Você consegue dizer em que semana percebeu o problema?</p>
+      </li>
+    </ol>
+    <label class="cd-field"
+      ><span class="cd-field__label">Sua mensagem</span>
+      <div class="cd-field__box tall">&nbsp;</div></label
+    >
+    <p class="cd-field__hint">Restam 5000 caracteres</p>
+    <div class="cd-actions send">
+      <button class="cd-btn cd-btn--flat" type="submit">Enviar mensagem</button>
+    </div>
+  </body>
+</html>

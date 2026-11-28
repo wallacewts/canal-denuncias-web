@@ -34,6 +34,7 @@ denunciar.
       encarregado.
 - [ ] Data e versão do texto visíveis na página.
 - [ ] Link para o aviso no rodapé de todas as telas e na revisão do envio (PNEW-06).
+- [ ] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).
 
 ### PINF-03 · Ajuda e perguntas frequentes
 
@@ -44,6 +45,7 @@ denunciar.
 - [ ] Responde: o que acontece depois do envio, quanto tempo leva, o que fazer se perder a chave, se a equipe sabe
       quem eu sou, como responder a uma pergunta da equipe.
 - [ ] Perguntas em componente de acordeão acessível por teclado.
+- [ ] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).
 
 ### PINF-04 · Página não encontrada e indisponibilidade
 
@@ -54,3 +56,4 @@ denunciar.
 - [ ] Rota desconhecida mostra uma página 404 com links para o início, em vez de redirecionar sem aviso.
 - [ ] API fora do ar mostra uma mensagem de indisponibilidade e orienta a tentar mais tarde, sem perder o rascunho em
       memória.
+- [ ] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).

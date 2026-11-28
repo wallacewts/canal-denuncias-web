@@ -28,6 +28,8 @@ registro de decisões do projeto (D01 a D26).
 - No portal, a equipe aparece sempre como "Equipe de apuração", e as datas aparecem sem hora.
 - Portal acessível conforme WCAG 2.1 AA (FTRV-07).
 - A API é a autoridade nas permissões: esconder um botão no front é conveniência, não controle de acesso.
+- Toda tela nova segue o design system em `docs/design-system/` (tokens, componentes, voz e acessibilidade); mudança no
+  visual atualiza o design system na mesma mudança.
 
 ## Índice
 
@@ -46,14 +48,16 @@ registro de decisões do projeto (D01 a D26).
 | 10  | [10-backoffice-auditoria.md](10-backoffice-auditoria.md)                               | Backoffice: auditoria                | 2       | 0      | 2        | 0        |
 | 11  | [11-backoffice-dashboard-e-relatorios.md](11-backoffice-dashboard-e-relatorios.md)     | Backoffice: painel e relatórios      | 4       | 1      | 2        | 1        |
 | 12  | [12-perfil.md](12-perfil.md)                                                           | Backoffice: meu perfil               | 3       | 2      | 1        | 0        |
-|     |                                                                                        | **Total**                            | **74**  | **49** | **23**   | **2**    |
+| 13  | [13-design-system.md](13-design-system.md)                                             | Design system (prioridade)           | 7       | 7      | 0        | 0        |
+|     |                                                                                        | **Total**                            | **81**  | **56** | **23**   | **2**    |
 
-Estimativas: 37 P e 37 M.
+Estimativas: 41 P e 40 M.
 
 ## Ordem de implementação
 
 O front pode começar antes da API ficar pronta, usando o documento OpenAPI e respostas simuladas nos testes. Cada
-etapa abaixo só fecha quando as tarefas do backend da coluna da direita estiverem prontas.
+etapa abaixo só fecha quando as tarefas do backend da coluna da direita estiverem prontas. A etapa DS (design system) é
+prioridade: entra antes da etapa 6, depois de fechar a etapa 5 em andamento.
 
 | Etapa | Front                                                                                                  | Espera do backend                                                                                                                |
 | ----- | ------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
@@ -62,6 +66,7 @@ etapa abaixo só fecha quando as tarefas do backend da coluna da direita estiver
 | 3     | Portal, acompanhamento: PACC-02, PACC-03, PTRK-01, PTRK-02, PTRK-04                                    | PUB-01 a PUB-03, MSG-01, MSG-02                                                                                                  |
 | 4     | Backoffice, acesso: BAUTH-01 a BAUTH-07, BPRF-01, BPRF-02                                              | AUTH-01 a AUTH-06, USERS-07                                                                                                      |
 | 5     | Backoffice, equipe: BADM-01 a BADM-05                                                                  | USERS-02 a USERS-06                                                                                                              |
+| DS    | **Prioridade, antes da etapa 6:** design system, DSYS-01 a DSYS-07 (`13-design-system.md`)             | Nada                                                                                                                             |
 | 6     | Backoffice, tratativa: BREP-01 a BREP-04, BREP-06, BCASE-01 a BCASE-06, BRPT-01                        | REP-03, REP-04, CASE-01 a CASE-07, MSG-03, MSG-04, ACL-02, ACL-03                                                                |
 | 7     | Qualidade do MVP: FTRV-05, FTRV-06, FTRV-07, FTRV-11                                                   | Ambiente com a API do MVP rodando                                                                                                |
 | 8     | Produção: anexos, identificação, identidade, auditoria, indicadores e o restante marcado como Produção | ATT-01 a ATT-04, IDV-01 a IDV-06, AUDIT-06, AUDIT-07, REPT-01, REPT-02, CAT-02, CAT-03, RET-03, RET-04, PUB-04, AUTH-08, CASE-08 |

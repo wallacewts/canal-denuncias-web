@@ -20,6 +20,7 @@ Enquanto os indicadores não existem, o painel é a porta de entrada de cada per
 - [ ] Analista: denúncias atribuídas a ele e quantas estão vencidas.
 - [ ] Gestor: denúncias aguardando triagem e vencidas.
 - [ ] Atalhos para a caixa já filtrada.
+- [ ] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).
 
 ### BRPT-02 · Indicadores
 
@@ -32,6 +33,7 @@ Enquanto os indicadores não existem, o painel é a porta de entrada de cada per
 - [ ] Para `COMPLIANCE_MANAGER`, `DPO` e `AUDITOR`.
 - [ ] Totais por status, categoria, tipo de denunciante e desfecho, e percentual dentro do SLA, com seleção de
       período.
+- [ ] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).
 
 ### BRPT-03 · Série mensal
 
@@ -43,6 +45,7 @@ Enquanto os indicadores não existem, o painel é a porta de entrada de cada per
 
 - [ ] Gráfico com biblioteca empacotada no bundle e compatível com a CSP estrita e Trusted Types (escolha registrada).
 - [ ] Tabela com os mesmos números ao lado do gráfico, para acessibilidade.
+- [ ] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).
 
 ### BRPT-04 · Exportação CSV
 
@@ -53,3 +56,4 @@ Enquanto os indicadores não existem, o painel é a porta de entrada de cada per
 **Critérios de aceite**
 
 - [ ] Download por `Blob` do período selecionado, só com dados agregados.
+- [ ] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).

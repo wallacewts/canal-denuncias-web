@@ -23,6 +23,7 @@
 - [ ] "Carregar mais" com o cursor da API (sem paginação por número de página).
 - [ ] Prazo vencido destacado. Em `AWAITING_REPORTER`, o prazo da equipe aparece como suspenso (decisão D23).
 - [ ] Datas com hora exata.
+- [ ] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).
 
 ### BREP-02 · Detalhe: relato
 
@@ -39,6 +40,7 @@
 - [ ] O DPO vê a denúncia em modo somente leitura, sem nenhum botão de ação (decisão D20).
 - [ ] Denúncia expurgada (410) mostra "Denúncia expurgada pela política de retenção".
 - [ ] Ao sair da tela, o relato é apagado da memória.
+- [ ] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).
 
 ### BREP-03 · Detalhe: histórico
 
@@ -49,6 +51,7 @@
 **Critérios de aceite**
 
 - [ ] Linha do tempo com status, desfecho, quem fez, data e hora exatas e justificativa.
+- [ ] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).
 
 ### BREP-04 · Detalhe: mensagens
 
@@ -61,6 +64,7 @@
 - [ ] Conversa com indicação de quem escreveu na equipe e "Denunciante" para o outro lado.
 - [ ] Aviso no campo de envio: o denunciante vê a mensagem como "Equipe de apuração".
 - [ ] Botão de atualizar. Só quem pode tratar a denúncia vê o campo de envio (o DPO não vê).
+- [ ] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).
 
 ### BREP-05 · Detalhe: anexos
 
@@ -73,6 +77,7 @@
 - [ ] Lista com nome, tipo, tamanho, quem enviou e resultado da varredura.
 - [ ] Download por `Blob`, sem abrir o arquivo dentro do app.
 - [ ] Upload com as mesmas validações de ATT-01.
+- [ ] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).
 
 ### BREP-06 · Acesso negado e conflito
 
@@ -83,3 +88,4 @@
 - [ ] 403 e 404 no detalhe mostram a mesma mensagem ("Denúncia não encontrada ou sem acesso"), sem confirmar se ela
       existe.
 - [ ] Depois de declarar conflito de interesse (BCASE-06), a tela volta para a caixa.
+- [ ] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).

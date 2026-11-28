@@ -19,6 +19,7 @@
 
 - [ ] Só para `ADMIN`. Mostra nome, e-mail, perfis, status, se tem MFA e último login.
 - [ ] Filtros por status e perfil, com "carregar mais" por cursor.
+- [ ] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).
 
 ### BADM-02 · Criar usuário
 
@@ -31,6 +32,7 @@
 - [ ] Nome, e-mail e perfis.
 - [ ] A senha provisória da resposta aparece uma única vez, com botão de copiar e aviso para entregar por canal
       seguro. Ao fechar o diálogo, ela é apagada da memória.
+- [ ] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).
 
 ### BADM-03 · Editar nome e status
 
@@ -44,6 +46,7 @@
 - [ ] O ADMIN não vê a opção de desativar a si mesmo.
 - [ ] O caso de usuário com denúncias atribuídas segue a regra que o backend definir em USERS-04 (ponto em aberto),
       com mensagem clara para o 409.
+- [ ] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).
 
 ### BADM-04 · Perfis
 
@@ -58,6 +61,7 @@
       administrador" (decisão D21).
 - [ ] O ADMIN pode acumular perfis que leem denúncias (decisão D21).
 - [ ] Erro de "último ADMIN ativo" mostrado com mensagem própria.
+- [ ] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).
 
 ### BADM-05 · Resetar MFA
 
@@ -68,6 +72,7 @@
 **Critérios de aceite**
 
 - [ ] Confirmação explicando que a pessoa vai cadastrar o MFA de novo no próximo login.
+- [ ] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).
 
 ### BADM-06 · Prazos e retenção
 
@@ -82,6 +87,7 @@
 - [ ] Validação dos limites antes do envio, com as unidades (horas, dias, minutos) explícitas.
 - [ ] Texto informa que mudar a retenção vale conforme a regra definida em CAT-03 (ponto em aberto) e que os backups
       são mantidos por tempo indeterminado (decisão D26).
+- [ ] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).
 
 ### BADM-07 · Categorias
 
@@ -93,6 +99,7 @@
 
 - [ ] Criar, editar, ativar e desativar categorias, e mudar a ordem de exibição.
 - [ ] Categoria desativada some do formulário público, mas continua nas denúncias antigas.
+- [ ] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).
 
 ### BADM-08 · Próximos expurgos
 
@@ -104,3 +111,4 @@
 
 - [ ] Só para `DPO`. Lista protocolo, categoria, desfecho e data prevista do expurgo, sem conteúdo.
 - [ ] Atalho para ligar o legal hold (BCASE-08).
+- [ ] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).

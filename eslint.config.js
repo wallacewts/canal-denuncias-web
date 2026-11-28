@@ -18,6 +18,8 @@ module.exports = defineConfig([
       'node_modules/',
       // Código gerado do contrato OpenAPI: nunca editado à mão.
       'projects/shared/src/lib/api/generated/',
+      // Previews estáticos do design system (HTML puro de referência, não são templates Angular).
+      'docs/design-system/',
       'e2e/report/',
       'e2e/test-results/',
     ],

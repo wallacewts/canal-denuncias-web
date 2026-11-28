@@ -20,6 +20,7 @@ desfecho.
 - [ ] Só para `COMPLIANCE_MANAGER`.
 - [ ] Mostra as denúncias recebidas e em triagem, das mais antigas para as mais novas, com o prazo de triagem.
 - [ ] Ação "Iniciar triagem" (`RECEIVED` → `IN_TRIAGE`) direto da fila.
+- [ ] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).
 
 ### BCASE-02 · Atribuição
 
@@ -33,6 +34,7 @@ desfecho.
 - [ ] Seleção entre analistas ativos, sem os bloqueados por conflito naquela denúncia.
 - [ ] Remover a atribuição pede confirmação.
 - [ ] O responsável atual aparece no topo do detalhe.
+- [ ] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).
 
 ### BCASE-03 · Prioridade
 
@@ -43,6 +45,7 @@ desfecho.
 **Critérios de aceite**
 
 - [ ] Baixa, média, alta e crítica, só para `COMPLIANCE_MANAGER`.
+- [ ] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).
 
 ### BCASE-04 · Mudança de status e conclusão
 
@@ -59,6 +62,7 @@ desfecho.
 - [ ] "Aguardar denunciante" só é oferecido depois de enviar uma mensagem. A tela mostra o prazo de resposta do
       denunciante e o SLA da equipe como suspenso (decisão D23).
 - [ ] Erro 409 de transição inválida recarrega o detalhe e explica o motivo.
+- [ ] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).
 
 ### BCASE-05 · Notas internas
 
@@ -70,6 +74,7 @@ desfecho.
 
 - [ ] Aba com o aviso fixo "Notas internas não são vistas pelo denunciante".
 - [ ] Autor, data e hora exatas em cada nota.
+- [ ] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).
 
 ### BCASE-06 · Conflito de interesse
 
@@ -84,6 +89,7 @@ desfecho.
 - [ ] Qualquer pessoa da equipe com acesso pode declarar conflito sobre si mesma. O diálogo avisa que o acesso será
       perdido na hora, e depois a tela volta para a caixa.
 - [ ] Bloquear o responsável atual avisa que a atribuição será desfeita.
+- [ ] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).
 
 ### BCASE-07 · Prazo de resposta vencido
 
@@ -93,6 +99,7 @@ desfecho.
 
 - [ ] Denúncias em `AWAITING_REPORTER` com prazo vencido aparecem no filtro "vencidas" com um rótulo próprio
       ("Sem resposta do denunciante").
+- [ ] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).
 
 ### BCASE-08 · Legal hold
 
@@ -104,3 +111,4 @@ desfecho.
 
 - [ ] Só o DPO liga ou desliga, com justificativa e confirmação.
 - [ ] Denúncia com legal hold mostra um selo no detalhe e na caixa.
+- [ ] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).

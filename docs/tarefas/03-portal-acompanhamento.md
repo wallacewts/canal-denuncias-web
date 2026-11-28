@@ -54,6 +54,7 @@
 - [ ] Mesmas validações e avisos de PNEW-07.
 - [ ] O anexo pode ir junto com uma mensagem ou sozinho.
 - [ ] Denúncia encerrada não oferece envio de anexo.
+- [ ] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).
 
 ### PTRK-04 · Saída segura
 

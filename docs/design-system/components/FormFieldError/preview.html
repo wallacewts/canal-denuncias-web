@@ -1,0 +1,45 @@
+<!-- @dsCard group="Formulários" height=230 -->
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>FormFieldError</title>
+    <style>
+      .stack {
+        display: grid;
+        gap: var(--space-100);
+      }
+      .message {
+        min-height: var(--space-125);
+        color: var(--mat-sys-error);
+        font: var(--mat-sys-body-small);
+        margin-top: 4px;
+        padding-inline: 16px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="stack">
+      <div>
+        <p class="cd-caption">Antes da interação: região vazia, já com aria-live</p>
+        <label class="cd-field"
+          ><span class="cd-field__label">Sua mensagem</span>
+          <div class="cd-field__box">&nbsp;</div></label
+        >
+        <div class="message" aria-live="polite"></div>
+      </div>
+      <div>
+        <p class="cd-caption">Com erro: aria-invalid e aria-describedby no campo</p>
+        <label class="cd-field cd-field--error"
+          ><span class="cd-field__label">Sua mensagem</span>
+          <div class="cd-field__box" aria-invalid="true" aria-describedby="erro-1">
+            &nbsp;
+          </div></label
+        >
+        <div class="message" id="erro-1" aria-live="polite">
+          Escreva a mensagem antes de enviar.
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

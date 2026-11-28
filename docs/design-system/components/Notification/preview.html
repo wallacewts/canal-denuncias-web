@@ -1,0 +1,54 @@
+<!-- @dsCard group="Diálogos e avisos" height=150 -->
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>Notification</title>
+    <style>
+      .stack {
+        display: grid;
+        gap: var(--space-075);
+        justify-items: start;
+      }
+      .snack {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        max-width: 568px;
+        min-width: 288px;
+        box-sizing: border-box;
+        padding: 6px 8px 6px 16px;
+        background: var(--mat-sys-inverse-surface);
+        color: var(--mat-sys-inverse-on-surface);
+        border-radius: var(--mat-sys-corner-extra-small);
+        box-shadow: var(--mat-sys-level3);
+        font: var(--mat-sys-body-medium);
+      }
+      .snack span {
+        flex: 1;
+        padding: 8px 0;
+      }
+      .action {
+        background: none;
+        border: 0;
+        color: var(--mat-sys-inverse-primary);
+        font: var(--mat-sys-label-large);
+        padding: 0 12px;
+        height: 40px;
+        border-radius: var(--mat-sys-corner-full);
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="stack">
+      <div class="snack" role="presentation">
+        <span>Não foi possível falar com o servidor. Verifique sua conexão e tente de novo.</span
+        ><button class="action" type="button">Fechar</button>
+      </div>
+      <div class="snack" role="presentation">
+        <span>Senha alterada.</span><button class="action" type="button">Fechar</button>
+      </div>
+    </div>
+  </body>
+</html>

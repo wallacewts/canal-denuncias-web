@@ -112,3 +112,4 @@ Usuário criado pelo ADMIN recebe senha provisória e precisa trocá-la no prime
 **Critérios de aceite**
 
 - [ ] Resposta 429 mostra quanto tempo esperar, a partir do cabeçalho `Retry-After`, e desabilita o botão até lá.
+- [ ] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).

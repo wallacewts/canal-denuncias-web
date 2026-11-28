@@ -1,0 +1,78 @@
+<!-- @dsCard group="Fluxos" height=420 -->
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>ProtocolReceipt</title>
+    <style>
+      h1 {
+        margin: 0 0 var(--space-150);
+        font: var(--mat-sys-headline-small);
+      }
+      .warning {
+        max-width: var(--width-reading);
+        margin: 0 0 var(--space-100);
+      }
+      dl {
+        margin: 0;
+      }
+      dt {
+        font-weight: 600;
+      }
+      dd {
+        margin: 0 0 var(--space-075);
+      }
+      .value {
+        font: var(--mat-sys-title-medium);
+        font-family: var(--font-mono);
+        user-select: all;
+        overflow-wrap: anywhere;
+      }
+      .blk {
+        margin-block: var(--space-100);
+      }
+      .status {
+        min-height: var(--space-125);
+        margin: 0 0 var(--space-050);
+      }
+      .check {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font: var(--mat-sys-body-medium);
+      }
+      .box {
+        width: 18px;
+        height: 18px;
+        box-sizing: border-box;
+        border: 2px solid var(--mat-sys-on-surface-variant);
+        border-radius: 2px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1 tabindex="-1">Protocolo gerado</h1>
+    <p class="warning">
+      <strong>Esta é a única vez que a chave aparece.</strong> Não é possível recuperá-la. Sem ela,
+      você não consegue acompanhar a denúncia. Anote, copie ou baixe agora.
+    </p>
+    <dl>
+      <dt>Protocolo</dt>
+      <dd><span class="value">DV-AAAAA-00000</span></dd>
+      <dt>Chave de acompanhamento</dt>
+      <dd><span class="value">XXXX-XXXX-XXXX-XXXX</span></dd>
+      <dt>Recebida em</dt>
+      <dd>28/11/2026</dd>
+    </dl>
+    <div class="cd-actions blk">
+      <button class="cd-btn cd-btn--stroked" type="button">Copiar protocolo</button>
+      <button class="cd-btn cd-btn--stroked" type="button">Copiar chave</button>
+      <button class="cd-btn cd-btn--stroked" type="button">Baixar comprovante (.txt)</button>
+    </div>
+    <p role="status" class="status">Chave copiada.</p>
+    <label class="check"><span class="box"></span>Guardei o protocolo e a chave</label>
+    <div class="cd-actions blk">
+      <button class="cd-btn cd-btn--flat" type="button" disabled>Concluir</button>
+    </div>
+  </body>
+</html>

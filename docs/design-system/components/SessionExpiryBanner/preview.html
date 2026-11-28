@@ -1,0 +1,51 @@
+<!-- @dsCard group="Diálogos e avisos" height=190 -->
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>SessionExpiryBanner</title>
+    <style>
+      body {
+        padding-inline: 0;
+      }
+      .cd-caption {
+        padding-inline: var(--gutter-inline);
+      }
+      .gap {
+        margin-top: var(--space-100);
+      }
+      .banner {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--space-050) var(--space-100);
+        padding: var(--space-075) var(--gutter-inline);
+        background: var(--mat-sys-tertiary-container);
+        color: var(--mat-sys-on-tertiary-container);
+      }
+      .banner p {
+        margin: 0;
+        flex: 1 1 16rem;
+      }
+      .acts {
+        display: flex;
+        gap: var(--space-050);
+      }
+    </style>
+  </head>
+  <body>
+    <p class="cd-caption">Inatividade</p>
+    <div class="banner" role="alert">
+      <p>Sua sessão vai terminar em 1 minuto por falta de uso.</p>
+      <div class="acts">
+        <button class="cd-btn cd-btn--flat" type="button">Continuar</button
+        ><button class="cd-btn cd-btn--text" type="button">Sair</button>
+      </div>
+    </div>
+    <p class="cd-caption gap">Limite de 8 horas</p>
+    <div class="banner" role="alert">
+      <p>Sua sessão vai terminar em 1 minuto (limite de 8 horas). Salve o que estiver fazendo.</p>
+      <div class="acts"><button class="cd-btn cd-btn--text" type="button">Sair</button></div>
+    </div>
+  </body>
+</html>

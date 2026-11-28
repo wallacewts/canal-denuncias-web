@@ -1,0 +1,64 @@
+<!-- @dsCard group="Diálogos e avisos" height=300 -->
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>ConfirmDialog</title>
+    <style>
+      body {
+        padding: 0;
+      }
+      .scrim {
+        position: relative;
+        padding: var(--space-200) var(--gutter-inline);
+        background: rgba(0, 0, 0, 0.32);
+        min-height: 260px;
+        box-sizing: border-box;
+      }
+      .dialog {
+        max-width: 560px;
+        min-width: 280px;
+        margin: 0 auto;
+        background: var(--mat-sys-surface);
+        border-radius: var(--mat-sys-corner-extra-large);
+        box-shadow: var(--mat-sys-level3);
+        padding-bottom: 16px;
+      }
+      h2 {
+        margin: 0;
+        padding: 24px 24px 13px;
+        font: var(--mat-sys-headline-small);
+        color: var(--mat-sys-on-surface);
+      }
+      .content {
+        padding: 0 24px;
+        color: var(--mat-sys-on-surface-variant);
+        font: var(--mat-sys-body-medium);
+      }
+      .content p {
+        margin: 0 0 16px;
+      }
+      .end {
+        justify-content: flex-end;
+        gap: 8px;
+        padding: 0 24px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="scrim">
+      <div class="dialog" role="alertdialog" aria-labelledby="t" aria-describedby="m">
+        <h2 id="t">Sair sem guardar?</h2>
+        <div class="content">
+          <p id="m">
+            O protocolo e a chave não poderão ser exibidos de novo. Confira se você os guardou.
+          </p>
+        </div>
+        <div class="cd-actions end">
+          <button class="cd-btn cd-btn--text cd-focus" type="button">Ficar</button>
+          <button class="cd-btn cd-btn--flat" type="button">Sair</button>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

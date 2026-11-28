@@ -21,6 +21,7 @@
 - [ ] Data e hora exatas, inclusive das ações do denunciante (decisão D25).
 - [ ] Ações do denunciante aparecem como "Denunciante", sem IP e sem user-agent.
 - [ ] `metadata` exibido como lista de chave e valor.
+- [ ] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).
 
 ### BAUD-02 · Verificação de integridade
 
@@ -33,3 +34,4 @@
 - [ ] Botão "Verificar integridade" com indicação de progresso.
 - [ ] Resultado: cadeia íntegra, com quantidade de registros verificados, ou o primeiro registro divergente em
       destaque.
+- [ ] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).

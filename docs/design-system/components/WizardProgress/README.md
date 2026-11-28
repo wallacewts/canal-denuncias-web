@@ -1,0 +1,13 @@
+# WizardProgress
+
+Padrão do assistente de nova denúncia: resumo "Etapa N de 5 · Nome", lista das etapas com `aria-current="step"` na atual, uma pergunta por etapa e "Continuar" no fim.
+
+**Onde:** `app-wizard-progress` e as etapas de `/nova-denuncia` no portal (padrão de tela, não exportado pela lib). As etapas vêm de uma tabela única: Tipo de denunciante, Categoria, Relato, Envolvidos (opcional), Revisão.
+
+**O consumidor fornece:** o caminho da etapa atual (`currentPath`). A URL leva só o nome da etapa (`/nova-denuncia/categoria`), nunca dados.
+
+**Aparência:** resumo em `mat-sys-label-large`; lista em `mat-sys-body-small`, `mat-sys-on-surface-variant`, gap `space-025` `space-100`, quebrando linha; etapa atual em `mat-sys-on-surface` e peso 600. Cada etapa: `PageHeader`, um `fieldset` com `legend` em `mat-sys-title-small`, dica `.hint` em `mat-sys-body-small`, opções com gap `space-075`, ações a `space-150` do conteúdo.
+
+**Comportamento:** ao trocar de etapa, o foco vai para o h1. Etapa obrigatória não pode ser pulada pela URL. O rascunho fica só em memória e é descartado após 30 minutos sem uso (aviso aos 25), ao recarregar ou ao sair (com aviso).
+
+**Texto:** cada etapa diz o que é guardado e por quê.

@@ -1,0 +1,121 @@
+<!-- @dsCard group="Fluxos" height=340 -->
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>WizardProgress</title>
+    <style>
+      .summary {
+        margin: 0 0 var(--space-050);
+        font: var(--mat-sys-label-large);
+      }
+      .steps {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-025) var(--space-100);
+        list-style: none;
+        margin: 0 0 var(--space-150);
+        padding: 0;
+        font: var(--mat-sys-body-small);
+        color: var(--mat-sys-on-surface-variant);
+      }
+      .number {
+        margin-inline-end: var(--space-025);
+      }
+      .current {
+        color: var(--mat-sys-on-surface);
+        font-weight: 600;
+      }
+      h1 {
+        margin: 0 0 var(--space-150);
+        font: var(--mat-sys-headline-small);
+      }
+      fieldset {
+        border: 0;
+        margin: 0;
+        padding: 0;
+        min-width: 0;
+      }
+      legend {
+        font: var(--mat-sys-title-small);
+        margin-block-end: var(--space-025);
+        padding: 0;
+      }
+      .hint {
+        display: block;
+        color: var(--mat-sys-on-surface-variant);
+        font: var(--mat-sys-body-small);
+      }
+      .options {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-075);
+        margin-block: var(--space-100);
+      }
+      .radio {
+        display: flex;
+        gap: 12px;
+        align-items: flex-start;
+        font: var(--mat-sys-body-medium);
+      }
+      .dot {
+        flex: none;
+        width: 20px;
+        height: 20px;
+        box-sizing: border-box;
+        border-radius: 50%;
+        border: 2px solid var(--mat-sys-on-surface-variant);
+        margin-top: 0;
+      }
+      .dot.on {
+        border-color: var(--mat-sys-primary);
+        background: radial-gradient(circle, var(--mat-sys-primary) 0 4px, transparent 5px);
+      }
+      .bar {
+        margin-block-start: var(--space-150);
+      }
+    </style>
+  </head>
+  <body>
+    <nav aria-label="Progresso da denúncia">
+      <p class="summary">Etapa 1 de 5 · Tipo de denunciante</p>
+      <ol class="steps">
+        <li class="current" aria-current="step">
+          <span class="number">1</span><span>Tipo de denunciante</span>
+        </li>
+        <li><span class="number">2</span><span>Categoria</span></li>
+        <li><span class="number">3</span><span>Relato</span></li>
+        <li><span class="number">4</span><span>Envolvidos</span></li>
+        <li><span class="number">5</span><span>Revisão</span></li>
+      </ol>
+    </nav>
+    <h1 tabindex="-1">Tipo de denunciante</h1>
+    <fieldset>
+      <legend>Quem está relatando?</legend>
+      <p class="hint">
+        A escolha não identifica você. Ela só ajuda a equipe a entender o contexto.
+      </p>
+      <div class="options">
+        <label class="radio"
+          ><span class="dot on"></span
+          ><span>Colaborador<span class="hint">Você trabalha na empresa.</span></span></label
+        >
+        <label class="radio"
+          ><span class="dot"></span
+          ><span
+            >Parceiro<span class="hint"
+              >Você trabalha numa empresa ou como prestador ligado ao negócio.</span
+            ></span
+          ></label
+        >
+        <label class="radio"
+          ><span class="dot"></span
+          ><span>Terceiro<span class="hint">Você não tem vínculo com a empresa.</span></span></label
+        >
+      </div>
+    </fieldset>
+    <div class="cd-actions bar">
+      <button class="cd-btn cd-btn--flat" type="submit">Continuar</button>
+    </div>
+  </body>
+</html>

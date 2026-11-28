@@ -1,0 +1,43 @@
+<!-- @dsCard group="Formulários" height=220 -->
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>SensitiveInput</title>
+    <style>
+      .stack {
+        display: grid;
+        gap: var(--space-100);
+      }
+      .mono {
+        font-family: var(--font-mono);
+      }
+      .tall {
+        min-height: 88px;
+        color: var(--mat-sys-on-surface-variant);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="stack">
+      <div>
+        <label class="cd-field"
+          ><span class="cd-field__label">Chave de acompanhamento</span>
+          <div class="cd-field__box mono" autocomplete="off" spellcheck="false">
+            XXXX-XXXX-XXXX-XXXX
+          </div></label
+        >
+        <p class="cd-field__hint">autocomplete="off" · spellcheck="false"</p>
+      </div>
+      <div>
+        <label class="cd-field"
+          ><span class="cd-field__label">Relato</span>
+          <div class="cd-field__box tall" autocomplete="off" spellcheck="true">
+            Descreva o que aconteceu, quando e onde.
+          </div></label
+        >
+        <p class="cd-field__hint">Texto livre: autocomplete="off" · spellcheck="true"</p>
+      </div>
+    </div>
+  </body>
+</html>

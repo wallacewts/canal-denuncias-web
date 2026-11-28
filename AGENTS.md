@@ -59,6 +59,9 @@ gera em vez de assumir APIs antigas (zoneless e componentes standalone são o pa
 - Arquivo de texto baixado no navegador: `downloadTextFile` de `@canal/shared/files`.
 - O simulador tem contas da equipe (`STAFF` em `e2e/support/mock-api.ts`), cenários `signIn` e `challenge`, relógio
   (`advanceClock`) e revogação de sessões. Recarregar no e2e: `reloadWhenSettled` (`e2e/support/reload.ts`).
+- Toda tela nova segue o design system em `docs/design-system/` (tokens, componentes, voz e acessibilidade): use os
+  papéis `--mat-sys-*` e os tokens documentados, nunca cor, espaço, raio ou peso de fonte soltos. Mudança no visual
+  atualiza o design system na mesma mudança. Problemas conhecidos e correções em `docs/tarefas/13-design-system.md`.
 - Textos de interface em português; nomes de código em inglês.
 
 ## Princípios

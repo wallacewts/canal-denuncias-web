@@ -141,6 +141,7 @@ Hoje só existe português. A decisão é se vale extrair os textos agora.
 - [ ] Decisão registrada: `@jsverse/transloco`, i18n nativo do Angular ou manter os textos no template.
   - Fora do escopo da 001-shared-foundation (marco Evolução). Os textos seguem em português no próprio app.
 - [ ] Se adotar i18n, os textos do portal ficam num arquivo `pt-BR` sem requisição externa.
+- [ ] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).
 
 ### FTRV-09 · Tema e componentes base
 

@@ -1,0 +1,109 @@
+/* Canal de Denúncias — estilos-base das reproduções estáticas (previews).
+   Reproduzem a aparência dos componentes Angular Material 3 do canal com os tokens deste sistema.
+   Não é o CSS dos apps: lá os estilos vêm do Angular Material e de cada componente. */
+html,
+body {
+  margin: 0;
+}
+body {
+  font-family: var(--font-sans);
+  background: var(--mat-sys-surface);
+  color: var(--mat-sys-on-surface);
+  font-size: 1rem;
+  padding: var(--space-100) var(--gutter-inline);
+}
+a {
+  color: var(--mat-sys-primary);
+}
+:focus-visible {
+  outline: var(--focus-ring-width) solid var(--mat-sys-primary);
+  outline-offset: var(--focus-ring-offset);
+}
+.cd-focus {
+  outline: var(--focus-ring-width) solid var(--mat-sys-primary);
+  outline-offset: var(--focus-ring-offset);
+}
+
+/* Botões do Material 3 (densidade 0): altura 40px, pílula, label-large */
+.cd-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  padding: 0 24px;
+  box-sizing: border-box;
+  border-radius: var(--mat-sys-corner-full);
+  border: 0;
+  font: var(--mat-sys-label-large);
+  letter-spacing: 0.006rem;
+  background: transparent;
+  color: var(--mat-sys-primary);
+  cursor: pointer;
+}
+.cd-btn--flat {
+  background: var(--mat-sys-primary);
+  color: var(--mat-sys-on-primary);
+}
+.cd-btn--stroked {
+  border: var(--border-hairline) solid var(--mat-sys-outline);
+}
+.cd-btn--text {
+  padding: 0 12px;
+}
+.cd-btn[disabled] {
+  cursor: default;
+}
+.cd-btn--flat[disabled] {
+  background: color-mix(in srgb, var(--mat-sys-on-surface) 12%, transparent);
+  color: color-mix(in srgb, var(--mat-sys-on-surface) 38%, transparent);
+}
+.cd-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-075) var(--space-100);
+  align-items: center;
+}
+
+/* Campo outline do Material 3 */
+.cd-field {
+  position: relative;
+  display: block;
+  max-width: var(--width-form-narrow);
+}
+.cd-field__box {
+  min-height: 56px;
+  box-sizing: border-box;
+  padding: 16px;
+  border: var(--border-hairline) solid var(--mat-sys-outline);
+  border-radius: var(--mat-sys-corner-extra-small);
+  color: var(--mat-sys-on-surface);
+  font: var(--mat-sys-body-large);
+}
+.cd-field__label {
+  position: absolute;
+  top: -8px;
+  left: 12px;
+  padding: 0 4px;
+  background: var(--mat-sys-surface);
+  color: var(--mat-sys-on-surface-variant);
+  font: var(--mat-sys-body-small);
+}
+.cd-field--error .cd-field__box {
+  border: var(--border-strong) solid var(--mat-sys-error);
+  padding: 15px;
+}
+.cd-field--error .cd-field__label {
+  color: var(--mat-sys-error);
+}
+.cd-field__hint {
+  margin: 4px 16px 0;
+  color: var(--mat-sys-on-surface-variant);
+  font: var(--mat-sys-body-small);
+}
+
+/* Rótulo de estado de exemplo nos previews */
+.cd-caption {
+  margin: 0 0 var(--space-050);
+  color: var(--mat-sys-on-surface-variant);
+  font: var(--mat-sys-label-medium);
+}

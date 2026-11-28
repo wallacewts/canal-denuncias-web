@@ -113,6 +113,7 @@ aberto automaticamente com o protocolo e a chave recém-criados.
 - [ ] Texto avisa que metadados (autor, GPS) são removidos no servidor e sugere conferir o arquivo antes.
 - [ ] Progresso por arquivo. Se algum falhar, a tela do protocolo informa e orienta a reenviar pelo acompanhamento.
 - [ ] O nome do arquivo não aparece na URL nem no console.
+- [ ] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).
 
 ### PNEW-08 · Etapa: identificação opcional
 
@@ -126,3 +127,4 @@ aberto automaticamente com o protocolo e a chave recém-criados.
 - [ ] Explica que a identidade fica lacrada, que só é revelada com justificativa e aprovação de outra pessoa, e que
       toda revelação é auditada.
 - [ ] Campos: nome, contato e cargo, todos opcionais. A revisão mostra se a pessoa se identificou.
+- [ ] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).

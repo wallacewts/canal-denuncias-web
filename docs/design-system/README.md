@@ -1,0 +1,118 @@
+# Design system do Canal de Denúncias
+
+> **Neste repositório** esta pasta é a fonte de verdade do visual dos dois apps: toda tela nova segue estes tokens,
+> componentes, voz e regras de acessibilidade, e toda mudança no visual atualiza esta pasta na mesma mudança
+> (`AGENTS.md`). As fontes não foram copiadas: os apps já as empacotam por `@fontsource/roboto`, e os caminhos
+> `fonts/*.woff2` de `tokens.json` se referem a esses arquivos. Os `preview.html` são reproduções estáticas, só de
+> referência. Os problemas conhecidos (contraste de `outline-variant`, `font-weight: 600` sem a fonte 600 e terciário igual
+> ao primário) estão sendo corrigidos pela etapa de design system do backlog (`docs/tarefas/13-design-system.md`).
+
+Interface do Canal de Denúncias de Vazamento de Dados: um **portal público** para o denunciante anônimo e um **backoffice** para a equipe interna, os dois em Angular Material 3 com o mesmo tema compartilhado e paletas diferentes. O sistema existe para que qualquer pessoa consiga denunciar com segurança e entenda o que acontece com os próprios dados. Privacidade e acessibilidade vêm antes de qualquer escolha estética.
+
+## Marca
+
+- **Não há logotipo.** O código não tem marca gráfica (só o `favicon.ico`). Escreva o nome em texto puro: **Canal de Denúncias** no portal e **Canal de Denúncias · Backoffice** na equipe, em Roboto 500 sobre `mat-sys-surface`, cor `mat-sys-on-surface`. Não desenhe nem invente um símbolo.
+- Os dois apps se distinguem pela paleta, não por logo: o **portal é azul** (`azure`), o **backoffice é ciano** (`cyan`). Nunca use a paleta de um no outro: a equipe precisa saber, de relance, em qual app está.
+
+## Conteúdo
+
+**Voz.** Português simples, frases curtas, tratamento por **você**. Sem jargão jurídico ou técnico na frente do denunciante. Sem emoji. Maiúscula só no começo da frase e em nomes ("Nova denúncia", "Aviso de privacidade", nunca "Nova Denúncia").
+
+**Diga o que é guardado e por quê, em cada etapa.** Exemplos reais:
+
+> A escolha não identifica você. Ela só ajuda a equipe a entender o contexto.
+
+> Este canal não usa cookies de rastreamento nem registra o seu IP.
+
+**Mensagens de erro dizem o que aconteceu e o que fazer.** Sempre as duas partes. Nunca mostre a mensagem crua da API.
+
+| Situação                      | Texto                                                                              |
+| ----------------------------- | ---------------------------------------------------------------------------------- |
+| Sem conexão                   | Não foi possível falar com o servidor. Verifique sua conexão e tente de novo.      |
+| Dados recusados               | Alguns dados não foram aceitos. Revise os campos destacados e tente de novo.       |
+| Conflito                      | Essa informação mudou enquanto você trabalhava. Atualize a página e tente de novo. |
+| Muitas tentativas             | Muitas tentativas em pouco tempo. Aguarde alguns minutos e tente de novo.          |
+| Acesso do denunciante expirou | Seu acesso ao acompanhamento expirou. Informe o protocolo e a chave de novo.       |
+| Sessão da equipe terminou     | Sua sessão terminou. Entre de novo para continuar.                                 |
+| Erro inesperado               | Algo deu errado do nosso lado. Tente de novo em alguns minutos.                    |
+
+Erros de campo são imperativos e específicos: "Descreva o que aconteceu.", "Escolha uma opção para continuar.", "Use no máximo 5.000 caracteres.". Sem texto próprio, o padrão é "Revise este campo.".
+
+**Botões começam com verbo** e dizem o resultado: "Fazer uma denúncia", "Continuar", "Copiar chave", "Baixar comprovante (.txt)", "Enviar mensagem". Na confirmação, os dois botões dizem o que fazem ("Sair" / "Ficar"), nunca "OK" / "Cancelar".
+
+**Autor das mensagens.** Para o denunciante, a equipe aparece **só como "Equipe de apuração"**, sem nome, cargo ou foto. O próprio denunciante aparece como "Você".
+
+**Nada de dado sensível em tela além do necessário.** O portal mostra só datas, sem hora (`portalDate`, `dd/MM/yyyy`), para não cruzar horários com outros registros. O backoffice mostra data e hora exatas (`staffDateTime`, `dd/MM/yyyy HH:mm:ss`). A linha do tempo do denunciante tem só data e status público, sem justificativas e sem quem tratou. Nunca coloque protocolo, chave ou trecho do relato no título da página, na URL ou numa notificação.
+
+**Status público** (portal): Recebida, Em análise, Aguardando sua resposta, Encerrada, Concluída. Desfechos: Procedente, Parcialmente procedente, Improcedente.
+
+## Fundamentos visuais
+
+**Tema.** Material 3, gerado por `mat.theme` com `color-scheme: light dark`: claro ou escuro segue o sistema da pessoa. São quatro temas: `portal-light`, `portal-dark`, `backoffice-light`, `backoffice-dark`. Use sempre os papéis do Material (`--mat-sys-*`), nunca um hex solto.
+
+**Cor.**
+
+- Página: fundo `mat-sys-surface`, texto `mat-sys-on-surface`. Texto secundário (subtítulos, dicas, etapas não atuais): `mat-sys-on-surface-variant`.
+- Links, ação principal e foco: `mat-sys-primary`. O rótulo do botão cheio é `mat-sys-on-primary`.
+- Uma ação principal (`mat-flat-button`) por bloco; as demais são `mat-stroked-button` (contorno `mat-sys-outline`) ou `mat-button` (texto `mat-sys-primary`).
+- Status sempre em par contêiner + "on": neutral `mat-sys-surface-container-high` + `mat-sys-on-surface`; info `mat-sys-primary-container` + `mat-sys-on-primary-container`; success `mat-sys-tertiary-container` + `mat-sys-on-tertiary-container`; warning `mat-sys-secondary-container` + `mat-sys-on-secondary-container`; danger `mat-sys-error-container` + `mat-sys-on-error-container`.
+- O tema recebe uma única paleta, então **tertiary é igual a primary**: success e info têm a mesma cor. É o texto que diferencia; nunca dependa da cor para dizer o status.
+- Erro de campo: `mat-sys-error` sobre `mat-sys-surface`.
+- Mensagens da "Equipe de apuração" ficam em `mat-sys-surface-container`; as do denunciante, na superfície da página.
+
+**Tipo.** Roboto 400, 500 e 700, empacotada no bundle (nunca de um CDN). Escala do Material 3:
+
+- Título da página (h1, `PageHeader`): `mat-sys-headline-small`.
+- Títulos de seção (h2): `mat-sys-title-medium`. Legenda de grupo de opções: `mat-sys-title-small`.
+- Texto corrido: tamanho do navegador (16px) em Roboto; apoio e dicas em `mat-sys-body-small`.
+- Status, botões e o resumo de etapa: `mat-sys-label-large`.
+- Protocolo e chave: `protocolo-valor` (title-medium em `monospace`, selecionável de uma vez).
+- Termos de listas (`dt`) e a etapa atual usam `font-weight: 600`, que renderiza como 700 (só 400/500/700 vão no bundle).
+- Na forma abreviada, use as variáveis da família Font: `font: var(--mat-sys-title-medium)`.
+
+**Espaço e layout.** Valores em rem, sempre de uma mesma série: `space-025`, `space-050`, `space-075`, `space-100`, `space-150`, `space-200`. Margem lateral mínima `gutter-inline` (16px, com `env(safe-area-inset-left)`). Botões lado a lado: gap `space-075` `space-100`, com quebra de linha. Texto de leitura limitado a `width-reading` (65ch) ou `canal-content-max-width` (72ch); formulários da equipe a `width-form-narrow` (28rem). Tudo precisa funcionar a 320px e com zoom de 200%: barras quebram linha, nunca rolam na horizontal. No backoffice, abaixo de `breakpoint-nav-drawer` (959.98px) o menu vira gaveta.
+
+**Bordas, raios e sombras.** Bordas de 1px (`border-hairline`) em cartões e chips; 2px (`border-strong`) só para chamar atenção (faixa de expiração, prazo de resposta). Raio de 8px (`mat-sys-corner-small`) em faixas e cartões do canal; pílula (`chip-radius`) no status; o resto segue o Material (campo 4px, card 12px, diálogo 28px, botão pílula). O canal não cria sombras: só as elevações do Material (`mat-sys-level0`…`level5`).
+
+**Movimento.** Nenhuma animação própria; só as transições padrão do Material.
+
+**Estados.** Hover, foco e pressionado são as camadas de estado do Material (`mat-sys-hover-state-layer-opacity` 0.08, foco e pressionado 0.12). Botão desabilitado segue o Material (on-surface a 12% / 38%).
+
+## Iconografia
+
+O canal quase não usa ícones: **o significado está sempre no texto**. O único ícone hoje é o `menu` do botão da gaveta no backoffice, em **Material Symbols Outlined** (pacote `material-symbols`, empacotado no bundle do backoffice, com `aria-hidden="true"` e `aria-label` no botão). O portal não carrega fonte de ícones. Sem emoji, sem ícone decorativo, sem ícone sem rótulo. A fonte de ícones não foi copiada para este design system (o arquivo tem 4 MB); os previews mostram o botão com o rótulo em texto.
+
+## Acessibilidade
+
+O portal precisa atender **WCAG 2.1 AA**, com teste automático (axe) em toda tela.
+
+- **Foco sempre visível**: `outline: 2px solid var(--mat-sys-primary)` com `outline-offset: 2px` em todo `:focus-visible` (`--canal-focus-ring`). Contraste do anel: pelo menos 4,9:1 em todas as superfícies e contêineres, nos quatro temas.
+- **Troca de etapa ou de tela**: mova o foco para o h1 (`PageHeader.focus()`; o título tem `tabindex="-1"`).
+- **Erros de campo** são anunciados: a região `aria-live="polite"` existe desde o início, o campo ganha `aria-describedby` e `aria-invalid` só quando o erro aparece (depois da interação).
+- **Avisos de tempo** (expiração) usam `role="alert"`, não são modais e não tiram o foco de quem está digitando.
+- **Carregamento**: `role="status"` + `aria-busy` + rótulo em texto. **Estado vazio**: sempre com texto.
+- **Confirmação**: diálogo do app (`ConfirmDialog`, `role="alertdialog"`), nunca `window.confirm`.
+- **Notificações** são anunciadas uma vez pelo LiveAnnouncer (erro assertivo, sucesso educado); o snackbar fica mudo para não repetir.
+- **Contraste**: todos os pares de texto documentados passam de 4,5:1 nos quatro temas (veja a nota de cada cor). **Falha conhecida:** `mat-sys-outline-variant` sobre `mat-sys-surface` (1,62:1 no claro, ~2,0:1 no escuro) como borda dos cartões de mensagem e do card do placeholder. Use-a só como borda decorativa, nunca para delimitar um controle; para isso, `mat-sys-outline` (≥4,27:1).
+
+## Privacidade que afeta o design
+
+- **Nenhuma requisição externa.** Nada de CDN, fonte web, ícone remoto, imagem de terceiros, mapa, captcha, analytics ou vídeo incorporado. Fontes e ícones vêm de pacote npm e vão no bundle. A CSP é estrita (nonce + Trusted Types): nada de estilo ou script inline sem nonce, nada de `innerHTML` com texto cru.
+- **A chave do denunciante aparece uma única vez**, na tela "Protocolo gerado", com: aviso em negrito de que não há recuperação, botões "Copiar protocolo", "Copiar chave" e "Baixar comprovante (.txt)", o aceite "Guardei o protocolo e a chave" e só então "Concluir". Sair antes pede confirmação. Recarregar apaga.
+- **Nada na URL nem no navegador.** Protocolo, chave e relato nunca vão na URL, no título, em `localStorage`, `sessionStorage` ou cookie. As rotas levam só o nome da etapa (`/nova-denuncia/relato`).
+- **Campos sensíveis** (chave, protocolo, relato) desligam o preenchimento automático (`appSensitiveInput`); a correção ortográfica fica só no texto livre.
+- **Acesso com prazo.** O acompanhamento termina aos 15 minutos (aviso aos 13), sem renovação; o rascunho da denúncia é descartado após 30 minutos parado (aviso aos 25). A sessão da equipe expira por inatividade e no limite de 8 horas, com aviso 1 minuto antes. O motivo do encerramento aparece na tela de consulta ou de entrada, nunca num snackbar.
+- **Dica de anonimato** visível na página inicial: "Para mais anonimato, use um dispositivo e uma rede pessoais, e não os da empresa."
+
+## Componentes
+
+Da lib `@canal/shared`: `PageHeader`, `StatusChip`, `FormFieldError`, `ConfirmDialog`, `EmptyState`, `LoadingState`, `PagePlaceholder`, `SensitiveInput`, `Notification` (o `NotificationService`) e `DateFormats` (pipes `portalDate` e `staffDateTime`). Padrões de tela recorrentes dos apps: `WizardProgress`, `ExpiryBanner` (portal), `SessionExpiryBanner` (backoffice), `ProtocolReceipt` e `MessageThread`. Os previews são reproduções estáticas em HTML e CSS com estes tokens; os componentes reais são Angular e não vêm num bundle.
+
+## Fora deste design system
+
+- Logotipo: não existe no código; o nome vai em texto puro.
+- Fonte de ícones Material Symbols Outlined: não copiada (4 MB); só é usada no ícone `menu` do backoffice.
+- Subconjuntos do Roboto além de latin e latin-ext (cirílico, grego, vietnamita, math, symbols): estão no bundle dos apps, mas não foram copiados.
+- Raios compostos do Material (`mat-sys-corner-*-top`, `-start`, `-end`) e o token `--canal-focus-ring` (usa `var()`): descritos no texto, não como tokens.
+- Valores literais isolados: gap 0.35rem da lista da página inicial e a margem negativa -0.75rem de um formulário.
+- Componentes do Material usados como vêm (toolbar, sidenav, lista de navegação, campos, radio, checkbox, card): aparecem dentro dos previews, sem cartão próprio.

@@ -42,3 +42,4 @@
 
 - [ ] Lista criação, último uso, IP e navegador, com a sessão atual marcada.
 - [ ] Encerrar outra sessão pede confirmação. Encerrar a atual equivale a sair (BAUTH-07).
+- [ ] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).

@@ -1,0 +1,71 @@
+<!-- @dsCard group="Status" height=110 -->
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>StatusChip</title>
+    <style>
+      .chip {
+        display: inline-block;
+        padding: var(--space-0125) var(--space-0625);
+        border-radius: var(--chip-radius);
+        font: var(--mat-sys-label-large);
+        border: var(--border-hairline) solid currentColor;
+      }
+      .tone-neutral {
+        background: var(--mat-sys-surface-container-high);
+        color: var(--mat-sys-on-surface);
+      }
+      .tone-info {
+        background: var(--mat-sys-primary-container);
+        color: var(--mat-sys-on-primary-container);
+      }
+      .tone-success {
+        background: var(--mat-sys-tertiary-container);
+        color: var(--mat-sys-on-tertiary-container);
+      }
+      .tone-warning {
+        background: var(--mat-sys-secondary-container);
+        color: var(--mat-sys-on-secondary-container);
+      }
+      .tone-danger {
+        background: var(--mat-sys-error-container);
+        color: var(--mat-sys-on-error-container);
+      }
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-075);
+        align-items: flex-start;
+      }
+      .item {
+        display: grid;
+        gap: var(--space-025);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="row">
+      <div class="item">
+        <p class="cd-caption">neutral</p>
+        <span class="chip tone-neutral">Recebida</span>
+      </div>
+      <div class="item">
+        <p class="cd-caption">info</p>
+        <span class="chip tone-info">Em análise</span>
+      </div>
+      <div class="item">
+        <p class="cd-caption">warning</p>
+        <span class="chip tone-warning">Aguardando sua resposta</span>
+      </div>
+      <div class="item">
+        <p class="cd-caption">success</p>
+        <span class="chip tone-success">Concluída</span>
+      </div>
+      <div class="item">
+        <p class="cd-caption">danger</p>
+        <span class="chip tone-danger">Prazo vencido</span>
+      </div>
+    </div>
+  </body>
+</html>
