@@ -94,13 +94,13 @@ const ALLOWED_FIELDS = new Set([
 ]);
 
 const DEFAULT_SCENARIO = {
-  categories: 'ok',
-  submit: 'ok',
+  categories: 'ok', // ok | empty | error (500) | unavailable (503 sem code)
+  submit: 'ok', // ok | invalid | error | conflict | too-large | unavailable (503 sem code) | slow
   access: 'ok', // ok | invalid | rate-limited | rate-limited-no-header | unavailable | error | slow
   me: 'ok',
   report: 'received',
-  messages: 'some',
-  send: 'ok',
+  messages: 'some', // some | empty | error (500) | unavailable (503 sem code)
+  send: 'ok', // ok | closed | limit | rate-limited | invalid | error | unavailable | slow
   signIn: 'ok', // ok | rate-limited (429 na etapa da senha, mesma mensagem genérica no front)
   challenge: 'ok', // ok | invalid | locked (423)
   caseWrite: 'ok', // ok | changed (409 REPORT_CHANGED uma vez) | unavailable (503 uma vez)
@@ -301,6 +301,7 @@ async function handleApi(req, res, url) {
   )
     return true;
   if (url.pathname === '/api/public/v1/categories' && req.method === 'GET') {
+    if (session.scenario.categories === 'unavailable') return (unavailable(res), true);
     if (session.scenario.categories === 'error')
       return (json(res, 500, apiError(500, 'Internal Server Error', 'Erro interno.')), true);
     if (session.scenario.categories === 'empty') return (json(res, 200, []), true);
@@ -322,6 +323,7 @@ async function handleApi(req, res, url) {
     } catch {
       return (json(res, 400, apiError(400, 'Bad Request', 'Corpo da requisição inválido.')), true);
     }
+    if (session.scenario.submit === 'unavailable') return (unavailable(res), true);
     if (session.scenario.submit === 'error')
       return (json(res, 500, apiError(500, 'Internal Server Error', 'Erro interno.')), true);
     // 409 PROTOCOL_UNAVAILABLE (colisões seguidas de protocolo) e 413 (corpo acima do limite), com mensagem fixa.
@@ -359,6 +361,8 @@ const TOKEN_TTL_MS = 15 * 60_000;
 const CLOSED_STATUSES = new Set(['CLOSED', 'CONCLUDED']);
 /** Espera do 429 simulado (`Retry-After`, em segundos): 14 minutos, como o limite por protocolo da API (10/15 min). */
 export const RETRY_AFTER_SECONDS = 840;
+/** Espera do 429 simulado do envio de mensagem (`TOO_MANY_MESSAGES`, `Retry-After` em segundos): 2 minutos no portal. */
+export const MESSAGE_RETRY_AFTER_SECONDS = 90;
 
 /**
  * Normalização da API (PUB-01, D67): protocolo em maiúsculas, sem espaços e hífens, reformatado para `DV-XXXXX-XXXXX`
@@ -408,8 +412,13 @@ function validateAccess(body) {
   return issues;
 }
 
+/**
+ * Id público da mensagem no formato da API (MSG-02): opaco e estável, 22 caracteres base64url. Começa com a sentinela
+ * do simulador (`SIMULADA_`), que o check:build reprova no build.
+ */
 let messageSeq = 0;
-const message = (author, body, daysAgo, id = `SIMULADA-MSG-${++messageSeq}`) => ({
+const messageId = (suffix) => `SIMULADA_MSG_${suffix.padStart(9, '0')}`;
+const message = (author, body, daysAgo, id = messageId(String(++messageSeq))) => ({
   id,
   author,
   body,
@@ -466,9 +475,9 @@ function baseMessages(session) {
   if (session.scenario.messages === 'empty') return [];
   return [
     // Ids fixos: a mesma mensagem tem o mesmo id em toda leitura (o portal compara ids para anunciar as novas).
-    teamMessage('Recebemos sua denúncia SIMULADA e vamos analisar.', 9, 'SIMULADA-MSG-BASE-1'),
-    message('REPORTER', 'Obrigado. Fico no aguardo (SIMULADA).', 8, 'SIMULADA-MSG-BASE-2'),
-    teamMessage('Pode informar qual sistema foi afetado? (SIMULADA)', 3, 'SIMULADA-MSG-BASE-3'),
+    teamMessage('Recebemos sua denúncia SIMULADA e vamos analisar.', 9, messageId('BASE1')),
+    message('REPORTER', 'Obrigado. Fico no aguardo (SIMULADA).', 8, messageId('BASE2')),
+    teamMessage('Pode informar qual sistema foi afetado? (SIMULADA)', 3, messageId('BASE3')),
   ];
 }
 
@@ -594,37 +603,47 @@ async function handleTracking(req, res, url, session) {
     t.messageReads += 1;
     if (session.scenario.messages === 'error')
       return (json(res, 500, apiError(500, 'Internal Server Error', 'Erro interno.')), true);
-    // Como a API real enquanto MSG-01 não existe: a rota não é encontrada.
-    if (session.scenario.messages === 'missing')
-      return (json(res, 404, apiError(404, 'Not Found', 'Não encontrado.')), true);
+    if (session.scenario.messages === 'unavailable') return (unavailable(res), true);
     return (json(res, 200, { items: [...baseMessages(session), ...t.extra] }, noStore), true);
   }
 
+  // Envio (MSG-01): 1 a 5.000 caracteres, não só espaços; 409 com REPORT_CLOSED ou MESSAGE_LIMIT_REACHED; 429
+  // TOO_MANY_MESSAGES com Retry-After; 503 sem code. Nada gravado em nenhuma recusa.
   if (url.pathname === '/api/public/v1/me/messages' && req.method === 'POST') {
     const body = strictBody(await readBody(req), ['body']); // nunca registrado em log
     t.messages += 1;
-    if (!body || typeof body.body !== 'string' || body.body.length < 1 || body.body.length > 5_000)
-      return (
-        json(
-          res,
-          400,
-          apiError(400, 'Bad Request', [
-            { path: 'body', code: 'invalid_length', message: 'Campo inválido: body' },
-          ]),
-        ),
-        true
+    const invalid = () =>
+      json(
+        res,
+        400,
+        apiError(400, 'Bad Request', [
+          { path: 'body', code: 'invalid_length', message: 'Campo inválido: body' },
+        ]),
+        noStore,
       );
+    if (
+      !body ||
+      typeof body.body !== 'string' ||
+      body.body.length < 1 ||
+      [...body.body].length > 5_000 ||
+      body.body.trim() === ''
+    )
+      return (invalid(), true);
     const scenario = session.scenario.send;
     if (scenario === 'error')
       return (json(res, 500, apiError(500, 'Internal Server Error', 'Erro interno.')), true);
-    if (scenario === 'invalid')
+    if (scenario === 'unavailable') return (unavailable(res), true);
+    if (scenario === 'invalid') return (invalid(), true);
+    if (scenario === 'rate-limited')
       return (
         json(
           res,
-          400,
-          apiError(400, 'Bad Request', [
-            { path: 'body', code: 'invalid_length', message: 'Campo inválido: body' },
-          ]),
+          429,
+          {
+            ...apiError(429, 'Too Many Requests', 'Muitas mensagens.'),
+            code: 'TOO_MANY_MESSAGES',
+          },
+          { ...noStore, 'Retry-After': String(MESSAGE_RETRY_AFTER_SECONDS) },
         ),
         true
       );
@@ -632,10 +651,31 @@ async function handleTracking(req, res, url, session) {
     if (scenario === 'closed' || CLOSED_STATUSES.has(current.status)) {
       t.report = 'closed';
       return (
-        json(res, 409, apiError(409, 'Conflict', 'A denúncia não aceita novas mensagens.')),
+        json(
+          res,
+          409,
+          {
+            ...apiError(409, 'Conflict', 'A denúncia não aceita novas mensagens.'),
+            code: 'REPORT_CLOSED',
+          },
+          noStore,
+        ),
         true
       );
     }
+    if (scenario === 'limit')
+      return (
+        json(
+          res,
+          409,
+          {
+            ...apiError(409, 'Conflict', 'Limite de mensagens atingido.'),
+            code: 'MESSAGE_LIMIT_REACHED',
+          },
+          noStore,
+        ),
+        true
+      );
     if (scenario === 'slow') await new Promise((r) => setTimeout(r, 2_000));
     const created = message('REPORTER', body.body, 0);
     t.extra.push(created);
