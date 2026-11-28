@@ -50,7 +50,8 @@ Chromium; `e2e:api` fora desta feature.
       componente de exemplo com `styles:` e um `.scss` que reprovam (hex, `rgb()`, nome de cor; `font-weight: 600`;
       `padding: 1.5rem`; `gap: 0.35rem`; `border-radius: 8px`; `outline-variant` fora das exceções) e os que passam
       (`var(--canal-space-100)`, `calc(-1 * var(--canal-space-075))`, `max(var(--canal-gutter-inline), env(...))`, `0`,
-      `auto`, `currentColor`, `700`); saída com arquivo e linha; modo `--warn` sai com 0 e lista os problemas
+      `auto`, `currentColor`, `700`, e a declaração dos próprios tokens no tema, como `--canal-space-100: 1rem`); saída com
+      arquivo e linha; modo `--warn` sai com 0 e lista os problemas (analyze L4)
 
 ### Implementação
 
@@ -59,7 +60,7 @@ Chromium; `e2e:api` fora desta feature.
       `--canal-border: var(--mat-sys-outline)`; `--canal-warning-container` e `--canal-on-warning-container` com
       `light-dark()` dos tons 90 e 30 lidos de `mat.$yellow-palette` (`map.get`, nenhum hex à mão);
       `--canal-space-0125` a `--canal-space-200` e `--canal-gutter-inline`; `mat.card-overrides((outlined-outline-color:
-    var(--canal-border)))`. Conferir no CSS do build que as variáveis do Material continuam em `light-dark()` (R4)
+var(--canal-border)))`. Conferir no CSS do build que as variáveis do Material continuam em `light-dark()` (R4)
 - [ ] T006 [P] Os dois apps passam a terciária explicitamente em `projects/portal/src/styles.scss` e
       `projects/backoffice/src/styles.scss` (`canal.app-theme(mat.$azure-palette, mat.$green-palette)` e o mesmo com
       `cyan`), com o comentário do motivo (R4)
@@ -85,7 +86,7 @@ escuro; acompanhamento com mensagens, placeholder e lista da equipe com bordas n
 ### Testes (escrever antes e ver falhar)
 
 - [ ] T009 [P] [US1] `e2e/portal/design-tokens.spec.ts` (bloco "borda"), em `light` e `dark` (`test.use({ colorScheme
-    })`): `--canal-border` ≥ 3:1 sobre `surface`, `surface-container` e `surface-container-high`; no acompanhamento com
+})`): `--canal-border` ≥ 3:1 sobre `surface`, `surface-container` e `surface-container-high`; no acompanhamento com
       mensagens (`openTracking`), `border-top-color` de um cartão da equipe e de um do denunciante ≥ 3:1 sobre o fundo
       efetivo do cartão e sobre a página; `privacyGuards` ativo
 - [ ] T010 [P] [US1] `e2e/backoffice/design-tokens.spec.ts` (bloco "borda"), em `light` e `dark`: o mesmo para o token;
@@ -95,12 +96,18 @@ escuro; acompanhamento com mensagens, placeholder e lista da equipe com bordas n
 
 - [ ] T011 [P] [US1] Cartões de mensagem com `1px solid var(--canal-border)` em
       `projects/portal/src/app/features/tracking/tracking-messages.ts`, e o quadro de prazo com `2px solid
-    var(--canal-border)` em `projects/portal/src/app/features/tracking/tracking-status.ts`
+var(--canal-border)` em `projects/portal/src/app/features/tracking/tracking-status.ts`
 - [ ] T012 [P] [US1] Cartões da equipe com `var(--canal-border)` em
       `projects/backoffice/src/app/features/users/users-page.ts` (o comentário passa a citar o token)
 - [ ] T013 [US1] Demais ocorrências do levantamento (T008) que delimitam conteúdo passam a `--canal-border` (inclusive
       overrides de componentes do Material, se houver); os divisores decorativos que ficam com `outline-variant` entram
-      na lista de exceções do `scripts/check-styles.mjs` com o motivo
+      na lista de exceções do `scripts/check-styles.mjs` com o motivo. No mesmo commit da história (regra do `AGENTS.md`,
+      analyze H1): `docs/design-system/tokens.json` ganha `canal-border` e o `usage` de `mat-sys-outline-variant` passa a
+      divisor decorativo; `docs/design-system/components/MessageThread/` e `PagePlaceholder/` (README e preview) com a
+      borda nova. `scripts/check-build-output.mjs` (com caso em `check-build-output.test.mjs`) passa a reprovar
+      `outline-variant` no CSS e no JS do build, exceto como valor de reserva de um token de componente que o tema
+      sobrescreve (hoje só `--mat-card-outlined-outline-color`), para um componente do Material novo não trazer de volta a
+      borda fraca (analyze M3)
 
 **Checkpoint**: T009 e T010 verdes; nenhuma borda delimitadora em `outline-variant`.
 
@@ -128,7 +135,10 @@ escuro; acompanhamento com mensagens, placeholder e lista da equipe com bordas n
       `tracking-access-page.ts` e `expiry-banner.ts` (mesmo diretório)
 - [ ] T017 [P] [US2] `font-weight: 600` → `700` no backoffice: `projects/backoffice/src/app/features/auth/login-page.ts`,
       `mfa-challenge-page.ts`, `mfa-enrollment-page.ts` e `recovery-codes-page.ts` (mesmo diretório)
-- [ ] T018 [US2] `npm run build && npm run check:build` verde; `check:styles -- --warn` sem nenhum aviso de peso
+- [ ] T018 [US2] `npm run build && npm run check:build` verde; `check:styles -- --warn` sem nenhum aviso de peso. No
+      mesmo commit (analyze H1): o README do design system troca a nota de `font-weight: 600` pelo peso 700 dos termos e
+      da etapa atual; `docs/design-system/components/WizardProgress/`, `ExpiryBanner/`, `ProtocolReceipt/` e
+      `components/bundle.css` com 700
 
 **Checkpoint**: zero 600 no código e no build; as duas checagens reprovam um 600 novo.
 
@@ -150,9 +160,12 @@ medido.
       atenção
 - [ ] T020 [P] [US3] Bloco "status" em `e2e/backoffice/design-tokens.spec.ts`, em `light` e `dark`: os mesmos pares e
       distâncias; em `/usuarios`, os chips reais "Ativa" (sucesso), "Bloqueada" (atenção) e "Desativada" (neutro) com as
-      cores dos pares; o aviso de expiração (relógio do simulador, como em `a11y.spec.ts`) com o par de atenção
+      cores dos pares; o aviso de expiração (relógio do simulador, como em `a11y.spec.ts`) com o par de atenção; `--mat-sys-primary` sobre
+      `--canal-warning-container` ≥ 4,5:1 (texto do botão "Sair") e, portanto, ≥ 3:1 para o anel de foco (analyze M1)
 - [ ] T021 [P] [US3] Teste em `projects/shared/src/lib/ui/status-chip.spec.ts` (criar se não existir): cada tom aplica a
-      classe `tone-*` e o texto do `label` aparece sempre (o significado está no texto, WCAG 1.4.1)
+      classe `tone-*` e o texto do `label` aparece sempre (o significado está no texto, WCAG 1.4.1); em
+      `projects/portal/src/app/features/tracking/tracking-status.spec.ts`, um status desconhecido vindo da API aparece com
+      o tom padrão (`info`) e o texto (edge case da spec, analyze L5)
 
 ### Implementação
 
@@ -163,7 +176,10 @@ medido.
       com tokens (`--canal-space-050`, `-075`, `-100`, `--canal-gutter-inline`); conferir
       `session-expiry-banner.spec.ts` verde
 - [ ] T024 [US3] Medir o bundle (`npm run build`) e registrar na tabela "Bundle inicial" de
-      `specs/006-design-system-alignment/plan.md` a diferença parcial desta fase (FR-013)
+      `specs/006-design-system-alignment/plan.md` a diferença parcial desta fase (FR-013). No mesmo commit (analyze H1):
+      `tokens.json` com os valores novos de `mat-sys-tertiary*` e os tokens `canal-warning-*`; README do design system sem
+      a nota de terciário igual ao primário, com o par de cada tom; `components/StatusChip/` e `SessionExpiryBanner/`
+      (README e preview) com as cores novas
 
 **Checkpoint**: T019 a T021 verdes; success e info diferentes; aviso de expiração amarelo.
 
@@ -180,8 +196,8 @@ medido.
 
 - [ ] T025 [US4] `e2e/portal/a11y.spec.ts` passa a usar `e2e/support/a11y.ts` e a rodar todos os testes num laço por
       esquema (`light`, `dark`, com o esquema no nome do teste), inclusive rotas, envio com o aviso aberto, protocolo,
-      acompanhamento, consulta com erro e saída (fim do acesso na consulta); rodar e registrar as violações novas (2.2 e
-      escuro) que aparecerem
+      acompanhamento, consulta com erro e saída (fim do acesso na consulta); em cada tela analisada, nenhum botão com nome
+      "OK" (voz, analyze M2); rodar e registrar as violações novas (2.2 e escuro) que aparecerem
 - [ ] T026 [US4] `e2e/portal/layout.spec.ts` (e os testes de rolagem de `a11y.spec.ts`) em `light` e `dark`, 320 px e
       zoom de 200%, cobrindo início, etapas, revisão, protocolo, consulta, acompanhamento e mensagens
 
@@ -190,7 +206,7 @@ medido.
 - [ ] T027 [P] [US4] Lib: `projects/shared/src/lib/ui/page-header.ts`, `empty-state.ts`, `loading-state.ts`,
       `form-field-error.ts` e `page-placeholder.ts` (largura `var(--canal-content-max-width)`) só com tokens de espaço
 - [ ] T028 [P] [US4] Casca do portal em `projects/portal/src/app/app.ts`: espaços com tokens e `max(var(--canal-gutter-
-    inline), env(safe-area-inset-left))`; rodapé com `font: var(--mat-sys-body-medium)` no lugar de `0.875rem`
+inline), env(safe-area-inset-left))`; rodapé com `font: var(--mat-sys-body-medium)` no lugar de `0.875rem`
 - [ ] T029 [P] [US4] Início, ajuda e aviso de privacidade: `projects/portal/src/app/features/home/home-page.ts`
       (`gap: 0.35rem` → `var(--canal-space-025)`), `projects/portal/src/app/features/privacy/privacy-notice-content.ts`
 - [ ] T030 [P] [US4] Nova denúncia: `projects/portal/src/app/features/new-report/steps/step-styles.ts`,
@@ -202,12 +218,16 @@ medido.
       `tracking-timeline.ts` e `expiry-banner.ts` (raio)
 - [ ] T032 [US4] Corrigir as violações de axe e de rolagem encontradas na T025 e na T026 com tokens; se alguma exigir
       mudança de layout grande, parar e perguntar ao usuário (plan.md, Riscos)
-- [ ] T033 [US4] Revisão da voz (research R9) nas telas do portal, contra a seção "Conteúdo" de
-      `docs/design-system/README.md`: corrigir desvios no componente e no teste que cita o texto; listar o que foi
-      revisto no commit
+- [ ] T033 [US4] Revisão da voz (research R9) nas telas do portal com a lista de regras verificáveis (analyze M2):
+      (1) maiúscula só no início da frase e em nomes; (2) tratamento por "você"; (3) botão começa com verbo; (4)
+      confirmação com os dois botões dizendo o que fazem, nunca "OK"/"Cancelar"; (5) erro com o que aconteceu e o que
+      fazer, ou um dos textos padronizados; (6) sem emoji. Corrigir desvios no componente e no teste que cita o texto;
+      listar no commit as telas revistas e as regras que falharam
 - [ ] T034 [US4] `npm run check:styles -- --warn` sem aviso em `projects/portal` e `projects/shared`; testes unitários
       do portal e da lib verdes; testes de privacidade do portal (`privacy-guards`, rotas, `tracking-session`) sem
-      mudança no que verificam
+      mudança no que verificam. No mesmo commit (analyze H1): `tokens.json` com `canal-space-*` e `canal-gutter-inline`
+      como tokens do tema e os componentes da lib afetados (`PageHeader`, `EmptyState`, `LoadingState`, `FormFieldError`)
+      no design system
 
 **Checkpoint**: portal e lib no padrão; axe e layout verdes em claro e escuro.
 
@@ -224,7 +244,8 @@ verdes nos dois esquemas; checagem passa a reprovar.
 
 - [ ] T035 [US5] `e2e/backoffice/a11y.spec.ts` passa a usar `e2e/support/a11y.ts` e a rodar num laço por esquema:
       rotas, entrada com erro e desafio, primeiro acesso, acesso negado e perfil, aviso de expiração, lista da equipe e
-      diálogos (cadastro, senha provisória, nome, perfis, confirmação); registrar as violações novas
+      diálogos (cadastro, senha provisória, nome, perfis, confirmação); nenhum botão "OK" (analyze M2); registrar as
+      violações novas
 - [ ] T036 [US5] `e2e/backoffice/layout.spec.ts` em `light` e `dark`, 320 px e zoom de 200%, inclusive gaveta do menu,
       lista da equipe e diálogos abertos
 
@@ -242,10 +263,12 @@ verdes nos dois esquemas; checagem passa a reprovar.
 - [ ] T040 [P] [US5] Placeholder com estilo próprio: `projects/backoffice/src/app/features/reports/report-detail-page.ts`
 - [ ] T041 [US5] Corrigir as violações de axe e de rolagem encontradas na T035 e na T036 com tokens (mesma regra de
       parada da T032)
-- [ ] T042 [US5] Revisão da voz (research R9) nas telas do backoffice; mesmas regras da T033
+- [ ] T042 [US5] Revisão da voz (research R9) nas telas do backoffice, com a lista de regras da T033 ("Cancelar" ao
+      lado da ação de um formulário em diálogo é permitido; a regra 4 vale para confirmações)
 - [ ] T043 [US5] `npm run check:styles` sem aviso em todo `projects/`; trocar o padrão do script `check:styles` em
       `package.json` para reprovar (sem `--warn`); testes de sessão, guards, expiração e escrita de outra origem
-      (`e2e/backoffice/session-expiry.spec.ts`, `guards.spec.ts`, `cross-origin.spec.ts`) sem mudança no que verificam
+      (`e2e/backoffice/session-expiry.spec.ts`, `guards.spec.ts`, `cross-origin.spec.ts`) sem mudança no que verificam. No
+      mesmo commit (analyze H1): exceções finais do `check-styles.mjs` em "Fora deste design system" do README
 
 **Checkpoint**: todo o código no padrão; `check:styles` reprova no CI.
 
@@ -253,11 +276,12 @@ verdes nos dois esquemas; checagem passa a reprovar.
 
 ## Phase 8: User Story 6 - Design system atualizado (Priority: P3)
 
-**Goal**: `docs/design-system/` reflete os tokens, contrastes e componentes novos (DSYS-07).
+**Goal**: consolidar `docs/design-system/` (DSYS-07). Cada história já atualizou a sua parte no próprio commit (analyze
+H1); esta fase confere tudo contra o código, grava os contrastes medidos pelo e2e e limpa o que sobrou.
 
 **Independent Test**: README, `tokens.json` e previews sem as notas antigas e com os valores medidos pelos e2e.
 
-- [ ] T044 [US6] `docs/design-system/tokens.json`: tokens `canal-border`, `canal-warning-container`,
+- [ ] T044 [US6] Conferência final de `docs/design-system/tokens.json`: tokens `canal-border`, `canal-warning-container`,
       `canal-on-warning-container`, `canal-space-*` e `canal-gutter-inline` (com a nota de que agora existem no tema),
       valores novos de `mat-sys-tertiary*` nos quatro temas, `usage` de `outline-variant` como divisor decorativo,
       contrastes medidos (borda, cinco pares de status) iguais aos do e2e; `meta.synced` e `meta.notes` atualizados
@@ -266,7 +290,7 @@ verdes nos dois esquemas; checagem passa a reprovar.
       status, `--canal-border`, a escala de espaço como tokens, o peso 700 dos termos e da etapa atual, as checagens
       (`check:styles`, `check:build`, `design-tokens.spec.ts`) e a verificação em claro e escuro com WCAG 2.2 AA;
       exceções em "Fora deste design system"
-- [ ] T046 [P] [US6] Componentes: `docs/design-system/components/StatusChip/` (README e preview com as cores novas de
+- [ ] T046 [P] [US6] Conferência dos componentes: `docs/design-system/components/StatusChip/` (README e preview com as cores novas de
       cada tom), `MessageThread/`, `PagePlaceholder/`, `SessionExpiryBanner/`, `ExpiryBanner/`, `WizardProgress/`,
       `ProtocolReceipt/` e `components/bundle.css` (tokens novos, borda, pesos 700)
 - [ ] T047 [P] [US6] `AGENTS.md` (regra das checagens de estilo e do `--canal-border`; tirar a referência a problemas
@@ -282,10 +306,10 @@ verdes nos dois esquemas; checagem passa a reprovar.
 - [ ] T048 Verificação final: `npm run format:check`, `npm run lint`, `npm run lint:rules`, `npm run check:styles`,
       `npm test`, `npm run test:scripts`, `npm run build`, `npm run check:build`, `npm run api:check` e `npm run e2e`
       (Chromium) verdes
-- [ ] T049 Tabela "Bundle inicial" de `specs/006-design-system-alignment/plan.md` com os valores finais; portal ≤
-      +1 kB (SC-007), abaixo de 440 kB
+- [ ] T049 Tabela "Bundle inicial" de `specs/006-design-system-alignment/plan.md` com os valores finais e seção da
+      feature 006 em `docs/validacoes/bundle.md` (analyze L6); portal ≤ +1 kB (SC-007), abaixo de 440 kB
 - [ ] T050 Roteiro manual do `specs/006-design-system-alignment/quickstart.md` (claro e escuro, 320 px e 200%) e
-      registro do resultado em `docs/validacoes/design-system.md`
+      registro do resultado em `docs/validacoes/design-system.md` (arquivo novo, previsto no plano)
 
 ---
 
@@ -357,3 +381,7 @@ com a mesma cor), com teste. US2 (P2) é pequena e pode entrar junto.
 - Commits locais por fase ou história, Conventional Commits em português, com os hooks rodando (nunca `--no-verify`).
 - e2e só no Chromium; `e2e:api` não roda nesta feature (pendência da conta de teste).
 - Nenhuma mudança na CSP, no nginx, na sessão ou nas permissões; a sonda dos e2e usa o CSSOM (research R2).
+- Correções do analyze aplicadas antes do implement (decisão do usuário): H1, M1, M2, M3, L2, L3, L4, L5 e L6.
+- Coordenação: outro agente mexe em `docker-compose.dev.yml`, `docker/`, `scripts/`, `package.json`, `README.md` e
+  `AGENTS.md`; nesses arquivos, só edições pequenas e pontuais, relendo antes de cada uma, e `git add` com caminhos
+  explícitos.

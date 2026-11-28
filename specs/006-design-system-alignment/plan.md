@@ -71,6 +71,18 @@ Antes do design e depois dele (research, data model e contrato), portão por por
 
 Sem violações: Complexity Tracking vazio.
 
+## Decisões do usuário (depois do analyze)
+
+- Atenção com o par amarelo próprio, derivado da paleta do Material, além da terciária verde para sucesso (R4).
+- Espaços como tokens do tema (`--canal-space-*`, `--canal-gutter-inline`), com a refatoração dos componentes; a
+  mudança de alguns pixels nos valores fora da série fica aceita (R5, analyze L3).
+- WCAG 2.2 AA no axe é prática desta etapa; a constituição (WCAG 2.1 AA) não é emendada (R7).
+- Bundle inicial do portal com no máximo +1 kB (R8).
+- Peso 700 onde hoje está 600 (R3).
+- Correções do analyze aplicadas: H1 (cada história atualiza o design system no próprio commit; a US6 consolida), M1
+  (texto e foco sobre o contêiner de atenção medidos), M2 (lista de regras da voz e nenhum botão "OK" nos e2e), M3
+  (`check:build` reprova `outline-variant` no build fora da reserva do token do cartão), L2, L3, L4, L5 e L6.
+
 ## Ordem e dependências
 
 1. **Fundação** (bloqueia tudo): tokens novos no tema (borda, atenção, espaço, terciária) e o utilitário de contraste
@@ -136,6 +148,8 @@ e2e/
 ├── portal/a11y.spec.ts, layout.spec.ts       # claro e escuro
 └── backoffice/a11y.spec.ts, layout.spec.ts   # claro e escuro
 
+docs/validacoes/design-system.md   # novo: roteiro manual em claro e escuro (T050)
+docs/validacoes/bundle.md          # seção da feature 006
 docs/design-system/                # README, tokens.json, components/{StatusChip,MessageThread,PagePlaceholder,
                                    # SessionExpiryBanner,ExpiryBanner,WizardProgress,ProtocolReceipt}, bundle.css
 package.json                       # script check:styles

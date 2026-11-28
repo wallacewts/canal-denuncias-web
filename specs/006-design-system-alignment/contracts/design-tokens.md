@@ -33,6 +33,8 @@ projects/backoffice/src/app/features/auth/login-page.ts:90 font-weight 600 não 
 e, sem problemas: `ok: estilos de projects/ só com tokens do design system (N arquivos)`.
 
 `check:build` acrescenta à saída atual: `font-weight <valor> fora de 400/500/700 em <arquivo>` (ignora `@font-face`).
+E também `outline-variant fora da reserva de um token sobrescrito pelo tema em <arquivo>` (permitido só como reserva de
+`--mat-card-outlined-outline-color`, que o tema troca por `--canal-border`).
 
 ## Exceções
 

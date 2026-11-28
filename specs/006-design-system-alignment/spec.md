@@ -227,8 +227,8 @@ contrastes medidos e a ausência das notas de falha; abrir os `preview.html` afe
 
 **Telas no padrão (DSYS-05 e DSYS-06)**
 
-- **FR-014**: As telas do portal (início, nova denúncia em todas as etapas e na revisão, protocolo gerado, consulta,
-  acompanhamento, mensagens e saída) e do backoffice (entrada com login e código, primeiro acesso com senha,
+- **FR-014**: As telas do portal (início, aviso de privacidade, ajuda, nova denúncia em todas as etapas e na revisão,
+  protocolo gerado, consulta, acompanhamento, mensagens e saída) e do backoffice (entrada com login e código, primeiro acesso com senha,
   autenticador e códigos, estrutura com menu e acesso negado, avisos de expiração, "Meu perfil", "Usuários e perfis" e
   seus diálogos, placeholders) DEVEM usar só tokens e componentes do design system: nenhuma cor, espaço, raio ou peso
   de fonte solto.
@@ -303,11 +303,13 @@ contrastes medidos e a ausência das notas de falha; abrir os `preview.html` afe
 - **Diferença perceptível**: medida por uma distância de cor padronizada entre os fundos, com o limiar definido no plano
   (calculado sobre as cores atuais e propostas).
 - **WCAG**: a constituição exige WCAG 2.1 AA; a verificação automática passa a incluir também os critérios de nível AA
-  da 2.2, que são um acréscimo compatível. Violações novas que só a 2.2 apontar são corrigidas nesta feature.
+  da 2.2, que são um acréscimo compatível. Violações novas que só a 2.2 apontar são corrigidas nesta feature. É prática
+  desta etapa, sem emenda da constituição (decisão do usuário).
 - **Espaços como tokens**: hoje os espaços são valores literais repetidos (o design system só lhes dá nomes); para a
   checagem automática ter o que verificar, a escala de espaço (e as bordas, raios e larguras já documentados) passa a
   existir como tokens do tema, usados pelas telas. Valores fora da escala viram exceções nomeadas ou passam para o
-  valor mais próximo da escala, sem mudança visual perceptível.
+  valor mais próximo da escala. A mudança de alguns pixels que isso causa (por exemplo, `0.35rem` → `0.25rem` no início e
+  os códigos do autenticador no tamanho de `title-medium`) foi aceita pelo usuário.
 - **Tema escuro nos testes**: o esquema de cor é emulado no navegador dos testes de ponta a ponta; os testes contra a
   API real não fazem parte desta feature.
 - **Navegadores**: os testes de ponta a ponta rodam só no Chromium (o Firefox está desativado por decisão do usuário,

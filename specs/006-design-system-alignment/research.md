@@ -30,6 +30,9 @@ var(--canal-border)))`, para qualquer `mat-card` com contorno futuro herdar a co
   `outline-variant` em divisores (`mat-divider`, separador da lista de navegação), que são decorativos e continuam assim
   (documentados no design system). A tarefa de levantamento (tasks) repete a busca no CSS compilado dos dois apps para
   confirmar que nenhum outro componente usado delimita conteúdo com `outline-variant`.
+- **Guarda contra regressão** (analyze M3): no build atual, `outline-variant` aparece só como reserva de
+  `--mat-card-outlined-outline-color` (os dois apps) e na borda dos cartões de mensagem (portal). O `check:build` passa a
+  reprovar qualquer outro uso no CSS e no JS do build.
 - **Alternatives considered**: `outline` direto em cada componente (sem token: espalha a decisão e o teste não tem um
   nome); escurecer `outline-variant` via `mat.theme-overrides` (muda divisores decorativos do Material inteiro e foge do
   que o Material 3 define para o papel).
