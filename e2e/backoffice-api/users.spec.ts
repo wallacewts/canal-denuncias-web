@@ -22,6 +22,9 @@ import { freshTotp } from '../support/totp';
  * conflito. Nenhuma entrada a mais (contagem em docs/validacoes/tratativa.md). Desde a feature 012 da API, aguardar o
  * denunciante exige uma mensagem da equipe: ela é criada por uma chamada na mesma origem (a tela de mensagens é da
  * próxima feature).
+ *
+ * Trilha de auditoria (feature 011, research R9): a mesma pessoa, que também tem o perfil Auditor, consulta a trilha,
+ * filtra por ação, abre os detalhes e verifica a integridade. Nenhuma entrada a mais.
  */
 
 const BASE = 'https://backoffice-tls:8443';
@@ -377,6 +380,35 @@ test.describe('equipe com usuário de teste', () => {
         await expect(gp.getByTestId('report-unavailable')).toHaveText(
           'Denúncia não encontrada ou sem acesso.',
         );
+      });
+
+      await test.step('trilha de auditoria pela mesma pessoa (perfil Auditor): consulta, detalhes e integridade', async () => {
+        const ap = victim.page;
+        await ap.goto('/painel');
+        await ap
+          .getByRole('navigation', { name: 'Menu' })
+          .getByRole('link', { name: 'Trilha de auditoria' })
+          .click();
+        await expect(ap.getByRole('heading', { level: 1 })).toHaveText('Trilha de auditoria');
+        await expect(ap.getByTestId('audit-row').first()).toBeVisible();
+        await ap.getByLabel('Ação').selectOption({ label: 'Entrada no backoffice' });
+        await ap.getByRole('button', { name: 'Aplicar filtros' }).click();
+        await expect(ap).toHaveURL(/\/auditoria\?action=AUTH_SIGNED_IN$/);
+        const first = ap.getByTestId('audit-row').first();
+        await expect(first.locator('td').nth(2)).toContainText('Equipe');
+        await expect(first.locator('td').nth(3)).toHaveText('Entrada no backoffice');
+        await first.getByRole('button', { name: /^Detalhes do registro / }).click();
+        await expect(ap.locator('[id^="audit-details-"]').first()).toContainText(
+          'Pessoa da equipe',
+        );
+        await ap.getByRole('button', { name: 'Verificar integridade' }).click();
+        const result = ap.getByTestId('verification-result');
+        await expect(result).toContainText(/Cadeia (íntegra|com divergência)/, { timeout: 60_000 });
+        await expect(result).toContainText(/registros? verificados?/);
+        test.info().annotations.push({
+          type: 'verificação da trilha (API de dev)',
+          description: ((await result.textContent()) ?? '').replace(/\s+/g, ' ').trim(),
+        });
       });
 
       await test.step('bloqueio: a sessão da pessoa é recusada na ação seguinte; reativação', async () => {
