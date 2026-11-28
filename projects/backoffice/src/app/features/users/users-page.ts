@@ -22,6 +22,7 @@ import { Subject, catchError, finalize, map, of, switchMap } from 'rxjs';
 import { StaffSession } from '../auth/staff-session';
 import { CreateUserDialog } from './create-user-dialog';
 import { EditNameDialog, type EditNameData, type EditNameResult } from './edit-name-dialog';
+import { EditRolesDialog, type EditRolesData, type EditRolesResult } from './edit-roles-dialog';
 import { TemporaryPasswordDialog, type TemporaryPasswordData } from './temporary-password-dialog';
 import { ROLES, roleLabels } from './roles';
 import { USER_MESSAGES } from './user-messages';
@@ -241,6 +242,7 @@ type PageResult = { readonly page: StaffUserPage; readonly after: string | null 
     <mat-menu #actionsMenu="matMenu">
       <ng-template matMenuContent let-user="user">
         <button mat-menu-item type="button" (click)="openRename(user)">Corrigir nome</button>
+        <button mat-menu-item type="button" (click)="openRoles(user)">Perfis</button>
         @if (user.id !== selfId()) {
           @for (target of statusTargets(user); track target) {
             <button mat-menu-item type="button" (click)="changeStatus(user, target)">
@@ -427,6 +429,22 @@ export class UsersPage {
         this.replace(result);
         this.announcement.set(USER_MESSAGES.renamed);
         if (result.id === this.selfId()) void this.session.refresh();
+      });
+  }
+
+  /** Perfis: na própria linha o diálogo abre só para leitura (D21); as recusas com código ficam no diálogo. */
+  protected openRoles(user: StaffUser): void {
+    this.refusal.set('');
+    this.open<EditRolesDialog, EditRolesData, EditRolesResult>(EditRolesDialog, {
+      data: { user, self: user.id === this.selfId() },
+    })
+      .afterClosed()
+      .subscribe((result) => {
+        if (result === 'not-found') return this.notFound();
+        if (result === 'forbidden') return void this.recheckAccess();
+        if (!result) return;
+        this.replace(result);
+        this.announcement.set(USER_MESSAGES.rolesChanged);
       });
   }
 

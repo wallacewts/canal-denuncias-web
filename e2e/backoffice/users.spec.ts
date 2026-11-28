@@ -233,3 +233,80 @@ test.describe('nome e status (US3)', () => {
     await expect(page.getByTestId('profile-data')).toContainText('Admin Renomeada SIMULADA');
   });
 });
+
+test.describe('perfis (US4)', () => {
+  const card = (page: Page, email: string) =>
+    page.getByTestId('user-card').filter({ hasText: email });
+  async function openRoles(page: Page, email: string) {
+    await card(page, email).getByTestId('user-actions').click();
+    await page.getByRole('menuitem', { name: 'Perfis' }).click();
+    return page.getByRole('dialog', { name: /^Perfis de / });
+  }
+
+  test('muda os perfis de outra pessoa, um administrador acumula perfis que leem denúncias, e a própria linha é só leitura', async ({
+    page,
+    request,
+  }) => {
+    await signInByApi(page, request, STAFF.admin);
+    await page.goto('/usuarios');
+
+    let dialog = await openRoles(page, STAFF.semPermissoes);
+    await expect(dialog).toContainText('Vê a trilha de auditoria e os indicadores.');
+    await expect(dialog.getByRole('button', { name: 'Salvar' })).toBeDisabled();
+    await dialog.getByRole('checkbox', { name: /Gestor de compliance/ }).check();
+    await dialog.getByRole('button', { name: 'Salvar' }).click();
+    await expect(dialog).toHaveCount(0);
+    await expect(card(page, STAFF.semPermissoes)).toContainText('Gestor de compliance, Auditor');
+    await expect(page.getByTestId('announcer')).toHaveText('Perfis atualizados.');
+
+    dialog = await openRoles(page, STAFF.admin2);
+    await dialog.getByRole('checkbox', { name: /Encarregado de dados/ }).check();
+    await dialog.getByRole('button', { name: 'Salvar' }).click();
+    await expect(card(page, STAFF.admin2)).toContainText(
+      'Administrador, Encarregado de dados (DPO)',
+    );
+
+    dialog = await openRoles(page, STAFF.admin);
+    await expect(dialog).toContainText(
+      'Seus perfis só podem ser alterados por outro administrador.',
+    );
+    for (const box of await dialog.getByRole('checkbox').all()) await expect(box).toBeDisabled();
+    await expect(dialog.getByRole('button', { name: 'Salvar' })).toHaveCount(0);
+    await dialog.getByRole('button', { name: 'Fechar' }).click();
+    await expect(dialog).toHaveCount(0);
+    await expect(card(page, STAFF.admin)).toContainText('Administrador');
+  });
+
+  test('tirar Analista de quem tem denúncias atribuídas é recusado com a quantidade', async ({
+    page,
+    request,
+  }) => {
+    await signInByApi(page, request, STAFF.admin);
+    await page.goto('/usuarios');
+    const dialog = await openRoles(page, STAFF.analistaComDenuncias);
+    await dialog.getByRole('checkbox', { name: /Auditor/ }).check();
+    await dialog.getByRole('checkbox', { name: /Analista/ }).uncheck();
+    await dialog.getByRole('button', { name: 'Salvar' }).click();
+    await expect(dialog.getByRole('alert')).toHaveText(
+      'Essa pessoa tem 3 denúncias atribuídas. Peça ao gestor de compliance para reatribuí-las antes de tirar o perfil de Analista.',
+    );
+    await dialog.getByRole('button', { name: 'Cancelar' }).click();
+    await expect(card(page, STAFF.analistaComDenuncias)).toContainText('Analista');
+    await expect(card(page, STAFF.analistaComDenuncias)).not.toContainText('Auditor');
+  });
+
+  test('tirar o perfil de Administrador da última administradora ativa é recusado (cenário only-admin)', async ({
+    page,
+    request,
+  }) => {
+    await signInByApi(page, request, STAFF.pronta, { users: 'only-admin' });
+    await page.goto('/usuarios');
+    const dialog = await openRoles(page, STAFF.admin);
+    await dialog.getByRole('checkbox', { name: /Auditor/ }).check();
+    await dialog.getByRole('checkbox', { name: /Administrador/ }).uncheck();
+    await dialog.getByRole('button', { name: 'Salvar' }).click();
+    await expect(dialog.getByRole('alert')).toHaveText(
+      'O sistema precisa ter ao menos um administrador ativo. Cadastre ou reative outro administrador antes.',
+    );
+  });
+});

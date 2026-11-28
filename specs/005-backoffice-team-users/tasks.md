@@ -192,16 +192,16 @@ com 3), última Administradora (cenário `only-admin`), nome corrigido, própria
 
 ### Testes (escrever antes e ver falhar)
 
-- [ ] T027 [P] [US4] Unitário de `projects/backoffice/src/app/features/users/edit-roles-dialog.spec.ts`: descrição de
+- [x] T027 [P] [US4] Unitário de `projects/backoffice/src/app/features/users/edit-roles-dialog.spec.ts`: descrição de
       cada perfil, "Salvar" só com mudança e ao menos um marcado, própria linha com controles desabilitados e a frase
       "Seus perfis só podem ser alterados por outro administrador." ligada por `aria-describedby`, 409
       `LAST_ACTIVE_ADMIN`, 409 `USER_HAS_ASSIGNED_REPORTS` ao tirar Analista com a quantidade
-- [ ] T028 [P] [US4] E2E em `e2e/backoffice/users.spec.ts` (perfis): mudança aceita e refletida na lista, acúmulo de
+- [x] T028 [P] [US4] E2E em `e2e/backoffice/users.spec.ts` (perfis): mudança aceita e refletida na lista, acúmulo de
       perfis que leem denúncias por um Administrador, própria linha só leitura, as duas recusas
 
 ### Implementação
 
-- [ ] T029 [US4] `projects/backoffice/src/app/features/users/edit-roles-dialog.ts` e a ação "Perfis" em `users-page.ts`
+- [x] T029 [US4] `projects/backoffice/src/app/features/users/edit-roles-dialog.ts` e a ação "Perfis" em `users-page.ts`
 
 **Checkpoint**: US4 funciona sozinha.
 
