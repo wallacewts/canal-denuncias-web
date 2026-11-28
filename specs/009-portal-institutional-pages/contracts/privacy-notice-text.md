@@ -1,16 +1,20 @@
-# Aviso de privacidade: texto de trabalho (versão para validação do DPO)
+# Aviso de privacidade: texto validado
 
-> **Pendência:** este texto foi escrito pela equipe de desenvolvimento a partir da LGPD e das decisões do projeto
-> (`research.md`, R10). Ele **não** foi aprovado pelo DPO nem pelo jurídico. Os trechos marcados com **[DPO]** pedem
-> decisão ou conferência específica. Os campos entre `{chaves}` são espaços reservados que vêm do arquivo de conteúdo
-> (`data-model.md`); enquanto vazios, aparecem na tela como `[a preencher: …]`.
+> **Validação:** texto escrito a partir da LGPD e das decisões do projeto (`research.md`, R10). O usuário informou em
+> 28/11/2026 que ele pode ser considerado validado pelo DPO, inclusive os trechos que antes pediam conferência (base legal,
+> compartilhamento, suspensão do apagamento, backups, trilha de 5 anos, identificação e anexos com "quando disponível" e
+> direitos das pessoas citadas). Registro em `docs/validacoes/aviso-de-privacidade.md`.
+>
+> Os campos entre `{chaves}` vêm do arquivo de conteúdo (`data-model.md`). Dados da empresa e prazos de retenção não são
+> texto do DPO: enquanto vazios, aparecem na tela como `[a preencher: …]` e ficam como pendência.
 >
 > O arquivo `projects/portal/src/app/features/privacy/privacy-notice.content.ts` é a transcrição deste texto. Mudou um,
 > mude o outro na mesma mudança.
 
 **Versão** {version} · **atualizada em** {date}
 
-Faixa enquanto não validado: **Versão para validação do DPO.** Este texto ainda pode mudar.
+Faixa, só se um texto novo voltar a aguardar validação (estado `for-dpo-review`): **Versão para validação do DPO.** Este
+texto ainda pode mudar.
 
 Introdução: Este aviso explica o que acontece com as informações que você envia pelo Canal de Denúncias. O canal foi
 feito para que você possa relatar sem se identificar.
@@ -26,8 +30,7 @@ desempenho, marketing ou identificação de quem denunciou.
 Tratamos esses dados para cumprir obrigações da Lei Geral de Proteção de Dados: manter a segurança dos dados pessoais e
 tratar incidentes (LGPD, art. 7º, II, com os arts. 46 a 49) e pelo legítimo interesse da empresa e das pessoas afetadas
 em apurar incidentes de segurança (art. 7º, IX). Se o relato tiver dados pessoais sensíveis, o tratamento se apoia no
-cumprimento de obrigação legal (art. 11, II, "a"). **[DPO]** Confirmar as bases legais e se o programa de integridade
-da empresa traz outra obrigação aplicável.
+cumprimento de obrigação legal (art. 11, II, "a").
 
 ## 3. O que coletamos e o que não coletamos
 
@@ -48,9 +51,9 @@ que não pode ser revertido), então ninguém da empresa consegue ver ou recuper
 
 ## 4. Como protegemos
 
-O relato, as mensagens e os anexos são cifrados antes de serem guardados, cada denúncia com uma chave própria. As chaves
-ficam num cofre separado do banco de dados. Quem tem acesso ao banco sem passar pelo sistema vê só dados ilegíveis.
-**[DPO]** Anexos ainda não estão disponíveis no formulário; o trecho vale quando estiverem.
+O relato, as mensagens e os anexos (quando disponíveis) são cifrados antes de serem guardados, cada denúncia com uma
+chave própria. As chaves ficam num cofre separado do banco de dados. Quem tem acesso ao banco sem passar pelo sistema vê
+só dados ilegíveis.
 
 ## 5. Quem pode ler
 
@@ -64,7 +67,6 @@ Quem tem conflito de interesse com uma denúncia fica impedido de acessá-la. Ca
 equipe aparece só como "Equipe de apuração".
 
 Podemos compartilhar informações da denúncia com autoridades públicas apenas quando a lei exigir ou por ordem judicial.
-**[DPO]** Confirmar os casos de compartilhamento (ANPD, autoridades policiais, Judiciário, assessoria jurídica externa).
 
 ## 6. Por quanto tempo guardamos
 
@@ -81,14 +83,13 @@ Ao fim do prazo, a denúncia é apagada de forma definitiva: as chaves que permi
 a identidade são destruídas, e o conteúdo fica ilegível para sempre. Guardamos só dados estatísticos, sem conteúdo:
 categoria, tipo de denunciante, datas, status e desfecho.
 
-**[DPO]** Quando houver obrigação legal ou processo em andamento, o apagamento pode ser suspenso enquanto durar a
-obrigação (LGPD, art. 16). Confirmar o texto quando a suspensão (legal hold) estiver disponível.
+Quando houver obrigação legal ou processo em andamento, o apagamento pode ser suspenso enquanto durar a obrigação (LGPD,
+art. 16).
 
 ## 7. Cópias de segurança
 
 O sistema mantém cópias de segurança cifradas por tempo indeterminado, para recuperação em caso de desastre. O apagamento
 descrito acima não alcança essas cópias. Elas não são usadas no dia a dia e só são restauradas para recuperar o sistema.
-**[DPO]** Decisão D26, registrada como risco à LGPD: confirmar a redação e o registro no relatório de impacto (RIPD).
 
 ## 8. Registro das ações (trilha de auditoria)
 
@@ -98,21 +99,17 @@ alterado, só pode ser lido por quem audita o sistema e é apagado 5 anos depois
 
 A equipe vê a data e a hora exatas das mensagens. No acompanhamento, você vê só as datas.
 
-**[DPO]** Prazo de 5 anos decidido em 28/11/2026 (D49): validar com o jurídico e registrar no RIPD.
-
 ## 9. Se você quiser se identificar
 
-Identificar-se é opcional. Se você decidir se identificar, a sua identidade é guardada separada do relato, com uma
+Identificar-se é opcional e, quando disponível no formulário, funciona assim: se você decidir se identificar, a sua
+identidade é guardada separada do relato, com uma
 chave própria, num serviço à parte. A equipe trabalha na denúncia sem ver quem você é. A identidade só é revelada quando
 uma pessoa justifica a necessidade e outra pessoa aprova, e isso fica registrado.
-
-**[DPO]** O passo de identificação ainda não está no formulário. Decidir se este trecho fica até lá.
 
 ## 10. Pessoas citadas no relato
 
 O relato pode citar outras pessoas. Os dados delas recebem as mesmas proteções e são usados só na apuração. Os direitos
-dessas pessoas podem ser limitados enquanto isso for necessário para proteger a apuração e quem denunciou. **[DPO]**
-Confirmar a redação e o fundamento.
+dessas pessoas podem ser limitados enquanto isso for necessário para proteger a apuração e quem denunciou.
 
 ## 11. Seus direitos
 

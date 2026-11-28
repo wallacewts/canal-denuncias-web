@@ -9,10 +9,11 @@
 **Input**: Etapa "Portal: páginas institucionais" do backlog do front (`docs/tarefas/04-portal-paginas-institucionais.md`):
 PINF-02 (aviso de privacidade), PINF-03 (ajuda e perguntas frequentes) e PINF-04 (página não encontrada e
 indisponibilidade). A PINF-01 (início) já foi entregue na feature 002 e serve de referência de voz e de garantias. Não há
-rota de API: o conteúdo é estático e vai no app. O texto do aviso de privacidade precisa de validação do DPO e do
-jurídico; esta feature entrega uma versão baseada na LGPD e nas decisões do projeto (`canal-denuncias-api/docs/adr/README.md`:
-D05, D06, D08, D09, D11, D14, D18, D20, D24, D25, D26, D38, D39, D46, D49, D65, D83, D87), marcada como "versão para
-validação do DPO", com espaços reservados para os dados da empresa.
+rota de API: o conteúdo é estático e vai no app. O texto do aviso de privacidade foi escrito a partir da LGPD e das
+decisões do projeto (`canal-denuncias-api/docs/adr/README.md`: D05, D06, D08, D09, D11, D14, D18, D20, D24, D25, D26, D38,
+D39, D46, D49, D65, D83, D87) e foi considerado validado pelo DPO (decisão informada pelo usuário em 28/11/2026). Os dados
+da empresa e os prazos de retenção, que não são texto do DPO, ficam como espaços reservados visíveis até serem
+informados.
 
 ## User Scenarios & Testing _(mandatory)_
 
@@ -24,15 +25,13 @@ coletado e o que nunca é coletado (cadastro, IP, cookies), como o relato é pro
 quanto tempo cada denúncia fica guardada conforme o desfecho e como ela é apagada, que os backups ficam por tempo
 indeterminado, que as ações ficam numa trilha de auditoria por 5 anos, como funciona a identificação opcional e lacrada,
 quais são os direitos dela (com a ressalva de que o canal não sabe quem ela é) e como falar com o encarregado. A data e a
-versão do texto aparecem no topo, junto com o aviso de que o texto ainda aguarda validação do DPO enquanto essa validação
-não acontecer.
+versão do texto aparecem no topo.
 
 **Why this priority**: a confiança no canal depende de entender o tratamento dos dados (constituição, princípio IV); o
 aviso é exigência da LGPD (transparência, art. 6º, VI, e art. 9º) e já é citado na revisão do envio.
 
 **Independent Test**: abrir `/privacidade` e o diálogo da revisão; conferir que todas as seções obrigatórias estão
-presentes, que versão e data aparecem, que o aviso de validação pendente aparece, que os espaços reservados são visíveis
-e identificáveis, e que o conteúdo passa no axe em claro e escuro, a 320 px e com zoom de 200%.
+presentes, que versão e data aparecem, que os espaços reservados são visíveis e identificáveis, e que o conteúdo passa no axe em claro e escuro, a 320 px e com zoom de 200%.
 
 **Acceptance Scenarios**:
 
@@ -40,14 +39,14 @@ e identificáveis, e que o conteúdo passa no axe em claro e escuro, a 320 px e 
    aviso abre com o título, a versão, a data e as seções na ordem do índice.
 2. **Given** a revisão do envio com um rascunho preenchido, **When** a pessoa abre o aviso pelo botão da revisão, **Then**
    o mesmo texto (com versão e data) aparece num diálogo, e ao fechar o rascunho continua intacto.
-3. **Given** o texto ainda não validado, **When** a página ou o diálogo é aberto, **Then** aparece, antes das seções, a
-   marcação "Versão para validação do DPO" com a explicação de que o texto pode mudar.
+3. **Given** o texto marcado como validado, **When** a página ou o diálogo é aberto, **Then** não aparece a marcação
+   "Versão para validação do DPO" (ela só aparece se um texto novo voltar a aguardar validação).
 4. **Given** um dado da empresa ainda não preenchido (nome do controlador, CNPJ, contato do encarregado), **When** o aviso
    é exibido, **Then** o lugar do dado mostra um espaço reservado legível ("[a preencher: …]"), nunca um valor inventado.
-5. **Given** o texto marcado como validado, **When** ainda existe algum espaço reservado no conteúdo, **Then** a checagem
-   automatizada falha e impede a entrega.
+5. **Given** dados da empresa ou prazos ainda não informados, **When** os testes rodam, **Then** um teste lista os campos
+   que faltam preencher, sem impedir a entrega; versão ou data vazias fazem a checagem falhar.
 6. **Given** a página do aviso, **When** a pessoa navega só pelo teclado ou por leitor de tela, **Then** consegue chegar a
-   cada seção pelo índice e os títulos formam uma hierarquia correta.
+   cada seção pelo índice (o foco vai para o título da seção) e os títulos formam uma hierarquia correta.
 
 ---
 
@@ -143,8 +142,8 @@ depois que o simulador volta e concluir o envio com o mesmo rascunho.
   foco volta para o botão que abriu.
 - **Aviso exibido em tela estreita (320 px) ou com zoom de 200%**: o índice e as seções quebram linha, sem rolagem
   horizontal.
-- **Texto do aviso validado e publicado com nova versão**: a versão e a data mudam juntas; a marcação de validação pendente
-  some só quando o texto é marcado como validado.
+- **Texto do aviso alterado depois da validação**: a versão e a data mudam juntas; se o texto novo ainda não foi aprovado,
+  o estado volta a "para validação" e a marcação reaparece até a aprovação.
 - **Prazos de retenção alterados no backoffice**: o aviso mostra os prazos do arquivo de conteúdo, que precisa ser
   atualizado junto (ver Assumptions).
 
@@ -161,15 +160,17 @@ depois que o simulador volta e concluir o envio com o mesmo rascunho.
   mudanças neste aviso.
 - **FR-002**: O aviso DEVE mostrar a versão e a data do texto no topo, nos dois lugares em que aparece (página e diálogo da
   revisão).
-- **FR-003**: Enquanto o texto não for validado pelo DPO e pelo jurídico, o aviso DEVE mostrar, antes das seções, a marcação
-  "Versão para validação do DPO" com uma frase explicando que o texto ainda pode mudar.
+- **FR-003**: O texto entregue DEVE estar no estado "validado" (validação informada pelo usuário em 28/11/2026). Se o
+  estado voltar a "para validação", o aviso DEVE mostrar, antes das seções, a marcação "Versão para validação do DPO" com
+  uma frase explicando que o texto ainda pode mudar.
 - **FR-004**: Os dados da empresa (nome do controlador, CNPJ, endereço, nome e canal de contato do encarregado) e os prazos
   de retenção DEVEM vir de um único arquivo de conteúdo, com espaços reservados explícitos ("[a preencher: …]") enquanto não
   forem informados. Nenhum dado da empresa pode ser inventado.
-- **FR-005**: Uma checagem automatizada DEVE falhar se o texto estiver marcado como validado e ainda tiver algum espaço
-  reservado, ou se a versão ou a data estiverem vazias.
-- **FR-006**: O aviso DEVE ter um índice com links para cada seção, navegável por teclado, e títulos de seção em hierarquia
-  correta (h1 da página, h2 das seções).
+- **FR-005**: Uma checagem automatizada DEVE falhar se a versão ou a data estiverem vazias ou se um prazo preenchido estiver
+  fora de 30 a 3.650 dias. Os campos ainda não preenchidos (dados da empresa e prazos) DEVEM ser listados por um teste,
+  sem falhar a checagem nem o build, e ficam como pendência no documento de validação, no backlog e no README.
+- **FR-006**: O aviso DEVE ter um índice com um botão para cada seção, navegável por teclado, que rola até o título da
+  seção e põe o foco nele; os títulos de seção ficam em hierarquia correta (h1 da página, h2 das seções).
 - **FR-007**: O link "Aviso de privacidade" DEVE continuar no rodapé de todas as telas do portal e o botão "Ler o aviso de
   privacidade" na revisão do envio, abrindo o mesmo conteúdo.
 - **FR-008**: O texto DEVE descrever com fidelidade as decisões do projeto: relato e identidade cifrados (D08, D09, D24);
@@ -212,8 +213,7 @@ depois que o simulador volta e concluir o envio com o mesmo rascunho.
 - **Sensitive data on screen**: nenhum dado de denúncia nas telas novas. A mensagem de indisponibilidade não repete nada
   do relato. A página não encontrada não exibe o endereço digitado (a pessoa pode ter colado protocolo ou chave na barra
   de endereço por engano).
-- **Storage and URL**: nada é guardado no navegador. O índice do aviso usa âncoras na própria página (fragmento com o nome
-  da seção, nunca dado da pessoa). O rascunho continua só em memória, na rota-pai do fluxo.
+- **Storage and URL**: nada é guardado no navegador. O índice do aviso não muda a URL (botões que rolam até a seção). O rascunho continua só em memória, na rota-pai do fluxo.
 - **External requests**: nenhuma. O conteúdo é estático, no app, carregado sob demanda com cada tela; nenhum asset novo.
   O texto é exibido por interpolação, nunca como HTML montado de texto (CSP com Trusted Types).
 - **Permissions**: N/A. São telas públicas sem chamada nova à API; as chamadas existentes (categorias e envio) continuam
@@ -245,14 +245,15 @@ depois que o simulador volta e concluir o envio com o mesmo rascunho.
   ou em notificação.
 - **SC-006**: O bundle inicial do portal não cresce mais do que 2 kB (continua abaixo do aviso de 440 kB) e as telas novas
   carregam sob demanda.
-- **SC-007**: Nenhum dado da empresa aparece inventado: todo dado não informado aparece como espaço reservado, e a checagem
-  impede marcar o texto como validado com espaço reservado.
+- **SC-007**: Nenhum dado da empresa aparece inventado: todo dado não informado aparece como espaço reservado, e a lista
+  dos campos pendentes é conhecida (teste e documento de validação).
 
 ## Assumptions
 
-- **Validação jurídica pendente**: o texto entregue é uma versão de trabalho, não um texto aprovado. O DPO e o jurídico
-  validam o conteúdo (principalmente base legal, prazos, direitos e identificação do controlador) antes do marco
-  Produção; a pendência fica registrada no aviso, nesta spec e no backlog (`docs/tarefas/04-portal-paginas-institucionais.md`).
+- **Validação do texto**: o usuário informou em 28/11/2026 que o texto pode ser considerado validado pelo DPO, inclusive
+  os trechos de base legal, compartilhamento, backups, trilha de 5 anos e direitos das pessoas citadas. A decisão fica em
+  `docs/validacoes/aviso-de-privacidade.md`. Continuam pendentes só os dados da empresa e os prazos, registrados no mesmo
+  documento, no backlog e no README.
 - **Dados da empresa**: o canal atende uma única empresa (D02). Os dados do controlador e do encarregado ficam num arquivo
   de conteúdo versionado no repositório, preenchido por quem publica, com instruções em `quickstart.md`. Não vêm da API
   (não há rota) nem do `config.json` (ver plano).
@@ -260,8 +261,8 @@ depois que o simulador volta e concluir o envio com o mesmo rascunho.
   1.825 dias). O aviso mostra os prazos do arquivo de conteúdo, que precisa ser atualizado sempre que os prazos mudarem
   (mudança só vale para denúncias encerradas depois, D65). Enquanto não houver rota pública de parâmetros, essa
   sincronização é manual e fica registrada como risco.
-- **Identificação opcional**: o aviso descreve a identificação opcional e lacrada (D09, D24), já citada na página inicial,
-  mesmo que o passo de identificação ainda não esteja no formulário; o DPO decide se o trecho fica até lá.
+- **Identificação opcional e anexos**: o aviso descreve o tratamento dos dois com a ressalva "quando disponível", porque
+  ainda não estão no formulário (decisão do usuário em 28/11/2026).
 - **Indisponibilidade**: a PINF-04 fala de "rascunho em memória", que só existe no envio; a consulta e o acompanhamento
   (área de outra feature em andamento) ficam com o comportamento atual.
 - **Status HTTP da página não encontrada**: o servidor entrega o app com 200 para qualquer caminho; a página não

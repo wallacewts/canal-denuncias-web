@@ -17,11 +17,12 @@ O curinga continua a última rota. `/nova-denuncia/<desconhecido>` cai no curing
 
 - h1 da página: "Aviso de privacidade" (`PageHeader`); no diálogo, o título do diálogo com o mesmo texto.
 - Linha de versão, logo abaixo do título: `Versão {version} · atualizada em {dd/MM/yyyy}` (`data-testid="notice-version"`).
-- Enquanto `status === 'for-dpo-review'`: faixa `role="note"` (`data-testid="notice-review-banner"`) com
-  "Versão para validação do DPO. Este texto ainda pode mudar.". Some quando `validated`.
-- Índice: `nav` com `aria-label="Seções do aviso"` e uma lista de links para `#<id da seção>`; só na página (no diálogo, o
-  índice fica oculto para não competir com o rolar do diálogo).
-- Seções: `section` com `h2` (`id` estável, em português sem acento, por exemplo `para-que-usamos`), na ordem de FR-001.
+- Só se `status === 'for-dpo-review'`: faixa `role="note"` (`data-testid="notice-review-banner"`) com
+  "Versão para validação do DPO. Este texto ainda pode mudar.". O texto entregue é `validated`, então a faixa não aparece.
+- Índice: `nav` com `aria-label="Seções do aviso"` e uma lista de botões (`mat-button`, texto = título da seção); o clique
+  rola até o `h2` da seção (`scrollIntoView`) e põe o foco nele (`h2` com `tabindex="-1"`). A URL não muda (sem
+  fragmento e sem `anchorScrolling`). Só na página (no diálogo, o índice fica oculto).
+- Seções: `section` com `h2` (`tabindex="-1"`, `id` estável, em português sem acento, por exemplo `para-que-usamos`), na ordem de FR-001.
 - Espaço reservado: `<span class="placeholder" data-testid="placeholder">[a preencher: {rótulo}]</span>`.
 - Nada de `innerHTML`: todo trecho é interpolado.
 

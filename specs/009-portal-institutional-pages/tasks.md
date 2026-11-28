@@ -10,7 +10,7 @@ description: 'Tarefas da feature 009: páginas institucionais do portal'
 `help-faq-text.md`, `ui-contracts.md`), quickstart.md
 
 **Tests**: obrigatórios para cada regra de privacidade (constituição, princípio VI), escritos antes da implementação e
-vistos falhando: página não encontrada sem o endereço, trava de validação do aviso, rascunho intacto na
+vistos falhando: página não encontrada sem o endereço, campos pendentes do aviso listados, rascunho intacto na
 indisponibilidade. Os demais seguem a spec (unitários de conteúdo e páginas; e2e com axe e layout).
 
 **Organization**: tarefas agrupadas por user story, em ordem de prioridade (P1: US1 e US4; P2: US2 e US3).
@@ -46,43 +46,47 @@ indisponibilidade. Os demais seguem a spec (unitários de conteúdo e páginas; 
 
 ## Phase 3: User Story 1 - Ler o aviso de privacidade antes de denunciar (Priority: P1) 🎯 MVP
 
-**Goal**: aviso completo com versão, data, faixa de validação pendente, índice, espaços reservados e as seções de FR-001,
-na página e no diálogo da revisão.
+**Goal**: aviso completo e validado (sem a faixa), com versão, data, índice com foco na seção, espaços reservados e as
+seções de FR-001, na página e no diálogo da revisão.
 
-**Independent Test**: `/privacidade` e o diálogo da revisão mostram versão, data, faixa e todas as seções; espaços
+**Independent Test**: `/privacidade` e o diálogo da revisão mostram versão, data e todas as seções, sem a faixa; espaços
 reservados visíveis; axe em claro e escuro, 320 px e zoom de 200%.
 
 ### Testes (escrever antes e ver falhar)
 
 - [ ] T002 [P] [US1] Testes do conteúdo em `PORTAL/features/privacy/privacy-notice.content.spec.ts` (data-model): versão e
-      data não vazias e data válida; prazos preenchidos inteiros de 30 a 3.650; `validated` com algum campo `null` falha
-      (testar a função de validação com dados de exemplo nos dois estados); as 13 seções de FR-001 existem na ordem, com
+      data não vazias e data válida; prazos preenchidos inteiros de 30 a 3.650 (fora disso falha); `validated` com campos
+      `null` é aceito; `pendingFields` devolve os rótulos dos campos `null` e o teste fixa a lista atual (os 5 dados da
+      empresa e os 3 prazos); o conteúdo entregue é `validated`; as 13 seções de FR-001 existem na ordem, com
       ids estáveis; `resolvePart` devolve o texto do campo ("180 dias" para prazo) ou `[a preencher: <rótulo>]`
 - [ ] T003 [P] [US1] Testes do componente em `PORTAL/features/privacy/privacy-notice-content.spec.ts`: linha "Versão … ·
-      atualizada em dd/MM/yyyy"; faixa `role="note"` só com `for-dpo-review`; índice com um link por seção quando
-      `showToc` e sem índice quando não; um `h2` por seção; espaço reservado em `span.placeholder`; nenhum uso de
+      atualizada em dd/MM/yyyy"; faixa `role="note"` só com `for-dpo-review` (e ausente com `validated`); índice com
+      um botão por seção quando `showToc` e sem índice quando não; o clique põe o foco no `h2` da seção (`tabindex="-1"`); um `h2` por seção; espaço reservado em `span.placeholder`; nenhum uso de
       `innerHTML` (texto com `<b>` aparece literal)
 
 ### Implementação
 
 - [ ] T004 [US1] Criar `PORTAL/features/privacy/privacy-notice.content.ts`: tipos (`PrivacyNoticeData`, `NoticeSection`,
-      `NoticeBlock`, `TextPart`), `resolvePart`, `validatePrivacyNotice` e os dados com `status: 'for-dpo-review'`,
-      `version: '0.1'`, `date: '2026-11-28'`, `organization` e `retentionDays` em `null`, e as seções transcritas de
-      `contracts/privacy-notice-text.md` (sem as notas **[DPO]**, que ficam só no documento) (R1, R2, R3, R9)
+      `NoticeBlock`, `TextPart`), `resolvePart`, `validatePrivacyNotice`, `pendingFields` e os dados com
+      `status: 'validated'`, `version: '1.0'`, `date: '2026-11-28'`, `organization` e `retentionDays` em `null`, e as seções transcritas de
+      `contracts/privacy-notice-text.md` (R1, R2, R3, R9)
 - [ ] T005 [US1] Reescrever `PORTAL/features/privacy/privacy-notice-content.ts`: entrada `showToc`, linha de versão com
       `PortalDatePipe`, faixa de validação (`--canal-warning-container`/`--canal-on-warning-container`, borda
-      `var(--canal-border)`, raio `--mat-sys-corner-small`), `nav aria-label="Seções do aviso"`, seções e listas por
-      `@for`, espaço reservado destacado; estilos só com tokens; largura de leitura 65ch (depende de T004)
+      `var(--canal-border)`, raio `--mat-sys-corner-small`), `nav aria-label="Seções do aviso"` com botões que rolam até o `h2` e põem o
+      foco nele (sem `anchorScrolling` e sem mudar a URL), seções e listas por `@for`, espaço reservado destacado; estilos só com tokens; largura de leitura 65ch (depende de T004)
 - [ ] T006 [US1] `PORTAL/features/privacy/privacy-notice-page.ts` com `showToc` ligado e
       `PORTAL/features/privacy/privacy-notice-dialog.ts` sem índice (conteúdo rola no diálogo, "Fechar" visível) (depende
       de T005)
 - [ ] T007 [P] [US1] e2e em `e2e/portal/institutional.spec.ts` (fixture `privacyGuards`): link do rodapé abre o aviso;
-      versão, data e faixa visíveis; as seções de SC-001 presentes pelo título; link do índice leva à seção; diálogo da
-      revisão mostra a mesma versão e, ao fechar, o rascunho continua (reaproveitar `new-report-helpers.ts`); axe no
+      versão e data visíveis e faixa ausente; as seções de SC-001 presentes pelo título; botão do índice leva o foco ao
+      `h2` da seção (`toBeFocused`) e a URL não muda; diálogo da
+      revisão mostra a mesma versão e, ao fechar, o rascunho continua (reaproveitar `new-report-helpers.ts`); num `test.describe('aviso de privacidade')` próprio; axe no
       diálogo aberto já coberto em `e2e/portal/a11y.spec.ts` (conferir que continua passando com o texto novo)
-- [ ] T008 [P] [US1] `docs/validacoes/aviso-de-privacidade.md`: pendência de validação do DPO e do jurídico, lista dos
-      trechos **[DPO]** de `contracts/privacy-notice-text.md`, como preencher os dados (resumo do `quickstart.md`) e o
-      risco da sincronização manual dos prazos com o backoffice
+- [ ] T008 [P] [US1] `docs/validacoes/aviso-de-privacidade.md`: validação do texto informada pelo usuário em 28/11/2026
+      (inclusive base legal, compartilhamento, backups, trilha de 5 anos, direitos dos citados e "quando disponível"
+      para identificação e anexos); pendência dos 8 campos (dados da empresa e prazos); como preencher (resumo do
+      `quickstart.md`); risco da sincronização manual dos prazos com o backoffice; checklist de fidelidade às decisões
+      (tabela R10 de `research.md`: conferir a cada mudança do texto) (M4)
 
 **Checkpoint**: aviso completo e testável sozinho.
 
@@ -111,7 +115,8 @@ concluído depois que o simulador volta.
 - [ ] T013 [P] [US4] e2e em `e2e/portal/new-report-draft.spec.ts` (edição pontual): `submit: 'unavailable'` → mensagem de
       indisponibilidade, sem "Algo deu errado do nosso lado", rascunho visível, volta a `ok` e "Tentar de novo" leva ao
       protocolo; `categories: 'unavailable'` → mensagem na etapa, "Tentar de novo" carrega depois de voltar a `ok` e a
-      escolha da etapa anterior continua
+      escolha da etapa anterior continua; `expectNoBlocking` (axe) nos dois estados de indisponibilidade, em claro e
+      escuro (M1)
 
 ### Implementação
 
@@ -152,7 +157,7 @@ concluído depois que o simulador volta.
       `mat-expansion-panel` por pergunta, parágrafos e links por `@for`; estilos só com tokens (depende de T021) (R4)
 - [ ] T023 [P] [US2] e2e em `e2e/portal/institutional.spec.ts`: Tab até a primeira pergunta, Enter abre (`aria-expanded`
       true e resposta visível), Espaço fecha; link "Consultar uma denúncia" de uma resposta abre a consulta; axe com todos
-      os painéis abertos, em claro e escuro, e sem rolagem horizontal a 320 px
+      os painéis abertos, em claro e escuro, e sem rolagem horizontal a 320 px; num `test.describe('ajuda')` próprio
 
 **Checkpoint**: ajuda completa.
 
@@ -174,7 +179,8 @@ aparece na página nem no título; axe.
 - [ ] T025 [P] [US3] e2e em `e2e/portal/institutional.spec.ts`: endereço com texto sentinela mostra a página, o texto não
       aparece em `page.content()` nem em `page.title()`; "Ir para o início" abre a página inicial; recarregar mantém a
       página; acrescentar um caminho desconhecido a `PORTAL_ROUTES` em `e2e/portal/routes.ts` (rotas sem rastros, axe e
-      layout passam a cobrir a página) e conferir o comentário do arquivo
+      layout passam a cobrir a página) e conferir o comentário do arquivo; num `test.describe('página não encontrada')`
+      próprio
 
 ### Implementação
 
@@ -194,10 +200,11 @@ aparece na página nem no título; axe.
       `docs/design-system/components/PrivacyNotice/`, `FaqAccordion/` e `NotFound/` (README e `preview.html` só com
       tokens, como os existentes) (FR-019)
 - [ ] T029 [P] `docs/tarefas/04-portal-paginas-institucionais.md` (reler antes; edição pontual): marcar os critérios
-      entregues de PINF-03 e PINF-04 e, em PINF-02, os de versão, link e design system, deixando "Texto validado pelo
-      jurídico e pelo DPO" aberto com a nota da pendência e o caminho de `docs/validacoes/aviso-de-privacidade.md`
-- [ ] T030 [P] `README.md` (seção Telas: ajuda, aviso e página não encontrada) e `AGENTS.md` (uma linha: conteúdo
-      institucional em arquivos `*.content.ts`, só interpolado; aviso com trava de validação; indisponibilidade 502/503/504
+      entregues de PINF-02 (texto validado, informado pelo usuário em 28/11/2026), PINF-03 e PINF-04, com a nota da
+      pendência dos dados da empresa e dos prazos e o caminho de `docs/validacoes/aviso-de-privacidade.md`
+- [ ] T030 [P] `README.md` (seção Telas: ajuda, aviso e página não encontrada, com a pendência dos dados da
+      empresa e dos prazos no aviso) e `AGENTS.md` (uma linha: conteúdo
+      institucional em arquivos `*.content.ts`, só interpolado; campos pendentes do aviso listados por `pendingFields`; indisponibilidade 502/503/504
       tratada na tela do envio; página não encontrada não mostra o endereço) — reler antes; edições pontuais
 - [ ] T031 Medir o bundle depois (`npm run build && npm run check:build`), anotar em `docs/validacoes/bundle.md` e conferir
       crescimento inicial ≤ 2 kB (SC-006)
@@ -211,7 +218,7 @@ aparece na página nem no título; axe.
 
 - **Setup (T001)** antes de tudo (medição "antes").
 - **US1, US4, US2, US3** independentes entre si (arquivos diferentes). Única ligação: os e2e de US1, US2 e US3 dividem
-  `e2e/portal/institutional.spec.ts` (fazer em sequência ou em blocos `describe` separados).
+  `e2e/portal/institutional.spec.ts`, cada uma no próprio `test.describe` (B2), escritas em sequência.
 - Dentro de cada história: testes → conteúdo/utilitário → componente → rota/e2e.
 - **Polish** depois das histórias; T031 e T032 por último.
 

@@ -6,8 +6,8 @@
 
 ## Summary
 
-Três telas estáticas do portal, sem API: o aviso de privacidade completo (PINF-02), com versão, data, faixa de validação
-pendente e os dados da empresa e prazos de retenção vindos de um arquivo de conteúdo com espaços reservados; a ajuda com
+Três telas estáticas do portal, sem API: o aviso de privacidade completo (PINF-02), validado pelo DPO (informado pelo
+usuário), com versão, data, índice que leva o foco à seção e os dados da empresa e prazos de retenção vindos de um arquivo de conteúdo com espaços reservados; a ajuda com
 perguntas frequentes em acordeão do Material (PINF-03); e a página não encontrada no lugar do redirecionamento silencioso,
 mais a mensagem de indisponibilidade (502, 503 e 504) na etapa de categoria e no envio, sem perder o rascunho (PINF-04).
 Tudo em rotas `loadComponent`, texto só por interpolação, estilos só com tokens. O texto do aviso é uma versão de trabalho
@@ -43,7 +43,7 @@ design system
 _GATE: Must pass before Phase 0 research. Re-check after Phase 1 design._
 
 - [x] I. Anonimato: nenhuma requisição nova (conteúdo no chunk); a página não encontrada não lê nem mostra o endereço;
-      âncoras do índice só com nomes de seção; o texto descreve com fidelidade o que o canal guarda (sem prometer mais do
+      o índice não muda a URL; o texto descreve com fidelidade o que o canal guarda (sem prometer mais do
       que entrega: trilha com hora exata, backups indeterminados).
 - [x] II. Navegador: CSP e Trusted Types intactas; todo texto interpolado, sem `innerHTML` nem `bypassSecurityTrust*`.
 - [x] III. Fronteira: nenhuma regra de negócio copiada; prazos de retenção vêm do arquivo de conteúdo como texto
@@ -86,7 +86,6 @@ specs/009-portal-institutional-pages/
 ```text
 projects/portal/src/app/
 ├── app.routes.ts                                  # curinga → NotFoundPage (edição pontual; arquivo compartilhado)
-├── app.spec.ts                                    # (se necessário) rodapé com o link do aviso
 └── features/
     ├── privacy/
     │   ├── privacy-notice.content.ts              # NOVO: dados, seções, espaços reservados
@@ -135,8 +134,11 @@ e a tabela compartilhada de mensagens (`projects/shared/src/lib/http/error-messa
 
 1. **Conteúdo como dados tipados no bundle sob demanda** (R1): versão, data, estado, dados da empresa e prazos em
    `privacy-notice.content.ts`; seções como trechos de texto e referências a campos; renderização só por interpolação.
-2. **Espaços reservados visíveis e trava de validação** (R2): `null` aparece como `[a preencher: …]` no par de atenção;
-   teste falha se `validated` com algum `null`. Faixa "Versão para validação do DPO" enquanto não validado.
+2. **Espaços reservados visíveis e pendência listada** (R2): `null` aparece como `[a preencher: …]` no par de atenção;
+   `pendingFields()` lista os campos que faltam (teste fixa a lista; não trava `validated` nem o build). Texto entregue
+   `validated`; a faixa "Versão para validação do DPO" só volta se o estado voltar a `for-dpo-review`.
+   2a. **Índice com botões** (A1 do analyze): cada botão rola até o `h2` da seção e põe o foco nele (`tabindex="-1"`), sem
+   `anchorScrolling` global e sem mudar a URL.
 3. **Prazos de retenção sem valor inventado** (R3): começam como espaço reservado; `quickstart.md` diz onde conferir e que o
    arquivo muda junto com a configuração do backoffice.
 4. **Acordeão do Material** (R4), todos fechados, vários abertos ao mesmo tempo.

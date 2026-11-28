@@ -37,4 +37,5 @@
 - Sem marcadores de esclarecimento: as decisões com mais de uma leitura razoável (origem dos dados da empresa,
   prazos de retenção sincronizados à mão, trecho da identificação opcional, indisponibilidade só no envio) ficaram em
   Assumptions e vão como perguntas ao usuário no relatório.
-- O texto do aviso depende de validação do DPO e do jurídico antes do marco Produção (FR-003, FR-005).
+- Texto do aviso considerado validado pelo DPO (informado pelo usuário em 28/11/2026); dados da empresa e prazos
+  seguem como espaços reservados, listados como pendência (FR-005).

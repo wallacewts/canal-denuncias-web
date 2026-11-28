@@ -6,7 +6,8 @@
 npm run dev:up:mock      # portal em http://localhost:4201
 ```
 
-- `/privacidade`: versão, data, faixa "Versão para validação do DPO", índice e espaços reservados `[a preencher: …]`.
+- `/privacidade`: versão, data, índice (Enter num item leva o foco ao título da seção) e espaços reservados
+  `[a preencher: …]`.
 - `/nova-denuncia` → revisão → "Ler o aviso de privacidade": o mesmo texto no diálogo.
 - `/ajuda`: perguntas fechadas; Tab até uma pergunta, Enter ou Espaço abre e fecha.
 - `/qualquer-coisa` e `/nova-denuncia/inexistente`: "Página não encontrada", sem o endereço na tela.
@@ -28,8 +29,10 @@ request revisado pelo DPO.
    backoffice, mude este arquivo e publique uma nova versão do aviso.**
 3. Se o texto mudar, atualize antes `specs/009-portal-institutional-pages/contracts/privacy-notice-text.md` (ou o
    documento que o substituir em `docs/validacoes/aviso-de-privacidade.md`), depois o arquivo de conteúdo.
-4. Depois da aprovação do DPO e do jurídico: `status: 'validated'`, `version` nova e `date` do dia da publicação.
-5. Rode `npm test`: o teste do conteúdo falha se ainda houver campo `null` com `status: 'validated'`.
+4. Texto mudou: `version` nova e `date` do dia da publicação; se a mudança ainda não foi aprovada pelo DPO, use
+   `status: 'for-dpo-review'` (a faixa de validação volta a aparecer) e troque para `'validated'` depois da aprovação.
+5. Rode `npm test`: o teste `pendingFields` mostra os campos que ainda faltam; atualize a lista esperada no teste e a
+   pendência em `docs/validacoes/aviso-de-privacidade.md`, no backlog e no README.
 
 ## Testes
 

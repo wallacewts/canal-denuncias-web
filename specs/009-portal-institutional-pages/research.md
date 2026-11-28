@@ -26,13 +26,15 @@ Feature 009 · 2026-11-28 · Fontes: `docs/tarefas/04-portal-paginas-institucion
 
 - **Decision**: campo `null` vira o texto visível `[a preencher: <rótulo>]`, num `<span class="placeholder">` com borda
   `var(--canal-border)` e fundo `--canal-warning-container` (texto `--canal-on-warning-container`), para quem revisa
-  achar todos de relance. Um teste unitário do conteúdo falha se `status === 'validated'` e algum campo for `null`, ou se
-  `version`/`date` estiverem vazios, ou se alguma seção obrigatória faltar. Enquanto `status === 'for-dpo-review'`, uma
-  faixa no topo diz "Versão para validação do DPO. Este texto ainda pode mudar." (mesmo par de cor, `role="note"`).
-- **Rationale**: nada inventado (pedido do usuário) e nenhuma chance de marcar como validado esquecendo um campo: o CI roda
-  `npm test`.
-- **Alternatives considered**: falhar o build de produção enquanto houver espaço reservado (bloquearia todas as entregas até
-  o DPO responder); esconder as seções com dado faltando (o aviso ficaria incompleto sem ninguém notar).
+  achar todos de relance. Um teste unitário falha se `version`/`date` estiverem vazios, se um prazo preenchido sair de 30
+  a 3.650 ou se alguma seção obrigatória faltar. Os campos `null` **não** impedem `validated` (decisão do usuário em
+  28/11/2026: dados da empresa e prazos não são texto do DPO); `pendingFields()` lista os rótulos dos campos que faltam, e
+  um teste fixa essa lista (muda quando alguém preenche um campo), que fica também no documento de validação, no backlog
+  e no README. O texto entregue está `validated` (validação informada pelo usuário). A faixa "Versão para validação do
+  DPO. Este texto ainda pode mudar." (mesmo par de cor, `role="note"`) só aparece se o estado voltar a `for-dpo-review`.
+- **Rationale**: nada inventado; a pendência fica visível e conhecida sem travar entregas.
+- **Alternatives considered**: falhar o build ou o teste enquanto houver espaço reservado (bloquearia todas as entregas
+  até a empresa informar os dados); esconder as seções com dado faltando (o aviso ficaria incompleto sem ninguém notar).
 
 ## R3 · Prazos de retenção no texto
 

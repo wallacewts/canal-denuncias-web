@@ -22,11 +22,13 @@ Só dados estáticos do app, sem persistência e sem API. Tipos em TypeScript, n
 
 - `version` e `date` não vazios; `date` é uma data válida.
 - Prazo preenchido é inteiro entre 30 e 3.650.
-- `status === 'validated'` exige todos os campos de `organization` e `retentionDays` diferentes de `null`.
+- Campos `null` não impedem `status === 'validated'`; `pendingFields(data)` devolve os rótulos dos campos `null`, e o
+  teste fixa a lista atual (os 8 campos), que é a pendência registrada.
 - As seções obrigatórias existem, na ordem de FR-001 (ids estáveis).
 
 **Transição de estado**: `for-dpo-review` → `validated`, só por mudança no arquivo (pull request), depois da aprovação do
-DPO e do jurídico, com `version` e `date` novas. Voltar a `for-dpo-review` é permitido quando o texto muda e ainda não foi
+DPO e do jurídico, com `version` e `date` novas. O texto entregue nasce `validated` (validação informada pelo usuário em
+28/11/2026). Voltar a `for-dpo-review` é permitido quando o texto muda e ainda não foi
 aprovado.
 
 ## NoticeSection, NoticeBlock e TextPart
