@@ -16,6 +16,12 @@ import { freshTotp } from '../support/totp';
  * primeiro acesso, abre a caixa e o detalhe de uma denúncia enviada pela rota pública do portal no mesmo teste. Equipe e
  * caixa dividem a única entrada da Administradora (limite de entradas por conta da API; contagem em
  * docs/validacoes/caixa-detalhe.md).
+ *
+ * Tratativa (feature 008, research R16): a mesma Gestora, já logada, ganha também o perfil de Analista (para ser
+ * responsável) e leva a denúncia do recebimento ao arquivamento; uma segunda denúncia serve para a autodeclaração de
+ * conflito. Nenhuma entrada a mais (contagem em docs/validacoes/tratativa.md). Desde a feature 012 da API, aguardar o
+ * denunciante exige uma mensagem da equipe: ela é criada por uma chamada na mesma origem (a tela de mensagens é da
+ * próxima feature).
  */
 
 const BASE = 'https://backoffice-tls:8443';
@@ -89,6 +95,10 @@ test.describe('equipe com usuário de teste', () => {
     const personName = `Pessoa E2E ${stamp}`;
     let personId = '';
     let disabled = false;
+    /** Denúncia da tratativa atribuída à própria Gestora e ainda aberta: o finally retira a atribuição (R16, M1). */
+    let openAssignedReport = '';
+    let protocol = '';
+    let reportId = '';
     const victim = await secondContext(browser);
 
     try {
@@ -148,10 +158,11 @@ test.describe('equipe com usuário de teste', () => {
         await act(page, personEmail, 'Perfis');
         const roles = page.getByRole('dialog', { name: /^Perfis de / });
         await roles.getByRole('checkbox', { name: /Auditor/ }).check();
+        await roles.getByRole('checkbox', { name: /^Analista/ }).check();
         await roles.getByRole('button', { name: 'Salvar' }).click();
         await expect(roles).toHaveCount(0);
         await expect(await findCard(page, personEmail)).toContainText(
-          'Gestor de compliance, Auditor',
+          'Gestor de compliance, Analista, Auditor',
         );
         await expect(page.getByTestId('announcer')).toHaveText('Perfis atualizados.');
       });
@@ -188,7 +199,7 @@ test.describe('equipe com usuário de teste', () => {
           data: { reporterType: 'EMPLOYEE', categoryCode: category.code, description },
         });
         expect(sent.status()).toBe(201);
-        const { protocol } = (await sent.json()) as { protocol: string };
+        ({ protocol } = (await sent.json()) as { protocol: string });
         privacyGuards.trackSensitive(protocol);
 
         const inbox = victim.page;
@@ -206,6 +217,8 @@ test.describe('equipe com usuário de teste', () => {
         }
         await link.click();
         await expect(inbox.getByRole('heading', { level: 1 })).toHaveText(`Denúncia ${protocol}`);
+        // A URL do detalhe só muda depois da navegação: o id é lido com o título já na tela.
+        reportId = /\/denuncias\/([0-9a-f-]{36})$/.exec(inbox.url())?.[1] ?? '';
         await expect(inbox.getByTestId('report-content')).toContainText(
           `Relato fictício do e2e da caixa ${stamp}.`,
         );
@@ -213,6 +226,139 @@ test.describe('equipe com usuário de teste', () => {
         await inbox.getByRole('link', { name: 'Voltar para a caixa' }).click();
         await expect(inbox).toHaveURL(/\/denuncias\?status=RECEIVED$/);
         await expect(inbox.getByText(`caixa ${stamp}`)).toHaveCount(0);
+      });
+
+      await test.step('tratativa pela Gestora: fila, triagem, responsável, apuração, nota, aguardar, conclusão e arquivamento', async () => {
+        const gp = victim.page;
+        const actions = gp.getByTestId('case-actions');
+        const field = (label: string) =>
+          actions
+            .locator('dt', { hasText: new RegExp(`^${label}$`) })
+            .locator('xpath=following-sibling::dd[1]');
+        const transition = async (
+          action: string,
+          fill?: (dialog: ReturnType<Page['getByRole']>) => Promise<void>,
+        ) => {
+          await actions.getByRole('button', { name: action, exact: true }).click();
+          const dialog = gp.getByRole('dialog');
+          if (fill) await fill(dialog);
+          await dialog.getByRole('button', { name: action, exact: true }).click();
+          await expect(dialog).toHaveCount(0);
+        };
+        const justification = `Justificativa fictícia do e2e ${stamp}`;
+        const noteText = `Nota fictícia do e2e ${stamp}`;
+        privacyGuards.trackSensitive(justification);
+        privacyGuards.trackSensitive(noteText);
+        expect(reportId).not.toBe('');
+
+        await gp.goto('/triagem');
+        await expect(gp.getByRole('heading', { level: 1 })).toHaveText('Triagem e atribuição');
+        await expect(gp.getByRole('heading', { name: 'Recebidas' })).toBeVisible();
+        await expect(gp.getByRole('heading', { name: 'Em triagem' })).toBeVisible();
+
+        // Início da triagem pelo detalhe: no banco de dev a fila tem recebidas de outras rodadas (M2).
+        await gp.goto(`/denuncias/${reportId}`);
+        await expect(gp.getByRole('heading', { level: 1 })).toHaveText(`Denúncia ${protocol}`);
+        await transition('Iniciar triagem');
+        await expect(field('Status')).toHaveText('Em triagem');
+
+        await gp.locator('select#case-priority').selectOption('HIGH');
+        await actions.getByRole('button', { name: 'Salvar prioridade' }).click();
+        await expect(field('Prioridade')).toHaveText('Alta');
+
+        await expect(
+          actions.getByRole('button', { name: 'Encaminhar para apuração' }),
+        ).toBeDisabled();
+        await actions.getByRole('button', { name: 'Alterar responsável' }).click();
+        const assign = gp.getByRole('dialog', { name: 'Alterar responsável' });
+        await assign.getByRole('radio', { name: `${personName} Renomeada` }).check();
+        await assign.getByRole('button', { name: 'Atribuir' }).click();
+        await expect(field('Responsável')).toHaveText(`${personName} Renomeada`);
+        openAssignedReport = reportId;
+
+        await transition('Encaminhar para apuração');
+        await expect(field('Status')).toHaveText('Em apuração');
+
+        await gp.getByRole('tab', { name: 'Notas internas' }).click();
+        await gp.getByLabel('Nova nota').fill(noteText);
+        await gp.getByRole('button', { name: 'Registrar nota' }).click();
+        await expect(gp.getByTestId('note-item')).toContainText(noteText);
+
+        // Feature 012 da API: aguardar o denunciante pede uma mensagem da equipe antes.
+        const wait = actions.getByRole('button', { name: 'Aguardar o denunciante' });
+        await expect(wait).toBeDisabled();
+        await expect(wait).toHaveAccessibleDescription('Envie uma mensagem ao denunciante antes.');
+        const sentMessage = await gp.evaluate(async (id) => {
+          const res = await fetch(`/api/admin/v1/reports/${id}/messages`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ body: 'Mensagem fictícia do e2e da tratativa.' }),
+          });
+          return res.status;
+        }, reportId);
+        expect(sentMessage).toBe(201);
+        await reloadWhenSettled(gp);
+        await transition('Aguardar o denunciante');
+        await expect(field('Prazo')).toContainText('Suspenso');
+        await expect(field('Prazo de resposta do denunciante')).toBeVisible();
+
+        await transition('Retomar apuração');
+        await transition('Concluir', async (dialog) => {
+          await expect(dialog).toContainText('O denunciante verá o desfecho no acompanhamento.');
+          await dialog.getByRole('radio', { name: 'Improcedente' }).check();
+          await dialog.getByLabel('Justificativa').fill(justification);
+        });
+        await expect(field('Desfecho')).toHaveText('Improcedente');
+        await expect(field('Expurgo previsto em')).toBeVisible();
+        openAssignedReport = '';
+
+        await gp.getByRole('tab', { name: 'Linha do tempo' }).click();
+        const history = gp.getByTestId('history');
+        await expect(history).toContainText('Status: Recebida');
+        await expect(history).toContainText(`${personName} Renomeada passou a ser responsável`);
+        await expect(history).toContainText(`Justificativa: ${justification}`);
+
+        await transition('Arquivar');
+        await expect(field('Status')).toHaveText('Arquivada');
+      });
+
+      await test.step('conflito: a Gestora declara conflito sobre uma segunda denúncia e volta para a caixa', async () => {
+        const gp = victim.page;
+        const categories = (await (await request.get(`${PORTAL_API}/categories`)).json()) as {
+          code: string;
+        }[];
+        const sent = await request.post(`${PORTAL_API}/reports`, {
+          data: {
+            reporterType: 'EMPLOYEE',
+            categoryCode: categories[0].code,
+            description: `Relato fictício do e2e do conflito ${stamp}. `.padEnd(120, 'x'),
+          },
+        });
+        expect(sent.status()).toBe(201);
+        const second = ((await sent.json()) as { protocol: string }).protocol;
+        privacyGuards.trackSensitive(second);
+        await gp.goto('/denuncias?status=RECEIVED');
+        const link = gp.getByRole('link', { name: second, exact: true });
+        const more = gp.getByRole('button', { name: 'Carregar mais' });
+        await expect(gp.getByTestId('report-row').first()).toBeVisible();
+        while ((await link.count()) === 0 && (await more.isVisible())) {
+          const before = await gp.getByTestId('report-row').count();
+          await more.click();
+          await expect(gp.getByTestId('report-row')).not.toHaveCount(before);
+        }
+        await link.click();
+        const secondUrl = gp.url();
+        await gp.getByRole('button', { name: 'Declarar conflito de interesse' }).click();
+        await gp.getByRole('dialog').getByRole('button', { name: 'Declarar conflito' }).click();
+        await expect(gp).toHaveURL(/\/denuncias\?status=RECEIVED$/);
+        await expect(gp.getByTestId('announcer')).toHaveText(
+          'Conflito declarado. Você não tem mais acesso a essa denúncia.',
+        );
+        await expect(gp.getByRole('link', { name: second, exact: true })).toHaveCount(0);
+        await gp.goto(secondUrl);
+        await expect(gp.getByTestId('report-unavailable')).toHaveText(
+          'Denúncia não encontrada ou sem acesso.',
+        );
       });
 
       await test.step('bloqueio: a sessão da pessoa é recusada na ação seguinte; reativação', async () => {
@@ -262,6 +408,15 @@ test.describe('equipe com usuário de teste', () => {
         await page.keyboard.press('Escape');
       });
     } finally {
+      if (openAssignedReport) {
+        // Falha no meio da tratativa: retira a atribuição pela sessão da Gestora, na mesma origem (Origin e
+        // Sec-Fetch-Site da proteção da API, AUTH-07), para a desativação abaixo não ser recusada (R16, M1).
+        await victim.page
+          .evaluate(async (id) => {
+            await fetch(`/api/admin/v1/reports/${id}/assignee`, { method: 'DELETE' });
+          }, openAssignedReport)
+          .catch(() => undefined);
+      }
       await victim.context.close();
       if (personId && !disabled) {
         // Falha no meio: a pessoa criada não pode ficar ativa (ninguém é apagado).
