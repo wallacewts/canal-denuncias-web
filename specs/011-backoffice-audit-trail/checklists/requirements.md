@@ -13,7 +13,7 @@
 
 ## Requirement Completeness
 
-- [ ] No [NEEDS CLARIFICATION] markers remain
+- [x] No [NEEDS CLARIFICATION] markers remain
 - [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
@@ -31,8 +31,7 @@
 
 ## Notes
 
-- Q1 (FR-012) aberta: o `openapi/admin.json` não declara o corpo das respostas de `GET /audit-logs` e
-  `POST /audit-logs/verification`, e as funções geradas descartam o corpo. Depende do usuário (princípio V da
-  constituição e regra do AGENTS.md sobre tipos de resposta escritos à mão).
+- Q1 (FR-012) resolvida pelo usuário: a API declara os schemas das respostas; o front espera o cliente regenerado
+  (Clarifications, sessão de 2026-11-28).
 - Como nas specs anteriores do projeto, a seção Privacy & Security cita permissões e campos da API por exigência da
   constituição; não conta como detalhe de implementação.

@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-28
 
-**Status**: Draft (parada na clarificação: ver Q1)
+**Status**: Draft
 
 **Input**: Telas de auditoria do backoffice, marco Produção: BAUD-01 (consulta da trilha) e BAUD-02 (verificação de
 integridade), de `docs/tarefas/10-backoffice-auditoria.md`. Os critérios de aceite dessas tarefas e as decisões do
@@ -14,6 +14,17 @@ registro (`canal-denuncias-api/docs/adr/README.md`: D25, D45 e D56) valem como r
 e esse contrato diferem, vale o contrato (a verificação é `POST /api/admin/v1/audit-logs/verification`, síncrona, sem
 corpo). A rota `/auditoria`, o item do menu e a proteção por `audit.read` já existem (feature 004); esta feature troca o
 placeholder pela tela.
+
+## Clarifications
+
+### Session 2026-11-28
+
+- Q: O `openapi/admin.json` não declara o corpo das respostas de `GET /audit-logs` e `POST /audit-logs/verification`,
+  e as funções geradas descartam o corpo. Esperar a API ou chamar por fora do cliente gerado? → A: esperar a API
+  declarar os schemas (`Page<AuditLogView>` e `VerificationResult`, o formato do código dela), sincronizar e gerar; o
+  front não escreve tipo de resposta à mão. O implement começa depois do cliente regenerado.
+- Premissas confirmadas pelo usuário: ator da equipe pelo UUID; IP e navegador da equipe só nos detalhes, nunca os do
+  denunciante; período pelo dia inteiro no fuso do navegador; horário da verificação pelo navegador.
 
 ## User Scenarios & Testing _(mandatory)_
 
@@ -88,8 +99,9 @@ cadeia íntegra, com a quantidade de registros verificados, ou o primeiro regist
 
 - Sessão expirada ou 401 durante a consulta ou a verificação: o `StaffSession` encerra a sessão, como em todas as telas.
 - 403 da API (permissão retirada depois da entrada): a mensagem padrão de acesso negado; a tela não decide sozinha.
-- 400 de filtro ou cursor inválido (o front valida antes, mas a API decide): mensagem genérica no topo da lista ("Não foi
-  possível aplicar os filtros. Confira os valores e tente de novo."), sem ecoar o valor; a lista anterior fica.
+- 400 de filtro (o front valida antes, mas a API decide): mensagem genérica no lugar da lista ("Não foi possível
+  aplicar os filtros. Confira os valores e tente de novo."), sem ecoar o valor, com "Limpar filtros". 400 do cursor
+  em "Carregar mais" (cursor recusado): a lista recomeça do início com os mesmos filtros, como na caixa (feature 007).
 - Falha ao carregar mais: a lista já carregada fica e a mensagem aparece junto do botão, que pode ser usado de novo.
 - Troca de filtros enquanto uma página ainda carrega: a resposta antiga é descartada.
 - Verificação demorada (a API é síncrona; até cerca de 1 minuto em 100 mil registros): o progresso continua; sair da
@@ -125,10 +137,8 @@ cadeia íntegra, com a quantidade de registros verificados, ou o primeiro regist
   tratamento global, 400 e falha de "Carregar mais" tratados na tela.
 - **FR-011**: A tela DEVE seguir o design system (Tabela de dados da feature 007, estado vazio, carregamento, status,
   tokens e voz), com axe sem violações em claro e escuro.
-- **FR-012**: A consulta e a verificação DEVEM usar o cliente gerado do OpenAPI da API. [NEEDS CLARIFICATION: o
-  `openapi/admin.json` não declara o corpo das respostas das duas rotas (só `200` sem schema), e as funções geradas
-  descartam o corpo (`StrictHttpResponse<void>`). Esperar a API declarar os schemas ou chamar por fora do cliente gerado,
-  com tipo escrito à mão?]
+- **FR-012**: A consulta e a verificação DEVEM usar o cliente gerado do OpenAPI da API, com os tipos de tela
+  derivados dele (nenhum tipo de resposta escrito à mão).
 
 ### Privacy & Security _(mandatory)_
 
