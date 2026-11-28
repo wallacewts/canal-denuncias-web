@@ -38,13 +38,13 @@ acompanhamento e mensagens; backoffice: entrada, primeiro acesso, telas protegid
 
 **Critérios de aceite**
 
-- [ ] Um token de borda do canal (por exemplo, `--canal-border` = `mat-sys-outline`) substitui `mat-sys-outline-variant`
+- [x] Um token de borda do canal (por exemplo, `--canal-border` = `mat-sys-outline`) substitui `mat-sys-outline-variant`
       onde a borda delimita um conteúdo (cartões de mensagem do acompanhamento, card do `PagePlaceholder`, cartões da
       equipe e qualquer outro uso encontrado).
-- [ ] Teste automatizado que falha se o contraste da borda sobre `mat-sys-surface` ficar abaixo de 3:1 nos quatro temas
+- [x] Teste automatizado que falha se o contraste da borda sobre `mat-sys-surface` ficar abaixo de 3:1 nos quatro temas
       (`portal-light`, `portal-dark`, `backoffice-light`, `backoffice-dark`), lendo as cores calculadas no navegador
       nos e2e (claro e escuro emulados).
-- [ ] `mat-sys-outline-variant` só aparece como divisor decorativo, documentado como tal.
+- [x] `mat-sys-outline-variant` só aparece como divisor decorativo, documentado como tal.
 
 ### DSYS-03 · Pesos de fonte do bundle
 
@@ -52,9 +52,9 @@ acompanhamento e mensagens; backoffice: entrada, primeiro acesso, telas protegid
 
 **Critérios de aceite**
 
-- [ ] Nenhum `font-weight: 600` no código dos apps e da lib: termos de lista (`dt`) e etapa atual usam 500 ou 700,
+- [x] Nenhum `font-weight: 600` no código dos apps e da lib: termos de lista (`dt`) e etapa atual usam 500 ou 700,
       decidido e documentado no design system.
-- [ ] Uma checagem automática (lint de regras ou `check:build`) reprova peso de fonte que não está no bundle
+- [x] Uma checagem automática (lint de regras ou `check:build`) reprova peso de fonte que não está no bundle
       (qualquer valor fora de 400, 500 e 700).
 
 ### DSYS-04 · Status distinguíveis no tema
@@ -63,12 +63,12 @@ acompanhamento e mensagens; backoffice: entrada, primeiro acesso, telas protegid
 
 **Critérios de aceite**
 
-- [ ] O tema dos dois apps recebe uma paleta terciária própria, e os cinco tons do `StatusChip` (neutral, info,
+- [x] O tema dos dois apps recebe uma paleta terciária própria, e os cinco tons do `StatusChip` (neutral, info,
       success, warning, danger) têm cores diferentes entre si nos quatro temas.
-- [ ] Cada par contêiner + "on" do `StatusChip` passa de 4,5:1 nos quatro temas, verificado por teste automatizado (e2e
+- [x] Cada par contêiner + "on" do `StatusChip` passa de 4,5:1 nos quatro temas, verificado por teste automatizado (e2e
       com as cores calculadas) e pelo axe.
-- [ ] O significado continua no texto (WCAG 1.4.1); a cor só reforça.
-- [ ] Bundle inicial dos dois apps medido; o do portal sem crescimento além do necessário, justificado no plano.
+- [x] O significado continua no texto (WCAG 1.4.1); a cor só reforça.
+- [x] Bundle inicial dos dois apps medido; o do portal sem crescimento além do necessário, justificado no plano.
 
 ### DSYS-05 · Telas do portal no padrão
 
@@ -76,12 +76,12 @@ acompanhamento e mensagens; backoffice: entrada, primeiro acesso, telas protegid
 
 **Critérios de aceite**
 
-- [ ] Início, nova denúncia (todas as etapas e a revisão), protocolo gerado, consulta, acompanhamento, mensagens e saída
+- [x] Início, nova denúncia (todas as etapas e a revisão), protocolo gerado, consulta, acompanhamento, mensagens e saída
       usam só tokens e componentes do design system (nada de cor, espaço, raio ou peso solto) e seguem a voz
       documentada.
-- [ ] Axe sem violação séria ou crítica, 320 px e zoom de 200% sem rolagem horizontal, nos dois esquemas de cor (claro
+- [x] Axe sem violação séria ou crítica, 320 px e zoom de 200% sem rolagem horizontal, nos dois esquemas de cor (claro
       e escuro).
-- [ ] Nenhuma mudança nas regras de privacidade (URL, armazenamento, console) nem na CSP.
+- [x] Nenhuma mudança nas regras de privacidade (URL, armazenamento, console) nem na CSP.
 
 ### DSYS-06 · Telas do backoffice no padrão
 
@@ -89,11 +89,11 @@ acompanhamento e mensagens; backoffice: entrada, primeiro acesso, telas protegid
 
 **Critérios de aceite**
 
-- [ ] Entrada (login e código), primeiro acesso (senha, autenticador, códigos), telas protegidas (Shell, menu, acesso
+- [x] Entrada (login e código), primeiro acesso (senha, autenticador, códigos), telas protegidas (Shell, menu, acesso
       negado), avisos de expiração, "Meu perfil" e o que restar de "Usuários e perfis" depois da etapa 5 usam só
       tokens e componentes do design system e seguem a voz documentada.
-- [ ] Axe sem violação séria ou crítica, 320 px e zoom de 200% sem rolagem horizontal, nos dois esquemas de cor.
-- [ ] Nenhuma mudança na sessão, nas permissões nem na CSP.
+- [x] Axe sem violação séria ou crítica, 320 px e zoom de 200% sem rolagem horizontal, nos dois esquemas de cor.
+- [x] Nenhuma mudança na sessão, nas permissões nem na CSP.
 
 ### DSYS-07 · Design system atualizado depois das correções
 
@@ -101,8 +101,8 @@ acompanhamento e mensagens; backoffice: entrada, primeiro acesso, telas protegid
 
 **Critérios de aceite**
 
-- [ ] `tokens.json` com os tokens novos (borda do canal, paleta terciária) e os valores de contraste medidos nos quatro
+- [x] `tokens.json` com os tokens novos (borda do canal, paleta terciária) e os valores de contraste medidos nos quatro
       temas.
-- [ ] `README.md` sem a "falha conhecida" de contraste, sem a nota de `font-weight: 600` e sem a nota de terciário igual
+- [x] `README.md` sem a "falha conhecida" de contraste, sem a nota de `font-weight: 600` e sem a nota de terciário igual
       ao primário; `StatusChip` com as cores novas de cada tom.
-- [ ] `preview.html` dos componentes afetados atualizados.
+- [x] `preview.html` dos componentes afetados atualizados.

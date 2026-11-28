@@ -78,8 +78,12 @@ gera em vez de assumir APIs antigas (zoneless e componentes standalone são o pa
 - O simulador tem contas da equipe (`STAFF` em `e2e/support/mock-api.ts`), cenários `signIn` e `challenge`, relógio
   (`advanceClock`) e revogação de sessões. Recarregar no e2e: `reloadWhenSettled` (`e2e/support/reload.ts`).
 - Toda tela nova segue o design system em `docs/design-system/` (tokens, componentes, voz e acessibilidade): use os
-  papéis `--mat-sys-*` e os tokens documentados, nunca cor, espaço, raio ou peso de fonte soltos. Mudança no visual
-  atualiza o design system na mesma mudança. Problemas conhecidos e correções em `docs/tarefas/13-design-system.md`.
+  papéis `--mat-sys-*` e os tokens do canal (`--canal-space-*`, `--canal-gutter-inline`, `--canal-border` para toda
+  borda que delimita conteúdo, `--canal-warning-*` para atenção), nunca cor, espaço, raio ou peso de fonte soltos (só
+  400, 500 e 700 vão no bundle). `npm run check:styles` (código-fonte) e o `check:build` (peso de fonte e
+  `outline-variant` no build) reprovam o que fugir disso, e `e2e/*/design-tokens.spec.ts` mede borda e status nos
+  quatro temas. Axe e layout rodam em claro e escuro, com as tags da WCAG 2.2 AA (`e2e/support/a11y.ts`). Mudança no
+  visual atualiza o design system na mesma mudança.
 - Textos de interface em português; nomes de código em inglês.
 
 ## Princípios

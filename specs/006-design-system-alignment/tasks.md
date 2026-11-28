@@ -281,19 +281,19 @@ H1); esta fase confere tudo contra o código, grava os contrastes medidos pelo e
 
 **Independent Test**: README, `tokens.json` e previews sem as notas antigas e com os valores medidos pelos e2e.
 
-- [ ] T044 [US6] Conferência final de `docs/design-system/tokens.json`: tokens `canal-border`, `canal-warning-container`,
+- [x] T044 [US6] Conferência final de `docs/design-system/tokens.json`: tokens `canal-border`, `canal-warning-container`,
       `canal-on-warning-container`, `canal-space-*` e `canal-gutter-inline` (com a nota de que agora existem no tema),
       valores novos de `mat-sys-tertiary*` nos quatro temas, `usage` de `outline-variant` como divisor decorativo,
       contrastes medidos (borda, cinco pares de status) iguais aos do e2e; `meta.synced` e `meta.notes` atualizados
-- [ ] T045 [US6] `docs/design-system/README.md`: remover a nota do topo sobre problemas em correção, a "falha conhecida"
+- [x] T045 [US6] `docs/design-system/README.md`: remover a nota do topo sobre problemas em correção, a "falha conhecida"
       de contraste, a nota de `font-weight: 600` e a de terciário igual ao primário; descrever o par de cada tom de
       status, `--canal-border`, a escala de espaço como tokens, o peso 700 dos termos e da etapa atual, as checagens
       (`check:styles`, `check:build`, `design-tokens.spec.ts`) e a verificação em claro e escuro com WCAG 2.2 AA;
       exceções em "Fora deste design system"
-- [ ] T046 [P] [US6] Conferência dos componentes: `docs/design-system/components/StatusChip/` (README e preview com as cores novas de
+- [x] T046 [P] [US6] Conferência dos componentes: `docs/design-system/components/StatusChip/` (README e preview com as cores novas de
       cada tom), `MessageThread/`, `PagePlaceholder/`, `SessionExpiryBanner/`, `ExpiryBanner/`, `WizardProgress/`,
       `ProtocolReceipt/` e `components/bundle.css` (tokens novos, borda, pesos 700)
-- [ ] T047 [P] [US6] `AGENTS.md` (regra das checagens de estilo e do `--canal-border`; tirar a referência a problemas
+- [x] T047 [P] [US6] `AGENTS.md` (regra das checagens de estilo e do `--canal-border`; tirar a referência a problemas
       conhecidos já corrigidos), `README.md` (script `check:styles` na tabela) e `docs/tarefas/13-design-system.md`
       (critérios de DSYS-02 a DSYS-07 marcados)
 

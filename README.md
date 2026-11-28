@@ -115,6 +115,7 @@ usa o primeiro). Decisão e motivos: `docs/validacoes/ambiente-dev.md`.
 | `npm run lint` / `npm run format:check`     | Qualidade                                                                                                 |
 | `npm run lint:rules`                        | Prova que as regras de privacidade do lint continuam valendo                                              |
 | `npm run check:build`                       | Build sem source maps, sem domínio externo, sem nada do simulador e sem o barril da lib no bundle inicial |
+| `npm run check:styles`                      | Estilos do código só com tokens do design system (cor, espaço, raio, peso e `outline-variant`)            |
 | `npm run dev:mock-api`                      | Servidor simulado da API na porta 3000 (`tools/mock-api`)                                                 |
 | `npm run api:sync`                          | Copia `openapi/public.json` e `admin.json` da API (`--from <dir>`)                                        |
 | `npm run api:generate`                      | Gera os clientes `@canal/shared/api/public` e `/admin`                                                    |

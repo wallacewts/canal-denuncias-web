@@ -4,8 +4,9 @@
 > componentes, voz e regras de acessibilidade, e toda mudança no visual atualiza esta pasta na mesma mudança
 > (`AGENTS.md`). As fontes não foram copiadas: os apps já as empacotam por `@fontsource/roboto`, e os caminhos
 > `fonts/*.woff2` de `tokens.json` se referem a esses arquivos. Os `preview.html` são reproduções estáticas, só de
-> referência. Os problemas conhecidos (contraste de `outline-variant`, `font-weight: 600` sem a fonte 600 e terciário igual
-> ao primário) estão sendo corrigidos pela etapa de design system do backlog (`docs/tarefas/13-design-system.md`).
+> referência. Três checagens mantêm o código igual a esta pasta: `npm run check:styles` (estilos do código-fonte só com
+> tokens: cor, espaço, raio, peso e `outline-variant`), `npm run check:build` (pesos de fonte e borda fraca no build) e os
+> e2e `design-tokens.spec.ts` (contraste da borda e dos status medidos no navegador, em claro e escuro, nos dois apps).
 
 Interface do Canal de Denúncias de Vazamento de Dados: um **portal público** para o denunciante anônimo e um **backoffice** para a equipe interna, os dois em Angular Material 3 com o mesmo tema compartilhado e paletas diferentes. O sistema existe para que qualquer pessoa consiga denunciar com segurança e entenda o que acontece com os próprios dados. Privacidade e acessibilidade vêm antes de qualquer escolha estética.
 
@@ -70,9 +71,9 @@ Erros de campo são imperativos e específicos: "Descreva o que aconteceu.", "Es
 - Termos de listas (`dt`), a etapa atual e avisos em negrito usam `font-weight: 700`. Só os pesos 400, 500 e 700 do Roboto vão no bundle: o `check:styles` (código) e o `check:build` (build) reprovam qualquer outro.
 - Na forma abreviada, use as variáveis da família Font: `font: var(--mat-sys-title-medium)`.
 
-**Espaço e layout.** Valores em rem, sempre de uma mesma série: `space-025`, `space-050`, `space-075`, `space-100`, `space-150`, `space-200`. Margem lateral mínima `gutter-inline` (16px, com `env(safe-area-inset-left)`). Botões lado a lado: gap `space-075` `space-100`, com quebra de linha. Texto de leitura limitado a `width-reading` (65ch) ou `canal-content-max-width` (72ch); formulários da equipe a `width-form-narrow` (28rem). Tudo precisa funcionar a 320px e com zoom de 200%: barras quebram linha, nunca rolam na horizontal. No backoffice, abaixo de `breakpoint-nav-drawer` (959.98px) o menu vira gaveta.
+**Espaço e layout.** Uma única série, que existe no tema como propriedades CSS: `var(--canal-space-0125)`, `-025`, `-050`, `-0625`, `-075`, `-100`, `-125`, `-150` e `-200` (0.125 a 2rem). São os únicos valores de `margin`, `padding`, `gap` e `inset`; margem negativa com `calc(-1 * var(--canal-space-075))`. Margem lateral mínima `max(var(--canal-gutter-inline), env(safe-area-inset-left))` (16px). Botões lado a lado: gap `space-075` `space-100`, com quebra de linha. Texto de leitura limitado a `width-reading` (65ch) ou `canal-content-max-width` (72ch); formulários da equipe a `width-form-narrow` (28rem). Tudo precisa funcionar a 320px e com zoom de 200%: barras quebram linha, nunca rolam na horizontal. No backoffice, abaixo de `breakpoint-nav-drawer` (959.98px) o menu vira gaveta.
 
-**Bordas, raios e sombras.** Bordas de 1px (`border-hairline`) em cartões e chips; 2px (`border-strong`) só para chamar atenção (faixa de expiração, prazo de resposta). Raio de 8px (`mat-sys-corner-small`) em faixas e cartões do canal; pílula (`chip-radius`) no status; o resto segue o Material (campo 4px, card 12px, diálogo 28px, botão pílula). O canal não cria sombras: só as elevações do Material (`mat-sys-level0`…`level5`).
+**Bordas, raios e sombras.** Toda borda que delimita conteúdo usa `var(--canal-border)` (= `mat-sys-outline`, 3:1 ou mais sobre a superfície e os contêineres nos quatro temas); `mat-sys-outline-variant` só em divisor decorativo. Bordas de 1px (`border-hairline`) em cartões e chips; 2px (`border-strong`) só para chamar atenção (faixa de expiração, prazo de resposta). Raio de 8px (`mat-sys-corner-small`) em faixas e cartões do canal; pílula (`mat-sys-corner-full`) no status; o resto segue o Material (campo 4px, card 12px, diálogo 28px, botão pílula). O canal não cria sombras: só as elevações do Material (`mat-sys-level0`…`level5`).
 
 **Movimento.** Nenhuma animação própria; só as transições padrão do Material.
 
@@ -84,7 +85,7 @@ O canal quase não usa ícones: **o significado está sempre no texto**. O únic
 
 ## Acessibilidade
 
-O portal precisa atender **WCAG 2.1 AA**, com teste automático (axe) em toda tela.
+O portal precisa atender **WCAG 2.1 AA** (constituição), com teste automático (axe) em toda tela; os dois apps rodam o axe também com os critérios AA da **WCAG 2.2** e em **claro e escuro** (prática desde a feature 006, sem emenda da constituição), além de 320 px e zoom de 200% nos dois esquemas.
 
 - **Foco sempre visível**: `outline: 2px solid var(--mat-sys-primary)` com `outline-offset: 2px` em todo `:focus-visible` (`--canal-focus-ring`). Contraste do anel: pelo menos 4,9:1 em todas as superfícies e contêineres, nos quatro temas.
 - **Troca de etapa ou de tela**: mova o foco para o h1 (`PageHeader.focus()`; o título tem `tabindex="-1"`).
@@ -93,7 +94,7 @@ O portal precisa atender **WCAG 2.1 AA**, com teste automático (axe) em toda te
 - **Carregamento**: `role="status"` + `aria-busy` + rótulo em texto. **Estado vazio**: sempre com texto.
 - **Confirmação**: diálogo do app (`ConfirmDialog`, `role="alertdialog"`), nunca `window.confirm`.
 - **Notificações** são anunciadas uma vez pelo LiveAnnouncer (erro assertivo, sucesso educado); o snackbar fica mudo para não repetir.
-- **Contraste**: todos os pares de texto documentados passam de 4,5:1 nos quatro temas (veja a nota de cada cor). **Falha conhecida:** `mat-sys-outline-variant` sobre `mat-sys-surface` (1,62:1 no claro, ~2,0:1 no escuro) como borda dos cartões de mensagem e do card do placeholder. Use-a só como borda decorativa, nunca para delimitar um controle; para isso, `mat-sys-outline` (≥4,27:1).
+- **Contraste**: todos os pares de texto documentados passam de 4,5:1 nos quatro temas (veja a nota de cada cor). Bordas que delimitam conteúdo usam `canal-border` (≥3:1 sobre `mat-sys-surface`, `surface-container` e `surface-container-high`, medido pelo e2e); `mat-sys-outline-variant` (1,62:1) fica só para divisor decorativo.
 
 ## Privacidade que afeta o design
 
