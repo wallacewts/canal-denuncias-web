@@ -2,7 +2,7 @@ import { Component, computed, input, output } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { PortalDatePipe, StatusChip, type StatusTone } from '@canal/shared';
 import { outcomeLabel, statusLabel } from './tracking-labels';
-import type { ProvisionalTrackingReport, PublicStatus } from './tracking.types';
+import type { PublicStatus, TrackingReport } from './tracking.model';
 
 const TONES: Record<PublicStatus, StatusTone> = {
   RECEIVED: 'neutral',
@@ -77,7 +77,7 @@ const today = () => {
   `,
 })
 export class TrackingStatus {
-  readonly report = input.required<ProvisionalTrackingReport>();
+  readonly report = input.required<TrackingReport>();
   readonly replyNow = output<void>();
 
   protected readonly label = computed(() => statusLabel(this.report().status));

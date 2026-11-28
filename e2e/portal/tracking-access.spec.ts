@@ -1,5 +1,5 @@
 import { expect, test } from '../fixtures/privacy-guards';
-import { MOCK_RECEIPT, useMockSession } from '../support/mock-api';
+import { MOCK_RECEIPT, MOCK_TOKEN_SENTINEL, useMockSession } from '../support/mock-api';
 import { submitAccess, TRACKING_TITLE } from './tracking-helpers';
 
 /** Consulta da denúncia (US1 da feature 003, PACC-02) contra o simulador, com as guardas de privacidade ativas. */
@@ -7,7 +7,7 @@ test.describe('consulta da denúncia', () => {
   test.beforeEach(({ privacyGuards }) => {
     privacyGuards.trackSensitive(MOCK_RECEIPT.protocol);
     privacyGuards.trackSensitive(MOCK_RECEIPT.accessKey);
-    privacyGuards.trackSensitive('SIMULADA.');
+    privacyGuards.trackSensitive(MOCK_TOKEN_SENTINEL);
   });
 
   test('protocolo em minúsculas e sem hífens é normalizado e abre o acompanhamento com foco no título', async ({
@@ -41,7 +41,6 @@ test.describe('consulta da denúncia', () => {
   for (const [name, scenario, key] of [
     ['chave errada', {}, 'XQZ'],
     ['dados recusados pela API', { access: 'invalid' as const }, MOCK_RECEIPT.accessKey],
-    ['muitas tentativas', { access: 'rate-limited' as const }, MOCK_RECEIPT.accessKey],
   ] as const) {
     test(`${name}: sempre a mesma mensagem genérica, anunciada, com os campos mantidos`, async ({
       page,
@@ -61,6 +60,37 @@ test.describe('consulta da denúncia', () => {
     });
   }
 
+  for (const [name, scenario, text] of [
+    [
+      'com Retry-After',
+      { access: 'rate-limited' as const },
+      'Muitas tentativas em pouco tempo. Aguarde 14 minutos e tente de novo.',
+    ],
+    [
+      'sem Retry-After',
+      { access: 'rate-limited-no-header' as const },
+      'Muitas tentativas em pouco tempo. Aguarde alguns minutos e tente de novo.',
+    ],
+  ] as const) {
+    test(`muitas tentativas (429 ${name}): mensagem própria com a espera, anunciada, campos mantidos`, async ({
+      page,
+      request,
+    }) => {
+      await useMockSession(page, request, scenario);
+      await page.goto('/consultar');
+      await submitAccess(page);
+      await expect(page.getByRole('alert')).toHaveText(text);
+      await expect(page.getByText('Protocolo ou chave inválidos.')).toHaveCount(0);
+      await expect(page.getByLabel('Protocolo', { exact: true })).toHaveValue(
+        MOCK_RECEIPT.protocol,
+      );
+      await expect(page.getByLabel('Chave de acesso', { exact: true })).toHaveValue(
+        MOCK_RECEIPT.accessKey,
+      );
+      await expect(page.locator('mat-snack-bar-container')).toHaveCount(0);
+    });
+  }
+
   test('clique duplo em Consultar faz uma só abertura de acesso', async ({ page, request }) => {
     const mock = await useMockSession(page, request, { access: 'slow' });
     await page.goto('/consultar');
@@ -73,22 +103,24 @@ test.describe('consulta da denúncia', () => {
   });
 });
 
-test('erro do servidor na consulta: mensagem padrão, sem a genérica, com os campos mantidos', async ({
-  page,
-  request,
-  privacyGuards,
-}) => {
-  privacyGuards.trackSensitive(MOCK_RECEIPT.protocol);
-  privacyGuards.trackSensitive(MOCK_RECEIPT.accessKey);
-  await useMockSession(page, request, { access: 'error' });
-  await page.goto('/consultar');
-  await submitAccess(page);
-  await expect(page.locator('mat-snack-bar-container')).toContainText(
-    'Algo deu errado do nosso lado',
-  );
-  await expect(page.getByText('Protocolo ou chave inválidos.')).toHaveCount(0);
-  await expect(page.getByLabel('Protocolo', { exact: true })).toHaveValue(MOCK_RECEIPT.protocol);
-  await expect(page.getByLabel('Chave de acesso', { exact: true })).toHaveValue(
-    MOCK_RECEIPT.accessKey,
-  );
-});
+for (const access of ['error', 'unavailable'] as const) {
+  test(`erro do servidor na consulta (${access === 'error' ? '500' : '503 sem code'}): mensagem padrão, sem a genérica, com os campos mantidos`, async ({
+    page,
+    request,
+    privacyGuards,
+  }) => {
+    privacyGuards.trackSensitive(MOCK_RECEIPT.protocol);
+    privacyGuards.trackSensitive(MOCK_RECEIPT.accessKey);
+    await useMockSession(page, request, { access });
+    await page.goto('/consultar');
+    await submitAccess(page);
+    await expect(page.locator('mat-snack-bar-container')).toContainText(
+      'Algo deu errado do nosso lado',
+    );
+    await expect(page.getByText('Protocolo ou chave inválidos.')).toHaveCount(0);
+    await expect(page.getByLabel('Protocolo', { exact: true })).toHaveValue(MOCK_RECEIPT.protocol);
+    await expect(page.getByLabel('Chave de acesso', { exact: true })).toHaveValue(
+      MOCK_RECEIPT.accessKey,
+    );
+  });
+}

@@ -1,8 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import type { ProvisionalTrackingReport } from './tracking.types';
+import type { TrackingReport } from './tracking.model';
 import { TrackingStatus } from './tracking-status';
 
-const BASE: ProvisionalTrackingReport = {
+const BASE: TrackingReport = {
   status: 'IN_REVIEW',
   outcome: null,
   replyDeadline: null,
@@ -14,7 +14,7 @@ const BASE: ProvisionalTrackingReport = {
 
 describe('TrackingStatus (PTRK-01)', () => {
   let fixture: ComponentFixture<TrackingStatus>;
-  const render = (report: ProvisionalTrackingReport) => {
+  const render = (report: TrackingReport) => {
     fixture = TestBed.createComponent(TrackingStatus);
     fixture.componentRef.setInput('report', report);
     fixture.detectChanges();
@@ -56,7 +56,7 @@ describe('TrackingStatus (PTRK-01)', () => {
   });
 
   it('status desconhecido vindo da API aparece com o tom padrão e com texto (feature 006, edge case)', () => {
-    const el = render({ ...BASE, status: 'NEW_STATUS' as ProvisionalTrackingReport['status'] });
+    const el = render({ ...BASE, status: 'NEW_STATUS' as TrackingReport['status'] });
     const chip = el.querySelector('[data-testid="status"]') as HTMLElement;
     expect(chip.classList).toContain('tone-info');
     expect(chip.textContent?.trim()).not.toBe('');

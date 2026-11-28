@@ -10,7 +10,7 @@ import { finalize, forkJoin } from 'rxjs';
 import { ReporterAccess } from './reporter-access';
 import { MESSAGE_AUTHOR_LABELS } from './tracking-labels';
 import { TrackingApi } from './tracking.api';
-import type { MessageAuthor } from './tracking.types';
+import type { MessageAuthor } from './tracking-messages.types';
 import { TrackingViewState } from './tracking-view.state';
 
 export const MAX_MESSAGE_LENGTH = 5_000;
@@ -40,7 +40,11 @@ export const MAX_MESSAGE_LENGTH = 5_000;
         </button>
       </div>
       <p aria-live="polite" data-testid="messages-live" class="live">{{ liveText() }}</p>
-      @if (messages().length) {
+      @if (unavailable()) {
+        <p data-testid="messages-unavailable">
+          Não foi possível carregar as mensagens agora. Tente de novo em alguns minutos.
+        </p>
+      } @else if (messages().length) {
         <ol data-testid="messages" class="messages">
           @for (m of messages(); track m.id) {
             <li [class.team]="m.author === 'TEAM'">
@@ -57,7 +61,9 @@ export const MAX_MESSAGE_LENGTH = 5_000;
           <p>Use o campo abaixo para escrever à equipe de apuração.</p>
         }
       }
-      @if (canReply()) {
+      @if (unavailable()) {
+        <!-- Sem as mensagens, a resposta fica escondida até o Atualizar carregá-las. -->
+      } @else if (canReply()) {
         <form [formGroup]="form" (ngSubmit)="send()" novalidate>
           <mat-form-field appearance="outline">
             <mat-label>Sua mensagem</mat-label>
@@ -151,6 +157,7 @@ export class TrackingMessages {
   private readonly replyValue = toSignal(this.reply.valueChanges, { initialValue: '' });
 
   protected readonly messages = computed(() => this.view.value()?.messages ?? []);
+  protected readonly unavailable = computed(() => this.view.value()?.messages === null);
   protected readonly canReply = computed(() => this.view.value()?.report.canReply ?? false);
   protected readonly remaining = computed(() =>
     Math.max(0, MAX_MESSAGE_LENGTH - this.replyValue().length),
@@ -211,8 +218,10 @@ export class TrackingMessages {
   }
 
   private reload(generation: number): void {
-    forkJoin({ report: this.api.report(), messages: this.api.messages() }).subscribe((view) => {
-      if (this.access.isCurrent(generation)) this.view.set(view);
-    });
+    forkJoin({ report: this.api.report(), messages: this.api.messagesOrNull() }).subscribe(
+      (view) => {
+        if (this.access.isCurrent(generation)) this.view.set(view);
+      },
+    );
   }
 }

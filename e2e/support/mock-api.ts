@@ -8,8 +8,13 @@ export interface MockScenario {
   categories?: 'ok' | 'empty' | 'error';
   /** Envio: 400, 500, 409 `PROTOCOL_UNAVAILABLE`, 413 ou 201 depois de esperar. */
   submit?: 'ok' | 'invalid' | 'error' | 'conflict' | 'too-large' | 'slow';
-  access?: 'ok' | 'invalid' | 'rate-limited' | 'error' | 'slow';
-  me?: 'ok' | 'unauthorized';
+  /** Abertura do acesso: 401 `INVALID_CREDENTIALS`, 429 `TOO_MANY_ATTEMPTS` com ou sem `Retry-After`, 503, 500. */
+  access?:
+    'ok' | 'invalid' | 'rate-limited' | 'rate-limited-no-header' | 'unavailable' | 'error' | 'slow';
+  /** Guarda do denunciante: 401 `REPORTER_UNAUTHORIZED` ou 503 sem `code`. */
+  me?: 'ok' | 'unauthorized' | 'unavailable';
+  /** Encerramento do acesso no servidor (`DELETE /tracking/sessions/current`): 204 ou 503. */
+  close?: 'ok' | 'error';
   report?:
     | 'received'
     | 'in-review'
@@ -20,7 +25,8 @@ export interface MockScenario {
     | 'concluded-unsubstantiated'
     | 'closed'
     | 'error';
-  messages?: 'some' | 'empty' | 'error';
+  /** `missing`: 404, como a API real enquanto MSG-01 não existe. */
+  messages?: 'some' | 'empty' | 'error' | 'missing';
   send?: 'ok' | 'closed' | 'invalid' | 'error' | 'slow';
   /** Etapa da senha do backoffice: 429 recebe a mesma mensagem genérica (feature 004). */
   signIn?: 'ok' | 'rate-limited';
@@ -38,6 +44,8 @@ export interface MockScenario {
 export interface MockStats {
   submissions: number;
   sessions: number;
+  /** Chamadas ao encerramento do acesso no servidor (PUB-04). */
+  closes: number;
   messages: number;
   messageReads: number;
 }
@@ -68,6 +76,12 @@ export const MOCK_RECEIPT = {
   accessKey: 'SIMULADA-K7Q2-M9XR-4TPA-W3ZN',
 } as const;
 
+/** Início de toda credencial simulada (opaca, 43 caracteres): os testes conferem que nunca vai para URL ou armazenamento. */
+export const MOCK_TOKEN_SENTINEL = 'SIMULADA_';
+
+/** Espera do 429 simulado (`Retry-After`, segundos): 14 minutos. */
+export const MOCK_RETRY_AFTER_SECONDS = 840;
+
 /**
  * Isola o teste numa sessão própria do simulador: as requisições do app levam o cabeçalho x-mock-session (o proxy
  * /api do portal o repassa), e o cenário e o contador ficam separados dos outros testes em paralelo.
@@ -91,6 +105,13 @@ export async function useMockSession(
       request.post(`${MOCK}/__mock/scenario`, { headers, data: next }),
     submissions: async () => (await stats()).submissions,
     stats,
+    /** Status da guarda do denunciante para uma credencial (prova que o "Sair" a encerrou no servidor). */
+    reportStatusWith: async (authorization: string) =>
+      (
+        await request.get(`${MOCK}/api/public/v1/me/report`, {
+          headers: { ...headers, authorization },
+        })
+      ).status(),
     /** A próxima leitura de mensagens traz uma mensagem nova da equipe. */
     newTeamMessage: () => request.post(`${MOCK}/__mock/new-team-message`, { headers }),
     /** Avança o relógio do simulador (horários de expiração da sessão da equipe). */

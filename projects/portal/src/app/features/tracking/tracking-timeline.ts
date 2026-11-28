@@ -1,7 +1,7 @@
 import { Component, input } from '@angular/core';
 import { PortalDatePipe } from '@canal/shared';
 import { statusLabel } from './tracking-labels';
-import type { ProvisionalTimelineEntry } from './tracking.types';
+import type { TimelineEntry } from './tracking.model';
 
 /** Linha do tempo (PTRK-01): só datas e status públicos, sem hora, sem justificativas e sem nome de quem tratou. */
 @Component({
@@ -34,6 +34,6 @@ import type { ProvisionalTimelineEntry } from './tracking.types';
   `,
 })
 export class TrackingTimeline {
-  readonly entries = input.required<readonly ProvisionalTimelineEntry[]>();
+  readonly entries = input.required<readonly TimelineEntry[]>();
   protected readonly label = statusLabel;
 }

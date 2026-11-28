@@ -41,14 +41,18 @@ gera em vez de assumir APIs antigas (zoneless e componentes standalone são o pa
 - Códigos de erro da API ficam no topo do corpo (`code`, D56); leia com `errorCodes` e os números de `details` com
   `errorDetail`, os dois de `@canal/shared/http` (nunca mostre o `message` da API). O tipo do corpo de uma função gerada
   é `ApiBody<F>` (`@canal/shared/api/admin` e `/public`); as funções geradas ficam em entradas por área
-  (`@canal/shared/api/admin/auth`, `/users`, `/reports` e `@canal/shared/api/public/reports`) para não irem para o
-  bundle inicial.
+  (`@canal/shared/api/admin/auth`, `/users`, `/reports` e `@canal/shared/api/public/reports`, `/tracking`) para não
+  irem para o bundle inicial.
 - O servidor simulado da API fica em `tools/mock-api` (e2e e `npm run dev:mock-api`). Os apps nunca importam `tools/` nem
   `e2e/` (o lint reprova), e o `check:build` reprova sentinelas do simulador (`DV-SIMUL`, `SIMULADA`, `__mock`) no build.
 - O envio de denúncia usa o cliente gerado (`@canal/shared/api/public/reports`), com os tipos derivados em
   `features/new-report/report-submission.model.ts`; 409 e 413 do envio têm mensagem genérica na revisão. O simulador
-  é conferido contra `openapi/public.json` (`tools/mock-api/contract.test.mjs`). O acompanhamento usa uma exceção provisória em
-  `features/tracking/tracking.types.ts` (até PUB-01, PUB-03, MSG-01 e MSG-02; remoção na T037 da feature 003). O acesso
+  é conferido contra `openapi/public.json` (`tools/mock-api/contract.test.mjs`). A abertura do acesso, o andamento e o
+  encerramento do acompanhamento usam o cliente gerado (`@canal/shared/api/public/tracking`), com os tipos derivados e
+  os validadores (`toAccessGrant`, `toTrackingReport`) em `features/tracking/tracking.model.ts`; o simulador é conferido
+  por `tools/mock-api/tracking-contract.test.mjs`. Só as mensagens usam uma exceção provisória, em
+  `features/tracking/tracking-messages.types.ts` (até MSG-01 e MSG-02; remoção na T045 da feature 003): enquanto a rota
+  não existe, a API real responde 404 e a tela mostra o andamento com as mensagens indisponíveis. O acesso
   da equipe já usa o cliente gerado (`@canal/shared/api/admin`); `features/auth/auth.types.ts` só valida as respostas e
   deriva o modelo dos tipos gerados. Não crie outros tipos de resposta da API escritos à mão.
 - O bundle inicial do portal tem aviso em 440 kB (D52). Código de tela novo vai em rota com `loadComponent`.
@@ -57,12 +61,19 @@ gera em vez de assumir APIs antigas (zoneless e componentes standalone são o pa
   003). Use a entrada secundária (`@canal/shared/http` para `API_CALLER_HANDLES`). O `check:build` falha se o barril
   aparecer no bundle inicial; por isso o `npm run build` usa `--stats-json`.
 - O acesso do denunciante só é encerrado pelo `ReporterAccess` (`features/tracking/reporter-access.ts`): expirar, 401,
-  "Sair" e `pageshow` passam por ele. Respostas que chegam depois do encerramento são descartadas (`isCurrent`). A
-  mensagem do encerramento aparece só na tela de consulta (`endReason`), nunca como snackbar.
+  "Sair" e `pageshow` passam por ele. "Sair" e `pageshow` chamam antes o `DELETE /tracking/sessions/current` (PUB-04),
+  sem esperar nem mostrar erro; expirar e 401 não chamam nada. O Bearer vai só nas rotas de `bearerFor` da política
+  (`/public/v1/me/` e o encerramento, nunca a abertura). Respostas que chegam depois do encerramento são descartadas
+  (`isCurrent`). A mensagem do encerramento aparece só na tela de consulta (`endReason`), nunca como snackbar. Na
+  consulta, 400 e 401 têm a mensagem genérica; 429 `TOO_MANY_ATTEMPTS` tem a de muitas tentativas com a espera do
+  `Retry-After` em minutos (`too-many-attempts.ts`); 5xx (inclusive o 503 sem `code`) ficam com a mensagem padrão.
 - Status que a tela trata sozinha vão em `API_CALLER_HANDLES` (o `errorInterceptor` não mostra mensagem nem roda o
   401 para eles). No portal, o 401 é silencioso (`silentUnauthenticated`): o `ReporterAccess` avisa a pessoa.
-- O simulador tem cenários de acompanhamento (`access`, `me`, `report`, `messages`, `send`) e `newTeamMessage()`
-  (`e2e/support/mock-api.ts`). Ids de mensagem são estáveis entre leituras.
+- O simulador tem cenários de acompanhamento (`access`, `me`, `close`, `report`, `messages`, `send`) e `newTeamMessage()`
+  (`e2e/support/mock-api.ts`), no formato da API real: credencial opaca de 43 caracteres com a sentinela `SIMULADA_`
+  (`MOCK_TOKEN_SENTINEL`), 401 `INVALID_CREDENTIALS` e `REPORTER_UNAUTHORIZED`, 429 com `Retry-After`, 503 sem `code`,
+  linha do tempo sem status repetido em sequência e o encerramento (`closes` nas estatísticas). Ids de mensagem são
+  estáveis entre leituras.
 - A sessão da equipe só é encerrada pelo `StaffSession` (`features/auth/staff-session.ts`): inatividade, limite de 8
   horas, 401, "Sair" e saída em outra aba passam pelo `end()`. Horários de expiração vêm da API (nunca um prazo escrito
   no front); a correção de relógio usa o `Date` da API, que o nginx do backoffice repassa. Menu e rotas usam só as

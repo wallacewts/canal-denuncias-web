@@ -11,7 +11,7 @@ describe('provideApi', () => {
     const policy: ApiPolicy = {
       audience: 'portal',
       withCredentials: false,
-      bearerFor: '/public/v1/me/',
+      bearerFor: ['/public/v1/me/'],
       onUnauthenticated: () => undefined,
     };
     TestBed.configureTestingModule({ providers: [provideApi({ apiBaseUrl: '/api' }, policy)] });

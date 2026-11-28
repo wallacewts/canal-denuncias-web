@@ -208,7 +208,7 @@ const openAccess = async (headers = SESSION) => {
 };
 const authed = (token, headers = SESSION) => ({ ...headers, Authorization: `Bearer ${token}` });
 
-test('acesso: protocolo e chave simulados abrem acesso com token sentinela e expiração de 15 min', async () => {
+test('acesso: protocolo e chave simulados abrem acesso com token opaco (43 base64url, sentinela) e 15 min', async () => {
   await resetSession();
   const before = Date.now();
   const res = await post('/api/public/v1/tracking/sessions', {
@@ -218,7 +218,9 @@ test('acesso: protocolo e chave simulados abrem acesso com token sentinela e exp
   assert.equal(res.status, 200);
   const body = await res.json();
   assert.deepEqual(Object.keys(body).sort(), ['expiresAt', 'token']);
-  assert.match(body.token, /^SIMULADA\./);
+  assert.match(body.token, /^SIMULADA_[A-Za-z0-9_-]{34}$/);
+  const other = await openAccess();
+  assert.notEqual(other.token, body.token);
   const ttl = Date.parse(body.expiresAt) - before;
   assert.ok(ttl > 14 * 60_000 && ttl <= 15 * 60_000 + 1_000);
 });
@@ -234,10 +236,67 @@ test('acesso: chave errada, protocolo curto e cenário invalid dão 401 genéric
     assert.ok(!(await res.text()).includes('XQZ'));
   }
   await trackingScenario({ access: 'invalid' });
-  assert.equal(
-    (await post('/api/public/v1/tracking/sessions', { protocol: PROTOCOL, accessKey: KEY })).status,
-    401,
-  );
+  const invalid = await post('/api/public/v1/tracking/sessions', {
+    protocol: PROTOCOL,
+    accessKey: KEY,
+  });
+  assert.equal(invalid.status, 401);
+  assert.equal((await invalid.json()).code, 'INVALID_CREDENTIALS');
+});
+
+test('acesso: protocolo e chave como digitados são normalizados como na API', async () => {
+  await resetSession();
+  const res = await post('/api/public/v1/tracking/sessions', {
+    protocol: ' dv simul-ado00 ',
+    accessKey: KEY.toLowerCase().replaceAll('-', ' '),
+  });
+  assert.equal(res.status, 200);
+});
+
+test('acesso: 429 com TOO_MANY_ATTEMPTS e Retry-After em segundos; 503 sem code', async () => {
+  await resetSession();
+  await trackingScenario({ access: 'rate-limited' });
+  const limited = await post('/api/public/v1/tracking/sessions', {
+    protocol: PROTOCOL,
+    accessKey: KEY,
+  });
+  assert.equal(limited.status, 429);
+  assert.equal(limited.headers.get('retry-after'), '840');
+  assert.equal((await limited.json()).code, 'TOO_MANY_ATTEMPTS');
+  await trackingScenario({ access: 'rate-limited-no-header' });
+  const noHeader = await post('/api/public/v1/tracking/sessions', {
+    protocol: PROTOCOL,
+    accessKey: KEY,
+  });
+  assert.equal(noHeader.status, 429);
+  assert.equal(noHeader.headers.get('retry-after'), null);
+  await trackingScenario({ access: 'unavailable' });
+  const down = await post('/api/public/v1/tracking/sessions', {
+    protocol: PROTOCOL,
+    accessKey: KEY,
+  });
+  assert.equal(down.status, 503);
+  assert.equal('code' in (await down.json()), false);
+});
+
+test('encerramento (PUB-04): 204, a credencial passa a receber 401; outra credencial continua', async () => {
+  await resetSession();
+  const first = await openAccess();
+  const second = await openAccess();
+  const close = (token) =>
+    fetch(`${base}/api/public/v1/tracking/sessions/current`, {
+      method: 'DELETE',
+      headers: authed(token),
+    });
+  const res = await close(first.token);
+  assert.equal(res.status, 204);
+  assert.equal(await res.text(), '');
+  const after = await get('/api/public/v1/me/report', authed(first.token));
+  assert.equal(after.status, 401);
+  assert.equal((await after.json()).code, 'REPORTER_UNAUTHORIZED');
+  assert.equal((await close(first.token)).status, 401);
+  assert.equal((await get('/api/public/v1/me/report', authed(second.token))).status, 200);
+  assert.equal((await (await get('/__mock/stats')).json()).closes, 2);
 });
 
 test('acesso: campo extra ou corpo malformado dão 400; rate-limited dá 429; error dá 500', async () => {
@@ -304,6 +363,13 @@ test('andamento: cada cenário devolve o formato do contrato, sem relato e sem h
     assert.equal(body.outcome !== null, status === 'CONCLUDED');
     assert.equal(body.replyDeadline !== null, status === 'AWAITING_REPORTER');
     assert.match(body.category.name, /SIMULADA/);
+    // Linha do tempo como a da API: cronológica, sem status repetido em sequência, terminando no status atual.
+    assert.equal(body.timeline[0].status, 'RECEIVED');
+    assert.equal(body.timeline.at(-1).status, status);
+    body.timeline.slice(1).forEach((entry, i) => {
+      assert.notEqual(entry.status, body.timeline[i].status);
+      assert.ok(entry.on >= body.timeline[i].on);
+    });
     assert.ok(!JSON.stringify(body).match(/T\d{2}:/), 'nenhum horário');
   }
   await trackingScenario({ report: 'awaiting-overdue' });
@@ -336,6 +402,8 @@ test('mensagens: autor em código, só a data, ordem cronológica, nenhuma busca
   assert.equal(after.items.at(-1).author, 'TEAM');
   const stats = await (await get('/__mock/stats')).json();
   assert.equal(stats.messageReads, 2);
+  await trackingScenario({ messages: 'missing' });
+  assert.equal((await get('/api/public/v1/me/messages', authed(token))).status, 404);
   await trackingScenario({ messages: 'empty' });
   assert.deepEqual(
     (await (await get('/api/public/v1/me/messages', authed(token))).json()).items,
@@ -394,6 +462,6 @@ test('acompanhamento: o simulador não registra protocolo, chave, token nem corp
     Object.assign(console, original);
   }
   const out = lines.join('\n');
-  for (const secret of ['XQZ-segredo', KEY, PROTOCOL, 'SIMULADA.'])
+  for (const secret of ['XQZ-segredo', KEY, PROTOCOL, 'SIMULADA_'])
     assert.ok(!out.includes(secret));
 });

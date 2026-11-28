@@ -9,8 +9,9 @@ import { FieldErrorLink, FormFieldError, PageHeader, SensitiveInput } from '@can
 import { finalize } from 'rxjs';
 import { normalizeProtocol } from './normalize-protocol';
 import { type EndReason, ReporterAccess } from './reporter-access';
+import { tooManyAttemptsMessage } from './too-many-attempts';
 import { TrackingApi } from './tracking.api';
-import { InvalidTrackingResponseError } from './tracking.types';
+import { InvalidTrackingResponseError } from './tracking-validation';
 
 const END_MESSAGES: Record<EndReason, string> = {
   expired: 'Seu acesso terminou. Informe o protocolo e a chave de novo.',
@@ -18,7 +19,8 @@ const END_MESSAGES: Record<EndReason, string> = {
 };
 
 /** Erros respondidos com a mensagem genérica (PACC-02): nunca dizem qual dado estava errado. */
-const GENERIC_STATUSES = new Set([400, 401, 429]);
+const GENERIC_STATUSES = new Set([400, 401]);
+const INVALID_MESSAGE = 'Protocolo ou chave inválidos.';
 
 /** Formulário da consulta com escopo de tela (D35): protocolo e chave morrem com a tela e são limpos no sucesso. */
 @Injectable()
@@ -37,7 +39,11 @@ export class TrackingAccessForm implements OnDestroy {
   }
 }
 
-/** Consulta da denúncia (PACC-02): protocolo e chave só no corpo, mensagem genérica, credencial só em memória. */
+/**
+ * Consulta da denúncia (PACC-02): protocolo e chave só no corpo, mensagem genérica, credencial só em memória. O 429
+ * tem a mensagem de muitas tentativas, com a espera do `Retry-After`; 5xx (como o 503 sem `code`) e falha de rede ficam
+ * com a mensagem padrão do `errorInterceptor`, sem a genérica.
+ */
 @Component({
   selector: 'app-tracking-access-page',
   imports: [
@@ -101,8 +107,8 @@ export class TrackingAccessForm implements OnDestroy {
         [control]="form.controls.accessKey"
         [messages]="{ required: 'Informe a chave de acesso.' }"
       />
-      @if (failed()) {
-        <p role="alert" class="error">Protocolo ou chave inválidos.</p>
+      @if (failure(); as message) {
+        <p role="alert" class="error">{{ message }}</p>
       }
       <p role="status" class="status">{{ submitting() ? 'Consultando…' : '' }}</p>
       <button mat-flat-button type="submit" [disabled]="submitting()">Consultar</button>
@@ -161,7 +167,7 @@ export class TrackingAccessPage {
   protected readonly form = this.state.form;
   protected readonly showKey = signal(false);
   protected readonly submitting = signal(false);
-  protected readonly failed = signal(false);
+  protected readonly failure = signal<string | null>(null);
   protected readonly endMessage = (() => {
     const reason = this.access.consumeEndReason();
     return reason ? END_MESSAGES[reason] : '';
@@ -171,7 +177,7 @@ export class TrackingAccessPage {
     if (this.submitting()) return;
     this.form.markAllAsTouched();
     if (this.form.invalid) return;
-    this.failed.set(false);
+    this.failure.set(null);
     this.submitting.set(true);
     const { protocol, accessKey } = this.form.getRawValue();
     this.api
@@ -184,10 +190,14 @@ export class TrackingAccessPage {
           void this.router.navigateByUrl('/acompanhamento');
         },
         error: (error: unknown) => {
-          const generic =
+          if (error instanceof HttpErrorResponse && error.status === 429) {
+            this.failure.set(tooManyAttemptsMessage(error.headers.get('Retry-After')));
+          } else if (
             error instanceof InvalidTrackingResponseError ||
-            (error instanceof HttpErrorResponse && GENERIC_STATUSES.has(error.status));
-          if (generic) this.failed.set(true);
+            (error instanceof HttpErrorResponse && GENERIC_STATUSES.has(error.status))
+          ) {
+            this.failure.set(INVALID_MESSAGE);
+          }
         },
       });
   }

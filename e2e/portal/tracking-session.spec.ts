@@ -1,5 +1,5 @@
 import { expect, test } from '../fixtures/privacy-guards';
-import { MOCK_RECEIPT, useMockSession } from '../support/mock-api';
+import { MOCK_RECEIPT, MOCK_TOKEN_SENTINEL, useMockSession } from '../support/mock-api';
 import { openTracking } from './tracking-helpers';
 import { reloadWhenSettled } from '../support/reload';
 
@@ -8,7 +8,7 @@ test.describe('acesso do denunciante', () => {
   test.beforeEach(({ privacyGuards }) => {
     privacyGuards.trackSensitive(MOCK_RECEIPT.protocol);
     privacyGuards.trackSensitive(MOCK_RECEIPT.accessKey);
-    privacyGuards.trackSensitive('SIMULADA.');
+    privacyGuards.trackSensitive(MOCK_TOKEN_SENTINEL);
   });
 
   test('recarregar o acompanhamento encerra o acesso e volta para a consulta', async ({
@@ -43,7 +43,7 @@ test.describe('aviso de expiração', () => {
   test.beforeEach(({ privacyGuards }) => {
     privacyGuards.trackSensitive(MOCK_RECEIPT.protocol);
     privacyGuards.trackSensitive(MOCK_RECEIPT.accessKey);
-    privacyGuards.trackSensitive('SIMULADA.');
+    privacyGuards.trackSensitive(MOCK_TOKEN_SENTINEL);
   });
 
   test('aos 13 minutos aparece a faixa, sem tirar o foco do campo', async ({ page, request }) => {
@@ -68,7 +68,7 @@ test.describe('saída segura', () => {
   test.beforeEach(({ privacyGuards }) => {
     privacyGuards.trackSensitive(MOCK_RECEIPT.protocol);
     privacyGuards.trackSensitive(MOCK_RECEIPT.accessKey);
-    privacyGuards.trackSensitive('SIMULADA.');
+    privacyGuards.trackSensitive(MOCK_TOKEN_SENTINEL);
     privacyGuards.trackSensitive('texto em digitação XQZ');
   });
 
@@ -78,12 +78,22 @@ test.describe('saída segura', () => {
     page,
     request,
   }) => {
-    await openTracking(page, request);
+    const authorizations: string[] = [];
+    page.on('request', (req) => {
+      const authorization = req.headers()['authorization'];
+      if (authorization && req.url().endsWith('/api/public/v1/me/report'))
+        authorizations.push(authorization);
+    });
+    const mock = await openTracking(page, request);
     const exits = page.getByRole('button', { name: 'Sair', exact: true });
     await expect(exits).toHaveCount(2);
     await exits.first().click();
     await expect(page).toHaveURL(/\/consultar$/);
     await expect(page.getByTestId('end-reason')).toHaveText('Você saiu do acompanhamento.');
+    // "Sair" encerrou a credencial também no servidor (PUB-04): ela passa a receber 401.
+    await expect.poll(async () => (await mock.stats()).closes).toBe(1);
+    expect(authorizations.length).toBeGreaterThan(0);
+    expect(await mock.reportStatusWith(authorizations[0])).toBe(401);
     await page.goBack();
     await expect(page).toHaveURL(/\/consultar$/);
     await expect(page.getByTestId('status')).toHaveCount(0);
@@ -95,11 +105,13 @@ test.describe('saída segura', () => {
     request,
   }) => {
     await page.clock.install();
-    await openTracking(page, request);
+    const mock = await openTracking(page, request);
     await page.getByLabel('Sua mensagem').fill('texto em digitação XQZ');
     await page.clock.runFor(15 * 60_000);
     await expect(page).toHaveURL(/\/consultar$/);
     await expect(page.getByTestId('end-reason')).toHaveText(ended);
+    // Ao expirar, nada é chamado: a credencial já não vale.
+    expect((await mock.stats()).closes).toBe(0);
     await expect(page.getByText(ended)).toHaveCount(1);
     await expect(page.locator('mat-snack-bar-container')).toHaveCount(0);
     await expect(page.getByLabel('Sua mensagem')).toHaveCount(0);
@@ -165,7 +177,7 @@ test.describe('teclado', () => {
   test.beforeEach(({ privacyGuards }) => {
     privacyGuards.trackSensitive(MOCK_RECEIPT.protocol);
     privacyGuards.trackSensitive(MOCK_RECEIPT.accessKey);
-    privacyGuards.trackSensitive('SIMULADA.');
+    privacyGuards.trackSensitive(MOCK_TOKEN_SENTINEL);
   });
 
   /** Aperta Tab até o elemento ficar com o foco (sem usar o mouse). */

@@ -1,13 +1,13 @@
 import { expect, test } from '../fixtures/privacy-guards';
-import { MOCK_RECEIPT } from '../support/mock-api';
-import { openTracking } from './tracking-helpers';
+import { MOCK_RECEIPT, MOCK_TOKEN_SENTINEL, useMockSession } from '../support/mock-api';
+import { openTracking, submitAccess, TRACKING_TITLE } from './tracking-helpers';
 
 /** Acompanhamento (feature 003) contra o simulador, com as guardas de privacidade ativas. */
 test.describe('andamento e desfecho', () => {
   test.beforeEach(({ privacyGuards }) => {
     privacyGuards.trackSensitive(MOCK_RECEIPT.protocol);
     privacyGuards.trackSensitive(MOCK_RECEIPT.accessKey);
-    privacyGuards.trackSensitive('SIMULADA.');
+    privacyGuards.trackSensitive(MOCK_TOKEN_SENTINEL);
   });
 
   const cases = [
@@ -63,13 +63,54 @@ test.describe('andamento e desfecho', () => {
     }
     await expect(page.getByText('Planilha com CPFs')).toHaveCount(0);
   });
+
+  test('linha do tempo da concluída sem status repetido em sequência, como a API', async ({
+    page,
+    request,
+  }) => {
+    await openTracking(page, request, { report: 'concluded-substantiated' });
+    const items = page.getByTestId('timeline').getByRole('listitem');
+    await expect(items).toHaveCount(3);
+    await expect(items.last()).toContainText('Concluída');
+  });
+
+  test('mensagens ainda fora da API (404): o andamento aparece, sem a mensagem padrão nem o campo de resposta', async ({
+    page,
+    request,
+  }) => {
+    await openTracking(page, request, { messages: 'missing' });
+    await expect(page.getByTestId('status')).toHaveText('Recebida');
+    await expect(page.getByTestId('messages-unavailable')).toBeVisible();
+    await expect(page.getByLabel('Sua mensagem')).toHaveCount(0);
+    await expect(page.locator('mat-snack-bar-container')).toHaveCount(0);
+  });
+
+  test('503 sem code no andamento: aviso na tela e a mensagem padrão, sem encerrar o acesso', async ({
+    page,
+    request,
+  }) => {
+    const mock = await useMockSession(page, request, { me: 'unavailable' });
+    await page.goto('/consultar');
+    await submitAccess(page);
+    await expect(page.locator('h1')).toHaveText(TRACKING_TITLE);
+    await expect(
+      page.getByText(
+        'Não foi possível carregar o andamento agora. Tente de novo em alguns minutos.',
+      ),
+    ).toBeVisible();
+    await expect(page.locator('mat-snack-bar-container').first()).toContainText(
+      'Algo deu errado do nosso lado',
+    );
+    await expect(page).toHaveURL(/\/acompanhamento$/);
+    expect((await mock.stats()).closes).toBe(0);
+  });
 });
 
 test.describe('mensagens com a equipe', () => {
   test.beforeEach(({ privacyGuards }) => {
     privacyGuards.trackSensitive(MOCK_RECEIPT.protocol);
     privacyGuards.trackSensitive(MOCK_RECEIPT.accessKey);
-    privacyGuards.trackSensitive('SIMULADA.');
+    privacyGuards.trackSensitive(MOCK_TOKEN_SENTINEL);
     privacyGuards.trackSensitive('Resposta curta XQZ');
   });
 

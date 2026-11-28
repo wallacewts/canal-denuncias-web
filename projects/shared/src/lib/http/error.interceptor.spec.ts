@@ -13,7 +13,7 @@ function setup(audience: ApiPolicy['audience'], onForbidden?: ApiPolicy['onForbi
   const notifications = { error: vi.fn(), success: vi.fn() };
   const policy: ApiPolicy =
     audience === 'portal'
-      ? { audience, withCredentials: false, bearerFor: '/public/v1/me/', onUnauthenticated }
+      ? { audience, withCredentials: false, bearerFor: ['/public/v1/me/'], onUnauthenticated }
       : { audience, withCredentials: true, bearerFor: null, onUnauthenticated, onForbidden };
   TestBed.configureTestingModule({
     providers: [
@@ -226,7 +226,7 @@ describe('errorInterceptor: erros tratados por quem chama (feature 003)', () => 
           {
             audience: 'portal',
             withCredentials: false,
-            bearerFor: '/public/v1/me/',
+            bearerFor: ['/public/v1/me/'],
             onUnauthenticated,
             silentUnauthenticated: true,
           },

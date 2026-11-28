@@ -93,7 +93,7 @@ export class TrackingPage implements AfterViewInit {
 
   private load(): void {
     const generation = this.access.generation();
-    forkJoin({ report: this.api.report(), messages: this.api.messages() }).subscribe({
+    forkJoin({ report: this.api.report(), messages: this.api.messagesOrNull() }).subscribe({
       next: (view) => {
         if (this.access.isCurrent(generation)) this.view.set(view);
       },

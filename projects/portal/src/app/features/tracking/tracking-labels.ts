@@ -1,4 +1,4 @@
-import type { Outcome, PublicStatus } from './tracking.types';
+import type { Outcome, PublicStatus } from './tracking.model';
 
 /**
  * Textos do status público e do desfecho (research R10). O mapeamento do status interno para o público é da API

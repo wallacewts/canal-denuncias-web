@@ -3,5 +3,11 @@
 
 export type { CategoriesPublicControllerList$Params as CategoriesPublicControllerList$Params } from './fn/public/categories-public-controller-list';
 export { categoriesPublicControllerList as categoriesPublicControllerList } from './fn/public/categories-public-controller-list';
+export type { ReporterMeControllerReport$Params as ReporterMeControllerReport$Params } from './fn/public/reporter-me-controller-report';
+export { reporterMeControllerReport as reporterMeControllerReport } from './fn/public/reporter-me-controller-report';
 export type { ReportsPublicControllerSubmit$Params as ReportsPublicControllerSubmit$Params } from './fn/public/reports-public-controller-submit';
 export { reportsPublicControllerSubmit as reportsPublicControllerSubmit } from './fn/public/reports-public-controller-submit';
+export type { TrackingSessionsControllerOpen$Params as TrackingSessionsControllerOpen$Params } from './fn/public/tracking-sessions-controller-open';
+export { trackingSessionsControllerOpen as trackingSessionsControllerOpen } from './fn/public/tracking-sessions-controller-open';
+export type { TrackingSessionsControllerClose$Params as TrackingSessionsControllerClose$Params } from './fn/public/tracking-sessions-controller-close';
+export { trackingSessionsControllerClose as trackingSessionsControllerClose } from './fn/public/tracking-sessions-controller-close';

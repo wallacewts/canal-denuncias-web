@@ -8,7 +8,7 @@ import { provideApi } from './provide-api';
 const PORTAL: ApiPolicy = {
   audience: 'portal',
   withCredentials: false,
-  bearerFor: '/public/v1/me/',
+  bearerFor: ['/public/v1/me/', '/public/v1/tracking/sessions/current'],
   onUnauthenticated: () => undefined,
 };
 const BACKOFFICE: ApiPolicy = {
@@ -55,6 +55,26 @@ describe('credentialsInterceptor', () => {
       const other = httpTesting.expectOne('/api/public/v1/reports');
       expect(other.request.headers.has('Authorization')).toBe(false);
       other.flush({});
+    });
+
+    it('item sem barra no fim vale só para o caminho exato (encerrar o acesso, não abrir)', () => {
+      const { http, httpTesting, session } = setup(PORTAL);
+      session.start('token-do-denunciante', new Date(Date.now() + 60_000));
+
+      http.delete('api:/api/public/v1/tracking/sessions/current').subscribe();
+      const close = httpTesting.expectOne('/api/public/v1/tracking/sessions/current');
+      expect(close.request.headers.get('Authorization')).toBe('Bearer token-do-denunciante');
+      close.flush(null);
+
+      http.post('api:/api/public/v1/tracking/sessions', {}).subscribe();
+      const open = httpTesting.expectOne('/api/public/v1/tracking/sessions');
+      expect(open.request.headers.has('Authorization')).toBe(false);
+      open.flush({});
+
+      http.get('api:/public/v1/tracking/sessions/current/x').subscribe();
+      const longer = httpTesting.expectOne('/api/public/v1/tracking/sessions/current/x');
+      expect(longer.request.headers.has('Authorization')).toBe(false);
+      longer.flush({});
     });
 
     it('não anexa Authorization quando não há sessão', () => {

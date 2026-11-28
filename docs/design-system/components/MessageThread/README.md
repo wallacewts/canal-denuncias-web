@@ -11,3 +11,5 @@ Troca de mensagens entre o denunciante e a equipe no acompanhamento: a equipe ap
 **Contraste:** a borda `canal-border` passa de 3:1 sobre a página e sobre o fundo das mensagens da equipe nos dois esquemas (≥3,85:1 sobre `mat-sys-surface-container`), medida pelo e2e `design-tokens.spec.ts`.
 
 **Encerrada:** sem campo de resposta, com "Esta denúncia foi encerrada. Você ainda pode ler as mensagens, mas não pode enviar novas." Os textos do preview são fictícios.
+
+**Mensagens indisponíveis:** quando as mensagens não podem ser carregadas (por exemplo, enquanto MSG-01 não existe na API), o andamento continua na tela e a seção mostra "Não foi possível carregar as mensagens agora. Tente de novo em alguns minutos.", sem o campo de resposta e sem snackbar; "Atualizar" tenta de novo.

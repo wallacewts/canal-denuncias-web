@@ -1,10 +1,12 @@
 import { Injectable } from '@angular/core';
 import { ScreenState } from '@canal/shared';
-import type { ProvisionalTrackingMessage, ProvisionalTrackingReport } from './tracking.types';
+import type { TrackingReport } from './tracking.model';
+import type { ProvisionalTrackingMessage } from './tracking-messages.types';
 
 export interface TrackingView {
-  readonly report: ProvisionalTrackingReport;
-  readonly messages: readonly ProvisionalTrackingMessage[];
+  readonly report: TrackingReport;
+  /** `null`: as mensagens não puderam ser carregadas (o andamento aparece do mesmo jeito). */
+  readonly messages: readonly ProvisionalTrackingMessage[] | null;
 }
 
 /** Andamento e mensagens com escopo de tela (D35): somem quando a tela é destruída (sair, expirar, 401, trocar de rota). */

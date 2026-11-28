@@ -5,7 +5,7 @@
 // - /fixture/*: páginas que violam cada guarda de privacidade, para testar a própria fixture.
 // - qualquer outra rota: devolve método, caminho, cabeçalhos e cookies recebidos (testes do proxy /api)
 //   e emite um cookie de teste (cookie-de-teste), para provar o repasse de cookies pelo proxy do backoffice.
-import { randomUUID } from 'node:crypto';
+import { randomBytes, randomUUID } from 'node:crypto';
 import { createServer } from 'node:http';
 import { handleAuth, newAuthState } from './auth.mjs';
 import { handleReports } from './reports.mjs';
@@ -94,7 +94,7 @@ const ALLOWED_FIELDS = new Set([
 const DEFAULT_SCENARIO = {
   categories: 'ok',
   submit: 'ok',
-  access: 'ok',
+  access: 'ok', // ok | invalid | rate-limited | rate-limited-no-header | unavailable | error | slow
   me: 'ok',
   report: 'received',
   messages: 'some',
@@ -108,8 +108,8 @@ const daysFromToday = (n) => new Date(Date.now() + n * 86_400_000).toISOString()
 /** Estado de acompanhamento de uma sessão de teste (PUB-01 a PUB-03, MSG-01 e MSG-02 simulados). */
 const newTracking = () => ({
   tokens: new Map(),
-  seq: 0,
   sessions: 0,
+  closes: 0, // chamadas ao DELETE /tracking/sessions/current
   messages: 0,
   messageReads: 0,
   report: null, // cenário forçado pelo envio (in-review depois de responder, closed depois de 409)
@@ -242,6 +242,7 @@ async function handleApi(req, res, url) {
       json(res, 200, {
         submissions: session.submissions,
         sessions: t.sessions,
+        closes: t.closes,
         messages: t.messages,
         messageReads: t.messageReads,
       }),
@@ -326,6 +327,56 @@ async function handleApi(req, res, url) {
 const ACCESS_KEY_PREFIX = 'SIMULADA';
 const TOKEN_TTL_MS = 15 * 60_000;
 const CLOSED_STATUSES = new Set(['CLOSED', 'CONCLUDED']);
+/** Espera do 429 simulado (`Retry-After`, em segundos): 14 minutos, como o limite por protocolo da API (10/15 min). */
+export const RETRY_AFTER_SECONDS = 840;
+
+/**
+ * Normalização da API (PUB-01, D67): protocolo em maiúsculas, sem espaços e hífens, reformatado para `DV-XXXXX-XXXXX`
+ * com `DV` + 10 caracteres; chave em maiúsculas, sem hífens nem espaços.
+ */
+const normalizeProtocol = (raw) => {
+  const compact = raw.toUpperCase().replace(/[\s-]/g, '');
+  return /^DV[0-9A-Z]{10}$/.test(compact)
+    ? `DV-${compact.slice(2, 7)}-${compact.slice(7)}`
+    : compact;
+};
+const canonicalKey = (raw) => raw.toUpperCase().replace(/[\s-]/g, '');
+
+/**
+ * Credencial opaca no formato do contrato (43 caracteres base64url). Começa com a sentinela `SIMULADA_` (o
+ * `check:build` reprova `SIMULADA` no build, e os e2e conferem que ela nunca vai para URL ou armazenamento); o resto é
+ * aleatório. Vale só na própria sessão de teste e até expirar.
+ */
+export const TOKEN_SENTINEL = 'SIMULADA_';
+const newToken = () =>
+  TOKEN_SENTINEL +
+  randomBytes(32)
+    .toString('base64url')
+    .slice(0, 43 - TOKEN_SENTINEL.length);
+
+/** Corpo do PUB-01 como a API (`strictObject`): devolve as issues (caminho e código), nunca o valor recebido. */
+function validateAccess(body) {
+  if (typeof body !== 'object' || body === null || Array.isArray(body))
+    return [{ path: '', code: 'invalid_type', message: 'Corpo inválido' }];
+  const issues = [];
+  const text = (key, max) => {
+    const v = body[key];
+    if (typeof v !== 'string')
+      issues.push({ path: key, code: 'invalid_type', message: 'Tipo inválido' });
+    else if (v.length < 1 || v.length > max)
+      issues.push({
+        path: key,
+        code: v.length < 1 ? 'too_small' : 'too_big',
+        message: 'Tamanho inválido',
+      });
+    else if (v.trim() === '') issues.push({ path: key, code: 'custom', message: 'Valor inválido' });
+  };
+  text('protocol', 40);
+  text('accessKey', 80);
+  if (Object.keys(body).some((k) => k !== 'protocol' && k !== 'accessKey'))
+    issues.push({ path: '', code: 'unrecognized_keys', message: 'Campo não permitido' });
+  return issues;
+}
 
 let messageSeq = 0;
 const message = (author, body, daysAgo, id = `SIMULADA-MSG-${++messageSeq}`) => ({
@@ -347,11 +398,29 @@ const REPORTS = {
   closed: { status: 'CLOSED' },
 };
 
+/**
+ * Histórico simulado de cada status final, como a API deriva do histórico (PUB-03): cronológico e sem status público
+ * repetido em sequência (dois passos internos que dão o mesmo status público viram uma entrada só).
+ */
+const HISTORY = {
+  RECEIVED: ['RECEIVED'],
+  IN_REVIEW: ['RECEIVED', 'IN_REVIEW'],
+  AWAITING_REPORTER: ['RECEIVED', 'IN_REVIEW', 'AWAITING_REPORTER'],
+  CLOSED: ['RECEIVED', 'IN_REVIEW', 'CLOSED'],
+  CONCLUDED: ['RECEIVED', 'IN_REVIEW', 'IN_REVIEW', 'CONCLUDED'],
+};
+
+function buildTimeline(status) {
+  const steps = HISTORY[status];
+  return steps
+    .map((s, i) => ({ on: daysFromToday(-10 + Math.round((i * 7) / steps.length)), status: s }))
+    .filter((entry, i, all) => i === 0 || all[i - 1].status !== entry.status);
+}
+
 function buildReport(session) {
   const key = session.tracking.report ?? session.scenario.report;
   const base = REPORTS[key] ?? REPORTS.received;
-  const timeline = [{ on: daysFromToday(-10), status: 'RECEIVED' }];
-  if (base.status !== 'RECEIVED') timeline.push({ on: daysFromToday(-3), status: base.status });
+  const timeline = buildTimeline(base.status);
   return {
     status: base.status,
     outcome: base.outcome ?? null,
@@ -386,17 +455,42 @@ function strictBody(raw, allowed) {
   return body;
 }
 
-const unauthorized = (res) =>
-  json(res, 401, apiError(401, 'Unauthorized', 'Acesso não autorizado.'), {
-    'Cache-Control': 'no-store',
-  });
+const NO_STORE = { 'Cache-Control': 'no-store' };
 
-/** Token simulado: SIMULADA.<sessão>.<n>, válido só na própria sessão e até expirar. */
+/** 401 da guarda do denunciante (PUB-02): igual para todo motivo. */
+const unauthorized = (res) =>
+  json(
+    res,
+    401,
+    { ...apiError(401, 'Unauthorized', 'Acesso não autorizado.'), code: 'REPORTER_UNAUTHORIZED' },
+    NO_STORE,
+  );
+
+/** 401 da abertura do acesso (PUB-01): igual para protocolo inexistente, chave errada ou denúncia expurgada. */
+const invalidCredentials = (res) =>
+  json(
+    res,
+    401,
+    {
+      ...apiError(401, 'Unauthorized', 'Protocolo ou chave inválidos.'),
+      code: 'INVALID_CREDENTIALS',
+    },
+    NO_STORE,
+  );
+
+/** 503 sem `code` (Redis da API indisponível): todo 5xx sai sem código. */
+const unavailable = (res) =>
+  json(res, 503, apiError(503, 'Service Unavailable', 'Serviço indisponível.'), NO_STORE);
+
+/** Credencial simulada: vale só na própria sessão de teste, até expirar ou ser encerrada (PUB-04). */
 function authorize(req, session) {
-  const header = String(req.headers.authorization ?? '');
-  const token = header.startsWith('Bearer ') ? header.slice(7) : '';
-  const expiresAt = session.tracking.tokens.get(token);
+  const expiresAt = session.tracking.tokens.get(bearerOf(req));
   return Boolean(expiresAt && expiresAt > Date.now() && session.scenario.me !== 'unauthorized');
+}
+
+function bearerOf(req) {
+  const header = String(req.headers.authorization ?? '');
+  return header.startsWith('Bearer ') ? header.slice(7) : '';
 }
 
 async function handleTracking(req, res, url, session) {
@@ -404,29 +498,61 @@ async function handleTracking(req, res, url, session) {
   const noStore = { 'Cache-Control': 'no-store' };
 
   if (url.pathname === '/api/public/v1/tracking/sessions' && req.method === 'POST') {
-    const body = strictBody(await readBody(req), ['protocol', 'accessKey']);
+    const raw = await readBody(req); // nunca registrado em log
     t.sessions += 1;
-    if (!body || typeof body.protocol !== 'string' || typeof body.accessKey !== 'string')
+    let body;
+    try {
+      body = JSON.parse(raw);
+    } catch {
       return (json(res, 400, apiError(400, 'Bad Request', 'Corpo da requisição inválido.')), true);
+    }
+    const issues = validateAccess(body);
+    if (issues.length) return (json(res, 400, apiError(400, 'Bad Request', issues), noStore), true);
     const scenario = session.scenario.access;
     if (scenario === 'error')
       return (json(res, 500, apiError(500, 'Internal Server Error', 'Erro interno.')), true);
-    if (scenario === 'rate-limited')
-      return (json(res, 429, apiError(429, 'Too Many Requests', 'Muitas tentativas.')), true);
+    if (scenario === 'unavailable') return (unavailable(res), true);
+    if (scenario === 'rate-limited' || scenario === 'rate-limited-no-header')
+      return (
+        json(
+          res,
+          429,
+          {
+            ...apiError(429, 'Too Many Requests', 'Muitas tentativas.'),
+            code: 'TOO_MANY_ATTEMPTS',
+          },
+          scenario === 'rate-limited'
+            ? { ...noStore, 'Retry-After': String(RETRY_AFTER_SECONDS) }
+            : noStore,
+        ),
+        true
+      );
     if (scenario === 'slow') await new Promise((r) => setTimeout(r, 2_000));
     const valid =
       scenario !== 'invalid' &&
-      body.protocol === RECEIPT.protocol &&
-      body.accessKey.startsWith(ACCESS_KEY_PREFIX);
-    if (!valid) return (unauthorized(res), true);
-    const token = `SIMULADA.${session.id}.${++t.seq}`;
+      normalizeProtocol(body.protocol) === RECEIPT.protocol &&
+      canonicalKey(body.accessKey).startsWith(ACCESS_KEY_PREFIX);
+    if (!valid) return (invalidCredentials(res), true);
+    const token = newToken();
     const expiresAt = Date.now() + TOKEN_TTL_MS;
     t.tokens.set(token, expiresAt);
     return (json(res, 200, { token, expiresAt: new Date(expiresAt).toISOString() }, noStore), true);
   }
 
+  // Encerramento do acesso no servidor (PUB-04): a credencial usada passa a receber 401.
+  if (url.pathname === '/api/public/v1/tracking/sessions/current' && req.method === 'DELETE') {
+    t.closes += 1;
+    if (!authorize(req, session)) return (unauthorized(res), true);
+    if (session.scenario.close === 'error') return (unavailable(res), true);
+    t.tokens.delete(bearerOf(req));
+    res.writeHead(204, noStore);
+    res.end();
+    return true;
+  }
+
   if (!url.pathname.startsWith('/api/public/v1/me/')) return false;
   if (!authorize(req, session)) return (unauthorized(res), true);
+  if (session.scenario.me === 'unavailable') return (unavailable(res), true);
 
   if (url.pathname === '/api/public/v1/me/report' && req.method === 'GET') {
     if (session.scenario.report === 'error' && !t.report)
@@ -438,6 +564,9 @@ async function handleTracking(req, res, url, session) {
     t.messageReads += 1;
     if (session.scenario.messages === 'error')
       return (json(res, 500, apiError(500, 'Internal Server Error', 'Erro interno.')), true);
+    // Como a API real enquanto MSG-01 não existe: a rota não é encontrada.
+    if (session.scenario.messages === 'missing')
+      return (json(res, 404, apiError(404, 'Not Found', 'Não encontrado.')), true);
     return (json(res, 200, { items: [...baseMessages(session), ...t.extra] }, noStore), true);
   }
 

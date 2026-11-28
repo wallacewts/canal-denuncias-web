@@ -7,7 +7,8 @@ import { API_POLICY } from './api-policy';
 /**
  * Aplica a política de credenciais do app às chamadas `api:` (FTRV-03).
  * - Portal: `credentials: 'omit'`, para nunca enviar cookies, nem para a API no mesmo domínio. O token do
- *   denunciante vai em `Authorization: Bearer` só nas rotas de `bearerFor` (`/public/v1/me/`).
+ *   denunciante vai em `Authorization: Bearer` só nas rotas de `bearerFor` (`/public/v1/me/` e o encerramento do
+ *   acesso).
  * - Backoffice: `withCredentials`, para enviar o cookie HttpOnly da sessão da equipe.
  * Roda antes do `apiInterceptor`, enquanto a URL ainda tem o prefixo `api:`.
  */
@@ -22,8 +23,7 @@ export const credentialsInterceptor: HttpInterceptorFn = (req, next) => {
     return next(req.clone({ withCredentials: true }));
   }
 
-  const token =
-    policy.bearerFor && path.startsWith(policy.bearerFor) ? inject(ReporterSession).token() : null;
+  const token = bearerRoute(policy.bearerFor, path) ? inject(ReporterSession).token() : null;
   return next(
     req.clone({
       withCredentials: false,
@@ -32,3 +32,10 @@ export const credentialsInterceptor: HttpInterceptorFn = (req, next) => {
     }),
   );
 };
+
+/** Item terminado em `/` é prefixo; os outros valem só para o caminho exato. */
+function bearerRoute(routes: readonly string[] | null, path: string): boolean {
+  return (routes ?? []).some((route) =>
+    route.endsWith('/') ? path.startsWith(route) : path === route,
+  );
+}

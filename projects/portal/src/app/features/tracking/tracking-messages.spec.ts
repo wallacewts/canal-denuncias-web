@@ -3,11 +3,11 @@ import { provideRouter } from '@angular/router';
 import { ReporterSession } from '@canal/shared';
 import { NEVER, of } from 'rxjs';
 import { TrackingApi } from './tracking.api';
-import type { ProvisionalTrackingReport } from './tracking.types';
+import type { TrackingReport } from './tracking.model';
 import { TrackingMessages } from './tracking-messages';
 import { TrackingViewState } from './tracking-view.state';
 
-const REPORT: ProvisionalTrackingReport = {
+const REPORT: TrackingReport = {
   status: 'IN_REVIEW',
   outcome: null,
   replyDeadline: null,
@@ -20,8 +20,12 @@ const REPORT: ProvisionalTrackingReport = {
 describe('TrackingMessages (PTRK-02)', () => {
   const send = vi.fn();
 
+  type Messages = { id: string; author: 'TEAM' | 'REPORTER'; body: string; sentOn: string }[];
   function render(
-    messages = [{ id: '1', author: 'TEAM' as const, body: '<b>negrito</b>', sentOn: '2026-11-20' }],
+    messages: Messages | null = [
+      { id: '1', author: 'TEAM' as const, body: '<b>negrito</b>', sentOn: '2026-11-20' },
+    ],
+    fresh: Messages = messages ?? [],
   ) {
     TestBed.configureTestingModule({
       providers: [
@@ -29,7 +33,12 @@ describe('TrackingMessages (PTRK-02)', () => {
         TrackingViewState,
         {
           provide: TrackingApi,
-          useValue: { send, report: () => of(REPORT), messages: () => of(messages) },
+          useValue: {
+            send,
+            report: () => of(REPORT),
+            messages: () => of(fresh),
+            messagesOrNull: () => of(fresh),
+          },
         },
       ],
     });
@@ -73,6 +82,26 @@ describe('TrackingMessages (PTRK-02)', () => {
     );
     expect(button?.disabled).toBe(true);
     expect(send).toHaveBeenCalledTimes(1);
+  });
+
+  it('mensagens indisponíveis (MSG-01 ainda fora da API): aviso, sem campo de resposta; Atualizar carrega', async () => {
+    const { el, fixture } = render(null, [
+      { id: '9', author: 'TEAM', body: 'oi', sentOn: '2026-11-20' },
+    ]);
+    expect(el.querySelector('[data-testid="messages-unavailable"]')?.textContent?.trim()).toBe(
+      'Não foi possível carregar as mensagens agora. Tente de novo em alguns minutos.',
+    );
+    expect(el.querySelector('textarea')).toBeNull();
+    expect(el.textContent).not.toContain('Ainda não há mensagens.');
+    const refresh = [...el.querySelectorAll('button')].find((b) =>
+      b.textContent?.includes('Atualizar'),
+    ) as HTMLButtonElement;
+    refresh.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(el.querySelector('[data-testid="messages-unavailable"]')).toBeNull();
+    expect(el.querySelector('textarea')).not.toBeNull();
+    expect(el.querySelectorAll('[data-testid="messages"] li')).toHaveLength(1);
   });
 
   it('lista vazia mostra a orientação para a primeira mensagem', () => {

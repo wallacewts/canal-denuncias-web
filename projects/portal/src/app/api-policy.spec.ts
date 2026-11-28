@@ -24,7 +24,7 @@ describe('PORTAL_API_POLICY', () => {
     expect(PORTAL_API_POLICY).toMatchObject({
       audience: 'portal',
       withCredentials: false,
-      bearerFor: '/public/v1/me/',
+      bearerFor: ['/public/v1/me/', '/public/v1/tracking/sessions/current'],
       silentUnauthenticated: true,
     });
   });

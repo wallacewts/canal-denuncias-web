@@ -107,22 +107,22 @@ usa o primeiro). Decisão e motivos: `docs/validacoes/ambiente-dev.md`.
 
 ## Scripts
 
-| Script                                      | Faz                                                                                                       |
-| ------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| `npm run start:portal` / `start:backoffice` | Servidor de desenvolvimento                                                                               |
-| `npm run build`                             | Build de produção dos dois apps, com as estatísticas (`--stats-json`)                                     |
-| `npm test`                                  | Testes unitários da lib e dos dois apps                                                                   |
-| `npm run lint` / `npm run format:check`     | Qualidade                                                                                                 |
-| `npm run lint:rules`                        | Prova que as regras de privacidade do lint continuam valendo                                              |
-| `npm run check:build`                       | Build sem source maps, sem domínio externo, sem nada do simulador e sem o barril da lib no bundle inicial |
-| `npm run check:styles`                      | Estilos do código só com tokens do design system (cor, espaço, raio, peso e `outline-variant`)            |
-| `npm run dev:mock-api`                      | Servidor simulado da API na porta 3000 (`tools/mock-api`)                                                 |
-| `npm run api:sync`                          | Copia `openapi/public.json` e `admin.json` da API (`--from <dir>`)                                        |
-| `npm run api:generate`                      | Gera os clientes `@canal/shared/api/public` e `/admin`                                                    |
-| `npm run api:check`                         | Regera sem rede e falha se o cliente estiver desatualizado                                                |
-| `npm run test:scripts`                      | Testes dos scripts (`api:sync`, `check:build`) e do simulador                                             |
-| `npm run e2e`                               | Testes de ponta a ponta no container do Playwright                                                        |
-| `npm run e2e:api`                           | e2e do backoffice e do envio do portal contra a API real (`e2e/backoffice-api/`, `e2e/portal-api/`)       |
+| Script                                      | Faz                                                                                                                    |
+| ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `npm run start:portal` / `start:backoffice` | Servidor de desenvolvimento                                                                                            |
+| `npm run build`                             | Build de produção dos dois apps, com as estatísticas (`--stats-json`)                                                  |
+| `npm test`                                  | Testes unitários da lib e dos dois apps                                                                                |
+| `npm run lint` / `npm run format:check`     | Qualidade                                                                                                              |
+| `npm run lint:rules`                        | Prova que as regras de privacidade do lint continuam valendo                                                           |
+| `npm run check:build`                       | Build sem source maps, sem domínio externo, sem nada do simulador e sem o barril da lib no bundle inicial              |
+| `npm run check:styles`                      | Estilos do código só com tokens do design system (cor, espaço, raio, peso e `outline-variant`)                         |
+| `npm run dev:mock-api`                      | Servidor simulado da API na porta 3000 (`tools/mock-api`)                                                              |
+| `npm run api:sync`                          | Copia `openapi/public.json` e `admin.json` da API (`--from <dir>`)                                                     |
+| `npm run api:generate`                      | Gera os clientes `@canal/shared/api/public` e `/admin`                                                                 |
+| `npm run api:check`                         | Regera sem rede e falha se o cliente estiver desatualizado                                                             |
+| `npm run test:scripts`                      | Testes dos scripts (`api:sync`, `check:build`) e do simulador                                                          |
+| `npm run e2e`                               | Testes de ponta a ponta no container do Playwright                                                                     |
+| `npm run e2e:api`                           | e2e do backoffice, do envio e do acompanhamento do portal contra a API real (`e2e/backoffice-api/`, `e2e/portal-api/`) |
 
 ## Testes de ponta a ponta
 
@@ -138,8 +138,9 @@ seguras). O host não precisa suportar o Playwright. Pré-requisito: `npm ci`.
 
 **Contra a API real:** com a API do `canal-denuncias-api` rodando no host (`docker compose --profile app up -d`, porta
 3000), `npm run e2e:api` roda só `e2e/backoffice-api/` e `e2e/portal-api/`, com o proxy `/api` do backoffice e o do
-portal apontando para ela e o cookie real `__Host-sid`. O envio real do portal (`e2e/portal-api/`) cria uma denúncia de
-teste no banco da API a cada execução. Nesse modo o backoffice é servido por HTTPS (`https://backoffice-tls:8443`, certificado de teste),
+portal apontando para ela e o cookie real `__Host-sid`. O envio real do portal e o acompanhamento real
+(`e2e/portal-api/`) criam, cada um, uma denúncia de teste no banco da API a cada execução; o acompanhamento faz uma
+única abertura de acesso (o limite da API é de 10 por protocolo a cada 15 minutos). Nesse modo o backoffice é servido por HTTPS (`https://backoffice-tls:8443`, certificado de teste),
 porque o Chromium não guarda o cookie `Secure` numa resposta HTTP. Os fluxos com usuário pedem uma conta de teste em `E2E_API_EMAIL` e `E2E_API_PASSWORD` (e
 `E2E_API_TOTP_SECRET` se o autenticador já estiver cadastrado), carregadas no mesmo comando de um arquivo fora do
 repositório: `source ~/.e2e-canal && npm run e2e:api`. Os testes rodam num único processo, e cada entrada da mesma conta
@@ -155,7 +156,7 @@ e2e/
 ├── backoffice/                # rotas, layout, acessibilidade (axe), proxy /api, entrada, primeiro acesso, guards,
 │                              # expiração e abas, perfil, escrita de outra origem
 ├── backoffice-api/            # backoffice contra a API real (npm run e2e:api)
-└── portal-api/                # envio de denúncia contra a API real (npm run e2e:api)
+└── portal-api/                # envio e acompanhamento contra a API real (npm run e2e:api)
 ```
 
 O relatório fica em `e2e/report/` (fora do Git). No CI, o job `e2e` publica o relatório como artefato.
@@ -250,7 +251,8 @@ primeiro acesso, a proteção das telas por permissão, a expiração e "Meu per
 uma única vez, nome, status, perfis e redefinição do segundo fator, com a própria linha protegida. A caixa de
 denúncias (tabela com filtros na URL e "Carregar mais") e o detalhe só de leitura com o relato também (feature 007).
 O envio de denúncia, a entrada da equipe, "Usuários e perfis", a caixa e o detalhe já usam a API real (com o simulador nos e2e de
-sempre); o acompanhamento segue contra o simulador até a API ter os endpoints. As demais telas são placeholders.
+sempre); no acompanhamento, a consulta, o andamento e o "Sair" (que encerra a credencial também na API) usam a API real, e
+as mensagens seguem contra o simulador até a API ter MSG-01 e MSG-02. As demais telas são placeholders.
 
 O simulador tem contas de cenário da equipe (`pronta`, `primeiro-acesso`, `troca-com-autenticador`, `bloqueada`,
 `desativada`, `sem-permissoes`; senha `senha-correta-SIMULADA`, provisória `provisoria-SIMULADA`, código `123456`),

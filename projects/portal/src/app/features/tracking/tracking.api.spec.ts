@@ -6,7 +6,9 @@ import { firstValueFrom } from 'rxjs';
 import { PORTAL_API_POLICY } from '../../api-policy';
 import { TrackingApi } from './tracking.api';
 
-describe('TrackingApi (provisório até PUB-01, PUB-03, MSG-01 e MSG-02)', () => {
+const TOKEN = 'q3V9yJ1x_Ab-cdEfGhIjKlMnOpQrStUvWxYz0123456';
+
+describe('TrackingApi (cliente gerado no acesso e no andamento; mensagens provisórias até MSG-01 e MSG-02)', () => {
   let api: TrackingApi;
   let httpTesting: HttpTestingController;
   const notifications = { error: vi.fn(), success: vi.fn() };
@@ -36,12 +38,12 @@ describe('TrackingApi (provisório até PUB-01, PUB-03, MSG-01 e MSG-02)', () =>
     expect(req.request.body).toEqual({ protocol: 'DV-AB12C-3DE45', accessKey: 'XQZ' });
     expect(req.request.headers.has('Authorization')).toBe(false);
     expect(req.request.withCredentials).toBe(false);
-    req.flush({ token: 't', expiresAt: '2026-11-28T12:15:00.000Z' });
-    expect((await result).token).toBe('t');
+    req.flush({ token: TOKEN, expiresAt: '2026-11-28T12:15:00.000Z' });
+    expect(await result).toEqual({ token: TOKEN, expiresAt: new Date('2026-11-28T12:15:00.000Z') });
   });
 
   it.each([400, 401, 429])(
-    'falha %i da consulta não mostra mensagem padrão (a tela mostra a genérica)',
+    'falha %i da consulta não mostra mensagem padrão (a tela mostra a própria)',
     async (status) => {
       const result = firstValueFrom(api.openAccess({ protocol: 'P', accessKey: 'K' })).catch(
         (e: unknown) => e,
@@ -53,6 +55,28 @@ describe('TrackingApi (provisório até PUB-01, PUB-03, MSG-01 e MSG-02)', () =>
       expect(notifications.error).not.toHaveBeenCalled();
     },
   );
+
+  it('503 sem code da consulta fica com a mensagem padrão', async () => {
+    const result = firstValueFrom(api.openAccess({ protocol: 'P', accessKey: 'K' })).catch(
+      (e: unknown) => e,
+    );
+    httpTesting
+      .expectOne('/api/public/v1/tracking/sessions')
+      .flush(
+        { statusCode: 503, error: 'Service Unavailable', message: 'x', requestId: null },
+        { status: 503, statusText: 'Erro' },
+      );
+    await result;
+    expect(notifications.error).toHaveBeenCalledTimes(1);
+    expect(notifications.error.mock.calls[0][0]).toContain('Algo deu errado do nosso lado');
+  });
+
+  it('andamento validado pelo contrato: resposta com campo a mais vira erro, sem dado na tela', async () => {
+    TestBed.inject(ReporterSession).start(TOKEN, new Date(Date.now() + 60_000));
+    const result = firstValueFrom(api.report()).catch((e: unknown) => e);
+    httpTesting.expectOne('/api/public/v1/me/report').flush({ status: 'RECEIVED', name: 'XQZ' });
+    expect(await result).toBeInstanceOf(Error);
+  });
 
   it('rotas /me/* levam o Bearer do denunciante, sem credenciais', async () => {
     TestBed.inject(ReporterSession).start('token-x', new Date(Date.now() + 60_000));
@@ -70,6 +94,16 @@ describe('TrackingApi (provisório até PUB-01, PUB-03, MSG-01 e MSG-02)', () =>
       expect(r.request.withCredentials).toBe(false);
       r.flush(null, { status: 500, statusText: 'Erro' });
     }
+  });
+
+  it('mensagens: 404 (MSG-01 ainda fora da API) vira null, sem a mensagem padrão', async () => {
+    TestBed.inject(ReporterSession).start(TOKEN, new Date(Date.now() + 60_000));
+    const result = firstValueFrom(api.messagesOrNull());
+    httpTesting
+      .expectOne('/api/public/v1/me/messages')
+      .flush(null, { status: 404, statusText: 'Not Found' });
+    expect(await result).toBeNull();
+    expect(notifications.error).not.toHaveBeenCalled();
   });
 
   it('409 no envio fica com a tela (sem a mensagem padrão)', async () => {

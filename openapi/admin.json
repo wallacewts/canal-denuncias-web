@@ -85,6 +85,13 @@
         "required": ["items", "nextCursor"],
         "type": "object"
       }
+    },
+    "securitySchemes": {
+      "reporter": {
+        "bearerFormat": "opaque",
+        "scheme": "bearer",
+        "type": "http"
+      }
     }
   },
   "info": {
