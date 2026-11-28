@@ -137,7 +137,7 @@ export class TrackingAccessForm implements OnDestroy {
     }
     .error {
       color: var(--mat-sys-error);
-      font-weight: 600;
+      font-weight: 700;
     }
     .end-reason:empty,
     .status:empty {

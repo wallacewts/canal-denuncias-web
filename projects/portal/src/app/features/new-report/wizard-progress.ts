@@ -43,7 +43,7 @@ import { WIZARD_STEPS } from './wizard-steps';
     }
     .current {
       color: var(--mat-sys-on-surface);
-      font-weight: 600;
+      font-weight: 700;
     }
   `,
 })

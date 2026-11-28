@@ -80,7 +80,7 @@ const COPY_LABELS: Record<CopyTarget, string> = { protocol: 'Protocolo', accessK
       max-width: 65ch;
     }
     dt {
-      font-weight: 600;
+      font-weight: 700;
     }
     dd {
       margin: 0 0 0.75rem;

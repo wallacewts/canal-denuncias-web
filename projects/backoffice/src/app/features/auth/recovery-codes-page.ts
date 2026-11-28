@@ -64,7 +64,7 @@ export const RECOVERY_FILE_NAME = 'codigos-de-recuperacao.txt';
   `,
   styles: `
     .warning {
-      font-weight: 600;
+      font-weight: 700;
     }
     .codes {
       display: grid;

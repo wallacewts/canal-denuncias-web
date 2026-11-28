@@ -67,7 +67,7 @@ Erros de campo são imperativos e específicos: "Descreva o que aconteceu.", "Es
 - Texto corrido: tamanho do navegador (16px) em Roboto; apoio e dicas em `mat-sys-body-small`.
 - Status, botões e o resumo de etapa: `mat-sys-label-large`.
 - Protocolo e chave: `protocolo-valor` (title-medium em `monospace`, selecionável de uma vez).
-- Termos de listas (`dt`) e a etapa atual usam `font-weight: 600`, que renderiza como 700 (só 400/500/700 vão no bundle).
+- Termos de listas (`dt`), a etapa atual e avisos em negrito usam `font-weight: 700`. Só os pesos 400, 500 e 700 do Roboto vão no bundle: o `check:styles` (código) e o `check:build` (build) reprovam qualquer outro.
 - Na forma abreviada, use as variáveis da família Font: `font: var(--mat-sys-title-medium)`.
 
 **Espaço e layout.** Valores em rem, sempre de uma mesma série: `space-025`, `space-050`, `space-075`, `space-100`, `space-150`, `space-200`. Margem lateral mínima `gutter-inline` (16px, com `env(safe-area-inset-left)`). Botões lado a lado: gap `space-075` `space-100`, com quebra de linha. Texto de leitura limitado a `width-reading` (65ch) ou `canal-content-max-width` (72ch); formulários da equipe a `width-form-narrow` (28rem). Tudo precisa funcionar a 320px e com zoom de 200%: barras quebram linha, nunca rolam na horizontal. No backoffice, abaixo de `breakpoint-nav-drawer` (959.98px) o menu vira gaveta.

@@ -62,7 +62,7 @@ const today = () => {
       margin: 0;
     }
     dt {
-      font-weight: 600;
+      font-weight: 700;
     }
     dd {
       margin: 0;

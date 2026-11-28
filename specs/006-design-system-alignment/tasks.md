@@ -121,21 +121,21 @@ var(--canal-border)` em `projects/portal/src/app/features/tracking/tracking-stat
 
 ### Testes (escrever antes e ver falhar)
 
-- [ ] T014 [US2] Caso novo em `scripts/check-build-output.test.mjs`: build de exemplo com `font-weight:600` num CSS e
+- [x] T014 [US2] Caso novo em `scripts/check-build-output.test.mjs`: build de exemplo com `font-weight:600` num CSS e
       numa string de estilo de um chunk JS reprova com o arquivo; `font-weight:100 700` dentro de `@font-face` e
       `font-weight:var(--x)` passam
 
 ### Implementação
 
-- [ ] T015 [US2] Checagem de peso de fonte em `scripts/check-build-output.mjs` (research R3): valores permitidos 400,
+- [x] T015 [US2] Checagem de peso de fonte em `scripts/check-build-output.mjs` (research R3): valores permitidos 400,
       500, 700, `normal`, `bold`, `inherit` e `var(...)`; blocos `@font-face` ignorados; mensagem no formato de
       contracts/design-tokens.md
-- [ ] T016 [P] [US2] `font-weight: 600` → `700` no portal: `projects/portal/src/app/features/new-report/wizard-progress.ts`,
+- [x] T016 [P] [US2] `font-weight: 600` → `700` no portal: `projects/portal/src/app/features/new-report/wizard-progress.ts`,
       `review-page.ts`, `protocol-issued-page.ts` (mesmo diretório), `projects/portal/src/app/features/tracking/tracking-status.ts`,
       `tracking-access-page.ts` e `expiry-banner.ts` (mesmo diretório)
-- [ ] T017 [P] [US2] `font-weight: 600` → `700` no backoffice: `projects/backoffice/src/app/features/auth/login-page.ts`,
+- [x] T017 [P] [US2] `font-weight: 600` → `700` no backoffice: `projects/backoffice/src/app/features/auth/login-page.ts`,
       `mfa-challenge-page.ts`, `mfa-enrollment-page.ts` e `recovery-codes-page.ts` (mesmo diretório)
-- [ ] T018 [US2] `npm run build && npm run check:build` verde; `check:styles -- --warn` sem nenhum aviso de peso. No
+- [x] T018 [US2] `npm run build && npm run check:build` verde; `check:styles -- --warn` sem nenhum aviso de peso. No
       mesmo commit (analyze H1): o README do design system troca a nota de `font-weight: 600` pelo peso 700 dos termos e
       da etapa atual; `docs/design-system/components/WizardProgress/`, `ExpiryBanner/`, `ProtocolReceipt/` e
       `components/bundle.css` com 700

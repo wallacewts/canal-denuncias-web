@@ -20,7 +20,7 @@ import { ReporterAccess } from './reporter-access';
       border-radius: 8px;
       background: var(--mat-sys-error-container);
       color: var(--mat-sys-on-error-container);
-      font-weight: 600;
+      font-weight: 700;
     }
   `,
 })

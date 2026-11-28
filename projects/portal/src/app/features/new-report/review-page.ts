@@ -114,7 +114,7 @@ const MONTHS = [
       margin: 0 0 0.25rem;
     }
     dt {
-      font-weight: 600;
+      font-weight: 700;
     }
     dd {
       margin: 0 0 0.5rem;

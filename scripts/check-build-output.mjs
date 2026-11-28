@@ -42,7 +42,8 @@ for (const app of APPS) {
       if (!ALLOWED.some((re) => re.test(url)))
         problems.push(`referência externa em ${file}: ${url}`);
     }
-    if (/\.(js|css)$/.test(file)) problems.push(...weakBorders(file, content));
+    if (/\.(js|css)$/.test(file))
+      problems.push(...weakBorders(file, content), ...fontWeights(file, content));
   }
 }
 
@@ -59,6 +60,20 @@ function weakBorders(file, content) {
       found.push(
         `outline-variant fora da reserva de um token sobrescrito pelo tema em ${file} (use --canal-border)`,
       );
+  }
+  return [...new Set(found)];
+}
+
+// Pesos de fonte (feature 006, DSYS-03): só 400, 500 e 700 do Roboto vão no bundle; outro peso o navegador sintetiza ou
+// troca. Blocos @font-face declaram faixas (a fonte de ícones tem `100 700`) e não são pedidos de uma tela.
+function fontWeights(file, content) {
+  const WEIGHTS = new Set(['400', '500', '700', 'normal', 'bold', 'inherit', 'initial', 'unset']);
+  const found = [];
+  const withoutFontFaces = content.replace(/@font-face\s*\{[^}]*\}/g, '');
+  for (const match of withoutFontFaces.matchAll(/font-weight\s*:\s*([^;}"'`]+)/g)) {
+    const value = match[1].trim().replace(/\s*!important$/, '');
+    if (!WEIGHTS.has(value) && !value.startsWith('var('))
+      found.push(`font-weight ${value} fora de 400/500/700 em ${file}`);
   }
   return [...new Set(found)];
 }

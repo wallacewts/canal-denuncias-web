@@ -103,7 +103,7 @@ const INVALID_CODE = 'Código inválido. Confira e tente de novo.';
     }
     .error {
       color: var(--mat-sys-error);
-      font-weight: 600;
+      font-weight: 700;
     }
     .status:empty {
       margin: 0;

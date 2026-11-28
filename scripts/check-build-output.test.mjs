@@ -108,7 +108,9 @@ test('reprova função gerada de outra área (não de entrada) no bundle inicial
 // Feature 006 (analyze M3): borda fraca do Material (outline-variant) só como reserva do token do cartão com contorno,
 // que o tema troca por --canal-border.
 test('reprova outline-variant usado como borda no build', () => {
-  const css = check({ 'chunk-a.js': 'var s=".a{border:1px solid var(--mat-sys-outline-variant)}";' });
+  const css = check({
+    'chunk-a.js': 'var s=".a{border:1px solid var(--mat-sys-outline-variant)}";',
+  });
   assert.equal(css.status, 1);
   assert.match(css.stderr, /outline-variant/);
   assert.match(css.stderr, /chunk-a\.js/);
@@ -121,6 +123,26 @@ test('aceita outline-variant como reserva do token do cartão e na definição d
       '.mat-mdc-card-outlined{border-color: var(--mat-card-outlined-outline-color, var(--mat-sys-outline-variant))}',
     'chunk-b.js':
       'var s="border-color: var(--%NS%mat-card-outlined-outline-color, var(--%NS%mat-sys-outline-variant))";',
+  });
+  assert.equal(result.status, 0, result.stderr);
+});
+
+// Feature 006 (DSYS-03): só os pesos do Roboto empacotado (400, 500 e 700).
+test('reprova font-weight fora de 400, 500 e 700 no CSS e nas strings de estilo do JS', () => {
+  const css = check({ 'styles.css': '.a{font-weight:600}' });
+  assert.equal(css.status, 1);
+  assert.match(css.stderr, /font-weight 600 fora de 400\/500\/700 em .*styles\.css/);
+  const js = check({ 'chunk-c.js': 'var s=".dt{font-weight: 300;color:red}";' });
+  assert.equal(js.status, 1);
+  assert.match(js.stderr, /font-weight 300 .*chunk-c\.js/);
+});
+
+test('aceita os pesos do bundle, palavras-chave, var() e a faixa de um @font-face', () => {
+  const result = check({
+    'styles.css':
+      '@font-face{font-family:"Material Symbols Outlined";font-weight:100 700;src:url(x.woff2)}' +
+      '.a{font-weight:400}.b{font-weight:500}.c{font-weight:700}.d{font-weight:bold}.e{font-weight:normal}' +
+      '.f{font-weight: var(--mat-sys-title-medium-weight)}.g{font-weight:inherit}',
   });
   assert.equal(result.status, 0, result.stderr);
 });

@@ -110,7 +110,7 @@ import { StaffSession } from './staff-session';
     }
     .error {
       color: var(--mat-sys-error);
-      font-weight: 600;
+      font-weight: 700;
     }
     .status:empty {
       margin: 0;
