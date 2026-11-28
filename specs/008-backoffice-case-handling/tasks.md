@@ -111,16 +111,16 @@ diálogos, atualização da tela e recusas (spec, US1).
 
 ### Testes (escrever antes e ver falhar)
 
-- [ ] T013 [P] [US1] `CASE/transition-dialog.spec.ts`: campos só os de `requires`; desfecho obrigatório com o aviso
+- [x] T013 [P] [US1] `CASE/transition-dialog.spec.ts`: campos só os de `requires`; desfecho obrigatório com o aviso
       D22; justificativa obrigatória, só espaços como vazia, contador e erro de 2.000 sem `maxlength`; corpo com `from` e
       só os campos exigidos; envio único; 200 fecha com o estado; 400 com código mantém aberto com o texto e a mensagem
       em `role="alert"`; 409 fecha com `changed`; 404/410 fecham com `gone`; 503 mantém aberto
-- [ ] T014 [P] [US1] Em `CASE/case-actions.spec.ts` e `REPORTS/report-detail-page.spec.ts`: um botão por item de
+- [x] T014 [P] [US1] Em `CASE/case-actions.spec.ts` e `REPORTS/report-detail-page.spec.ts`: um botão por item de
       `allowedTransitions`, na ordem, e nenhum com a lista vazia (DPO); `unmet` deixa o botão `disabled` com o texto
       ligado por `aria-describedby` (genérico para código desconhecido); resultado aplicado sem nova busca do detalhe
       (uma única chamada a `detail`); anúncio "Status alterado para {status}."; `changed` recarrega e anuncia; prazo de
       resposta e prazo suspenso em `AWAITING_REPORTER`; encerramento e expurgo; foco no título quando o botão some
-- [ ] T015 [P] [US1] `e2e/backoffice/case.spec.ts` (status): Gestora percorre triagem → apuração (com
+- [x] T015 [P] [US1] `e2e/backoffice/case.spec.ts` (status): Gestora percorre triagem → apuração (com
       responsável já definido no simulador) → aguardar → retomar → concluir com desfecho e justificativa → arquivar;
       "Encaminhar para apuração" indisponível sem responsável, com o texto; texto genérico com `unmet: unknown`;
       Analista atribuída só com as ações de tratamento; DPO sem botões de status; `caseWrite: changed` explica e mostra
@@ -129,9 +129,9 @@ diálogos, atualização da tela e recusas (spec, US1).
 
 ### Implementação
 
-- [ ] T016 [US1] `CASE/transition-dialog.ts` (R4) e o grupo "Mudar status" em `CASE/case-actions.ts` (R3), ligados à
+- [x] T016 [US1] `CASE/transition-dialog.ts` (R4) e o grupo "Mudar status" em `CASE/case-actions.ts` (R3), ligados à
       página; T013 e T014 verdes
-- [ ] T017 [US1] Padrão `CaseActions` em `docs/design-system/components/CaseActions/` (README e preview: `dl` da
+- [x] T017 [US1] Padrão `CaseActions` em `docs/design-system/components/CaseActions/` (README e preview: `dl` da
       tratativa, grupos de botões, ação indisponível com motivo em texto, diálogo de transição com contador e aviso),
       citado em `docs/design-system/README.md`
 

@@ -1,0 +1,86 @@
+<!-- @dsCard group="Telas da equipe" height=360 -->
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>CaseActions</title>
+    <style>
+      h2 {
+        font: var(--mat-sys-title-medium);
+        margin: 0 0 var(--space-050);
+      }
+      h3 {
+        font: var(--mat-sys-title-small);
+        margin: var(--space-100) 0 var(--space-050);
+      }
+      dl {
+        margin: 0;
+      }
+      dt {
+        font-weight: 700;
+      }
+      dd {
+        margin: 0 0 var(--space-075);
+      }
+      .chip {
+        display: inline-block;
+        padding: var(--space-0125) var(--space-0625);
+        border-radius: var(--mat-sys-corner-full);
+        font: var(--mat-sys-label-large);
+        background: var(--mat-sys-primary-container);
+        color: var(--mat-sys-on-primary-container);
+      }
+      .buttons {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-start;
+        gap: var(--space-075) var(--space-100);
+      }
+      button {
+        font: var(--mat-sys-label-large);
+        border-radius: var(--mat-sys-corner-full);
+        padding: var(--space-050) var(--space-150);
+        border: var(--border-hairline) solid var(--mat-sys-outline);
+        background: transparent;
+        color: var(--mat-sys-primary);
+      }
+      button.flat {
+        background: var(--mat-sys-primary);
+        color: var(--mat-sys-on-primary);
+        border-color: transparent;
+      }
+      button:disabled {
+        color: color-mix(in srgb, var(--mat-sys-on-surface) 38%, transparent);
+        border-color: color-mix(in srgb, var(--mat-sys-on-surface) 12%, transparent);
+      }
+      .unmet {
+        margin: var(--space-025) 0 0;
+        font: var(--mat-sys-body-small);
+        color: var(--mat-sys-on-surface-variant);
+      }
+    </style>
+  </head>
+  <body>
+    <section aria-labelledby="t">
+      <h2 id="t">Tratativa</h2>
+      <dl>
+        <dt>Status</dt>
+        <dd><span class="chip">Em triagem</span></dd>
+        <dt>Responsável</dt>
+        <dd>Sem responsável</dd>
+        <dt>Prioridade</dt>
+        <dd>Alta</dd>
+      </dl>
+      <div role="group" aria-labelledby="g">
+        <h3 id="g">Mudar status</h3>
+        <div class="buttons">
+          <div>
+            <button type="button" disabled aria-describedby="u">Encaminhar para apuração</button>
+            <p class="unmet" id="u">Defina o responsável antes.</p>
+          </div>
+          <div><button type="button">Marcar como inválida</button></div>
+        </div>
+      </div>
+    </section>
+  </body>
+</html>

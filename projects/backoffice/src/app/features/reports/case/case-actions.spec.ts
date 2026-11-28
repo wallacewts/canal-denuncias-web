@@ -1,0 +1,190 @@
+import { signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { MatDialog } from '@angular/material/dialog';
+import { ConfirmDialog } from '@canal/shared';
+import { Subject, of } from 'rxjs';
+import { StaffSession } from '../../auth/staff-session';
+import { CaseApi } from '../case.api';
+import { caseState, transition } from '../case.testing';
+import { detail } from '../reports.testing';
+import type { ReportDetail } from '../reports.types';
+import { CaseActions } from './case-actions';
+import type { CaseResult } from './case-result';
+import { TransitionDialog } from './transition-dialog';
+
+export interface CaseActionsHarness {
+  el: HTMLElement;
+  results: CaseResult[];
+  open: ReturnType<typeof vi.fn>;
+  closed: Subject<CaseResult | undefined>;
+  confirm: ReturnType<typeof vi.fn>;
+  api: Record<string, ReturnType<typeof vi.fn>>;
+  render: () => Promise<void>;
+  setReport: (r: ReportDetail) => Promise<void>;
+  button: (label: string) => HTMLButtonElement | undefined;
+  destroy: () => void;
+}
+
+export async function setupActions(
+  report: ReportDetail,
+  abilities: readonly string[] = [],
+  api: Record<string, ReturnType<typeof vi.fn>> = {},
+  confirmed = true,
+): Promise<CaseActionsHarness> {
+  const closed = new Subject<CaseResult | undefined>();
+  const refs: { close: ReturnType<typeof vi.fn> }[] = [];
+  const open = vi.fn(() => {
+    const ref = { afterClosed: () => closed, close: vi.fn() };
+    refs.push(ref);
+    return ref;
+  });
+  const confirm = vi.fn(() => of(confirmed));
+  TestBed.configureTestingModule({
+    providers: [
+      { provide: MatDialog, useValue: { open } },
+      { provide: ConfirmDialog, useValue: { open: confirm } },
+      { provide: CaseApi, useValue: api },
+      {
+        provide: StaffSession,
+        useValue: {
+          user: signal({ id: 'self' }),
+          can: (ability: string) => abilities.includes(ability),
+        },
+      },
+    ],
+  });
+  const fixture = TestBed.createComponent(CaseActions);
+  fixture.componentRef.setInput('report', report);
+  const results: CaseResult[] = [];
+  fixture.componentInstance.result.subscribe((r) => results.push(r));
+  document.body.appendChild(fixture.nativeElement);
+  fixture.detectChanges();
+  await fixture.whenStable();
+  const el = fixture.nativeElement as HTMLElement;
+  const render = async () => {
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+  };
+  return {
+    el,
+    results,
+    open,
+    closed,
+    confirm,
+    api,
+    render,
+    setReport: async (r) => {
+      fixture.componentRef.setInput('report', r);
+      await render();
+    },
+    button: (label) =>
+      [...el.querySelectorAll('button')].find((b) => b.textContent?.trim() === label),
+    destroy: () => {
+      fixture.destroy();
+      expect(refs.at(-1)?.close).toHaveBeenCalled();
+    },
+  };
+}
+
+const statusButtons = (el: HTMLElement) =>
+  [...el.querySelectorAll('[data-testid="status-actions"] button')].map((b) =>
+    b.textContent?.trim(),
+  );
+
+describe('CaseActions: mudança de status (US1)', () => {
+  it('um botão por transição da API, na ordem, e nenhum grupo com a lista vazia', async () => {
+    const h = await setupActions(
+      detail({
+        status: 'UNDER_INVESTIGATION',
+        allowedTransitions: [
+          transition('AWAITING_REPORTER'),
+          transition('CONCLUDED', { requires: ['OUTCOME', 'JUSTIFICATION'] }),
+        ],
+      }),
+      ['reports.read', 'reports.treat'],
+    );
+    expect(statusButtons(h.el)).toEqual(['Aguardar o denunciante', 'Concluir']);
+    await h.setReport(detail({ allowedTransitions: [] }));
+    expect(h.el.querySelector('[data-testid="status-actions"]')).toBeNull();
+  });
+
+  it('condição pendente: botão desabilitado com o motivo ligado; código desconhecido com texto genérico', async () => {
+    const h = await setupActions(
+      detail({
+        status: 'IN_TRIAGE',
+        assignedTo: null,
+        allowedTransitions: [
+          transition('UNDER_INVESTIGATION', { unmet: ['ASSIGNEE'] }),
+          transition('INVALID', { requires: ['JUSTIFICATION'] }),
+        ],
+      }),
+      ['reports.read', 'reports.triage', 'reports.treat'],
+    );
+    const forward = h.button('Encaminhar para apuração')!;
+    expect(forward.disabled).toBe(true);
+    const hint = h.el.querySelector(`#${forward.getAttribute('aria-describedby')}`);
+    expect(hint?.textContent?.trim()).toBe('Defina o responsável antes.');
+    expect(h.button('Marcar como inválida')!.disabled).toBe(false);
+
+    await h.setReport(
+      detail({
+        status: 'IN_TRIAGE',
+        allowedTransitions: [
+          transition('UNDER_INVESTIGATION', {
+            unmet: ['SIMULADA_DESCONHECIDA' as unknown as 'ASSIGNEE'],
+          }),
+        ],
+      }),
+    );
+    expect(h.el.querySelector('[data-testid="transition-unmet"]')?.textContent?.trim()).toBe(
+      'Falta cumprir uma condição antes desta mudança.',
+    );
+  });
+
+  it('abre o diálogo da transição com o status mostrado e repassa o resultado à página', async () => {
+    const report = detail({
+      status: 'UNDER_INVESTIGATION',
+      allowedTransitions: [transition('AWAITING_REPORTER')],
+    });
+    const h = await setupActions(report, ['reports.treat']);
+    h.button('Aguardar o denunciante')!.click();
+    expect(h.open).toHaveBeenCalledWith(
+      TransitionDialog,
+      expect.objectContaining({
+        data: {
+          reportId: report.id,
+          from: 'UNDER_INVESTIGATION',
+          transition: transition('AWAITING_REPORTER'),
+        },
+      }),
+    );
+    const applied: CaseResult = {
+      kind: 'applied',
+      state: caseState({ status: 'AWAITING_REPORTER', allowedTransitions: [] }),
+      message: 'Status alterado para Aguardando o denunciante.',
+    };
+    h.closed.next(applied);
+    h.closed.complete();
+    expect(h.results).toEqual([applied]);
+  });
+
+  it('diálogo cancelado não emite nada; a tela fecha os diálogos ao ser destruída', async () => {
+    const h = await setupActions(detail({ allowedTransitions: [transition('IN_TRIAGE')] }), [
+      'reports.triage',
+    ]);
+    h.button('Iniciar triagem')!.click();
+    h.closed.next(undefined);
+    expect(h.results).toEqual([]);
+    h.button('Iniciar triagem')!.click();
+    h.destroy();
+  });
+
+  it('DPO (só leitura): nenhum botão no bloco', async () => {
+    const h = await setupActions(detail({ allowedTransitions: [] }), [
+      'reports.read',
+      'reports.list',
+    ]);
+    expect(h.el.querySelectorAll('button').length).toBe(0);
+  });
+});
