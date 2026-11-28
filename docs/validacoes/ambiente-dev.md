@@ -45,7 +45,10 @@ livre (D72) e o registro lá fica com o agente do backend (o número pode mudar 
   `http://localhost:4301` e em `https://localhost:4443`.
 - `npm run dev:up:mock`: o portal recebeu as categorias simuladas pelo proxy.
 - `npm run dev:test` (379 testes) e `npm run dev:lint` verdes.
-- `npm run dev:e2e`: resultado no relatório da tarefa (depende do estado da feature 006 em andamento).
+- `npm run dev:e2e`: 244 passaram (Chromium), sem outro e2e rodando ao mesmo tempo.
+- `npm run dev:e2e:api` contra a API de dev: 3 passaram, 1 pulado e 3 falharam, os três com usuário de teste, que
+  não passa da etapa da senha (a conta de teste está sem o segundo fator utilizável desde que o Vault da API perdeu as
+  chaves); os testes sem usuário passaram.
 
 ## Limites
 
