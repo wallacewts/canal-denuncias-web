@@ -40,7 +40,10 @@ describe('ReportsApi', () => {
 
   it('lista: manda só os filtros presentes, "me" e "true", e o cursor', () => {
     api
-      .list({ status: 'RECEIVED', priority: 'HIGH', mine: true, overdue: true }, 'SIMULADA.x')
+      .list(
+        { status: 'RECEIVED', categoryId: null, priority: 'HIGH', mine: true, overdue: true },
+        'SIMULADA.x',
+      )
       .subscribe();
     const req = http.expectOne((r) => r.url === 'api:/api/admin/v1/reports');
     const p = req.request.params;
@@ -51,6 +54,25 @@ describe('ReportsApi', () => {
     expect(p.get('after')).toBe('SIMULADA.x');
     expect(p.has('categoryId')).toBe(false);
     req.flush({ items: [], nextCursor: null });
+  });
+
+  it('lista: manda o categoryId (feature 012)', () => {
+    api.list({ ...NO_FILTERS, categoryId: '0193a7b0-0000-7000-8000-000000000901' }).subscribe();
+    const req = http.expectOne((r) => r.url === 'api:/api/admin/v1/reports');
+    expect(req.request.params.get('categoryId')).toBe('0193a7b0-0000-7000-8000-000000000901');
+    req.flush({ items: [], nextCursor: null });
+  });
+
+  it('categorias para o filtro (feature 012): a lista inteira, erros com a base do backoffice', async () => {
+    const categories = [
+      { id: '0193a7b0-0000-7000-8000-000000000901', code: 'X', name: 'Vazamento', active: false },
+    ];
+    const result = firstValueFrom(api.categories());
+    const req = http.expectOne('api:/api/admin/v1/report-categories');
+    expect(req.request.method).toBe('GET');
+    expect(req.request.context.get(API_CALLER_HANDLES)).toEqual([]);
+    req.flush(categories);
+    expect(await result).toEqual(categories);
   });
 
   it('detalhe: pede o id; 400, 404 e 410 ficam com a tela', () => {

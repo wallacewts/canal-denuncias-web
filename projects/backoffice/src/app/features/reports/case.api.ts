@@ -5,6 +5,7 @@ import {
   caseAdminControllerAssign,
   caseAdminControllerAssignable,
   caseAdminControllerBlock,
+  caseAdminControllerBlockable,
   caseAdminControllerBlockSelf,
   caseAdminControllerListBlocks,
   caseAdminControllerPriority,
@@ -14,22 +15,29 @@ import {
   caseNotesControllerCreate,
   caseNotesControllerHistory,
   caseNotesControllerList,
+  staffMessagesControllerList,
+  staffMessagesControllerSend,
 } from '@canal/shared/api/admin/case';
 import { API_CALLER_HANDLES } from '@canal/shared/http';
 import { map, type Observable } from 'rxjs';
 import type {
   AccessBlock,
   AssignableUser,
+  BlockableUser,
   HistoryEvent,
   InternalNote,
+  MessagesPage,
   NotesPage,
   ReportCaseState,
+  StaffMessage,
   TransitionBody,
 } from './case.types';
 import type { Priority } from './reports.types';
 
 /** Página das notas internas (o contrato aceita de 1 a 100). */
 export const CASE_PAGE_SIZE = 50;
+/** Página da conversa: o máximo do contrato, para a conversa comum caber numa página (feature 012, R3). */
+export const MESSAGES_PAGE_SIZE = 100;
 
 /** Status que as telas da tratativa tratam (R5); 401, 403, 503, 5xx e rede seguem o errorInterceptor. */
 const WRITE = () => new HttpContext().set(API_CALLER_HANDLES, [400, 404, 409, 410]);
@@ -124,6 +132,32 @@ export class CaseApi {
   history(id: string): Observable<readonly HistoryEvent[]> {
     return body(caseNotesControllerHistory(this.http, this.root, { id }, READ())).pipe(
       map((page) => page.items),
+    );
+  }
+
+  /** Pessoas que a Gestora pode bloquear (Analistas, Gestoras e DPO; CASE-09, D93). */
+  blockable(id: string): Observable<readonly BlockableUser[]> {
+    return body(caseAdminControllerBlockable(this.http, this.root, { id }, READ())).pipe(
+      map((page) => page.items),
+    );
+  }
+
+  /** Conversa com o denunciante; ler marca como lidas as mensagens dele para quem trata (MSG-04). */
+  messages(id: string, after: string | null): Observable<MessagesPage> {
+    return body(
+      staffMessagesControllerList(
+        this.http,
+        this.root,
+        { id, limit: MESSAGES_PAGE_SIZE, ...(after ? { after } : {}) },
+        READ(),
+      ),
+    );
+  }
+
+  /** Mensagem da equipe ao denunciante (MSG-03); a resposta não traz o estado do caso (R5). */
+  sendMessage(id: string, text: string): Observable<StaffMessage> {
+    return body(
+      staffMessagesControllerSend(this.http, this.root, { id, body: { body: text } }, WRITE()),
     );
   }
 }

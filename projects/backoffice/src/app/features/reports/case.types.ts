@@ -2,10 +2,12 @@ import type { ApiBody } from '@canal/shared/api/admin';
 import type {
   CaseAdminControllerTransition$Params,
   caseAdminControllerAssignable,
+  caseAdminControllerBlockable,
   caseAdminControllerListBlocks,
   caseAdminControllerTransition,
   caseNotesControllerHistory,
   caseNotesControllerList,
+  staffMessagesControllerList,
 } from '@canal/shared/api/admin/case';
 
 /**
@@ -24,3 +26,10 @@ export type NotesPage = ApiBody<typeof caseNotesControllerList>;
 export type InternalNote = NotesPage['items'][number];
 export type HistoryEvent = ApiBody<typeof caseNotesControllerHistory>['items'][number];
 export type HistoryActor = HistoryEvent['actor'];
+
+/** Mensagens da equipe (MSG-03 e MSG-04; feature 012, R2). */
+export type MessagesPage = ApiBody<typeof staffMessagesControllerList>;
+export type StaffMessage = MessagesPage['items'][number];
+export type MessageAuthor = StaffMessage['author'];
+/** Pessoa que a Gestora pode bloquear por conflito (CASE-09, D93). */
+export type BlockableUser = ApiBody<typeof caseAdminControllerBlockable>['items'][number];

@@ -1,11 +1,11 @@
 import { TestBed } from '@angular/core/testing';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Router, provideRouter } from '@angular/router';
-import { Subject } from 'rxjs';
+import { Subject, of } from 'rxjs';
 import { ReportInboxPage } from './report-inbox-page';
 import { ReportsApi } from './reports.api';
 import { summary } from './reports.testing';
-import type { ReportFilters, ReportPage } from './reports.types';
+import type { ReportCategory, ReportFilters, ReportPage } from './reports.types';
 
 interface Call {
   filters: ReportFilters;
@@ -15,7 +15,9 @@ interface Call {
 
 async function setup(url = '/denuncias') {
   const calls: Call[] = [];
+  const categories = new Subject<readonly ReportCategory[]>();
   const api = {
+    categories: vi.fn(() => categories),
     list: vi.fn((filters: ReportFilters, after: string | null = null) => {
       const response = new Subject<ReportPage>();
       calls.push({ filters, after, response });
@@ -55,7 +57,15 @@ async function setup(url = '/denuncias') {
   const button = (text: string) =>
     [...el.querySelectorAll('button')].find((b) => b.textContent?.includes(text));
   const rows = () => [...el.querySelectorAll('[data-testid="report-row"]')];
-  return { fixture, el, api, calls, router, respond, fail, render, button, rows };
+  const loadCategories = async (items: readonly ReportCategory[] | 'error') => {
+    if (items === 'error') categories.error(new HttpErrorResponse({ status: 500 }));
+    else {
+      categories.next(items);
+      categories.complete();
+    }
+    await render();
+  };
+  return { fixture, el, api, calls, router, respond, fail, render, button, rows, loadCategories };
 }
 
 describe('ReportInboxPage (US1)', () => {
@@ -173,6 +183,7 @@ describe('ReportInboxPage (US2, filtros)', () => {
     const { calls, el } = await setup('/denuncias?status=IN_TRIAGE&priority=URGENTE&overdue=true');
     expect(calls[0].filters).toEqual({
       status: 'IN_TRIAGE',
+      categoryId: null,
       priority: null,
       mine: false,
       overdue: true,
@@ -209,6 +220,7 @@ describe('ReportInboxPage (US2, filtros)', () => {
     await render();
     expect(calls.at(-1)!.filters).toEqual({
       status: 'RECEIVED',
+      categoryId: null,
       priority: 'CRITICAL',
       mine: true,
       overdue: true,
@@ -224,6 +236,7 @@ describe('ReportInboxPage (US2, filtros)', () => {
     expect(router.url).toBe('/denuncias');
     expect(calls.at(-1)!.filters).toEqual({
       status: null,
+      categoryId: null,
       priority: null,
       mine: false,
       overdue: false,
@@ -243,6 +256,7 @@ describe('ReportInboxPage (US3, volta do detalhe)', () => {
         {
           provide: ReportsApi,
           useValue: {
+            categories: () => of([]),
             list: () => {
               const response = new Subject<ReportPage>();
               calls.push({ response });
@@ -263,5 +277,59 @@ describe('ReportInboxPage (US3, volta do detalhe)', () => {
     await fixture.whenStable();
     const el = fixture.nativeElement as HTMLElement;
     expect(document.activeElement).toBe(el.querySelector(`#report-link-${summary(2).id}`));
+  });
+});
+
+describe('ReportInboxPage (filtro por categoria, feature 012)', () => {
+  const VAZ = '0193a7b0-0000-7000-8000-000000000901';
+  const OLD = '0193a7b0-0000-7000-8000-000000000904';
+  const CATEGORIES: ReportCategory[] = [
+    { id: VAZ, code: 'VAZ', name: 'Vazamento de dados', active: true },
+    { id: OLD, code: 'OLD', name: 'Categoria antiga', active: false },
+  ];
+  const options = (el: HTMLElement) =>
+    [...(el.querySelector('#filter-category') as HTMLSelectElement).options].map((o) =>
+      o.textContent?.trim(),
+    );
+
+  it('opções da API, desativada marcada; a escolha vai para a query string e para a lista', async () => {
+    const { el, api, loadCategories, router, render, calls } = await setup();
+    const select = el.querySelector('#filter-category') as HTMLSelectElement;
+    expect(api.categories).toHaveBeenCalledTimes(1);
+    expect(select.disabled).toBe(true);
+    await loadCategories(CATEGORIES);
+    expect(select.disabled).toBe(false);
+    expect(options(el)).toEqual(['Todas', 'Vazamento de dados', 'Categoria antiga (desativada)']);
+    select.value = OLD;
+    select.dispatchEvent(new Event('change'));
+    await render();
+    expect(router.url).toBe(`/denuncias?categoryId=${OLD}`);
+    expect(calls.at(-1)!.filters.categoryId).toBe(OLD);
+    expect(select.value).toBe(OLD);
+    select.value = '';
+    select.dispatchEvent(new Event('change'));
+    await render();
+    expect(router.url).toBe('/denuncias');
+  });
+
+  it('id desconhecido na URL aparece como "Categoria não encontrada"; malformado é ignorado', async () => {
+    const unknown = '0193a7b0-0000-7000-8000-000000000999';
+    const first = await setup(`/denuncias?categoryId=${unknown}`);
+    await first.loadCategories(CATEGORIES);
+    expect(first.calls[0].filters.categoryId).toBe(unknown);
+    expect(options(first.el)).toContain('Categoria não encontrada');
+    expect((first.el.querySelector('#filter-category') as HTMLSelectElement).value).toBe(unknown);
+    TestBed.resetTestingModule();
+    const second = await setup('/denuncias?categoryId=vazamento');
+    expect(second.calls[0].filters.categoryId).toBeNull();
+  });
+
+  it('falha das categorias: filtro indisponível com aviso, a lista continua', async () => {
+    const { el, loadCategories, respond, rows } = await setup();
+    await loadCategories('error');
+    await respond({ items: [summary(1)], nextCursor: null });
+    expect(rows().length).toBe(1);
+    expect((el.querySelector('#filter-category') as HTMLSelectElement).disabled).toBe(true);
+    expect(el.textContent).toContain('Não foi possível carregar as categorias.');
   });
 });

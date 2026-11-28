@@ -49,6 +49,7 @@ async function setup(state?: Record<string, unknown>, abilities: readonly string
         useValue: {
           history: vi.fn(() => of([])),
           notes: vi.fn(() => of({ items: [], nextCursor: null })),
+          messages: vi.fn(() => of({ items: [], nextCursor: null })),
           blocks: vi.fn(() => of([])),
         },
       },
@@ -270,16 +271,17 @@ describe('ReportDetailPage (tratativa: estrutura, feature 008)', () => {
     expect(field(el, 'Expurgo previsto em')).toMatch(/25\/11\/2027/);
   });
 
-  it('abas: Relato, Notas internas e Linha do tempo; Conflitos de interesse só com reports.triage', async () => {
+  it('abas: Relato, Mensagens, Notas internas e Linha do tempo; Conflitos de interesse só com reports.triage', async () => {
     const reader = await setup(undefined, ['reports.read']);
     await reader.respond(detail());
-    expect(tabs(reader.el)).toEqual(['Relato', 'Notas internas', 'Linha do tempo']);
+    expect(tabs(reader.el)).toEqual(['Relato', 'Mensagens', 'Notas internas', 'Linha do tempo']);
     reader.fixture.destroy();
     TestBed.resetTestingModule();
     const manager = await setup(undefined, ['reports.read', 'reports.triage', 'reports.treat']);
     await manager.respond(detail());
     expect(tabs(manager.el)).toEqual([
       'Relato',
+      'Mensagens',
       'Notas internas',
       'Linha do tempo',
       'Conflitos de interesse',
@@ -300,6 +302,33 @@ describe('ReportDetailPage (tratativa: estrutura, feature 008)', () => {
     expect(api.detail).toHaveBeenCalledTimes(1);
     expect(el.querySelector('[data-testid="announcer"]')?.textContent).toBe(
       'Status alterado para Em triagem.',
+    );
+  });
+
+  it('refresh (feature 012): relê o detalhe sem "carregando", aplica só o estado do caso e anuncia', async () => {
+    const { el, api, respond, emit, fail } = await setup();
+    await respond(detail({ status: 'UNDER_INVESTIGATION' }));
+    await emit({ kind: 'refresh', message: 'Mensagem enviada.' });
+    expect(api.detail).toHaveBeenCalledTimes(2);
+    expect(el.textContent).not.toContain('Abrindo a denúncia');
+    expect(field(el, 'Descrição')).toContain('Relato de teste');
+    await respond(
+      detail({
+        status: 'AWAITING_REPORTER',
+        content: { description: 'Outro relato' } as ReportDetail['content'],
+      }),
+    );
+    expect(field(el, 'Status')).toBe('Aguardando o denunciante');
+    expect(field(el, 'Descrição')).toContain('Relato de teste');
+    expect(el.querySelector('[data-testid="announcer"]')?.textContent).toBe('Mensagem enviada.');
+
+    await emit({ kind: 'refresh', message: '' });
+    await fail(500);
+    expect(field(el, 'Status')).toBe('Aguardando o denunciante');
+    await emit({ kind: 'refresh', message: '' });
+    await fail(404);
+    expect(el.querySelector('[data-testid="report-unavailable"]')?.textContent?.trim()).toBe(
+      'Denúncia não encontrada ou sem acesso.',
     );
   });
 

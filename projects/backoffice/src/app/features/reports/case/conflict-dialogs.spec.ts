@@ -1,11 +1,12 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import type { Type } from '@angular/core';
+import { signal, type Type } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { Subject } from 'rxjs';
+import { StaffSession } from '../../auth/staff-session';
 import { CaseApi } from '../case.api';
-import { ANA, BIA, caseState } from '../case.testing';
-import type { AssignableUser, ReportCaseState } from '../case.types';
+import { ANA, BIA, GESTORA, caseState } from '../case.testing';
+import type { BlockableUser, ReportCaseState } from '../case.types';
 import { BlockDialog } from './block-dialog';
 import { SelfConflictDialog } from './self-conflict-dialog';
 
@@ -18,6 +19,7 @@ async function mount<T>(component: Type<T>, data: unknown, api: object) {
       { provide: CaseApi, useValue: api },
       { provide: MatDialogRef, useValue: ref },
       { provide: MAT_DIALOG_DATA, useValue: data },
+      { provide: StaffSession, useValue: { user: signal({ id: GESTORA.id }) } },
     ],
   });
   const fixture = TestBed.createComponent(component);
@@ -93,15 +95,23 @@ describe('SelfConflictDialog (US4, R10)', () => {
   });
 });
 
-describe('BlockDialog (US4, R10)', () => {
+describe('BlockDialog (US4, R10; lista de bloqueáveis da feature 012, R8)', () => {
+  const ANA_B: BlockableUser = { ...ANA, roles: ['ANALYST'] };
+  const BIA_B: BlockableUser = { ...BIA, roles: ['ANALYST'] };
+  const DPO_B: BlockableUser = {
+    id: '0193a7b0-0000-7000-8000-000000000970',
+    name: 'Dora DPO',
+    roles: ['DPO'],
+  };
+  const SELF_B: BlockableUser = { ...GESTORA, roles: ['COMPLIANCE_MANAGER', 'ANALYST'] };
   function api() {
-    const lists: Subject<readonly AssignableUser[]>[] = [];
+    const lists: Subject<readonly BlockableUser[]>[] = [];
     const blocks: Subject<ReportCaseState | null>[] = [];
     return {
       lists,
       blocks,
-      assignable: vi.fn(() => {
-        const s = new Subject<readonly AssignableUser[]>();
+      blockable: vi.fn(() => {
+        const s = new Subject<readonly BlockableUser[]>();
         lists.push(s);
         return s;
       }),
@@ -117,16 +127,21 @@ describe('BlockDialog (US4, R10)', () => {
     ...el.querySelectorAll<HTMLInputElement>('input[type="radio"]'),
   ];
 
-  it('escolha só entre as analistas elegíveis; motivo obrigatório; aviso quando é a responsável', async () => {
+  it('escolha entre as pessoas bloqueáveis com os perfis; motivo obrigatório; aviso quando é a responsável', async () => {
     const a = api();
     const d = await mount(BlockDialog, data, a);
-    expect(a.assignable).toHaveBeenCalledWith(ID);
-    a.lists[0].next([ANA, BIA]);
+    expect(a.blockable).toHaveBeenCalledWith(ID);
+    a.lists[0].next([ANA_B, BIA_B, DPO_B]);
     a.lists[0].complete();
     await d.render();
-    expect(radios(d.el).map((r) => r.closest('mat-radio-button')?.textContent?.trim())).toEqual([
-      'Ana Analista',
-      'Bia Souza',
+    expect(
+      radios(d.el).map((r) =>
+        r.closest('mat-radio-button')?.textContent?.replace(/\s+/g, ' ').trim(),
+      ),
+    ).toEqual([
+      'Ana Analista · Analista',
+      'Bia Souza · Analista',
+      'Dora DPO · Encarregado de dados (DPO)',
     ]);
     await d.submit();
     expect(a.block).not.toHaveBeenCalled();
@@ -156,7 +171,7 @@ describe('BlockDialog (US4, R10)', () => {
   it('204 (bloqueou a si mesma): fecha com left; 409 ALREADY_BLOCKED mantém aberto com a mensagem', async () => {
     const a = api();
     const d = await mount(BlockDialog, data, a);
-    a.lists[0].next([BIA]);
+    a.lists[0].next([BIA_B]);
     await d.render();
     radios(d.el)[0].click();
     await d.type('Motivo');
@@ -167,8 +182,8 @@ describe('BlockDialog (US4, R10)', () => {
       'Essa pessoa já está bloqueada nesta denúncia.',
     );
     expect(d.ref.close).not.toHaveBeenCalled();
-    expect(a.assignable).toHaveBeenCalledTimes(2);
-    a.lists[1].next([BIA]);
+    expect(a.blockable).toHaveBeenCalledTimes(2);
+    a.lists[1].next([BIA_B]);
     await d.render();
     radios(d.el)[0].click();
     await d.render();
@@ -176,5 +191,25 @@ describe('BlockDialog (US4, R10)', () => {
     a.blocks[1].next(null);
     a.blocks[1].complete();
     expect(d.ref.close).toHaveBeenCalledWith({ kind: 'left' });
+  });
+
+  it('a própria Gestora na lista: aviso de perda imediata do acesso; lista vazia', async () => {
+    const a = api();
+    const d = await mount(BlockDialog, { reportId: ID, assignee: null }, a);
+    a.lists[0].next([SELF_B, DPO_B]);
+    await d.render();
+    expect(d.el.textContent).toContain('Gestora Lima · Gestor de compliance, Analista');
+    radios(d.el)[0].click();
+    await d.render();
+    expect(d.el.textContent).toContain('Você perde o acesso a esta denúncia na hora.');
+    radios(d.el)[1].click();
+    await d.render();
+    expect(d.el.textContent).not.toContain('Você perde o acesso');
+    TestBed.resetTestingModule();
+    const b = api();
+    const empty = await mount(BlockDialog, data, b);
+    b.lists[0].next([]);
+    await empty.render();
+    expect(empty.el.textContent).toContain('Nenhuma pessoa para bloquear nesta denúncia.');
   });
 });

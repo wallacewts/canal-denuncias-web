@@ -10,7 +10,9 @@ import { FieldErrorLink, FormFieldError, LoadingState } from '@canal/shared';
 import { finalize } from 'rxjs';
 import { classifyCaseError } from '../case-messages';
 import { CaseApi } from '../case.api';
-import type { AssignableUser } from '../case.types';
+import { StaffSession } from '../../auth/staff-session';
+import { roleLabels } from '../../users/roles';
+import type { BlockableUser } from '../case.types';
 import { closingResult, stayingMessage, type CaseResult } from './case-result';
 import { REASON_MAX, counterText, requiredText, tooLongMessage } from './case-text';
 
@@ -20,9 +22,9 @@ export interface BlockDialogData {
 }
 
 /**
- * Bloqueio por conflito de interesse pela Gestora (BCASE-06; feature 008, R10). Hoje só Analistas, pela lista de
- * elegíveis da API (a lista da equipe é pendência da API). Bloquear a responsável avisa que a atribuição será
- * desfeita; bloquear a si mesma (204) fecha com `left`.
+ * Bloqueio por conflito de interesse pela Gestora (BCASE-06; feature 008, R10). A escolha é a lista de pessoas
+ * bloqueáveis da API (Analistas, Gestoras e DPO; CASE-09, D93; feature 012, R8), com os perfis. Bloquear a responsável
+ * avisa que a atribuição será desfeita; escolher a si mesma avisa a perda imediata do acesso, e o 204 fecha com `left`.
  */
 @Component({
   selector: 'app-block-dialog',
@@ -43,23 +45,25 @@ export interface BlockDialogData {
       <mat-dialog-content>
         @switch (state()) {
           @case ('loading') {
-            <lib-loading-state label="Carregando as analistas…" />
+            <lib-loading-state label="Carregando as pessoas…" />
           }
           @case ('error') {
             <div class="problem" role="alert">
-              <p>Não foi possível carregar as analistas.</p>
+              <p>Não foi possível carregar as pessoas.</p>
               <button mat-stroked-button type="button" (click)="load()">Tentar de novo</button>
             </div>
           }
           @default {
             @if (users().length === 0) {
-              <p>Nenhuma analista para bloquear nesta denúncia.</p>
+              <p>Nenhuma pessoa para bloquear nesta denúncia.</p>
             } @else {
               <fieldset>
                 <legend>Pessoa</legend>
                 <mat-radio-group formControlName="userId" class="options">
                   @for (user of users(); track user.id) {
-                    <mat-radio-button [value]="user.id">{{ user.name }}</mat-radio-button>
+                    <mat-radio-button [value]="user.id"
+                      >{{ user.name }} · {{ roles(user) }}</mat-radio-button
+                    >
                   }
                 </mat-radio-group>
                 <lib-form-field-error
@@ -71,6 +75,9 @@ export interface BlockDialogData {
                 <p class="notice">
                   {{ data.assignee?.name }} é a responsável. A atribuição será desfeita.
                 </p>
+              }
+              @if (blocksSelf()) {
+                <p class="notice">Você perde o acesso a esta denúncia na hora.</p>
               }
               <mat-form-field appearance="outline">
                 <mat-label>Motivo</mat-label>
@@ -143,9 +150,10 @@ export class BlockDialog {
   private readonly api = inject(CaseApi);
   private readonly ref = inject<MatDialogRef<BlockDialog, CaseResult>>(MatDialogRef);
   protected readonly data = inject<BlockDialogData>(MAT_DIALOG_DATA);
+  private readonly session = inject(StaffSession);
 
   protected readonly tooLong = tooLongMessage(REASON_MAX);
-  protected readonly users = signal<readonly AssignableUser[]>([]);
+  protected readonly users = signal<readonly BlockableUser[]>([]);
   protected readonly state = signal<'loading' | 'ready' | 'error'>('loading');
   protected readonly sending = signal(false);
   protected readonly refusal = signal('');
@@ -162,13 +170,21 @@ export class BlockDialog {
     () => this.chosen() !== null && this.chosen() === this.data.assignee?.id,
   );
 
+  protected readonly blocksSelf = computed(
+    () => this.chosen() !== null && this.chosen() === this.session.user()?.id,
+  );
+
   constructor() {
     this.load();
   }
 
+  protected roles(user: BlockableUser): string {
+    return roleLabels(user.roles);
+  }
+
   protected load(): void {
     this.state.set('loading');
-    this.api.assignable(this.data.reportId).subscribe({
+    this.api.blockable(this.data.reportId).subscribe({
       next: (users) => {
         this.users.set(users);
         if (!users.some((u) => u.id === this.form.controls.userId.value))

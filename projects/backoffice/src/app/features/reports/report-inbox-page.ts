@@ -1,6 +1,7 @@
 import {
   Component,
   ElementRef,
+  computed,
   Injector,
   afterNextRender,
   inject,
@@ -24,6 +25,7 @@ import { ReportTable } from './report-table';
 import { ReportsApi } from './reports.api';
 import type {
   Priority,
+  ReportCategory,
   ReportFilters,
   ReportPage,
   ReportStatus,
@@ -75,6 +77,28 @@ const loaded = (n: number) => (n === 1 ? '1 denúncia carregada.' : `${n} denún
             </option>
           }
         </select>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Categoria</mat-label>
+        <select
+          matNativeControl
+          id="filter-category"
+          [disabled]="categoriesState() !== 'ready'"
+          (change)="setCategory($any($event.target).value)"
+        >
+          <option value="">Todas</option>
+          @if (unknownCategory()) {
+            <option [value]="filters().categoryId" selected>Categoria não encontrada</option>
+          }
+          @for (category of categories(); track category.id) {
+            <option [value]="category.id" [selected]="filters().categoryId === category.id">
+              {{ categoryLabel(category) }}
+            </option>
+          }
+        </select>
+        @if (categoriesState() === 'error') {
+          <mat-hint>Não foi possível carregar as categorias.</mat-hint>
+        }
       </mat-form-field>
       <mat-form-field appearance="outline">
         <mat-label>Prioridade</mat-label>
@@ -208,10 +232,32 @@ export class ReportInboxPage {
   protected readonly state = signal<'loading' | 'ready' | 'error'>('loading');
   protected readonly loadingMore = signal(false);
   protected readonly moreFailed = signal(false);
+  /** Categorias do filtro (feature 012, R7): ativas e desativadas, buscadas uma vez por abertura da caixa. */
+  protected readonly categories = signal<readonly ReportCategory[]>([]);
+  protected readonly categoriesState = signal<'loading' | 'ready' | 'error'>('loading');
+  /** Id bem formado no endereço que a lista não conhece: aparece como "Categoria não encontrada". */
+  protected readonly unknownCategory = computed(() => {
+    const id = this.filters().categoryId;
+    return (
+      id !== null &&
+      this.categoriesState() === 'ready' &&
+      !this.categories().some((c) => c.id === id)
+    );
+  });
   /** Aviso vindo do detalhe depois de declarar conflito (estado da navegação; feature 008, R10). */
   protected readonly announcement = signal(this.notice());
 
   constructor() {
+    this.api
+      .categories()
+      .pipe(takeUntilDestroyed())
+      .subscribe({
+        next: (categories) => {
+          this.categories.set(categories);
+          this.categoriesState.set('ready');
+        },
+        error: () => this.categoriesState.set('error'),
+      });
     this.requests
       .pipe(
         switchMap((request) =>
@@ -239,6 +285,14 @@ export class ReportInboxPage {
 
   protected setStatus(value: string): void {
     this.changeFilters({ ...this.filters(), status: (value || null) as ReportStatus | null });
+  }
+
+  protected setCategory(value: string): void {
+    this.changeFilters({ ...this.filters(), categoryId: value || null });
+  }
+
+  protected categoryLabel(category: ReportCategory): string {
+    return category.active ? category.name : `${category.name} (desativada)`;
   }
 
   protected setPriority(value: string): void {

@@ -4,7 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideAdminApiConfiguration } from '@canal/shared/api/admin';
 import { API_CALLER_HANDLES } from '@canal/shared/http';
 import { firstValueFrom } from 'rxjs';
-import { CASE_PAGE_SIZE, CaseApi } from './case.api';
+import { CASE_PAGE_SIZE, CaseApi, MESSAGES_PAGE_SIZE } from './case.api';
 import { caseState } from './case.testing';
 
 /** Gestão do caso pelo cliente gerado (feature 008, research R1, R5 e R10). */
@@ -138,5 +138,45 @@ describe('CaseApi', () => {
     expect(post.request.body).toEqual({ body: 'Texto' });
     expect(post.request.context.get(API_CALLER_HANDLES)).toEqual(WRITE);
     post.flush({});
+  });
+
+  it('mensagens (feature 012): página de 100 com cursor; envio com 400, 404, 409 e 410 para a tela', async () => {
+    expect(MESSAGES_PAGE_SIZE).toBe(100);
+    api.messages(ID, null).subscribe();
+    const first = http.expectOne((r) => r.url === `${BASE}/messages`);
+    expect(first.request.method).toBe('GET');
+    expect(first.request.params.keys()).toEqual(['limit']);
+    expect(first.request.params.get('limit')).toBe('100');
+    expect(first.request.context.get(API_CALLER_HANDLES)).toEqual(READ);
+    first.flush({ items: [], nextCursor: null });
+
+    api.messages(ID, 'SIMULADA.c').subscribe();
+    const next = http.expectOne((r) => r.url === `${BASE}/messages`);
+    expect(next.request.params.get('after')).toBe('SIMULADA.c');
+    next.flush({ items: [], nextCursor: null });
+
+    const sent = firstValueFrom(api.sendMessage(ID, 'Pergunta'));
+    const post = http.expectOne(`${BASE}/messages`);
+    expect(post.request.method).toBe('POST');
+    expect(post.request.body).toEqual({ body: 'Pergunta' });
+    expect(post.request.context.get(API_CALLER_HANDLES)).toEqual(WRITE);
+    const message = {
+      id: USER,
+      author: { type: 'STAFF', user: { id: USER, name: 'Gestora' } },
+      body: 'Pergunta',
+      createdAt: '2026-11-28T10:00:00.000Z',
+      read: false,
+    };
+    post.flush(message);
+    expect(await sent).toEqual(message);
+  });
+
+  it('pessoas bloqueáveis (feature 012): só os itens, leitura com 400, 404 e 410', async () => {
+    const items = [{ id: USER, name: 'DPO', roles: ['DPO'] }];
+    const result = firstValueFrom(api.blockable(ID));
+    const req = http.expectOne(`${BASE}/blockable-users`);
+    expect(req.request.context.get(API_CALLER_HANDLES)).toEqual(READ);
+    req.flush({ items });
+    expect(await result).toEqual(items);
   });
 });

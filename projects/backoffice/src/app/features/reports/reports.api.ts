@@ -2,12 +2,13 @@ import { HttpClient, HttpContext } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { AdminApiConfiguration } from '@canal/shared/api/admin';
 import {
+  reportCategoriesControllerList,
   reportsAdminControllerDetail,
   reportsAdminControllerList,
 } from '@canal/shared/api/admin/reports';
 import { API_CALLER_HANDLES } from '@canal/shared/http';
 import { map, type Observable } from 'rxjs';
-import type { ReportDetail, ReportFilters, ReportPage } from './reports.types';
+import type { ReportCategory, ReportDetail, ReportFilters, ReportPage } from './reports.types';
 
 /** Página da caixa (research R9; o contrato aceita de 1 a 100). */
 export const PAGE_SIZE = 50;
@@ -32,6 +33,7 @@ export class ReportsApi {
         {
           limit: PAGE_SIZE,
           ...(filters.status ? { status: filters.status } : {}),
+          ...(filters.categoryId ? { categoryId: filters.categoryId } : {}),
           ...(filters.priority ? { priority: filters.priority } : {}),
           ...(filters.mine ? { assignedTo: 'me' } : {}),
           ...(filters.overdue ? { overdue: 'true' as const } : {}),
@@ -44,5 +46,10 @@ export class ReportsApi {
 
   detail(id: string): Observable<ReportDetail> {
     return body(reportsAdminControllerDetail(this.http, this.root, { id }, handles(400, 404, 410)));
+  }
+
+  /** Categorias para o filtro (ativas e desativadas; feature 012, R7). Erros seguem a base do backoffice. */
+  categories(): Observable<readonly ReportCategory[]> {
+    return body(reportCategoriesControllerList(this.http, this.root, {}, handles()));
   }
 }

@@ -1,6 +1,7 @@
 import type { ApiBody } from '@canal/shared/api/admin';
 import type {
   ReportsAdminControllerList$Params,
+  reportCategoriesControllerList,
   reportsAdminControllerDetail,
   reportsAdminControllerList,
 } from '@canal/shared/api/admin/reports';
@@ -20,9 +21,13 @@ export type Outcome = NonNullable<ReportDetail['outcome']>;
 export type DataType = NonNullable<ReportContent['dataTypes']>[number];
 export type ReportListParams = ReportsAdminControllerList$Params;
 
-/** Filtros da caixa (query string; research R2). Sem categoria (R3). */
+/** Categoria para o filtro da caixa, inclusive desativada (CAT-05, D92; feature 012). */
+export type ReportCategory = ApiBody<typeof reportCategoriesControllerList>[number];
+
+/** Filtros da caixa (query string; research R2 da 007). A categoria vem pelo id interno (feature 012, R7). */
 export interface ReportFilters {
   readonly status: ReportStatus | null;
+  readonly categoryId: string | null;
   readonly priority: Priority | null;
   readonly mine: boolean;
   readonly overdue: boolean;

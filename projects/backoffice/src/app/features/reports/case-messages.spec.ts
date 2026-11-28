@@ -1,5 +1,10 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { CASE_MESSAGES, classifyCaseError } from './case-messages';
+import {
+  CASE_MESSAGES,
+  MESSAGE_TEXTS,
+  classifyCaseError,
+  classifyMessageError,
+} from './case-messages';
 
 const error = (status: number, code?: string) =>
   new HttpErrorResponse({
@@ -64,5 +69,30 @@ describe('classifyCaseError (R5)', () => {
     expect(classifyCaseError(error(503))).toEqual({ kind: 'other' });
     expect(classifyCaseError(new Error('x'))).toEqual({ kind: 'other' });
     expect(JSON.stringify(classifyCaseError(error(400)))).not.toContain('mensagem crua');
+  });
+});
+
+describe('classifyMessageError (feature 012, R6)', () => {
+  it('400: texto recusado, fica no formulário', () => {
+    expect(classifyMessageError(error(400))).toEqual({
+      kind: 'invalid',
+      message: 'A mensagem não foi aceita. Revise o texto e tente de novo.',
+    });
+  });
+
+  it('409 REPORT_CLOSED: encerrada, rascunho mantido', () => {
+    expect(classifyMessageError(error(409, 'REPORT_CLOSED'))).toEqual({
+      kind: 'closed',
+      message:
+        'A denúncia foi encerrada e a mensagem não foi enviada. O texto que você escreveu continua no campo.',
+    });
+    expect(MESSAGE_TEXTS.closed).toContain('não foi enviada');
+  });
+
+  it('404, 410 e o resto', () => {
+    expect(classifyMessageError(error(404))).toEqual({ kind: 'not-found' });
+    expect(classifyMessageError(error(410, 'REPORT_SHREDDED'))).toEqual({ kind: 'shredded' });
+    expect(classifyMessageError(error(503))).toEqual({ kind: 'other' });
+    expect(classifyMessageError(new Error('x'))).toEqual({ kind: 'other' });
   });
 });

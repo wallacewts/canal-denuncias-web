@@ -66,3 +66,36 @@ export function classifyCaseError(error: unknown): CaseFailure {
   }
   return { kind: 'other' };
 }
+
+/** Textos do envio de mensagem da equipe (feature 012, R6), na voz do design system. */
+export const MESSAGE_TEXTS = {
+  invalid: 'A mensagem não foi aceita. Revise o texto e tente de novo.',
+  closed:
+    'A denúncia foi encerrada e a mensagem não foi enviada. O texto que você escreveu continua no campo.',
+} as const;
+
+/**
+ * Recusa do envio de mensagem (o rascunho nunca se perde):
+ * - `invalid` (400) e `closed` (409; o contrato só tem `REPORT_CLOSED`): mensagem no formulário;
+ * - `not-found` (404) e `shredded` (410): a página descarta tudo;
+ * - `other`: o errorInterceptor já mostrou a mensagem padrão (403, 503, 5xx, rede).
+ */
+export type MessageFailure =
+  | { readonly kind: 'invalid' | 'closed'; readonly message: string }
+  | { readonly kind: 'not-found' | 'shredded' | 'other' };
+
+export function classifyMessageError(error: unknown): MessageFailure {
+  if (!(error instanceof HttpErrorResponse)) return { kind: 'other' };
+  switch (error.status) {
+    case 400:
+      return { kind: 'invalid', message: MESSAGE_TEXTS.invalid };
+    case 409:
+      return { kind: 'closed', message: MESSAGE_TEXTS.closed };
+    case 404:
+      return { kind: 'not-found' };
+    case 410:
+      return { kind: 'shredded' };
+    default:
+      return { kind: 'other' };
+  }
+}

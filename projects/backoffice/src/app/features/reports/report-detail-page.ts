@@ -24,6 +24,7 @@ import { applyCaseState } from './case-state';
 import { CaseActions } from './case/case-actions';
 import { ConflictsPanel } from './case/conflicts-panel';
 import { HistoryPanel } from './case/history-panel';
+import { MessagesPanel } from './case/messages-panel';
 import { NotesPanel } from './case/notes-panel';
 import type { CaseResult } from './case/case-result';
 import { ReportDetailState } from './report-detail.state';
@@ -56,7 +57,8 @@ const textOrNotInformed = (value: string | undefined): string =>
   value && value.trim() !== '' ? value : NOT_INFORMED;
 
 /**
- * Detalhe da denúncia (BREP-02) com a tratativa (feature 008): bloco "Tratativa" e abas. O relato fica no
+ * Detalhe da denúncia (BREP-02) com a tratativa (feature 008): bloco "Tratativa" e abas; mensagens com o denunciante
+ * desde a feature 012 (BREP-04). O relato fica no
  * `ReportDetailState` desta rota e é buscado a cada abertura (research R5 da 007); as escritas aplicam o estado do caso
  * sem nova leitura (R2). O título da rota é fixo, sem protocolo. O DPO não tem nenhum botão (D20).
  */
@@ -66,6 +68,7 @@ const textOrNotInformed = (value: string | undefined): string =>
     CaseActions,
     ConflictsPanel,
     HistoryPanel,
+    MessagesPanel,
     NotesPanel,
     LoadingState,
     MatButtonModule,
@@ -164,13 +167,26 @@ const textOrNotInformed = (value: string | undefined): string =>
                 </dl>
               </section>
             </mat-tab>
+            <mat-tab label="Mensagens">
+              <ng-template matTabContent>
+                <div class="tab-body">
+                  <app-messages-panel
+                    [reportId]="r.id"
+                    [canWrite]="canTreat()"
+                    [closed]="r.closedAt !== null"
+                    [active]="tab() === 1"
+                    (result)="onResult($event)"
+                  />
+                </div>
+              </ng-template>
+            </mat-tab>
             <mat-tab label="Notas internas">
               <ng-template matTabContent>
                 <div class="tab-body">
                   <app-notes-panel
                     [reportId]="r.id"
                     [canWrite]="canTreat()"
-                    [active]="tab() === 1"
+                    [active]="tab() === 2"
                     (result)="onResult($event)"
                   />
                 </div>
@@ -181,7 +197,7 @@ const textOrNotInformed = (value: string | undefined): string =>
                 <div class="tab-body">
                   <app-history-panel
                     [reportId]="r.id"
-                    [active]="tab() === 2"
+                    [active]="tab() === 3"
                     [version]="caseVersion()"
                     (result)="onResult($event)"
                   />
@@ -195,7 +211,7 @@ const textOrNotInformed = (value: string | undefined): string =>
                     <app-conflicts-panel
                       [reportId]="r.id"
                       [assignee]="r.assignedTo"
-                      [active]="tab() === 3"
+                      [active]="tab() === 4"
                       (result)="onResult($event)"
                     />
                   </div>
@@ -328,6 +344,10 @@ export class ReportDetailPage {
         this.state.clear();
         this.view.set(result.view);
         return;
+      case 'refresh':
+        if (result.message) this.announcement.set(result.message);
+        this.refreshCase();
+        return;
       case 'left':
         this.subscription?.unsubscribe();
         this.state.clear();
@@ -337,6 +357,29 @@ export class ReportDetailPage {
         });
         return;
     }
+  }
+
+  /**
+   * Relê o detalhe sem trocar a tela (a aba e o foco ficam) e aplica só o estado do caso (feature 012, R5): usada depois
+   * de uma escrita que não devolve o estado, como a mensagem ao denunciante. 404/410 descartam tudo; outro erro deixa a
+   * tela como estava (o errorInterceptor avisa).
+   */
+  private refreshCase(): void {
+    this.subscription?.unsubscribe();
+    this.subscription = this.api.detail(this.id()).subscribe({
+      next: (fresh) => {
+        const current = this.state.value();
+        if (!current) return;
+        this.state.set(applyCaseState(current, fresh));
+        this.caseVersion.update((v) => v + 1);
+      },
+      error: (error: unknown) => {
+        const view = viewForError(error);
+        if (view !== 'not-found' && view !== 'shredded') return;
+        this.state.clear();
+        this.view.set(view);
+      },
+    });
   }
 
   protected load(): void {

@@ -5,6 +5,7 @@ import type {
   HistoryEvent,
   InternalNote,
   ReportCaseState,
+  StaffMessage,
 } from './case.types';
 
 /** Dados de teste da tratativa (só para os specs). */
@@ -101,3 +102,13 @@ export const historyEvents: HistoryEvent[] = [
     justification: null,
   },
 ];
+
+/** Mensagem de teste (feature 012): ímpar do denunciante, par da Gestora. */
+export const message = (n: number, overrides: Partial<StaffMessage> = {}): StaffMessage => ({
+  id: `0193a7b0-0000-7000-8002-${String(n).padStart(12, '0')}`,
+  author: n % 2 ? { type: 'REPORTER' } : { type: 'STAFF', user: GESTORA },
+  body: `Mensagem ${n}`,
+  createdAt: '2026-11-21T10:00:00.000Z',
+  read: false,
+  ...overrides,
+});
