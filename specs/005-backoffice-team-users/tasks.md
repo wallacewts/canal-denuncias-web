@@ -240,7 +240,7 @@ com 3), última Administradora (cenário `only-admin`), nome corrigido, própria
       encerrada); desativação de todas as pessoas criadas no fim (também em caso de falha)
 - [x] T034 Rodar `source ~/.e2e-canal && npm run e2e:api`: os testes desta feature e os da feature 004, inclusive os
       dois de entrada com autenticador que estavam pulados; conferir que `git grep` não encontra credencial nem senha
-      provisória. **Feito (2026-11-28):** contra a API do ambiente de dev (D72), com a conta recriada e o autenticador
+      provisória. **Feito (2026-11-28):** contra a API do ambiente de dev (D72 da API), com a conta recriada e o autenticador
       cadastrado: 6 passaram, 1 pulado (o primeiro acesso sem segredo guardado, de propósito). A primeira rodada achou
       uma corrida no teste (navegar antes de a verificação do código terminar cancelava a chamada); o `verify` agora
       espera sair de `/login/codigo`. Nenhuma credencial no código nem no histórico dos dois repos.

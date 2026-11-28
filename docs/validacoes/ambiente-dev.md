@@ -1,8 +1,8 @@
-# Ambiente de desenvolvimento em Docker (proposta D72)
+# Ambiente de desenvolvimento em Docker (D73)
 
 Data: 2026-11-28. Pedido do usuário: um compose de desenvolvimento com hot reload, que sirva para os testes
-unitários, os e2e e os testes manuais. O registro de decisões fica no `docs/adr/README.md` da API; esta é a próxima
-livre (D72) e o registro lá fica com o agente do backend (o número pode mudar se outra decisão entrar antes).
+unitários, os e2e e os testes manuais. O registro de decisões fica no `docs/adr/README.md` da API: esta é a D73 (a D72
+é o ambiente de desenvolvimento da API, com o Vault persistente).
 
 ## Decisão
 
