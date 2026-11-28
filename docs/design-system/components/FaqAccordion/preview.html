@@ -1,0 +1,49 @@
+<!-- @dsCard group="Estrutura" height=260 -->
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>FaqAccordion</title>
+    <style>
+      .faq {
+        max-width: 65ch;
+        border: var(--border-hairline) solid var(--canal-border);
+        border-radius: var(--mat-sys-corner-small);
+      }
+      .panel + .panel {
+        border-top: var(--border-hairline) solid var(--canal-border);
+      }
+      .header {
+        display: flex;
+        justify-content: space-between;
+        padding: var(--space-100) var(--space-125);
+        font: var(--mat-sys-title-small);
+      }
+      .body {
+        padding: 0 var(--space-125) var(--space-100);
+      }
+      .body p {
+        margin: 0;
+      }
+      a {
+        color: var(--mat-sys-primary);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="faq">
+      <div class="panel">
+        <div class="header" role="button" aria-expanded="true">E se eu perder a chave?</div>
+        <div class="body">
+          <p>
+            Não há como recuperar a chave. Se quiser acrescentar algo,
+            <a href="#">faça uma nova denúncia</a>.
+          </p>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="header" role="button" aria-expanded="false">A equipe sabe quem eu sou?</div>
+      </div>
+    </div>
+  </body>
+</html>

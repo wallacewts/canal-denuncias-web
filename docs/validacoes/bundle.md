@@ -81,3 +81,18 @@ andamento de outro agente (mensagens do portal), sem relação com esta feature.
   funções geradas da tratativa ficam na entrada `@canal/shared/api/admin/case`, fora do inicial. O `main` não tem nenhum
   módulo de `features/reports`, `features/triage` nem da entrada `/case` (conferido no `browser-stats.json`); a diferença
   de +0,82 kB não foi atribuída a um módulo.
+
+## Páginas institucionais (T031 da feature 009) · 2026-11-28
+
+Medido com `ng build portal --stats-json` (produção), antes e depois da feature, com o mesmo estado do repositório.
+
+| App    | Antes     | Depois    | Diferença |
+| ------ | --------- | --------- | --------- |
+| Portal | 418,60 kB | 417,96 kB | −0,64 kB  |
+
+- **Portal:** aviso de privacidade, ajuda e página não encontrada ficam sob demanda (`help-page` 8,61 kB,
+  `not-found-page` 1,1 kB, texto do aviso no chunk da página e no da revisão). No inicial entrou só a rota curinga do
+  `app.routes.ts`. A primeira versão da ajuda, com o `MatExpansionModule`, levava ao inicial o `FocusKeyManager` da CDK
+  (`_list-key-manager-chunk`, +5,5 kB; inicial em 423,78 kB), porque o módulo já é importado pelo inicial e o esbuild põe ali
+  o código usado por qualquer chunk; com o `CdkAccordion` e botões nativos, isso não acontece (research R4 da feature 009).
+  As variações restantes são de módulos do Angular redistribuídos entre chunks.

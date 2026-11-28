@@ -49,13 +49,16 @@ Feature 009 · 2026-11-28 · Fontes: `docs/tarefas/04-portal-paginas-institucion
 
 ## R4 · Componente do acordeão da ajuda
 
-- **Decision**: `MatExpansionModule` (`mat-accordion multi` com `mat-expansion-panel`), todos fechados no início. O
-  cabeçalho do Material já é um botão com `aria-expanded`, `aria-controls` e Enter/Espaço; a região da resposta tem
-  `role="region"` ligada ao cabeçalho. As perguntas e respostas ficam em `features/help/help.content.ts`.
-- **Rationale**: componente do Material (constituição V, design system usa Material), acessível por teclado sem código
-  próprio; carregado só no chunk da ajuda.
-- **Alternatives considered**: `<details>/<summary>` nativo (zero JS, mas fora do visual do Material e com anúncio de estado
-  variável entre leitores de tela); acordeão próprio com CDK (`CdkAccordion`) (mais código para o mesmo resultado).
+- **Decision** (revista na implementação): `CdkAccordion` (`multi`) com `cdkAccordionItem`; cada pergunta é um `h2` com
+  um `<button>` nativo (`aria-expanded`, `aria-controls`; Enter e Espaço do próprio botão) e a resposta é uma região
+  (`role="region"`, `aria-labelledby`, `hidden` quando fechada). Todas começam fechadas. Estilos só com tokens (borda
+  `canal-border`, raio `corner-small`, indicador em CSS). As perguntas e respostas ficam em `features/help/help.content.ts`.
+- **Rationale**: a primeira versão usou o `MatExpansionModule`, mas o `FocusKeyManager` que ele usa ficava num módulo da
+  CDK já importado pelo bundle inicial (pelo `LiveAnnouncer`), e o esbuild levou o código para o inicial: +5,2 kB (de
+  418,60 para 423,78 kB), acima do limite de 2 kB da SC-006. Com o CDK, o inicial ficou em 417,96 kB e o chunk da ajuda caiu
+  de 25,55 para 8,61 kB. O padrão `h2` + botão é o da WAI-ARIA para acordeão.
+- **Alternatives considered**: `MatExpansionModule` (recusado pelo bundle inicial); `<details>/<summary>` nativo (anúncio de
+  estado variável entre leitores de tela).
 
 ## R5 · Página não encontrada
 
@@ -130,6 +133,6 @@ Pontos do texto e a decisão de origem (o DPO valida a redação, não a técnic
 ## R11 · Bundle
 
 - **Decision**: as três telas ficam em rotas com `loadComponent`; o bundle inicial ganha só a entrada da rota curinga
-  (alguns bytes). O `MatExpansionModule` e o conteúdo vão nos chunks da ajuda e do aviso. A revisão já importa o diálogo do
+  (alguns bytes). O acordeão do CDK e o conteúdo vão nos chunks da ajuda e do aviso. A revisão já importa o diálogo do
   aviso (chunk da revisão); o texto maior aumenta só esse chunk. Medição antes e depois em `docs/validacoes/bundle.md`.
 - **Rationale**: princípio VII e D52 (aviso em 440 kB; hoje ~418 kB).

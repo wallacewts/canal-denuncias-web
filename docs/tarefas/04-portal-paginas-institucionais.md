@@ -29,12 +29,16 @@ denunciar.
 
 **Critérios de aceite**
 
-- [ ] Texto validado pelo jurídico e pelo DPO: finalidade, base legal, dados coletados, quem acessa, prazos de
+- [x] Texto validado pelo jurídico e pelo DPO: finalidade, base legal, dados coletados, quem acessa, prazos de
       retenção por desfecho, backups mantidos por tempo indeterminado (decisão D26), direitos do titular e contato do
       encarregado.
-- [ ] Data e versão do texto visíveis na página.
-- [ ] Link para o aviso no rodapé de todas as telas e na revisão do envio (PNEW-06).
-- [ ] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).
+- [x] Data e versão do texto visíveis na página.
+- [x] Link para o aviso no rodapé de todas as telas e na revisão do envio (PNEW-06).
+- [x] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).
+
+> Feature 009: concluído. Texto considerado validado pelo DPO (informado pelo usuário em 28/11/2026). **Pendência:** os
+> dados da empresa (controlador, CNPJ, endereço, encarregado e contato) e os 3 prazos de retenção ainda aparecem como
+> "[a preencher: …]"; ver `docs/validacoes/aviso-de-privacidade.md`.
 
 ### PINF-03 · Ajuda e perguntas frequentes
 
@@ -42,10 +46,12 @@ denunciar.
 
 **Critérios de aceite**
 
-- [ ] Responde: o que acontece depois do envio, quanto tempo leva, o que fazer se perder a chave, se a equipe sabe
+- [x] Responde: o que acontece depois do envio, quanto tempo leva, o que fazer se perder a chave, se a equipe sabe
       quem eu sou, como responder a uma pergunta da equipe.
-- [ ] Perguntas em componente de acordeão acessível por teclado.
-- [ ] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).
+- [x] Perguntas em componente de acordeão acessível por teclado.
+- [x] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).
+
+> Feature 009: concluído.
 
 ### PINF-04 · Página não encontrada e indisponibilidade
 
@@ -53,7 +59,10 @@ denunciar.
 
 **Critérios de aceite**
 
-- [ ] Rota desconhecida mostra uma página 404 com links para o início, em vez de redirecionar sem aviso.
-- [ ] API fora do ar mostra uma mensagem de indisponibilidade e orienta a tentar mais tarde, sem perder o rascunho em
+- [x] Rota desconhecida mostra uma página 404 com links para o início, em vez de redirecionar sem aviso.
+- [x] API fora do ar mostra uma mensagem de indisponibilidade e orienta a tentar mais tarde, sem perder o rascunho em
       memória.
-- [ ] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).
+- [x] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).
+
+> Feature 009: concluído. A indisponibilidade (502, 503 e 504) tem mensagem própria nas telas do envio (categoria e
+> revisão), onde há rascunho; a consulta e o acompanhamento ficam com a mensagem padrão.

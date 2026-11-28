@@ -8,7 +8,7 @@
 
 Três telas estáticas do portal, sem API: o aviso de privacidade completo (PINF-02), validado pelo DPO (informado pelo
 usuário), com versão, data, índice que leva o foco à seção e os dados da empresa e prazos de retenção vindos de um arquivo de conteúdo com espaços reservados; a ajuda com
-perguntas frequentes em acordeão do Material (PINF-03); e a página não encontrada no lugar do redirecionamento silencioso,
+perguntas frequentes em acordeão do CDK (PINF-03); e a página não encontrada no lugar do redirecionamento silencioso,
 mais a mensagem de indisponibilidade (502, 503 e 504) na etapa de categoria e no envio, sem perder o rascunho (PINF-04).
 Tudo em rotas `loadComponent`, texto só por interpolação, estilos só com tokens. O texto do aviso é uma versão de trabalho
 para o DPO e o jurídico validarem (`contracts/privacy-notice-text.md`).
@@ -17,7 +17,7 @@ para o DPO e o jurídico validarem (`contracts/privacy-notice-text.md`).
 
 **Language/Version**: TypeScript 6 (strict), Angular 22 (standalone, signals, zoneless, control flow novo)
 
-**Primary Dependencies**: Angular Material 22 (`MatExpansionModule` novo no chunk da ajuda; `MatButton`, `MatDialog` já
+**Primary Dependencies**: Angular Material 22 e CDK (`CdkAccordion` no chunk da ajuda, research R4; `MatButton`, `MatDialog` já
 usados), `@canal/shared` (`PageHeader`, `PortalDatePipe`) e `@canal/shared/http` (`API_CALLER_HANDLES`). Nenhuma
 dependência nova.
 
@@ -48,7 +48,7 @@ _GATE: Must pass before Phase 0 research. Re-check after Phase 1 design._
 - [x] II. Navegador: CSP e Trusted Types intactas; todo texto interpolado, sem `innerHTML` nem `bypassSecurityTrust*`.
 - [x] III. Fronteira: nenhuma regra de negócio copiada; prazos de retenção vêm do arquivo de conteúdo como texto
       informativo (o front não calcula expurgo); quem decide a indisponibilidade é o status da resposta.
-- [x] IV. Acessibilidade: axe em claro e escuro nas três telas e no diálogo; acordeão do Material por teclado; índice
+- [x] IV. Acessibilidade: axe em claro e escuro nas três telas e no diálogo; acordeão (botões nativos) por teclado; índice
       navegável; mensagens de indisponibilidade em `role="alert"`; textos com o que aconteceu e o que fazer.
 - [x] V. Padrões Angular: standalone, signals, zoneless, `loadComponent` em toda tela nova; nenhuma chamada nova à API;
       `API_CALLER_HANDLES` importado de `@canal/shared/http` (nunca do barril em código sob demanda).
@@ -141,7 +141,8 @@ e a tabela compartilhada de mensagens (`projects/shared/src/lib/http/error-messa
    `anchorScrolling` global e sem mudar a URL.
 3. **Prazos de retenção sem valor inventado** (R3): começam como espaço reservado; `quickstart.md` diz onde conferir e que o
    arquivo muda junto com a configuração do backoffice.
-4. **Acordeão do Material** (R4), todos fechados, vários abertos ao mesmo tempo.
+4. **Acordeão do CDK com botões nativos** (R4, revisto na implementação para não levar o `FocusKeyManager` ao bundle
+   inicial), todos fechados, vários abertos ao mesmo tempo.
 5. **Página não encontrada pelo curinga** (R5, R6), sem ler o endereço; `/nova-denuncia/<x>` cai no mesmo curinga.
 6. **Indisponibilidade tratada na tela, só no envio** (R7): 502/503/504 em `API_CALLER_HANDLES` nas categorias e no envio,
    com mensagem própria e o rascunho intacto; tabela compartilhada e acompanhamento sem mudança nesta feature.

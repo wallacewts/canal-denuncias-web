@@ -1,0 +1,49 @@
+<!-- @dsCard group="Estrutura" height=200 -->
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>NotFound</title>
+    <style>
+      h1 {
+        margin: 0 0 var(--space-150);
+        font: var(--mat-sys-headline-small);
+      }
+      p {
+        margin: 0 0 var(--space-150);
+        max-width: 65ch;
+      }
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-075) var(--space-100);
+      }
+      .actions a {
+        padding: var(--space-0625) var(--space-150);
+        border-radius: var(--mat-sys-corner-full);
+        font: var(--mat-sys-label-large);
+        text-decoration: none;
+      }
+      .flat {
+        background: var(--mat-sys-primary);
+        color: var(--mat-sys-on-primary);
+      }
+      .stroked {
+        border: var(--border-hairline) solid var(--mat-sys-outline);
+        color: var(--mat-sys-primary);
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Página não encontrada</h1>
+    <p>
+      O endereço que você abriu não existe no canal. Confira se ele foi digitado certo ou use um dos
+      caminhos abaixo.
+    </p>
+    <div class="actions">
+      <a class="flat" href="#">Ir para o início</a>
+      <a class="stroked" href="#">Fazer uma denúncia</a>
+      <a class="stroked" href="#">Consultar uma denúncia</a>
+    </div>
+  </body>
+</html>

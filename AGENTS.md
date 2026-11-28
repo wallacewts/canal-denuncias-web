@@ -56,6 +56,12 @@ gera em vez de assumir APIs antigas (zoneless e componentes standalone são o pa
   no formulário, sem perder o rascunho, e o 503 com a mensagem padrão. O acesso
   da equipe já usa o cliente gerado (`@canal/shared/api/admin`); `features/auth/auth.types.ts` só valida as respostas e
   deriva o modelo dos tipos gerados. Não crie outros tipos de resposta da API escritos à mão.
+- Páginas institucionais do portal (feature 009): textos em arquivos de conteúdo (`features/privacy/privacy-notice.content.ts`,
+  `features/help/help.content.ts`), só interpolados (nunca HTML); dado da empresa não informado fica `null` e aparece como
+  "[a preencher: …]", listado por `pendingFields` (nunca invente um valor). A página não encontrada (rota curinga) não lê
+  nem mostra o endereço. No envio, 502, 503 e 504 (`SERVICE_UNAVAILABLE_STATUSES`) ficam em `API_CALLER_HANDLES` e têm
+  mensagem própria na etapa de categoria e na revisão, sem perder o rascunho; simulador com `categories` e
+  `submit: 'unavailable'`.
 - O bundle inicial do portal tem aviso em 440 kB (D52). Código de tela novo vai em rota com `loadComponent`.
 - Em código carregado sob demanda, nunca importe do barril `@canal/shared` um símbolo que já está no bundle inicial
   (interceptors, políticas, tokens de HTTP): o build levaria a lib inteira para o bundle inicial (+100 kB na feature

@@ -249,7 +249,10 @@ estatísticas do esbuild e o `check:build` falha se o barril aparecer no bundle 
 |                          | Meu perfil                             |
 
 No portal, a página inicial, as etapas da nova denúncia, a revisão, a tela do protocolo e o aviso de privacidade
-estão implementados (feature 002), e a consulta e o acompanhamento também (feature 003). No backoffice, a entrada, o
+estão implementados (feature 002), e a consulta e o acompanhamento também (feature 003). A feature 009 completou o aviso
+de privacidade (texto validado pelo DPO, com versão, data e índice), a ajuda (perguntas frequentes em acordeão) e a página
+não encontrada, e deu mensagem própria à indisponibilidade no envio. **Pendência do aviso:** os dados da empresa e os 3
+prazos de retenção ainda aparecem como "[a preencher: …]" (`docs/validacoes/aviso-de-privacidade.md`). No backoffice, a entrada, o
 primeiro acesso, a proteção das telas por permissão, a expiração e "Meu perfil" estão implementados (feature 004), e
 "Usuários e perfis" também (feature 005): lista com filtros e "Carregar mais", cadastro com a senha provisória exibida
 uma única vez, nome, status, perfis e redefinição do segundo fator, com a própria linha protegida. A caixa de

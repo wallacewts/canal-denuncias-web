@@ -29,8 +29,9 @@ O curinga continua a última rota. `/nova-denuncia/<desconhecido>` cai no curing
 ## Ajuda
 
 - h1 "Ajuda" com o subtítulo do `help-faq-text.md`.
-- `mat-accordion` com `multi`; cada pergunta é um `mat-expansion-panel` fechado no início; o cabeçalho tem o texto da
-  pergunta (`mat-panel-title`); a resposta tem parágrafos e links internos (`routerLink`).
+- `cdkAccordion` com `multi`; cada pergunta é um `h2` com um `<button>` (`aria-expanded`, `aria-controls`), fechado no
+  início; a resposta é uma região (`role="region"`, `aria-labelledby`, `hidden` quando fechada) com parágrafos e links
+  internos (`routerLink`). Research R4.
 
 ## Página não encontrada
 

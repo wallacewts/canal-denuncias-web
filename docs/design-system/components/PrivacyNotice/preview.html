@@ -1,0 +1,62 @@
+<!-- @dsCard group="Estrutura" height=360 -->
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>PrivacyNotice</title>
+    <style>
+      .notice {
+        max-width: 65ch;
+      }
+      .notice p {
+        margin: 0 0 var(--space-075);
+      }
+      .version {
+        font: var(--mat-sys-body-small);
+        color: var(--mat-sys-on-surface-variant);
+      }
+      .toc {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-025) var(--space-050);
+        margin: 0 0 var(--space-100);
+        padding: 0;
+        list-style: none;
+      }
+      .toc button {
+        padding: var(--space-050) var(--space-075);
+        border: 0;
+        border-radius: var(--mat-sys-corner-full);
+        background: transparent;
+        color: var(--mat-sys-primary);
+        font: var(--mat-sys-label-large);
+      }
+      h2 {
+        font: var(--mat-sys-title-medium);
+        margin: var(--space-150) 0 var(--space-050);
+      }
+      .placeholder {
+        padding: 0 var(--space-025);
+        border: var(--border-hairline) solid var(--canal-border);
+        border-radius: var(--mat-sys-corner-small);
+        background: var(--canal-warning-container);
+        color: var(--canal-on-warning-container);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="notice">
+      <p class="version">Versão 1.0 · atualizada em 28/11/2026</p>
+      <ul class="toc" aria-label="Seções do aviso">
+        <li><button type="button">Para que usamos os dados</button></li>
+        <li><button type="button">Base legal</button></li>
+        <li><button type="button">Controlador e encarregado</button></li>
+      </ul>
+      <h2>Controlador e encarregado</h2>
+      <p>
+        Contato do encarregado:
+        <span class="placeholder">[a preencher: contato do encarregado]</span>.
+      </p>
+    </div>
+  </body>
+</html>

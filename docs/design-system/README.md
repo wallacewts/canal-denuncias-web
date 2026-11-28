@@ -27,15 +27,18 @@ Interface do Canal de Denúncias de Vazamento de Dados: um **portal público** p
 
 **Mensagens de erro dizem o que aconteceu e o que fazer.** Sempre as duas partes. Nunca mostre a mensagem crua da API.
 
-| Situação                      | Texto                                                                              |
-| ----------------------------- | ---------------------------------------------------------------------------------- |
-| Sem conexão                   | Não foi possível falar com o servidor. Verifique sua conexão e tente de novo.      |
-| Dados recusados               | Alguns dados não foram aceitos. Revise os campos destacados e tente de novo.       |
-| Conflito                      | Essa informação mudou enquanto você trabalhava. Atualize a página e tente de novo. |
-| Muitas tentativas             | Muitas tentativas em pouco tempo. Aguarde alguns minutos e tente de novo.          |
-| Acesso do denunciante expirou | Seu acesso ao acompanhamento expirou. Informe o protocolo e a chave de novo.       |
-| Sessão da equipe terminou     | Sua sessão terminou. Entre de novo para continuar.                                 |
-| Erro inesperado               | Algo deu errado do nosso lado. Tente de novo em alguns minutos.                    |
+| Situação                      | Texto                                                                                                |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------- |
+| Sem conexão                   | Não foi possível falar com o servidor. Verifique sua conexão e tente de novo.                        |
+| Dados recusados               | Alguns dados não foram aceitos. Revise os campos destacados e tente de novo.                         |
+| Conflito                      | Essa informação mudou enquanto você trabalhava. Atualize a página e tente de novo.                   |
+| Muitas tentativas             | Muitas tentativas em pouco tempo. Aguarde alguns minutos e tente de novo.                            |
+| Acesso do denunciante expirou | Seu acesso ao acompanhamento expirou. Informe o protocolo e a chave de novo.                         |
+| Sessão da equipe terminou     | Sua sessão terminou. Entre de novo para continuar.                                                   |
+| Erro inesperado               | Algo deu errado do nosso lado. Tente de novo em alguns minutos.                                      |
+| Canal indisponível (envio)    | O canal está indisponível no momento. O seu rascunho continua aqui: tente enviar de novo mais tarde. |
+
+A indisponibilidade (502, 503 e 504) tem mensagem própria só nas telas do envio, onde há rascunho: na etapa de categoria, "O canal está indisponível no momento. O que você já preencheu continua guardado: tente de novo mais tarde."; nas demais telas fica a mensagem de erro inesperado.
 
 Quando a API informa a espera (`Retry-After`), "Muitas tentativas" diz o tempo, arredondado para cima em minutos: "Muitas tentativas em pouco tempo. Aguarde 14 minutos e tente de novo." (consulta da denúncia, sempre em `role="alert"` no formulário). No envio de mensagem do acompanhamento, a mesma voz começa com "Muitas mensagens em pouco tempo." (ver `components/MessageThread`).
 
@@ -111,7 +114,7 @@ O portal precisa atender **WCAG 2.1 AA** (constituição), com teste automático
 
 ## Componentes
 
-Da lib `@canal/shared`: `PageHeader`, `StatusChip`, `FormFieldError`, `ConfirmDialog`, `EmptyState`, `LoadingState`, `PagePlaceholder`, `SensitiveInput`, `Notification` (o `NotificationService`) e `DateFormats` (pipes `portalDate` e `staffDateTime`). Padrões de tela recorrentes dos apps: `WizardProgress`, `ExpiryBanner` (portal), `SessionExpiryBanner` (backoffice), `ProtocolReceipt`, `MessageThread` `DataTable` (tabela de dados da caixa de denúncias: só a tabela rola na horizontal, nunca a página) `CaseActions` (bloco da tratativa no detalhe: ações só da lista da API, ação indisponível com o motivo em texto) `InternalNotes` (aba de notas internas com o aviso fixo) e `CaseTimeline` (linha do tempo da equipe, com autor e hora exata). Os previews são reproduções estáticas em HTML e CSS com estes tokens; os componentes reais são Angular e não vêm num bundle.
+Da lib `@canal/shared`: `PageHeader`, `StatusChip`, `FormFieldError`, `ConfirmDialog`, `EmptyState`, `LoadingState`, `PagePlaceholder`, `SensitiveInput`, `Notification` (o `NotificationService`) e `DateFormats` (pipes `portalDate` e `staffDateTime`). Padrões de tela recorrentes dos apps: `WizardProgress`, `ExpiryBanner` (portal), `SessionExpiryBanner` (backoffice), `ProtocolReceipt`, `MessageThread` `DataTable` (tabela de dados da caixa de denúncias: só a tabela rola na horizontal, nunca a página) `CaseActions` (bloco da tratativa no detalhe: ações só da lista da API, ação indisponível com o motivo em texto) `InternalNotes` (aba de notas internas com o aviso fixo) `CaseTimeline` (linha do tempo da equipe, com autor e hora exata), `PrivacyNotice` (aviso de privacidade com versão, índice que leva o foco à seção e espaços reservados visíveis), `FaqAccordion` (perguntas da ajuda em acordeão do CDK com botões nativos) e `NotFound` (página não encontrada, que não repete o endereço). Os previews são reproduções estáticas em HTML e CSS com estes tokens; os componentes reais são Angular e não vêm num bundle.
 
 ## Fora deste design system
 
