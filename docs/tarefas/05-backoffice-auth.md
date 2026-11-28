@@ -11,7 +11,14 @@ expiração da sessão. Resolve o `TODO: authGuard` deixado em `app.routes.ts`.
 
 > **Feature 004 do front (2026-11-28):** critérios de BAUTH-01 a BAUTH-07 atendidos e validados contra o simulador
 > (`tools/mock-api`). A conferência contra a API real fica para a integração (T046 a T049 da feature 004), quando
-> AUTH-01 a AUTH-07 e USERS-07 estiverem no `openapi/admin.json`. BAUTH-08 (Produção) continua aberto.
+> AUTH-01 a AUTH-07 e USERS-07 estiverem no `openapi/admin.json`.
+
+> **Feature 010 do front (2026-11-28, `specs/010-backoffice-admin-settings/`):** BAUTH-08 atendido na etapa da senha e na
+> do código, com unitários e e2e contra o simulador. Muda a decisão da feature 004 (429 da senha com a mesma mensagem da
+> senha errada), por decisão do usuário: o limite da API conta por IP e pelo HMAC do e-mail normalizado, exista a conta
+> ou não, e responde igual para qualquer e-mail, então mostrar a espera não revela se a conta existe. O bloqueio por
+> falhas continua genérico (401 na senha; 423 no código, sem espera, com o texto "Muitas tentativas em pouco tempo.
+> Aguarde alguns minutos e tente de novo.").
 
 ### BAUTH-01 · Login com senha
 
@@ -111,5 +118,5 @@ Usuário criado pelo ADMIN recebe senha provisória e precisa trocá-la no prime
 
 **Critérios de aceite**
 
-- [ ] Resposta 429 mostra quanto tempo esperar, a partir do cabeçalho `Retry-After`, e desabilita o botão até lá.
-- [ ] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).
+- [x] Resposta 429 mostra quanto tempo esperar, a partir do cabeçalho `Retry-After`, e desabilita o botão até lá.
+- [x] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).

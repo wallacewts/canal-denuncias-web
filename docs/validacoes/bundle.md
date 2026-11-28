@@ -96,3 +96,16 @@ Medido com `ng build portal --stats-json` (produção), antes e depois da featur
   (`_list-key-manager-chunk`, +5,5 kB; inicial em 423,78 kB), porque o módulo já é importado pelo inicial e o esbuild põe ali
   o código usado por qualquer chunk; com o `CdkAccordion` e botões nativos, isso não acontece (research R4 da feature 009).
   As variações restantes são de módulos do Angular redistribuídos entre chunks.
+
+## Administração do backoffice (T040 da feature 010) · 2026-11-28
+
+Medido com `ng build backoffice --stats-json` (produção), com o estado do repositório no momento.
+
+| App        | Antes (fim da 008) | Depois    | Chunks da feature                                          |
+| ---------- | ------------------ | --------- | ---------------------------------------------------------- |
+| Backoffice | 393,10 kB          | 393,63 kB | `settings-page` 25,33 kB (7,24 kB); `profile-page` 8,60 kB |
+
+- **Backoffice:** "Configurações" e as sessões do perfil são `loadComponent`, e as funções geradas ficam nas entradas
+  `@canal/shared/api/admin/settings` e `/sessions`, fora do inicial (nenhum texto das telas no `main`, conferido no
+  build). No inicial entram só `routeAllowed` e `StaffSession.signOut()` (+0,53 kB, medida que também inclui o que a 011
+  tinha no repositório no momento).

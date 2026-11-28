@@ -33,9 +33,9 @@ diálogos e páginas; e2e de cada história no simulador; leitura na API real).
 
 **Purpose**: estado do Spec Kit e entradas do cliente gerado.
 
-- [ ] T001 Apontar `.specify/feature.json` e o bloco do plano em `CLAUDE.md` para `specs/010-backoffice-admin-settings`
+- [x] T001 Apontar `.specify/feature.json` e o bloco do plano em `CLAUDE.md` para `specs/010-backoffice-admin-settings`
       (por último, só se a feature 008 já tiver terminado; senão fica pendente; edição pontual, R12)
-- [ ] T002 [P] Entradas `@canal/shared/api/admin/settings` em `projects/shared/src/api/admin-settings.ts` (as 5
+- [x] T002 [P] Entradas `@canal/shared/api/admin/settings` em `projects/shared/src/api/admin-settings.ts` (as 5
       funções `settings-controller-*` e `categories-admin-controller-*`) e `@canal/shared/api/admin/sessions` em
       `projects/shared/src/api/admin-sessions.ts` (`me-security-controller-list-sessions` e `-revoke-session`), cada
       uma importada do arquivo da rota, e os caminhos em `tsconfig.json`; conferir `npm run api:check` e o
@@ -51,33 +51,33 @@ diálogos e páginas; e2e de cada história no simulador; leitura na API real).
 
 ### Testes (escrever antes e ver falhar)
 
-- [ ] T003 [P] Testes do simulador em `tools/mock-api/settings.test.mjs` (contracts/mock-admin-api.md): `GET /settings`
+- [x] T003 [P] Testes do simulador em `tools/mock-api/settings.test.mjs` (contracts/mock-admin-api.md): `GET /settings`
       com `editable` por habilidade (Administradora: `sla.*`, `reporter.*`, `identityReveal.*`; DPO: `retention.*`) e
       403 para a Gestora; `PUT` com 400 (não inteiro, abaixo, acima), 403 (chave de outro perfil), 404 (chave fora do
       catálogo), 200 com mesmo valor sem mudar `updatedAt`; categorias: lista com inativas, `POST` com validação e 409
       `CATEGORY_CODE_TAKEN`, `PATCH` com 400 para `code` ou corpo vazio, 404, desativar some da lista pública e
       continua na administrativa, ordem por `sortOrder` e código; 403 sem `categories.manage`; cenário
       `settings: 'error'`
-- [ ] T004 [P] Testes das sessões e do 429 no simulador, em `tools/mock-api/auth.test.mjs`: `GET /me/sessions` só da
+- [x] T004 [P] Testes das sessões e do 429 no simulador, em `tools/mock-api/auth.test.mjs`: `GET /me/sessions` só da
       conta, mais recente primeiro, `id` de 32 hex diferente do sid, `current` certo; `DELETE /me/sessions/:id` com 400,
       404 (outra conta ou inexistente) e 204 (a sessão encerrada passa a responder 401); cenário `sessions: 'error'`;
       `Retry-After` no 429 de `sign-in` e `challenge`, com `rateLimitRetryAfter` numérico e `'none'`
-- [ ] T005 [P] Teste de contrato em `tools/mock-api/settings-contract.test.mjs`: respostas 200/201/204 e erros 400, 403,
+- [x] T005 [P] Teste de contrato em `tools/mock-api/settings-contract.test.mjs`: respostas 200/201/204 e erros 400, 403,
       404 e 409 de `/settings`, `/categories` e `/me/sessions` cabem nos schemas de `openapi/admin.json` (reaproveitando
       `schema.mjs`)
-- [ ] T006 [P] Testes de `AUTH/auth.guards.spec.ts` e `AUTH/staff-session.spec.ts`: `routeAllowed` com `ability`
+- [x] T006 [P] Testes de `AUTH/auth.guards.spec.ts` e `AUTH/staff-session.spec.ts`: `routeAllowed` com `ability`
       ausente, string e lista (qualquer uma; lista vazia nega); `permissionGuard` com lista leva a `/acesso-negado` sem
       nenhuma; `canAny`; `signOut()` chama a saída na API e encerra com `signed-out` também quando a chamada falha
-- [ ] T007 [P] Teste do menu em `APP/layout/shell.spec.ts`: "Configurações" aparece para quem tem
+- [x] T007 [P] Teste do menu em `APP/layout/shell.spec.ts`: "Configurações" aparece para quem tem
       só `retention.manage`, só `categories.manage` ou só `settings.sla`, e não aparece sem nenhuma
 
 ### Implementação
 
-- [ ] T008 Simulador: `tools/mock-api/settings.mjs` (parâmetros e categorias, estado por sessão, cenários), lista
+- [x] T008 Simulador: `tools/mock-api/settings.mjs` (parâmetros e categorias, estado por sessão, cenários), lista
       pública lendo as ativas desse estado e ligação em `tools/mock-api/server.mjs`; sessões próprias e `Retry-After` no
       `tools/mock-api/auth.mjs`; T003, T004 e T005 verdes (R9)
-- [ ] T009 [P] `e2e/support/mock-api.ts`: cenários `settings`, `sessions` e `rateLimitRetryAfter` no `MockScenario`
-- [ ] T010 `routeAllowed` e `permissionGuard` com lista em `AUTH/auth.guards.ts`, `canAny` e `signOut()` em
+- [x] T009 [P] `e2e/support/mock-api.ts`: cenários `settings`, `sessions` e `rateLimitRetryAfter` no `MockScenario`
+- [x] T010 `routeAllowed` e `permissionGuard` com lista em `AUTH/auth.guards.ts`, `canAny` e `signOut()` em
       `AUTH/staff-session.ts`, menu por `routeAllowed` e "Sair" pelo `signOut()` em `APP/layout/shell.ts`, e
       `/configuracoes` com `['settings.sla', 'retention.manage', 'categories.manage']` em `APP/app.routes.ts` (edições
       pontuais, relendo cada arquivo logo antes, num commit curto só com esta tarefa: a feature 008 mexe neles);
@@ -97,30 +97,30 @@ requisição; DPO vê os prazos só para leitura (spec, US1).
 
 ### Testes (escrever antes e ver falhar)
 
-- [ ] T011 [P] [US1] `SETTINGS/settings-labels.spec.ts`: nome e ajuda das 7 chaves; chave desconhecida → a própria
+- [x] T011 [P] [US1] `SETTINGS/settings-labels.spec.ts`: nome e ajuda das 7 chaves; chave desconhecida → a própria
       chave, sem ajuda; unidade por extenso no singular e no plural; limites formatados em pt-BR ("3.650"); grupo por
       prefixo
-- [ ] T012 [P] [US1] `SETTINGS/settings.api.spec.ts`: `list` e `update` chamam a rota e o corpo certos (`{ value }`, só
+- [x] T012 [P] [US1] `SETTINGS/settings.api.spec.ts`: `list` e `update` chamam a rota e o corpo certos (`{ value }`, só
       a chave); `API_CALLER_HANDLES` com 400, 403 e 404 no `update`, e sem handles no `list` (FR-016: 500 e 403
       da lista seguem a base de erros)
-- [ ] T013 [P] [US1] `SETTINGS/setting-row.spec.ts`: editável só com `editable: true`; rótulo com o nome, sufixo com a
+- [x] T013 [P] [US1] `SETTINGS/setting-row.spec.ts`: editável só com `editable: true`; rótulo com o nome, sufixo com a
       unidade, dica com os limites, "Alterado em" com `staffDateTime`; erros "Informe um valor.", "Use um número
       inteiro.", "Use um valor de {min} a {max} {unidade}." sem requisição; "Salvar" indisponível sem mudança, inválido
       ou em envio; sucesso substitui a linha pela resposta e anuncia "Prazo salvo."; 400 mantém o valor com o erro no
       campo; 403/404 avisam e pedem recarga; sem `maxlength`
-- [ ] T014 [P] [US1] `SETTINGS/settings-page.spec.ts`: seções por permissão (sem `settings.sla` nem `retention.manage`,
+- [x] T014 [P] [US1] `SETTINGS/settings-page.spec.ts`: seções por permissão (sem `settings.sla` nem `retention.manage`,
       nenhuma seção de prazos e nenhuma chamada a `/settings`); grupos e ordem da API; carregando, erro com "Tentar de
       novo" e recarga depois de 403/404; lista vazia → nenhuma seção de prazos; chave desconhecida (cast no teste,
       porque o `key` gerado é fechado) aparece pela própria chave, sem quebrar
 
 ### Implementação
 
-- [ ] T015 [US1] `SETTINGS/settings.types.ts` (`Setting`, `SettingUnit` por `ApiBody<F>`), `SETTINGS/settings-labels.ts`
+- [x] T015 [US1] `SETTINGS/settings.types.ts` (`Setting`, `SettingUnit` por `ApiBody<F>`), `SETTINGS/settings-labels.ts`
       e `SETTINGS/settings.api.ts`; T011 e T012 verdes (R4)
-- [ ] T016 [US1] `SETTINGS/setting-row.ts` e `SETTINGS/settings-page.ts` (substitui o placeholder; seção "Prazos de
+- [x] T016 [US1] `SETTINGS/setting-row.ts` e `SETTINGS/settings-page.ts` (substitui o placeholder; seção "Prazos de
       atendimento"; a seção de retenção usa a mesma linha, sem o aviso por enquanto); T013 e T014 verdes
       (contracts/admin-screens.md)
-- [ ] T017 [US1] e2e em `e2e/backoffice/settings.spec.ts`: Administradora muda o prazo de triagem e vê o valor salvo;
+- [x] T017 [US1] e2e em `e2e/backoffice/settings.spec.ts`: Administradora muda o prazo de triagem e vê o valor salvo;
       valor 0 recusado sem requisição; DPO vê os prazos de atendimento só para leitura; Gestora recebe acesso negado em
       `/configuracoes`; atualizar `e2e/backoffice/routes.ts` e `e2e/backoffice/guards.spec.ts`
 
@@ -137,15 +137,15 @@ leitura (spec, US2).
 
 ### Testes (escrever antes e ver falhar)
 
-- [ ] T018 [P] [US2] Em `SETTINGS/settings-page.spec.ts`: seção "Retenção" com os três prazos, o aviso fixo de
+- [x] T018 [P] [US2] Em `SETTINGS/settings-page.spec.ts`: seção "Retenção" com os três prazos, o aviso fixo de
       contracts/admin-screens.md (encerramentos futuros, datas já calculadas, backups por tempo indeterminado), visível
       editável ou não
 
 ### Implementação
 
-- [ ] T019 [US2] Seção "Retenção" com o aviso fixo (formato do aviso do `InternalNotes`, R5) em
+- [x] T019 [US2] Seção "Retenção" com o aviso fixo (formato do aviso do `InternalNotes`, R5) em
       `SETTINGS/settings-page.ts`; T018 verde (R5)
-- [ ] T020 [US2] e2e em `e2e/backoffice/settings.spec.ts`: DPO muda "Retenção de denúncias inválidas" e vê o valor
+- [x] T020 [US2] e2e em `e2e/backoffice/settings.spec.ts`: DPO muda "Retenção de denúncias inválidas" e vê o valor
       salvo e o aviso; Administradora vê a retenção só para leitura
 
 **Checkpoint**: US2 verde.
@@ -161,24 +161,24 @@ vê a seção (spec, US3).
 
 ### Testes (escrever antes e ver falhar)
 
-- [ ] T021 [P] [US3] `SETTINGS/categories.api.spec.ts`: `list`, `create` (sem `description` quando vazia) e `update`
+- [x] T021 [P] [US3] `SETTINGS/categories.api.spec.ts`: `list`, `create` (sem `description` quando vazia) e `update`
       (só os campos enviados; `description: null`; `{ active }`); handles 400 e 409 no `create`, 400 e 404 no `update`
-- [ ] T022 [P] [US3] `SETTINGS/category-dialog.spec.ts`: criar com validação do código (regex, obrigatório), nome
+- [x] T022 [P] [US3] `SETTINGS/category-dialog.spec.ts`: criar com validação do código (regex, obrigatório), nome
       (obrigatório, até 80, contador), descrição (até 500, contador), ordem (inteiro de 0 a 1.000.000), sem `maxlength`;
       editar com código só leitura e só os campos alterados (botão indisponível sem mudança; descrição apagada → `null`);
       409 `CATEGORY_CODE_TAKEN` no campo com o diálogo aberto; 400 com a mensagem de dados recusados; 404 fecha e pede
       recarga; envio único
-- [ ] T023 [P] [US3] `SETTINGS/categories-section.spec.ts`: tabela na ordem da API, "Sem descrição", "Ativa"/"Inativa"
+- [x] T023 [P] [US3] `SETTINGS/categories-section.spec.ts`: tabela na ordem da API, "Sem descrição", "Ativa"/"Inativa"
       em texto, nomes acessíveis das ações com o nome da categoria; desativar pede confirmação (cancelar não chama a
       API); reativar sem confirmação; recarga depois de cada escrita aceita e de 404; vazia com `EmptyState`; seção só
       com `categories.manage` (em `SETTINGS/settings-page.spec.ts`)
 
 ### Implementação
 
-- [ ] T024 [US3] `SETTINGS/categories.types.ts` e `SETTINGS/categories.api.ts`; T021 verde
-- [ ] T025 [US3] `SETTINGS/category-dialog.ts` e `SETTINGS/categories-section.ts`, ligados em
+- [x] T024 [US3] `SETTINGS/categories.types.ts` e `SETTINGS/categories.api.ts`; T021 verde
+- [x] T025 [US3] `SETTINGS/category-dialog.ts` e `SETTINGS/categories-section.ts`, ligados em
       `SETTINGS/settings-page.ts`; T022 e T023 verdes (R6)
-- [ ] T026 [US3] e2e em `e2e/backoffice/settings.spec.ts`: criar `SIMULADA_NOVA`, código repetido com erro no campo,
+- [x] T026 [US3] e2e em `e2e/backoffice/settings.spec.ts`: criar `SIMULADA_NOVA`, código repetido com erro no campo,
       mudar a ordem, desativar com confirmação e conferir que some de `/api/public/v1/categories` e continua na tabela;
       DPO não vê a seção
 
@@ -194,20 +194,20 @@ vê a seção (spec, US3).
 
 ### Testes (escrever antes e ver falhar)
 
-- [ ] T027 [P] [US4] `PROFILE/sessions.api.spec.ts`: `list` e `revoke` (rota com o id; 204 lido do status); handles 400
+- [x] T027 [P] [US4] `PROFILE/sessions.api.spec.ts`: `list` e `revoke` (rota com o id; 204 lido do status); handles 400
       e 404 no `revoke`
-- [ ] T028 [P] [US4] `PROFILE/own-sessions-section.spec.ts`: colunas e "Não informado"; "Esta sessão" em texto; o id
+- [x] T028 [P] [US4] `PROFILE/own-sessions-section.spec.ts`: colunas e "Não informado"; "Esta sessão" em texto; o id
       não aparece no DOM; encerrar outra pede confirmação ("Manter" não chama a API), 204 remove a linha e anuncia, 404
       avisa e recarrega; "Sair desta sessão" confirma e chama `StaffSession.signOut()`, nunca `revoke`; erro ao carregar
       com "Tentar de novo"
-- [ ] T029 [P] [US4] Em `PROFILE/profile-page.spec.ts`: a seção aparece entre "Seus dados" e "Trocar senha"; depois da
+- [x] T029 [P] [US4] Em `PROFILE/profile-page.spec.ts`: a seção aparece entre "Seus dados" e "Trocar senha"; depois da
       troca de senha aceita, a lista é recarregada
 
 ### Implementação
 
-- [ ] T030 [US4] `PROFILE/sessions.types.ts`, `PROFILE/sessions.api.ts` e `PROFILE/own-sessions-section.ts`, ligada em
+- [x] T030 [US4] `PROFILE/sessions.types.ts`, `PROFILE/sessions.api.ts` e `PROFILE/own-sessions-section.ts`, ligada em
       `PROFILE/profile-page.ts`; T027 a T029 verdes (R7)
-- [ ] T031 [US4] e2e em `e2e/backoffice/profile.spec.ts`: dois contextos da mesma conta, com o mesmo
+- [x] T031 [US4] e2e em `e2e/backoffice/profile.spec.ts`: dois contextos da mesma conta, com o mesmo
       `x-mock-session` (mesmo estado do simulador); a lista mostra as duas com a
       atual marcada; encerrar a outra com confirmação; o outro contexto vai para o login na próxima ação; "Sair desta
       sessão" leva ao login com "Você saiu do backoffice."
@@ -227,21 +227,21 @@ Registrar a mudança também em `specs/004-backoffice-sign-in/spec.md` e em `doc
 
 ### Testes (escrever antes e ver falhar)
 
-- [ ] T032 [P] [US5] `AUTH/too-many-attempts.spec.ts`: `Retry-After` 1, 60, 61, 0, " 840 ", 900 → minutos e `waitMs`;
+- [x] T032 [P] [US5] `AUTH/too-many-attempts.spec.ts`: `Retry-After` 1, 60, 61, 0, " 840 ", 900 → minutos e `waitMs`;
       nulo, vazio, "XQZ", "-5", "1.5" e data HTTP → texto padrão, sem espera e sem repetir o valor
-- [ ] T033 [P] [US5] `AUTH/login-page.spec.ts` (substitui o caso "401 e 429 iguais"): 429 mostra a mensagem em
+- [x] T033 [P] [US5] `AUTH/login-page.spec.ts` (substitui o caso "401 e 429 iguais"): 429 mostra a mensagem em
       `role="alert"` e desabilita "Entrar" até o fim (`vi.advanceTimersByTime`), depois a mensagem some; sem cabeçalho,
       texto padrão e botão disponível; 401 continua "E-mail ou senha inválidos."; nada da espera na URL; o timer é
       cancelado ao destruir o componente
-- [ ] T034 [P] [US5] `AUTH/mfa-challenge-page.spec.ts` e `AUTH/auth.api.spec.ts`: o `challenge` põe 429 em
+- [x] T034 [P] [US5] `AUTH/mfa-challenge-page.spec.ts` e `AUTH/auth.api.spec.ts`: o `challenge` põe 429 em
       `API_CALLER_HANDLES`; a tela mostra a espera e desabilita "Verificar"; 423 com o texto "Muitas tentativas em
       pouco tempo. Aguarde alguns minutos e tente de novo." e sem espera; 422 sem mudança
 
 ### Implementação
 
-- [ ] T035 [US5] `AUTH/too-many-attempts.ts`, `AUTH/auth.api.ts` (429 no `challenge`), `AUTH/login-page.ts` e
+- [x] T035 [US5] `AUTH/too-many-attempts.ts`, `AUTH/auth.api.ts` (429 no `challenge`), `AUTH/login-page.ts` e
       `AUTH/mfa-challenge-page.ts`; T032 a T034 verdes (R8)
-- [ ] T036 [US5] e2e em `e2e/backoffice/sign-in.spec.ts`: o caso `rateLimited` sai da comparação "mesma mensagem" e
+- [x] T036 [US5] e2e em `e2e/backoffice/sign-in.spec.ts`: o caso `rateLimited` sai da comparação "mesma mensagem" e
       ganha teste próprio (mensagem com 14 minutos, "Entrar" indisponível, `page.clock` para o fim da espera); o 429 do
       desafio sem snackbar, com a espera; o 423 do desafio com o texto novo; 429 sem `Retry-After` (`rateLimitRetryAfter: 'none'`)
 
@@ -251,22 +251,22 @@ Registrar a mudança também em `specs/004-backoffice-sign-in/spec.md` e em `doc
 
 ## Phase 8: Polish & Cross-Cutting Concerns
 
-- [ ] T037 Acessibilidade e layout: `/configuracoes` (Administradora e DPO, com o diálogo de categoria aberto) e
+- [x] T037 Acessibilidade e layout: `/configuracoes` (Administradora e DPO, com o diálogo de categoria aberto) e
       `/perfil` com sessões nos e2e de axe, 320 px e zoom de 200%, claro e escuro (`e2e/backoffice/a11y.spec.ts`,
       `layout.spec.ts`, `screens.ts`); só com teclado no diálogo de categoria e na confirmação de sessão
-- [ ] T038 Design system: conferir `check:styles` e `design-tokens.spec.ts`; se a linha de parâmetro virar padrão,
+- [x] T038 Design system: conferir `check:styles` e `design-tokens.spec.ts`; se a linha de parâmetro virar padrão,
       registrar em `docs/design-system/components/` (R11)
-- [ ] T039 e2e real, só leitura, em `e2e/backoffice-api/users.spec.ts` com a Administradora já logada: abrir
+- [x] T039 e2e real, só leitura, em `e2e/backoffice-api/users.spec.ts` com a Administradora já logada: abrir
       "Configurações", ver os parâmetros e as categorias, abrir "Meu perfil" e ver a sessão atual marcada; sem gravar e
       sem entrada nova (roda pela trava do e2e, por último)
-- [ ] T040 Bundle: medir o bundle inicial do backoffice e registrar em `docs/validacoes/bundle.md`
-- [ ] T041 Documentação (edições pontuais): critérios de BADM-06, BADM-07 em `docs/tarefas/09-*.md`, nota da decisão do 429 em
+- [x] T040 Bundle: medir o bundle inicial do backoffice e registrar em `docs/validacoes/bundle.md`
+- [x] T041 Documentação (edições pontuais): critérios de BADM-06, BADM-07 em `docs/tarefas/09-*.md`, nota da decisão do 429 em
       `specs/004-backoffice-sign-in/spec.md` (Clarifications e Assumptions, apontando para a 010), BPRF-03 em
       `docs/tarefas/12-perfil.md`, BAUTH-08 em `docs/tarefas/05-backoffice-auth.md`; ponto em aberto 9 do
       `docs/tarefas/README.md` (efeito da retenção decidido pela API, FR-016); `AGENTS.md` (rota por qualquer uma das
       permissões, `editable`, sessão atual pelo "Sair", 429 com espera, simulador) e `README.md` (telas, contas e
       cenários do simulador)
-- [ ] T042 Verificação final: `npm test`, `npm run test:scripts`, `npm run lint`, `npm run format:check`,
+- [x] T042 Verificação final: `npm test`, `npm run test:scripts`, `npm run lint`, `npm run format:check`,
       `npm run check:styles`, `npm run build`, `npm run check:build`, `npm run api:check` e `npm run e2e` (pela trava),
       seguindo quickstart.md
 
@@ -336,6 +336,12 @@ Task: "T032 AUTH/too-many-attempts.spec.ts"
 ---
 
 ## Notes
+
+- **Implement (2026-11-28):** todas as tarefas feitas. Depois do setup, a API acrescentou `attachments.reporterMaxFiles`
+  (unidade `COUNT`, feature 013 dela): o cliente foi regerado e a tela ganhou a seção "Anexos do denunciante" (rótulo
+  "arquivos"), com o mesmo `editable`. `canAny` (T006/T010) não foi criado: `routeAllowed(ability, can)` resolve a lista
+  sem outro método no `StaffSession`. Os anúncios usam a região `role="status"` da página (padrão do backoffice), não o
+  `NotificationService`.
 
 - O front não guarda quem edita cada parâmetro, unidade nem limite: usa `editable`, `unit`, `min` e `max` da API e as
   habilidades do `/me` (princípio III). A matriz do simulador fica só em `tools/`.

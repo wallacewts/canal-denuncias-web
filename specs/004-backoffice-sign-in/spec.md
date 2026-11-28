@@ -19,6 +19,9 @@ serem do marco Produção: BAUTH-08 (aviso de excesso de tentativas) e BPRF-03 (
 - Q: A etapa da senha mostra mensagem própria quando a conta está temporariamente bloqueada ou passa do limite de
   tentativas? → A: não; a resposta é a mesma da senha errada (o limite de tentativas chega como 429 da API e recebe a
   mesma mensagem genérica). Só o desafio do segundo fator tem mensagem própria de bloqueio (423).
+  **Substituída para o 429 pela feature 010 (decisão do usuário, 2026-11-28):** o 429 da senha e do código mostra a
+  espera do `Retry-After` e desabilita o botão (BAUTH-08), porque o limite da API conta igual para qualquer e-mail; o
+  bloqueio por falhas continua genérico (`specs/010-backoffice-admin-settings/spec.md`, Clarifications).
 
 - Q: O que decide o menu e as rotas — os perfis declarados em cada rota do front (BAUTH-05) ou as permissões efetivas
   que a API devolve em `/me` (USERS-07)? → A: as permissões efetivas devolvidas pela API em `/me` (o BAUTH-05 do
@@ -369,7 +372,7 @@ outras sessões dela foram encerradas.
 - **Bloqueio na etapa da senha:** conta com bloqueio temporário por falhas de senha e excesso de tentativas (429 da API)
   recebem, no login, a **mesma** mensagem genérica de senha errada, sem mensagem própria de bloqueio, para não revelar se
   o e-mail existe (decisão do usuário, 2026-11-28). O aviso com o tempo de espera (BAUTH-08, Produção) fica fora do
-  escopo. O bloqueio do desafio do segundo fator continua com mensagem própria (423), porque ali a senha já foi provada.
+  escopo; a feature 010 o implementou depois, e o 429 passou a ter mensagem própria com a espera. O bloqueio do desafio do segundo fator continua com mensagem própria (423), porque ali a senha já foi provada.
 - **Sessões ativas (BPRF-03):** fora do escopo (Produção).
 - **Pendência herdada:** o guard de autenticação marcado como TODO na feature 001 é resolvido aqui (US3).
 - **Simulador:** o mesmo simulador das features 002 e 003, isolado por sessão de teste e sem chegar ao build de produção

@@ -85,7 +85,9 @@ gera em vez de assumir APIs antigas (zoneless e componentes standalone são o pa
 - A sessão da equipe só é encerrada pelo `StaffSession` (`features/auth/staff-session.ts`): inatividade, limite de 8
   horas, 401, "Sair" e saída em outra aba passam pelo `end()`. Horários de expiração vêm da API (nunca um prazo escrito
   no front); a correção de relógio usa o `Date` da API, que o nginx do backoffice repassa. Menu e rotas usam só as
-  permissões (`abilities`) do `/me`. No backoffice, 403 `PASSWORD_CHANGE_REQUIRED` leva à troca de senha e 403
+  permissões (`abilities`) do `/me`; `data.ability` aceita uma lista, lida como "qualquer uma" (`routeAllowed` em
+  `features/auth/auth.guards.ts`, usado pelo guard e pelo menu). "Sair" (menu e "Sair desta sessão" do perfil) passa
+  por `StaffSession.signOut()`; a sessão atual nunca é encerrada pelo `DELETE /me/sessions/:id`, que não apaga o cookie. No backoffice, 403 `PASSWORD_CHANGE_REQUIRED` leva à troca de senha e 403
   `STEP_NOT_ALLOWED` à etapa certa (`onForbidden` da política), sem a mensagem de acesso negado.
 - Proteção contra falsificação de requisição: a da API por origem (AUTH-07), sem token XSRF (D63: o `provideApi` usa
   `withNoXsrfProtection()`; não volte a ligar a proteção XSRF do Angular). O proxy do backoffice repassa o `Host`
@@ -118,6 +120,13 @@ gera em vez de assumir APIs antigas (zoneless e componentes standalone são o pa
   `notes: many` e `unmet: unknown`; contrato em `tools/mock-api/case-contract.test.mjs`. O e2e real da tratativa fica no
   teste da equipe, com a Gestora já logada; aguardar o denunciante exige antes uma mensagem da equipe (feature 012 da API),
   criada no e2e por `fetch` na mesma origem.
+- Configurações e perfil (feature 010): quem edita cada parâmetro vem só do `editable` da API, e unidade e limites da
+  resposta (`features/settings/`); os nomes das chaves são parciais de propósito (chave nova aparece pela própria chave).
+  Categorias recarregam da API depois de cada escrita (a ordem é da API). O 429 `TOO_MANY_ATTEMPTS` da senha e do código
+  mostra a espera do `Retry-After` e desabilita o botão até lá (`features/auth/too-many-attempts.ts`, só em memória); o
+  401 da senha continua genérico. O simulador tem `tools/mock-api/settings.mjs` (parâmetros e categorias, com a lista
+  pública lendo as ativas), as sessões próprias no `auth.mjs` e os cenários `settings`, `sessions` e
+  `rateLimitRetryAfter`; o teste de contrato é `tools/mock-api/settings-contract.test.mjs`.
 - O simulador tem contas da equipe (`STAFF` em `e2e/support/mock-api.ts`), cenários `signIn` e `challenge`, relógio
   (`advanceClock`) e revogação de sessões. Recarregar no e2e: `reloadWhenSettled` (`e2e/support/reload.ts`).
 - Toda tela nova segue o design system em `docs/design-system/` (tokens, componentes, voz e acessibilidade): use os

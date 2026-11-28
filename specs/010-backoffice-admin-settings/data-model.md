@@ -16,7 +16,8 @@ Derivado de `ApiBody<typeof settingsControllerList>[number]` (`features/settings
 | `editable`  | boolean                        | campo e "Salvar" só quando `true` (princípio III)                |
 | `updatedAt` | ISO 8601                       | "Alterado em" com `staffDateTime`                                |
 
-- **Grupo** (só visual): `retention.*` → Retenção; demais → Prazos de atendimento. Ordem dentro do grupo: a da API.
+- **Grupo** (só visual): `retention.*` → Retenção; `attachments.*` → Anexos do denunciante (unidade `COUNT`,
+  "arquivos"; feature 013 da API); demais → Prazos de atendimento. Ordem dentro do grupo: a da API.
 - **Validação**: obrigatório, inteiro, `min ≤ valor ≤ max`. Mensagem: "Use um valor de {min} a {max} {unidade}.".
 - **Estado da linha**: `idle` → `saving` → `idle` (resposta substitui a linha) | erro no campo (400) | recarga (403/404).
 

@@ -22,15 +22,16 @@ Título da página: "Configurações | Backoffice".
 
 ### Linha de parâmetro
 
-| Chave                           | Nome                                | Ajuda                                                                     |
-| ------------------------------- | ----------------------------------- | ------------------------------------------------------------------------- |
-| `sla.triageHours`               | Prazo de triagem                    | Tempo para uma denúncia recebida entrar em triagem.                       |
-| `sla.investigationDays`         | Prazo de apuração                   | Tempo para concluir a apuração depois da triagem.                         |
-| `reporter.replyDeadlineDays`    | Prazo de resposta do denunciante    | Tempo que o denunciante tem para responder quando a equipe pede.          |
-| `identityReveal.windowMinutes`  | Janela de revelação de identidade   | Por quanto tempo uma revelação de identidade aprovada fica disponível.    |
-| `retention.invalidDays`         | Retenção de denúncias inválidas     | Tempo até o expurgo de denúncias marcadas como inválidas.                 |
-| `retention.unsubstantiatedDays` | Retenção de denúncias improcedentes | Tempo até o expurgo de denúncias concluídas como improcedentes.           |
-| `retention.substantiatedDays`   | Retenção de denúncias procedentes   | Tempo até o expurgo de denúncias procedentes ou parcialmente procedentes. |
+| Chave                           | Nome                                | Ajuda                                                                                                                                                     |
+| ------------------------------- | ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `sla.triageHours`               | Prazo de triagem                    | Tempo para uma denúncia recebida entrar em triagem.                                                                                                       |
+| `sla.investigationDays`         | Prazo de apuração                   | Tempo para concluir a apuração depois da triagem.                                                                                                         |
+| `reporter.replyDeadlineDays`    | Prazo de resposta do denunciante    | Tempo que o denunciante tem para responder quando a equipe pede.                                                                                          |
+| `identityReveal.windowMinutes`  | Janela de revelação de identidade   | Por quanto tempo uma revelação de identidade aprovada fica disponível.                                                                                    |
+| `retention.invalidDays`         | Retenção de denúncias inválidas     | Tempo até o expurgo de denúncias marcadas como inválidas.                                                                                                 |
+| `retention.unsubstantiatedDays` | Retenção de denúncias improcedentes | Tempo até o expurgo de denúncias concluídas como improcedentes.                                                                                           |
+| `attachments.reporterMaxFiles`  | Anexos por denúncia                 | Quantos arquivos o denunciante pode anexar a uma denúncia. (seção "Anexos do denunciante", unidade `COUNT` → "arquivos"; sucesso anuncia "Limite salvo.") |
+| `retention.substantiatedDays`   | Retenção de denúncias procedentes   | Tempo até o expurgo de denúncias procedentes ou parcialmente procedentes.                                                                                 |
 
 (Os textos de ajuda são revisados no implement contra o uso de cada chave na API.)
 
@@ -39,8 +40,9 @@ Título da página: "Configurações | Backoffice".
 - Só leitura: `dt` nome, `dd` "{valor} {unidade}" e "Alterado em …"; sem campo.
 - Erro de campo: "Informe um valor.", "Use um número inteiro.", "Use um valor de {min} a {max} {unidade}.".
 - 400: "Valor não aceito. Use um valor de {min} a {max} {unidade}." no campo.
-- 403/404: notificação "Este prazo mudou ou você não pode mais alterá-lo." e recarga.
-- Sucesso: notificação "Prazo salvo.".
+- 403/404: "Este prazo mudou ou você não pode mais alterá-lo." em `role="alert"` na página e recarga.
+- Sucesso: "Prazo salvo." na região `role="status"` da página (`settings-announcer`), como as outras telas do
+  backoffice (o `NotificationService` fica para a base de erros).
 
 ### Aviso da retenção
 
@@ -64,10 +66,11 @@ sempre visível na seção Retenção, sem `role="alert"`:
 - Erros: código inválido "Use de 2 a 40 letras maiúsculas, números ou _, começando por letra."; "Informe o código.";
   "Informe o nome."; "Use no máximo N caracteres."; ordem "Use um número inteiro de 0 a 1.000.000."; 409 "Este código
   já está em uso."; 400 "Alguns dados não foram aceitos. Revise os campos destacados e tente de novo."; 404
-  (notificação) "Esta categoria não foi encontrada." + recarga.
+  "Esta categoria não foi encontrada." em `role="alert"` na seção + recarga.
 - Desativar: `ConfirmDialog` "Desativar {nome}?" / "A categoria some do formulário de denúncia, mas continua nas
   denúncias que já a usam. Você pode reativá-la depois." / "Desativar" / "Manter ativa".
-- Sucesso: "Categoria criada.", "Categoria salva.", "Categoria desativada.", "Categoria reativada.".
+- Sucesso (região `status` da página): "Categoria criada.", "Categoria salva.", "Categoria desativada.",
+  "Categoria reativada.".
 
 ## Meu perfil: sessões (`OwnSessionsSection`)
 

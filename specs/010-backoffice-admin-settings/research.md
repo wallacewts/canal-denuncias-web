@@ -50,7 +50,8 @@ Decisões da feature 010. Fontes: `openapi/admin.json` (sincronizado no commit `
 - **Decisão**: cada parâmetro editável é uma linha com campo numérico (`type="number"`, `inputmode="numeric"`), sufixo
   da unidade, dica com os limites e botão "Salvar" próprio. Validadores `required`, inteiro, `min` e `max` da resposta.
   "Salvar" fica indisponível enquanto o valor é igual ao salvo, inválido ou em envio. Sucesso: substitui a linha pela
-  resposta (valor, `updatedAt`, `editable`) e anuncia "Prazo salvo." pela `NotificationService`.
+  resposta (valor, `updatedAt`, `editable`) e anuncia "Prazo salvo." numa região `role="status"` da página (padrão
+  das telas do backoffice; implement).
 - **Erros**: 400 → erro no campo "Valor não aceito. Use um valor de {min} a {max} {unidade}." (o corpo da API não tem
   código próprio); 403 e 404 → mensagem "Este prazo mudou ou você não pode mais alterá-lo." e recarga da lista.
   Os três ficam em `API_CALLER_HANDLES` dessa chamada.

@@ -18,6 +18,13 @@
 > ao tirar o perfil de Analista; o e-mail não é editável; desativar quem tem denúncias atribuídas é recusado com a
 > quantidade, e bloquear continua permitido (regra de USERS-04); reativar está incluído.
 
+> **Feature 010 do front (2026-11-28, `specs/010-backoffice-admin-settings/`):** BADM-06 e BADM-07 implementados em
+> "Configurações", com unitários e e2e contra o simulador. A rota abre para quem tem qualquer uma de `settings.sla`,
+> `retention.manage` ou `categories.manage`; quem edita cada parâmetro vem do `editable` da API (a Administradora vê a
+> retenção só para leitura, o DPO vê os prazos de atendimento só para leitura). Só a Administradora gerencia categorias
+> (`categories.manage`; o contrato vale sobre o objetivo deste arquivo, que citava o DPO). A ordem das categorias é
+> editada como número. BADM-08 continua aberto: depende da RET-04, que a API ainda não tem.
+
 ### BADM-01 · Lista de usuários
 
 **Estimativa:** P · **Marco:** MVP · **Depende de:** BAUTH-05, USERS-03
@@ -91,12 +98,13 @@
 
 **Critérios de aceite**
 
-- [ ] `ADMIN` edita SLA de triagem e de investigação, prazo de resposta do denunciante e janela de revelação.
-- [ ] `DPO` edita os prazos de retenção por desfecho.
-- [ ] Validação dos limites antes do envio, com as unidades (horas, dias, minutos) explícitas.
-- [ ] Texto informa que mudar a retenção vale conforme a regra definida em CAT-03 (ponto em aberto) e que os backups
-      são mantidos por tempo indeterminado (decisão D26).
-- [ ] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).
+- [x] `ADMIN` edita SLA de triagem e de investigação, prazo de resposta do denunciante e janela de revelação.
+- [x] `DPO` edita os prazos de retenção por desfecho.
+- [x] Validação dos limites antes do envio, com as unidades (horas, dias, minutos) explícitas.
+- [x] Texto informa que mudar a retenção vale conforme a regra definida em CAT-03 e que os backups são mantidos por
+      tempo indeterminado (decisão D26). A API decidiu (FR-016 da feature 008 dela): só para encerramentos futuros; as
+      datas de expurgo já calculadas não mudam.
+- [x] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).
 
 ### BADM-07 · Categorias
 
@@ -106,9 +114,9 @@
 
 **Critérios de aceite**
 
-- [ ] Criar, editar, ativar e desativar categorias, e mudar a ordem de exibição.
-- [ ] Categoria desativada some do formulário público, mas continua nas denúncias antigas.
-- [ ] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).
+- [x] Criar, editar, ativar e desativar categorias, e mudar a ordem de exibição.
+- [x] Categoria desativada some do formulário público, mas continua nas denúncias antigas.
+- [x] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).
 
 ### BADM-08 · Próximos expurgos
 

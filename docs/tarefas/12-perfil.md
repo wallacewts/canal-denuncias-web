@@ -9,7 +9,11 @@
 ---
 
 > **Feature 004 do front (2026-11-28):** BPRF-01 e BPRF-02 atendidos e validados contra o simulador; conferência com
-> a API real na integração da feature 004. BPRF-03 (Produção) continua aberto.
+> a API real na integração da feature 004.
+
+> **Feature 010 do front (2026-11-28, `specs/010-backoffice-admin-settings/`):** BPRF-03 atendido ("Sessões abertas" em
+> "Meu perfil"), com unitários e e2e contra o simulador. Encerrar a sessão atual passa pelo "Sair" (`StaffSession.signOut`),
+> porque o `DELETE /me/sessions/:id` da API não apaga o cookie. O navegador aparece como o user agent devolvido pela API.
 
 ### BPRF-01 · Meus dados
 
@@ -40,6 +44,6 @@
 
 **Critérios de aceite**
 
-- [ ] Lista criação, último uso, IP e navegador, com a sessão atual marcada.
-- [ ] Encerrar outra sessão pede confirmação. Encerrar a atual equivale a sair (BAUTH-07).
-- [ ] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).
+- [x] Lista criação, último uso, IP e navegador, com a sessão atual marcada.
+- [x] Encerrar outra sessão pede confirmação. Encerrar a atual equivale a sair (BAUTH-07).
+- [x] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).
