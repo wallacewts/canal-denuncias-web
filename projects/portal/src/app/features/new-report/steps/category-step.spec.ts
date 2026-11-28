@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { Subject, of, throwError } from 'rxjs';
@@ -59,6 +60,38 @@ describe('CategoryStep', () => {
     fixture.detectChanges();
     expect(api.categories).toHaveBeenCalledTimes(2);
     expect(el.textContent).toContain('Primeira');
+  });
+
+  it.each([502, 503, 504])(
+    'indisponível (%i): mensagem própria em alerta, "Voltar" e "Tentar de novo", rascunho guardado',
+    (status) => {
+      let calls = 0;
+      const { fixture, el, api, draft } = setup(() =>
+        ++calls === 1 ? throwError(() => new HttpErrorResponse({ status })) : of(CATEGORIES),
+      );
+      draft.form.patchValue({ reporterType: { type: 'EMPLOYEE' } });
+      const alert = el.querySelector('[role="alert"]');
+      expect(alert?.textContent).toContain(
+        'O canal está indisponível no momento. O que você já preencheu continua guardado: tente de novo mais tarde.',
+      );
+      expect(el.textContent).not.toContain('Não foi possível carregar as categorias');
+      expect([...el.querySelectorAll('a')].some((a) => a.textContent?.includes('Voltar'))).toBe(
+        true,
+      );
+      [...el.querySelectorAll('button')]
+        .find((b) => b.textContent?.includes('Tentar de novo'))
+        ?.click();
+      fixture.detectChanges();
+      expect(api.categories).toHaveBeenCalledTimes(2);
+      expect(el.textContent).toContain('Primeira');
+      expect(draft.form.value.reporterType?.type).toBe('EMPLOYEE');
+    },
+  );
+
+  it('erro interno (500) continua com a mensagem de antes', () => {
+    const { el } = setup(() => throwError(() => new HttpErrorResponse({ status: 500 })));
+    expect(el.textContent).toContain('Não foi possível carregar as categorias');
+    expect(el.textContent).not.toContain('indisponível');
   });
 
   it('lista vazia: explica e não oferece "Continuar"', () => {

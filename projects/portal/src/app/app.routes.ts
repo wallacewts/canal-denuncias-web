@@ -82,5 +82,10 @@ export const routes: Routes = [
     title: 'Ajuda' + suffix,
     loadComponent: () => import('./features/help/help-page').then((m) => m.HelpPage),
   },
-  { path: '**', redirectTo: '' },
+  // Endereço desconhecido (PINF-04, feature 009): página própria, que não mostra o endereço. Continua a última rota.
+  {
+    path: '**',
+    title: 'Página não encontrada' + suffix,
+    loadComponent: () => import('./features/not-found/not-found-page').then((m) => m.NotFoundPage),
+  },
 ];

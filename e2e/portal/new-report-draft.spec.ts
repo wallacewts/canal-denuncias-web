@@ -2,6 +2,8 @@ import { expect, test } from '../fixtures/privacy-guards';
 import { MOCK_RECEIPT, useMockSession } from '../support/mock-api';
 import { DESCRIPTION, expectStep, fillMinimalReport } from './new-report-helpers';
 import { reloadWhenSettled } from '../support/reload';
+import { expectNoBlocking } from '../support/a11y';
+import { COLOR_SCHEMES } from '../support/contrast';
 
 /**
  * Garantias do rascunho (US2 da feature 002): etapas não podem ser puladas, saída e recarga avisam, erro não apaga
@@ -31,8 +33,8 @@ test.describe('rascunho sem rastro e sem perda por engano', () => {
   test('etapas de anexos e identificação não existem nesta versão', async ({ page }) => {
     for (const path of ['/nova-denuncia/anexos', '/nova-denuncia/identificacao']) {
       await page.goto(path);
-      await expect(page).toHaveURL(/\/$/);
-      await expect(page.locator('h1')).not.toHaveText(/Anexos|Identificação/);
+      // Desde a feature 009, endereço desconhecido mostra a página não encontrada (antes, voltava ao início).
+      await expect(page.locator('h1')).toHaveText('Página não encontrada');
     }
   });
 
@@ -79,6 +81,7 @@ test.describe('rascunho sem rastro e sem perda por engano', () => {
   for (const [submit, message] of [
     ['conflict', 'Não foi possível registrar a denúncia agora'],
     ['too-large', 'A denúncia ficou maior do que o canal aceita'],
+    ['unavailable', 'O canal está indisponível no momento. O seu rascunho continua aqui'],
   ] as const) {
     test(`envio com ${submit}: mensagem genérica só na tela, rascunho intacto`, async ({
       page,
@@ -234,4 +237,42 @@ test.describe('rascunho sem rastro e sem perda por engano', () => {
     await expect(page.getByTestId('access-key')).toHaveCount(0);
     await expect(page.getByText('O protocolo e a chave não podem mais ser exibidos')).toBeVisible();
   });
+
+  // Canal indisponível (PINF-04, feature 009): mensagem própria, rascunho intacto e axe no estado de erro (M1).
+  for (const scheme of COLOR_SCHEMES) {
+    test.describe(`indisponível, esquema ${scheme}`, () => {
+      test.use({ colorScheme: scheme });
+
+      test('categorias indisponíveis: mensagem na etapa e "Tentar de novo" carrega sem perder a escolha anterior', async ({
+        page,
+        request,
+      }) => {
+        const mock = await useMockSession(page, request, { categories: 'unavailable' });
+        await page.goto('/nova-denuncia/tipo');
+        await page.getByRole('radio', { name: 'Colaborador' }).check();
+        await page.getByRole('button', { name: 'Continuar' }).click();
+        await expect(page.getByRole('alert')).toContainText(
+          'O canal está indisponível no momento. O que você já preencheu continua guardado',
+        );
+        await expect(page.getByText('Algo deu errado do nosso lado')).toHaveCount(0);
+        await expectNoBlocking(page, `categorias indisponíveis (${scheme})`);
+        await mock.setScenario({ categories: 'ok' });
+        await page.getByRole('button', { name: 'Tentar de novo' }).click();
+        await expect(page.getByRole('radio', { name: 'Vazamento de dados' })).toBeVisible();
+        await page.getByRole('link', { name: 'Voltar' }).click();
+        await expect(page.getByRole('radio', { name: 'Colaborador' })).toBeChecked();
+      });
+
+      test('envio indisponível: sem violação de acessibilidade na revisão com o alerta', async ({
+        page,
+        request,
+      }) => {
+        await useMockSession(page, request, { submit: 'unavailable' });
+        await fillMinimalReport(page);
+        await page.getByRole('button', { name: 'Enviar denúncia' }).click();
+        await expect(page.getByRole('alert')).toContainText('O canal está indisponível no momento');
+        await expectNoBlocking(page, `envio indisponível (${scheme})`);
+      });
+    });
+  }
 });

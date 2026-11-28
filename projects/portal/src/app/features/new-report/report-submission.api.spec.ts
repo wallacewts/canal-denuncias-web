@@ -56,14 +56,21 @@ describe('ReportSubmissionApi (cliente gerado, CAT-01 e REP-02)', () => {
     });
   });
 
-  it('409 e 413 ficam com a revisão: o interceptor não mostra a mensagem padrão', () => {
+  it('409, 413, 502, 503 e 504 ficam com a revisão: o interceptor não mostra a mensagem padrão', () => {
     api
       .submit({ reporterType: 'EMPLOYEE', categoryCode: 'A', description: 'x'.repeat(100) })
       .subscribe({
         error: () => undefined,
       });
     const req = httpTesting.expectOne('/api/public/v1/reports');
-    expect(req.request.context.get(API_CALLER_HANDLES)).toEqual([409, 413]);
+    expect(req.request.context.get(API_CALLER_HANDLES)).toEqual([409, 413, 502, 503, 504]);
     req.flush(null, { status: 409, statusText: 'Conflict' });
+  });
+
+  it('indisponibilidade nas categorias fica com a etapa (502, 503 e 504)', () => {
+    api.categories().subscribe({ error: () => undefined });
+    const req = httpTesting.expectOne('/api/public/v1/categories');
+    expect(req.request.context.get(API_CALLER_HANDLES)).toEqual([502, 503, 504]);
+    req.flush(null, { status: 503, statusText: 'Service Unavailable' });
   });
 });

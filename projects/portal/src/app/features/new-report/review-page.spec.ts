@@ -104,6 +104,27 @@ describe('ReviewPage', () => {
     expect(navigate).toHaveBeenCalledWith(['../protocolo'], expect.anything());
   });
 
+  it.each([502, 503, 504])(
+    'indisponível (%i): mensagem de indisponibilidade, rascunho intacto e reenvio do mesmo rascunho',
+    (status) => {
+      const { fixture, el, api, response, navigate, draft, send } = setup();
+      send().click();
+      response.error(new HttpErrorResponse({ status, error: { statusCode: status } }));
+      fixture.detectChanges();
+      const alerts = el.querySelectorAll('[role="alert"]');
+      expect(alerts).toHaveLength(1);
+      expect(alerts[0].textContent).toContain(
+        'O canal está indisponível no momento. O seu rascunho continua aqui: tente enviar de novo mais tarde.',
+      );
+      expect(draft.hasData()).toBe(true);
+      expect(navigate).not.toHaveBeenCalled();
+      const first = (api.submit.mock.calls as unknown[][])[0][0];
+      send().click();
+      expect(api.submit).toHaveBeenCalledTimes(2);
+      expect((api.submit.mock.calls as unknown[][])[1][0]).toEqual(first);
+    },
+  );
+
   it.each([
     [500, 'Não foi possível enviar. O seu rascunho continua aqui'],
     [409, 'Não foi possível registrar a denúncia agora'],

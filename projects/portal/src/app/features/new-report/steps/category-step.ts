@@ -13,9 +13,10 @@ import {
 import { ReportDraftState } from '../report-draft.state';
 import { ReportSubmissionApi } from '../report-submission.api';
 import type { Category } from '../report-submission.model';
+import { isServiceUnavailable } from '../service-unavailable';
 import { STEP_STYLES } from './step-styles';
 
-type LoadStatus = 'loading' | 'error' | 'ready';
+type LoadStatus = 'loading' | 'error' | 'unavailable' | 'ready';
 
 /** Etapa 2 (PNEW-03): categoria, só as ativas e na ordem da API (CAT-01). */
 @Component({
@@ -36,6 +37,16 @@ type LoadStatus = 'loading' | 'error' | 'ready';
     @switch (status()) {
       @case ('loading') {
         <lib-loading-state label="Carregando as categorias…" />
+      }
+      @case ('unavailable') {
+        <p role="alert">
+          O canal está indisponível no momento. O que você já preencheu continua guardado: tente de
+          novo mais tarde.
+        </p>
+        <div class="actions">
+          <a mat-button routerLink="../tipo">Voltar</a>
+          <button mat-flat-button type="button" (click)="load()">Tentar de novo</button>
+        </div>
       }
       @case ('error') {
         <p>Não foi possível carregar as categorias. O que você já preencheu continua guardado.</p>
@@ -108,7 +119,8 @@ export class CategoryStep implements OnInit {
         this.categories.set(categories);
         this.status.set('ready');
       },
-      error: () => this.status.set('error'),
+      error: (error: unknown) =>
+        this.status.set(isServiceUnavailable(error) ? 'unavailable' : 'error'),
     });
   }
 

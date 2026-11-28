@@ -8,6 +8,7 @@ import { PrivacyNoticeDialog } from '../privacy/privacy-notice-dialog';
 import { ReceiptState } from './receipt.state';
 import { ReportDraftState } from './report-draft.state';
 import { ReportSubmissionApi } from './report-submission.api';
+import { isServiceUnavailable } from './service-unavailable';
 import type { DataType, ReporterType } from './report-submission.model';
 import { toSubmission } from './to-submission';
 
@@ -22,11 +23,12 @@ const DATA_TYPE_LABELS: Record<DataType, string> = {
   CREDENTIALS: 'Credenciais',
   OTHER: 'Outros',
 };
-type SubmitFailure = 'generic' | 'conflict' | 'too-large';
+type SubmitFailure = 'generic' | 'conflict' | 'too-large' | 'unavailable';
 
 /**
  * Mensagens do erro de envio, todas genéricas: nenhuma repete dado do relato nem o `message` da API. O 409
- * (`PROTOCOL_UNAVAILABLE`) e o 413 são tratados só aqui; os demais também ganham a mensagem padrão do errorInterceptor.
+ * (`PROTOCOL_UNAVAILABLE`), o 413 e o canal indisponível (502, 503 e 504) são tratados só aqui; os demais também ganham a
+ * mensagem padrão do errorInterceptor.
  */
 const FAILURE_MESSAGES: Record<SubmitFailure, string> = {
   generic: 'Não foi possível enviar. O seu rascunho continua aqui: tente de novo.',
@@ -34,11 +36,14 @@ const FAILURE_MESSAGES: Record<SubmitFailure, string> = {
     'Não foi possível registrar a denúncia agora. O seu rascunho continua aqui: tente de novo em alguns instantes.',
   'too-large':
     'A denúncia ficou maior do que o canal aceita. O seu rascunho continua aqui: encurte os textos mais longos e tente de novo.',
+  unavailable:
+    'O canal está indisponível no momento. O seu rascunho continua aqui: tente enviar de novo mais tarde.',
 };
 
 function failureOf(error: unknown): SubmitFailure {
   if (error instanceof HttpErrorResponse && error.status === 409) return 'conflict';
   if (error instanceof HttpErrorResponse && error.status === 413) return 'too-large';
+  if (isServiceUnavailable(error)) return 'unavailable';
   return 'generic';
 }
 
@@ -211,7 +216,8 @@ export class ReviewPage {
         void this.router.navigate(['../protocolo'], { relativeTo: this.route });
       },
       error: (error: unknown) => {
-        // O rascunho fica intacto. Fora o 409 e o 413, a mensagem do status vem também do errorInterceptor (FTRV-02).
+        // O rascunho fica intacto. Fora o 409, o 413 e a indisponibilidade, a mensagem do status vem também do
+        // errorInterceptor (FTRV-02).
         this.submitting.set(false);
         this.failure.set(failureOf(error));
       },

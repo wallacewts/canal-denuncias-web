@@ -1,45 +1,165 @@
-import { Component } from '@angular/core';
+import { Component, ElementRef, computed, inject, input } from '@angular/core';
+import { MatButtonModule } from '@angular/material/button';
+import { PortalDatePipe } from '@canal/shared';
+import {
+  PRIVACY_NOTICE,
+  type PrivacyNoticeData,
+  type TextPart,
+  resolvePart,
+} from './privacy-notice.content';
 
 /**
- * Texto do aviso de privacidade, usado pela página /privacidade e pelo diálogo da revisão (feature 002, research
- * R10). O texto final ainda precisa ser validado pelo jurídico e pelo DPO.
+ * Aviso de privacidade (PINF-02, feature 009), usado pela página /privacidade e pelo diálogo da revisão. O texto vem de
+ * `privacy-notice.content.ts` e é só interpolado (nunca HTML: CSP com Trusted Types). O índice usa botões que rolam até
+ * o título da seção e põem o foco nele, sem mudar a URL.
  */
 @Component({
   selector: 'app-privacy-notice-content',
+  imports: [MatButtonModule, PortalDatePipe],
   template: `
-    <h2>Para que usamos os dados</h2>
-    <p>
-      Só para apurar o incidente relatado. Os dados não são usados para nenhuma outra finalidade.
+    <p class="version" data-testid="notice-version">
+      Versão {{ data().version }} · atualizada em {{ data().date | portalDate }}
     </p>
-    <h2>O que coletamos</h2>
-    <p>
-      Só o que você escreve no formulário. Não pedimos cadastro, não registramos o seu endereço IP e
-      não usamos cookies nem ferramentas de terceiros.
+    @if (data().status === 'for-dpo-review') {
+      <p class="review-banner" role="note" data-testid="notice-review-banner">
+        <strong>Versão para validação do DPO.</strong> Este texto ainda pode mudar.
+      </p>
+    }
+    <p class="intro">
+      @for (part of intro(); track $index) {
+        @if (part.placeholder) {
+          <span class="placeholder" data-testid="placeholder">{{ part.text }}</span>
+        } @else {
+          {{ part.text }}
+        }
+      }
     </p>
-    <h2>Como protegemos</h2>
-    <p>
-      O relato é cifrado antes de ser guardado. Só a equipe responsável pela apuração tem acesso, e
-      cada acesso fica registrado.
-    </p>
-    <h2>Por quanto tempo guardamos</h2>
-    <p>
-      Pelo prazo definido pela empresa para cada tipo de desfecho. Depois disso, o relato é apagado.
-    </p>
-    <h2>Seus direitos</h2>
-    <p>
-      Como o canal não identifica quem denuncia, o acompanhamento é feito só com o protocolo e a
-      chave que você recebe ao enviar.
-    </p>
+    @if (showToc()) {
+      <nav aria-label="Seções do aviso" class="toc">
+        <ul>
+          @for (section of sections(); track section.id) {
+            <li>
+              <button mat-button type="button" (click)="goTo(section.id)">
+                {{ section.title }}
+              </button>
+            </li>
+          }
+        </ul>
+      </nav>
+    }
+    @for (section of sections(); track section.id) {
+      <section [attr.aria-labelledby]="section.id">
+        <h2 [id]="section.id" tabindex="-1">{{ section.title }}</h2>
+        @for (block of section.blocks; track $index) {
+          @if (block.kind === 'paragraph') {
+            <p>
+              @for (part of block.parts; track $index) {
+                @if (part.placeholder) {
+                  <span class="placeholder" data-testid="placeholder">{{ part.text }}</span>
+                } @else {
+                  {{ part.text }}
+                }
+              }
+            </p>
+          } @else {
+            <ul>
+              @for (item of block.items; track $index) {
+                <li>
+                  @for (part of item; track $index) {
+                    @if (part.placeholder) {
+                      <span class="placeholder" data-testid="placeholder">{{ part.text }}</span>
+                    } @else {
+                      {{ part.text }}
+                    }
+                  }
+                </li>
+              }
+            </ul>
+          }
+        }
+      </section>
+    }
   `,
   styles: `
-    h2 {
-      font: var(--mat-sys-title-medium);
-      margin: var(--canal-space-125) 0 var(--canal-space-025);
+    :host {
+      display: block;
+      max-width: 65ch;
     }
     p {
-      margin: 0;
-      max-width: 65ch;
+      margin: 0 0 var(--canal-space-075);
+    }
+    .version {
+      color: var(--mat-sys-on-surface-variant);
+      font: var(--mat-sys-body-small);
+    }
+    .review-banner {
+      padding: var(--canal-space-075) var(--canal-space-100);
+      border: 1px solid var(--canal-border);
+      border-radius: var(--mat-sys-corner-small);
+      background: var(--canal-warning-container);
+      color: var(--canal-on-warning-container);
+    }
+    .placeholder {
+      padding: 0 var(--canal-space-025);
+      border: 1px solid var(--canal-border);
+      border-radius: var(--mat-sys-corner-small);
+      background: var(--canal-warning-container);
+      color: var(--canal-on-warning-container);
+      overflow-wrap: anywhere;
+    }
+    .toc ul {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--canal-space-025) var(--canal-space-050);
+      margin: 0 0 var(--canal-space-100);
+      padding: 0;
+      list-style: none;
+    }
+    .toc button {
+      white-space: normal;
+      height: auto;
+      text-align: start;
+    }
+    h2 {
+      font: var(--mat-sys-title-medium);
+      margin: var(--canal-space-150) 0 var(--canal-space-050);
+    }
+    section > ul {
+      margin: 0 0 var(--canal-space-075);
+      padding-inline-start: var(--canal-space-125);
+      display: flex;
+      flex-direction: column;
+      gap: var(--canal-space-025);
     }
   `,
 })
-export class PrivacyNoticeContent {}
+export class PrivacyNoticeContent {
+  /** Índice das seções: só na página (no diálogo, o conteúdo rola sozinho). */
+  readonly showToc = input(false);
+  readonly data = input<PrivacyNoticeData>(PRIVACY_NOTICE);
+
+  protected readonly intro = computed(() => this.resolveAll(this.data().intro));
+  protected readonly sections = computed(() =>
+    this.data().sections.map((section) => ({
+      id: section.id,
+      title: section.title,
+      blocks: section.blocks.map((block) =>
+        block.kind === 'paragraph'
+          ? { kind: 'paragraph' as const, parts: this.resolveAll(block.parts) }
+          : { kind: 'list' as const, items: block.items.map((item) => this.resolveAll(item)) },
+      ),
+    })),
+  );
+
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+
+  protected goTo(id: string): void {
+    const heading = this.host.nativeElement.querySelector<HTMLElement>(`#${CSS.escape(id)}`);
+    heading?.scrollIntoView({ block: 'start' });
+    heading?.focus();
+  }
+
+  private resolveAll(parts: readonly TextPart[]) {
+    return parts.map((part) => resolvePart(part, this.data()));
+  }
+}
