@@ -51,6 +51,12 @@ export type { CaseAdminControllerAssign$Params as CaseAdminControllerAssign$Para
 export { caseAdminControllerAssign as caseAdminControllerAssign } from './fn/admin/case-admin-controller-assign';
 export type { CaseAdminControllerUnassign$Params as CaseAdminControllerUnassign$Params } from './fn/admin/case-admin-controller-unassign';
 export { caseAdminControllerUnassign as caseAdminControllerUnassign } from './fn/admin/case-admin-controller-unassign';
+export type { StaffAttachmentsControllerList$Params as StaffAttachmentsControllerList$Params } from './fn/admin/staff-attachments-controller-list';
+export { staffAttachmentsControllerList as staffAttachmentsControllerList } from './fn/admin/staff-attachments-controller-list';
+export type { StaffAttachmentsControllerUpload$Params as StaffAttachmentsControllerUpload$Params } from './fn/admin/staff-attachments-controller-upload';
+export { staffAttachmentsControllerUpload as staffAttachmentsControllerUpload } from './fn/admin/staff-attachments-controller-upload';
+export type { StaffAttachmentsControllerContent$Params as StaffAttachmentsControllerContent$Params } from './fn/admin/staff-attachments-controller-content';
+export { staffAttachmentsControllerContent as staffAttachmentsControllerContent } from './fn/admin/staff-attachments-controller-content';
 export type { CaseAdminControllerBlockable$Params as CaseAdminControllerBlockable$Params } from './fn/admin/case-admin-controller-blockable';
 export { caseAdminControllerBlockable as caseAdminControllerBlockable } from './fn/admin/case-admin-controller-blockable';
 export type { CaseNotesControllerHistory$Params as CaseNotesControllerHistory$Params } from './fn/admin/case-notes-controller-history';

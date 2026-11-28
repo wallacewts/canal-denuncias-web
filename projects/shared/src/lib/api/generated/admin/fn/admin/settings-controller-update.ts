@@ -17,10 +17,10 @@ export interface SettingsControllerUpdate$Params {
 
 export function settingsControllerUpdate(http: HttpClient, rootUrl: string, params: SettingsControllerUpdate$Params, context?: HttpContext): Observable<StrictHttpResponse<{
 'editable': boolean;
-'key': 'sla.triageHours' | 'sla.investigationDays' | 'reporter.replyDeadlineDays' | 'identityReveal.windowMinutes' | 'retention.invalidDays' | 'retention.unsubstantiatedDays' | 'retention.substantiatedDays';
+'key': 'sla.triageHours' | 'sla.investigationDays' | 'reporter.replyDeadlineDays' | 'identityReveal.windowMinutes' | 'retention.invalidDays' | 'retention.unsubstantiatedDays' | 'retention.substantiatedDays' | 'attachments.reporterMaxFiles';
 'max': number;
 'min': number;
-'unit': 'HOURS' | 'DAYS' | 'MINUTES';
+'unit': 'HOURS' | 'DAYS' | 'MINUTES' | 'COUNT';
 'updatedAt': string;
 'value': number;
 }>> {
@@ -37,10 +37,10 @@ export function settingsControllerUpdate(http: HttpClient, rootUrl: string, para
     map((r: HttpResponse<any>) => {
       return r as StrictHttpResponse<{
       'editable': boolean;
-      'key': 'sla.triageHours' | 'sla.investigationDays' | 'reporter.replyDeadlineDays' | 'identityReveal.windowMinutes' | 'retention.invalidDays' | 'retention.unsubstantiatedDays' | 'retention.substantiatedDays';
+      'key': 'sla.triageHours' | 'sla.investigationDays' | 'reporter.replyDeadlineDays' | 'identityReveal.windowMinutes' | 'retention.invalidDays' | 'retention.unsubstantiatedDays' | 'retention.substantiatedDays' | 'attachments.reporterMaxFiles';
       'max': number;
       'min': number;
-      'unit': 'HOURS' | 'DAYS' | 'MINUTES';
+      'unit': 'HOURS' | 'DAYS' | 'MINUTES' | 'COUNT';
       'updatedAt': string;
       'value': number;
       }>;

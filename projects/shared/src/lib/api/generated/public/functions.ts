@@ -3,6 +3,12 @@
 
 export type { CategoriesPublicControllerList$Params as CategoriesPublicControllerList$Params } from './fn/public/categories-public-controller-list';
 export { categoriesPublicControllerList as categoriesPublicControllerList } from './fn/public/categories-public-controller-list';
+export type { ReporterAttachmentsControllerList$Params as ReporterAttachmentsControllerList$Params } from './fn/public/reporter-attachments-controller-list';
+export { reporterAttachmentsControllerList as reporterAttachmentsControllerList } from './fn/public/reporter-attachments-controller-list';
+export type { ReporterAttachmentsControllerUpload$Params as ReporterAttachmentsControllerUpload$Params } from './fn/public/reporter-attachments-controller-upload';
+export { reporterAttachmentsControllerUpload as reporterAttachmentsControllerUpload } from './fn/public/reporter-attachments-controller-upload';
+export type { ReporterAttachmentsControllerContent$Params as ReporterAttachmentsControllerContent$Params } from './fn/public/reporter-attachments-controller-content';
+export { reporterAttachmentsControllerContent as reporterAttachmentsControllerContent } from './fn/public/reporter-attachments-controller-content';
 export type { ReporterMessagesControllerList$Params as ReporterMessagesControllerList$Params } from './fn/public/reporter-messages-controller-list';
 export { reporterMessagesControllerList as reporterMessagesControllerList } from './fn/public/reporter-messages-controller-list';
 export type { ReporterMessagesControllerSend$Params as ReporterMessagesControllerSend$Params } from './fn/public/reporter-messages-controller-send';
