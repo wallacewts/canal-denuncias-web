@@ -1,0 +1,91 @@
+<!-- @dsCard group="Listas" height=230 -->
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>DataTable</title>
+    <style>
+      .region {
+        overflow-x: auto;
+        border: var(--border-hairline) solid var(--canal-border);
+        border-radius: var(--mat-sys-corner-small);
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font: var(--mat-sys-body-medium);
+      }
+      th,
+      td {
+        padding: var(--space-050) var(--space-075);
+        text-align: start;
+        border-bottom: var(--border-hairline) solid var(--canal-border);
+        white-space: nowrap;
+      }
+      tbody tr:last-child td {
+        border-bottom: none;
+      }
+      th {
+        font: var(--mat-sys-title-small);
+        background: var(--mat-sys-surface-container);
+      }
+      a {
+        color: var(--mat-sys-primary);
+        font-weight: 500;
+      }
+      .chip {
+        display: inline-block;
+        padding: var(--space-0125) var(--space-0625);
+        border-radius: var(--mat-sys-corner-full);
+        font: var(--mat-sys-label-large);
+        border: var(--border-hairline) solid currentColor;
+      }
+      .info {
+        background: var(--mat-sys-primary-container);
+        color: var(--mat-sys-on-primary-container);
+      }
+      .warning {
+        background: var(--canal-warning-container);
+        color: var(--canal-on-warning-container);
+      }
+      .danger {
+        background: var(--mat-sys-error-container);
+        color: var(--mat-sys-on-error-container);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="region" role="region" aria-label="Tabela de denúncias" tabindex="0">
+      <table>
+        <caption style="position: absolute; clip-path: inset(50%)">
+          Denúncias
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Protocolo</th>
+            <th scope="col">Categoria</th>
+            <th scope="col">Status</th>
+            <th scope="col">Responsável</th>
+            <th scope="col">Prazo</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><a href="#">DV-7K2QM-9XR4T</a></td>
+            <td>Vazamento de dados</td>
+            <td><span class="chip info">Em apuração</span></td>
+            <td>Ana Analista</td>
+            <td>20/11/2026 09:00:00 <span class="chip danger">Vencida</span></td>
+          </tr>
+          <tr>
+            <td><a href="#">DV-3HC8P-2MZ6W</a></td>
+            <td>Atividade suspeita</td>
+            <td><span class="chip warning">Aguardando o denunciante</span></td>
+            <td>Sem responsável</td>
+            <td>Suspenso (aguardando o denunciante)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </body>
+</html>

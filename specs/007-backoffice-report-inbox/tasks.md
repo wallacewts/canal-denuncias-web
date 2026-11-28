@@ -91,27 +91,27 @@ dos fluxos no simulador e na API real, FR-019).
 
 ### Testes (escrever antes e ver falhar)
 
-- [ ] T014 [P] [US1] `REPORTS/report-inbox-page.spec.ts`: colunas e rótulos; "Sem prioridade" e "Sem responsável";
+- [x] T014 [P] [US1] `REPORTS/report-inbox-page.spec.ts`: colunas e rótulos; "Sem prioridade" e "Sem responsável";
       vencida, suspensa e encerrada (R7); "Carregar mais" acrescenta sem repetir, some sem cursor e não dispara duas
       buscas; foco e anúncio da quantidade; 400 no "Carregar mais" recomeça do início com aviso; erro mantém os itens com
       "Tentar de novo"; vazia; protocolo como link para `/denuncias/:id`
-- [ ] T015 [P] [US1] `e2e/backoffice/reports.spec.ts` (caixa): Gestora vê a tabela na ordem do simulador, "Vencida" e
+- [x] T015 [P] [US1] `e2e/backoffice/reports.spec.ts` (caixa): Gestora vê a tabela na ordem do simulador, "Vencida" e
       "Suspenso (aguardando o denunciante)" em texto, "Carregar mais" até o fim sem repetição; Analista vê só as três;
       `admin` sem item no menu e acesso negado em `/denuncias`; caixa vazia (cenário `reports: empty`); erro com
       "Tentar de novo" (cenário `reports: error`); guardas de privacidade com o protocolo rastreado
 
 ### Implementação
 
-- [ ] T016 [US1] `REPORTS/report-inbox-page.ts`: substitui o placeholder; tabela nativa com caption e região rolável
+- [x] T016 [US1] `REPORTS/report-inbox-page.ts`: substitui o placeholder; tabela nativa com caption e região rolável
       rotulada (R4), `StatusChip`, `ReportDue`, `staffDateTime`, estados de carregando, vazia e erro, "Carregar mais"
       com `exhaustMap`, região `aria-live` (contracts/report-screens.md)
-- [ ] T017 [US1] Padrão "Tabela de dados" em `docs/design-system/components/DataTable/` com preview, como os outros
+- [x] T017 [US1] Padrão "Tabela de dados" em `docs/design-system/components/DataTable/` com preview, como os outros
       componentes da pasta (caption, cabeçalhos, região rolável rotulada, só a tabela rola na horizontal, link na primeira
       coluna, status em texto), citado em `docs/design-system/README.md`
-- [ ] T018 [US1] `/denuncias` deixa de ser placeholder: `e2e/backoffice/routes.ts` (rotas, layout e axe com o
+- [x] T018 [US1] `/denuncias` deixa de ser placeholder: `e2e/backoffice/routes.ts` (rotas, layout e axe com o
       simulador respondendo a caixa, em claro e escuro, 320 px e zoom de 200%), `e2e/backoffice/guards.spec.ts`,
       `e2e/backoffice/sign-in.spec.ts` e `projects/backoffice/src/app/layout/shell.spec.ts` ajustados (a conta `pronta`
-      é Gestora e passa a receber denúncias do simulador)
+      é Gestora e passa a receber denúncias do simulador); conferidos sem mudança: continuam verdes com a caixa real (o título da página não mudou)
 
 **Checkpoint**: a caixa funciona sozinha no simulador (US1 entregue).
 

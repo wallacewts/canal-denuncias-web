@@ -1,0 +1,22 @@
+# DataTable (Tabela de dados)
+
+Padrão de tela para listas que a equipe compara linha a linha (caixa de denúncias do backoffice). Tabela HTML nativa,
+sem `MatTable` (sem ordenação nem paginação no cliente).
+
+**Onde:** `app-report-inbox-page` (backoffice). Não é componente da lib: é a marcação abaixo.
+
+**Estrutura:**
+
+- `<div role="region" aria-label="Tabela de …" tabindex="0">` em volta da tabela: em telas estreitas, **só a tabela
+  rola na horizontal, nunca a página** (exceção de tabela de dados do critério de refluxo, WCAG 1.4.10). O `tabindex`
+  deixa rolar pelo teclado; o foco visível usa `mat-sys-primary`.
+- `<caption>` com o nome da tabela (pode ser visualmente oculto) e `<th scope="col">` em cada coluna.
+- A primeira coluna leva o identificador legível (protocolo) como link para o detalhe; o resto da linha não é clicável.
+- Status, prioridade e prazo vencido sempre em texto (`StatusChip` com rótulo); nunca só cor.
+- "Carregar mais" abaixo da tabela, com a quantidade nova anunciada numa região `role="status"`.
+
+**Aparência:** borda `var(--canal-border)` em volta da região, raio `mat-sys-corner-small`; células com padding
+`space-050` `space-075` e divisória `var(--canal-border)`; cabeçalho em `mat-sys-title-small` sobre
+`mat-sys-surface-container`; corpo em `mat-sys-body-medium`; datas e protocolo sem quebra de linha.
+
+**Não** use linha inteira clicável, ícone sem texto nem cor como único sinal de estado.

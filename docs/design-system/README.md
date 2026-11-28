@@ -109,7 +109,7 @@ O portal precisa atender **WCAG 2.1 AA** (constituição), com teste automático
 
 ## Componentes
 
-Da lib `@canal/shared`: `PageHeader`, `StatusChip`, `FormFieldError`, `ConfirmDialog`, `EmptyState`, `LoadingState`, `PagePlaceholder`, `SensitiveInput`, `Notification` (o `NotificationService`) e `DateFormats` (pipes `portalDate` e `staffDateTime`). Padrões de tela recorrentes dos apps: `WizardProgress`, `ExpiryBanner` (portal), `SessionExpiryBanner` (backoffice), `ProtocolReceipt` e `MessageThread`. Os previews são reproduções estáticas em HTML e CSS com estes tokens; os componentes reais são Angular e não vêm num bundle.
+Da lib `@canal/shared`: `PageHeader`, `StatusChip`, `FormFieldError`, `ConfirmDialog`, `EmptyState`, `LoadingState`, `PagePlaceholder`, `SensitiveInput`, `Notification` (o `NotificationService`) e `DateFormats` (pipes `portalDate` e `staffDateTime`). Padrões de tela recorrentes dos apps: `WizardProgress`, `ExpiryBanner` (portal), `SessionExpiryBanner` (backoffice), `ProtocolReceipt`, `MessageThread` e `DataTable` (tabela de dados da caixa de denúncias: só a tabela rola na horizontal, nunca a página). Os previews são reproduções estáticas em HTML e CSS com estes tokens; os componentes reais são Angular e não vêm num bundle.
 
 ## Fora deste design system
 
