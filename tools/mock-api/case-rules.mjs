@@ -6,7 +6,10 @@ const DAY = 86_400_000;
 export const CLOSED = new Set(['CONCLUDED', 'INVALID', 'ARCHIVED']);
 export const OPEN_DUE = new Set(['RECEIVED', 'IN_TRIAGE', 'UNDER_INVESTIGATION']);
 
-/** Tabela de transições: habilidade, campos exigidos e se precisa de responsável. */
+/**
+ * Tabela de transições: habilidade, campos exigidos, se precisa de responsável e se precisa de mensagem da equipe depois
+ * da última entrada em apuração (feature 012 da API, D82; feature 012 do front).
+ */
 export const TRANSITIONS = [
   { from: 'RECEIVED', to: 'IN_TRIAGE', ability: 'reports.triage', requires: [] },
   {
@@ -19,7 +22,13 @@ export const TRANSITIONS = [
   { from: 'IN_TRIAGE', to: 'INVALID', ability: 'reports.triage', requires: ['JUSTIFICATION'] },
   { from: 'CONCLUDED', to: 'ARCHIVED', ability: 'reports.triage', requires: [] },
   { from: 'INVALID', to: 'ARCHIVED', ability: 'reports.triage', requires: [] },
-  { from: 'UNDER_INVESTIGATION', to: 'AWAITING_REPORTER', ability: 'reports.treat', requires: [] },
+  {
+    from: 'UNDER_INVESTIGATION',
+    to: 'AWAITING_REPORTER',
+    ability: 'reports.treat',
+    requires: [],
+    message: true,
+  },
   { from: 'AWAITING_REPORTER', to: 'UNDER_INVESTIGATION', ability: 'reports.treat', requires: [] },
   {
     from: 'UNDER_INVESTIGATION',
@@ -42,6 +51,15 @@ export const findTransition = (from, to) =>
 export const activeBlock = (report, userId) =>
   (report.blocks ?? []).find((b) => b.userId === userId && b.releasedAt === null) ?? null;
 
+/** Próximo número da sequência da denúncia (ordem entre mensagens e entradas em apuração, mesmo com relógio parado). */
+export const nextSeq = (report) => (report.seq = (report.seq ?? 10) + 1);
+
+/** Há mensagem da equipe depois da última entrada em apuração (condição `REPORTER_MESSAGE`). */
+export const hasTeamMessage = (report) =>
+  (report.messages ?? []).some(
+    (m) => m.author.type === 'STAFF' && m.seq > (report.investigationSeq ?? 0),
+  );
+
 const isManager = (acc) => acc.roles.includes('COMPLIANCE_MANAGER');
 
 /** Quem pede pode usar a habilidade da transição nesta denúncia (escopo de `reports.treat`: Analista só atribuída). */
@@ -56,6 +74,7 @@ export function allowedFor(acc, report, extraUnmet = null) {
   return TRANSITIONS.filter((t) => t.from === report.status && canUse(acc, report, t.ability)).map(
     (t) => {
       const unmet = t.assignee && !report.assignedTo ? ['ASSIGNEE'] : [];
+      if (t.message && !hasTeamMessage(report)) unmet.push('REPORTER_MESSAGE');
       if (extraUnmet && unmet.length) unmet.push(extraUnmet);
       return { to: t.to, requires: [...t.requires], unmet };
     },
@@ -80,6 +99,7 @@ export const caseState = (acc, report, extraUnmet = null) => ({
 /** Prazos e encerramento gravados na transição (valores simulados de 10 dias; expurgo em 365 dias). */
 export function applyTransition(report, to, outcome, t) {
   report.status = to;
+  if (to === 'UNDER_INVESTIGATION') report.investigationSeq = nextSeq(report);
   report.dueAt = OPEN_DUE.has(to) ? new Date(t + 10 * DAY).toISOString() : null;
   report.replyDueAt = to === 'AWAITING_REPORTER' ? new Date(t + 10 * DAY).toISOString() : null;
   report.overdue = false;

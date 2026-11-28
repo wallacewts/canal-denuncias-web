@@ -1,4 +1,4 @@
-// Gestão do caso simulada (CASE-01 a CASE-07 da API), conforme specs/008-backoffice-case-handling/contracts/
+// Gestão do caso simulada (CASE-01 a CASE-07 e CASE-09 da API; mensagens da equipe da feature 012 do front), conforme specs/008-backoffice-case-handling/contracts/
 // mock-case-api.md e openapi/admin.json. Só para desenvolvimento e e2e: o build dos apps nunca importa este arquivo.
 // Justificativas, notas e motivos nunca vão para log.
 import { randomUUID } from 'node:crypto';
@@ -10,8 +10,13 @@ import {
   canUse,
   caseState,
   findTransition,
+  hasTeamMessage,
 } from './case-rules.mjs';
 import { extraUnmetOf, inScope, reportsOf } from './reports.mjs';
+import { listMessages, sendMessage } from './staff-messages.mjs';
+
+/** Perfis que leem denúncias (os de `reports.read` no catálogo), os únicos da lista de bloqueáveis (D93). */
+const READER_ROLES = ['COMPLIANCE_MANAGER', 'ANALYST', 'DPO'];
 
 const PREFIX = '/api/admin/v1/reports/';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -75,6 +80,10 @@ export async function handleCase(req, res, url, auth, helpers) {
     'POST notes': 'reports.treat',
     'GET notes': 'reports.read',
     'GET history': 'reports.read',
+    // Feature 012: mensagens da equipe (MSG-03 e MSG-04) e pessoas bloqueáveis (CASE-09).
+    'GET messages': 'reports.read',
+    'POST messages': 'reports.treat',
+    'GET blockable-users': 'reports.triage',
   };
   if (!resource || extra !== undefined || !(route in ROUTES)) return false;
 
@@ -124,10 +133,10 @@ export async function handleCase(req, res, url, auth, helpers) {
   const staff = { type: 'STAFF', user: person(actor) };
   const event = (e) => report.history.push({ at: at(), actor: staff, ...e });
   const accountById = (userId) => [...auth.accounts.values()].find((a) => a.id === userId);
-  const shredded = () =>
-    fail(410, 'Gone', 'Conteúdo expurgado.', { code: 'REPORT_SHREDDED' });
+  const shredded = () => fail(410, 'Gone', 'Conteúdo expurgado.', { code: 'REPORT_SHREDDED' });
 
-  if (isWrite && scenario.caseWrite === 'changed') {
+  // O envio de mensagem não tem `REPORT_CHANGED` no contrato: o cenário `changed` não vale para ele.
+  if (isWrite && scenario.caseWrite === 'changed' && route !== 'POST messages') {
     scenario.caseWrite = 'ok';
     if (report.status === 'RECEIVED') applyTransition(report, 'IN_TRIAGE', null, t);
     return conflict('REPORT_CHANGED');
@@ -164,6 +173,7 @@ export async function handleCase(req, res, url, auth, helpers) {
       if (!rule.requires.includes('OUTCOME') && body.outcome)
         return badRequest('OUTCOME_NOT_ALLOWED');
       if (rule.assignee && !report.assignedTo) return badRequest('ASSIGNEE_REQUIRED');
+      if (rule.message && !hasTeamMessage(report)) return badRequest('REPORTER_MESSAGE_REQUIRED');
       if (body.justification && report.shredded) return shredded();
       const from = report.status;
       applyTransition(report, body.to, body.outcome ?? null, t);
@@ -284,6 +294,36 @@ export async function handleCase(req, res, url, auth, helpers) {
     case 'GET history': {
       if (report.shredded) return shredded();
       return ok(200, { items: report.history });
+    }
+    case 'GET messages': {
+      if (report.shredded) return shredded();
+      const [status, page] = listMessages(report, url, {
+        treats: actor.abilities.includes('reports.treat') && canUse(actor, report, 'reports.treat'),
+        scenario,
+        staffUser: person(actor),
+        t,
+      });
+      if (status === 500) return fail(500, 'Internal Server Error', 'Erro interno.');
+      return status === 400 ? badRequest() : ok(200, page);
+    }
+    case 'POST messages': {
+      if (!onlyKeys(body, ['body']) || !isText(body.body, 5_000)) return badRequest();
+      if (report.shredded) return shredded();
+      if (CLOSED.has(report.status)) return conflict('REPORT_CLOSED');
+      return ok(201, sendMessage(report, body.body, person(actor), at()));
+    }
+    case 'GET blockable-users': {
+      if (report.shredded) return shredded();
+      const items = [...auth.accounts.values()]
+        .filter(
+          (a) =>
+            a.status === 'ACTIVE' &&
+            a.roles.some((r) => READER_ROLES.includes(r)) &&
+            !activeBlock(report, a.id),
+        )
+        .map((a) => ({ ...person(a), roles: a.roles.filter((r) => READER_ROLES.includes(r)) }))
+        .sort((a, b) => a.name.localeCompare(b.name));
+      return ok(200, { items });
     }
   }
   return false;

@@ -3,6 +3,7 @@
 // as sentinelas (SIMULADA, DV-SIMUL) fazem o check:build reprovar qualquer vazamento. Nenhum relato vai para log.
 import { ACCOUNTS, currentSession, now } from './auth.mjs';
 import { activeBlock, allowedFor, retentionFor } from './case-rules.mjs';
+import { initialMessages } from './staff-messages.mjs';
 
 const REPORTS = '/api/admin/v1/reports';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -48,6 +49,36 @@ const INACTIVE_CATEGORY = {
   code: 'SIMULADA_ANTIGA',
   name: 'Categoria desativada SIMULADA',
 };
+const CATEGORIES_PATH = '/api/admin/v1/report-categories';
+
+/**
+ * Categorias para os filtros da equipe (CAT-05, D92; feature 012): as das denúncias simuladas, inclusive a desativada,
+ * com `reports.list`, sem paginação. Cenário `reportCategories: error` responde 500.
+ */
+function listCategories(req, res, auth, json, apiError, scenario) {
+  const noStore = { 'Cache-Control': 'no-store' };
+  const cur = currentSession(req, auth);
+  if (!cur || cur.s.mfa !== 'verified')
+    return (json(res, 401, apiError(401, 'Unauthorized', 'Não autenticado.'), noStore), true);
+  if (!cur.acc.abilities.includes('reports.list'))
+    return (
+      json(
+        res,
+        403,
+        { ...apiError(403, 'Forbidden', 'Acesso negado.'), code: 'ACCESS_DENIED' },
+        noStore,
+      ),
+      true
+    );
+  if (scenario.reportCategories === 'error')
+    return (json(res, 500, apiError(500, 'Internal Server Error', 'Erro interno.'), noStore), true);
+  const items = [
+    ...CATEGORIES.map((c) => ({ ...c, active: true })),
+    { ...INACTIVE_CATEGORY, active: false },
+  ];
+  return (json(res, 200, items, noStore), true);
+}
+
 const OTHER_ANALYST = { id: id(950), name: 'Outra Analista SIMULADA' };
 
 const text = (label, n) => `${label} SIMULADO da denúncia ${n}.`;
@@ -125,6 +156,13 @@ export function reportsOf(auth) {
       blocks: [],
       notes: [],
       history: initialHistory(n, status, assignedTo, t, person(manager)),
+      // Mensagens da equipe (feature 012), mudadas por case.mjs.
+      messages: initialMessages(
+        n,
+        status,
+        new Date(t - (COUNT - n + 1) * DAY).toISOString(),
+        assignedTo ?? person(manager),
+      ),
     };
   });
   return auth.reports;
@@ -213,6 +251,8 @@ const byDueAt = (a, b) => {
 export function handleReports(req, res, url, auth, helpers) {
   const { json, apiError, scenario } = helpers;
   const path = url.pathname;
+  if (path === CATEGORIES_PATH && req.method === 'GET')
+    return listCategories(req, res, auth, json, apiError, scenario);
   if ((path !== REPORTS && !path.startsWith(`${REPORTS}/`)) || req.method !== 'GET') return false;
   const noStore = { 'Cache-Control': 'no-store' };
   const fail = (status, error, message, extra = {}) => (
