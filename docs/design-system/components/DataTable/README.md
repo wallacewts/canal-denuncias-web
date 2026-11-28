@@ -3,7 +3,9 @@
 Padrão de tela para listas que a equipe compara linha a linha (caixa de denúncias do backoffice). Tabela HTML nativa,
 sem `MatTable` (sem ordenação nem paginação no cliente).
 
-**Onde:** `app-report-inbox-page` (backoffice). Não é componente da lib: é a marcação abaixo.
+**Onde:** `app-report-inbox-page` e `app-audit-table` (trilha de auditoria, feature 011, com a linha de detalhes
+descrita em `AuditTrail`; ali a primeira coluna é o número do registro, sem link) (backoffice). Não é componente da
+lib: é a marcação abaixo.
 
 **Estrutura:**
 

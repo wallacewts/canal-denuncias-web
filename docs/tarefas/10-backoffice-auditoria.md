@@ -6,6 +6,9 @@
 
 **Telas existentes:** `features/audit/audit-trail-page.ts` (`/auditoria`).
 
+**Implementado na feature 011** (`specs/011-backoffice-audit-trail/`): consulta com filtros na URL, "Carregar mais",
+detalhes do registro (IP e navegador só de ações da equipe) e verificação síncrona (`POST`, sem corpo).
+
 ---
 
 ### BAUD-01 · Consulta da trilha
@@ -16,12 +19,12 @@
 
 **Critérios de aceite**
 
-- [ ] Só para `AUDITOR` (decisão D25).
-- [ ] Filtros por ator, ação, tipo e id do recurso e período. "Carregar mais" por cursor.
-- [ ] Data e hora exatas, inclusive das ações do denunciante (decisão D25).
-- [ ] Ações do denunciante aparecem como "Denunciante", sem IP e sem user-agent.
-- [ ] `metadata` exibido como lista de chave e valor.
-- [ ] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).
+- [x] Só para `AUDITOR` (decisão D25).
+- [x] Filtros por ator, ação, tipo e id do recurso e período. "Carregar mais" por cursor.
+- [x] Data e hora exatas, inclusive das ações do denunciante (decisão D25).
+- [x] Ações do denunciante aparecem como "Denunciante", sem IP e sem user-agent.
+- [x] `metadata` exibido como lista de chave e valor.
+- [x] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).
 
 ### BAUD-02 · Verificação de integridade
 
@@ -31,7 +34,7 @@
 
 **Critérios de aceite**
 
-- [ ] Botão "Verificar integridade" com indicação de progresso.
-- [ ] Resultado: cadeia íntegra, com quantidade de registros verificados, ou o primeiro registro divergente em
+- [x] Botão "Verificar integridade" com indicação de progresso.
+- [x] Resultado: cadeia íntegra, com quantidade de registros verificados, ou o primeiro registro divergente em
       destaque.
-- [ ] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).
+- [x] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).

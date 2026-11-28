@@ -258,7 +258,8 @@ primeiro acesso, a proteção das telas por permissão, a expiração e "Meu per
 uma única vez, nome, status, perfis e redefinição do segundo fator, com a própria linha protegida. A caixa de
 denúncias (tabela com filtros na URL e "Carregar mais") e o detalhe com o relato também (feature 007), e a tratativa
 (feature 008): fila de triagem, mudança de status pela lista da API, responsável, prioridade, conflito de interesse, notas
-internas e linha do tempo.
+internas e linha do tempo. A trilha de auditoria também (feature 011): consulta com filtros na URL, "Carregar mais",
+detalhes do registro e verificação de integridade da cadeia.
 "Configurações" (prazos de atendimento, retenção, limite de anexos e categorias), as sessões abertas em "Meu perfil" e
 o aviso de excesso de tentativas na entrada também (feature 010).
 O envio de denúncia, a entrada da equipe, "Usuários e perfis", a caixa e o detalhe já usam a API real (com o simulador nos e2e de
@@ -272,7 +273,9 @@ relógio controlado e cenários (`contracts/auth-api.md` da feature 004). Para a
 `users: only-admin` (`contracts/mock-users-api.md` da feature 005). Para as denúncias (feature 007), as contas
 `gestora` (Gestora de compliance, 2 atribuídas) e `dpo`, 60 denúncias simuladas e os cenários `reports` e
 `reportDetail` (`contracts/mock-reports-api.md` da feature 007). Para a tratativa (feature 008), a conta `analista-2` e os
-cenários `caseWrite`, `notes` e `unmet` (`contracts/mock-case-api.md` da feature 008).
+cenários `caseWrite`, `notes` e `unmet` (`contracts/mock-case-api.md` da feature 008). Para a trilha de auditoria
+(feature 011), a conta `auditora`, 120 registros e os cenários `audit` e `verification` (`contracts/mock-audit-api.md`
+da feature 011).
 
 Para a administração (feature 010), o simulador tem parâmetros, categorias (a lista pública lê as ativas) e as sessões
 próprias, com os cenários `settings`, `sessions` e `rateLimitRetryAfter` (`contracts/mock-admin-api.md` da feature 010).

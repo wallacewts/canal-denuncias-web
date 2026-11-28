@@ -17,6 +17,12 @@ Decisões técnicas da feature 011. Fontes: `canal-denuncias-api/specs/003-audit
   implement começa com `api:sync` + `api:generate` (commit separado).
 - **Alternatives considered**: chamar com `HttpClient` e tipo escrito à mão (recusada pelo usuário); importar do barril
   `@canal/shared/api/admin` (levaria as funções para o bundle da área errada).
+- **Como a API declarou (T001, commit `d4db777` da API, cliente regerado em `f8233da`)**: `items` (máximo 100) e
+  `nextCursor` (`string | null`); `action`, `resourceType`, `actorType` e `result` como enums; `metadata` como objeto
+  cujas chaves trazem primitivo, lista de primitivos ou objeto de primitivos de um nível, ou `null`; `ip` e `userAgent`
+  `string | null`. Verificação: `{ ok, checked, firstBrokenId, anchoredAt }`, com `anchoredAt` sendo o **id** do
+  registro-âncora (não uma data). Erros declarados: 400, 401 e 403 no GET; 401 e 403 no POST. A contingência abaixo
+  não foi necessária.
 - **Contingência**: se o schema gerado declarar `actorType` ou `result` como `string` livre, o `Record` exaustivo usa
   a união dos valores do contrato markdown da API, listada uma vez em `audit-labels.ts` com comentário, e o analyze
   do implement registra a divergência. Se declarar `metadata` sem tipo (`object`/`unknown`), a tela trata como

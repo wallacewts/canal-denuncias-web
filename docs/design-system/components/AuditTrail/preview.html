@@ -1,0 +1,133 @@
+<!-- @dsCard group="Telas da equipe" height=420 -->
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>AuditTrail</title>
+    <style>
+      .panel {
+        display: grid;
+        justify-items: start;
+        gap: var(--space-075);
+        padding: var(--space-100);
+        border: var(--border-hairline) solid var(--canal-border);
+        border-radius: var(--mat-sys-corner-medium);
+        background: var(--mat-sys-surface-container-low);
+        margin-bottom: var(--space-100);
+      }
+      .panel p {
+        margin: 0;
+      }
+      .chip {
+        display: inline-block;
+        padding: var(--space-0125) var(--space-0625);
+        border-radius: var(--mat-sys-corner-full);
+        border: var(--border-hairline) solid currentColor;
+        font: var(--mat-sys-label-large);
+      }
+      .danger {
+        background: var(--mat-sys-error-container);
+        color: var(--mat-sys-on-error-container);
+      }
+      .success {
+        background: var(--mat-sys-tertiary-container);
+        color: var(--mat-sys-on-tertiary-container);
+      }
+      .broken {
+        font: var(--mat-sys-title-medium);
+        color: var(--mat-sys-error);
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        border: var(--border-hairline) solid var(--canal-border);
+        font: var(--mat-sys-body-medium);
+      }
+      th,
+      td {
+        padding: var(--space-050) var(--space-075);
+        text-align: start;
+        border-bottom: var(--border-hairline) solid var(--canal-border);
+      }
+      th {
+        font: var(--mat-sys-title-small);
+        background: var(--mat-sys-surface-container);
+      }
+      .id {
+        display: block;
+        font: var(--mat-sys-body-small);
+        color: var(--mat-sys-on-surface-variant);
+      }
+      .details td {
+        background: var(--mat-sys-surface-container-low);
+      }
+      dl {
+        margin: 0;
+        display: grid;
+        gap: var(--space-050);
+      }
+      dl > div {
+        display: grid;
+        grid-template-columns: 10rem 1fr;
+      }
+      dt {
+        font: var(--mat-sys-title-small);
+      }
+      dd {
+        margin: 0;
+      }
+      .toggle {
+        color: var(--mat-sys-primary);
+        text-decoration: underline;
+      }
+    </style>
+  </head>
+  <body>
+    <section class="panel">
+      <strong>Integridade da cadeia</strong>
+      <span class="chip danger">Cadeia com divergência</span>
+      <p class="broken">Primeiro registro divergente: nº 42</p>
+      <p>41 registros verificados antes dele.</p>
+    </section>
+    <table>
+      <thead>
+        <tr>
+          <th>Registro</th>
+          <th>Data e hora</th>
+          <th>Ator</th>
+          <th>Ação</th>
+          <th>Resultado</th>
+          <th>Detalhes</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>118</td>
+          <td>27/11/2026 11:00:00</td>
+          <td>Equipe <span class="id">0193a7b0-0000-7000-8000-0000000000a5</span></td>
+          <td>Caixa de denúncias consultada</td>
+          <td><span class="chip success">Sucesso</span></td>
+          <td><span class="toggle">Detalhes</span></td>
+        </tr>
+        <tr class="details">
+          <td colspan="6">
+            <dl>
+              <div>
+                <dt>IP</dt>
+                <dd>198.51.100.118</dd>
+              </div>
+              <div>
+                <dt>Filtros</dt>
+                <dd>Status: RECEIVED · Vencidas: Sim</dd>
+              </div>
+              <div>
+                <dt>Quantidade</dt>
+                <dd>12</dd>
+              </div>
+            </dl>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </body>
+</html>

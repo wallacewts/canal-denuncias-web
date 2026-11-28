@@ -82,6 +82,19 @@ andamento de outro agente (mensagens do portal), sem relação com esta feature.
   módulo de `features/reports`, `features/triage` nem da entrada `/case` (conferido no `browser-stats.json`); a diferença
   de +0,82 kB não foi atribuída a um módulo.
 
+## Trilha de auditoria (T030 da feature 011) · 2026-11-28
+
+Medido com `npm run build` (produção, `--stats-json`) e `npm run check:build` (verde), com o estado do repositório no
+momento (outras features em andamento).
+
+| App        | Inicial   | Chunk da trilha                                    |
+| ---------- | --------- | -------------------------------------------------- |
+| Backoffice | 393,63 kB | `audit-trail-page` 29,72 kB (9,13 kB transferidos) |
+
+- **Backoffice:** a rota `/auditoria` já era `loadComponent`; a tela, a tabela, os filtros, o painel de verificação e as
+  funções geradas (entrada `@canal/shared/api/admin/audit`) ficam só no chunk da rota. Nenhum texto da tela aparece no
+  `main` (conferido no build); o inicial não muda com esta feature.
+
 ## Páginas institucionais (T031 da feature 009) · 2026-11-28
 
 Medido com `ng build portal --stats-json` (produção), antes e depois da feature, com o mesmo estado do repositório.

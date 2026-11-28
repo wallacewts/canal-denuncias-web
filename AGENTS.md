@@ -120,6 +120,16 @@ gera em vez de assumir APIs antigas (zoneless e componentes standalone são o pa
   `notes: many` e `unmet: unknown`; contrato em `tools/mock-api/case-contract.test.mjs`. O e2e real da tratativa fica no
   teste da equipe, com a Gestora já logada; aguardar o denunciante exige antes uma mensagem da equipe (feature 012 da API),
   criada no e2e por `fetch` na mesma origem.
+- Trilha de auditoria (feature 011): funções geradas na entrada `@canal/shared/api/admin/audit`, tipos derivados em
+  `features/audit/audit.types.ts` (ação e recurso com `Record` exaustivo em `audit-labels.ts` e texto genérico para
+  código novo). Filtros na query string (UUID, códigos e datas), cursor e registros só na tela; o período vale o dia
+  inteiro no fuso do navegador. IP e navegador aparecem só nos detalhes de ações da equipe; de denunciante e sistema
+  nunca são lidos (D25), mesmo que a API os mande. A `metadata` só é interpolada (`metadataEntries`). A verificação é
+  síncrona (`POST`), sem `API_CALLER_HANDLES`; `anchoredAt` é o id do registro-âncora. O simulador tem
+  `tools/mock-api/audit.mjs` (120 registros; o 7 é de denunciante com IP, para provar que a tela não mostra), a conta
+  `auditora` e os cenários `audit: empty | error` e `verification: broken | anchored | error | slow`; contrato em
+  `tools/mock-api/audit-contract.test.mjs`. O e2e real fica no teste da equipe, com a pessoa criada (que tem o perfil
+  Auditor).
 - Configurações e perfil (feature 010): quem edita cada parâmetro vem só do `editable` da API, e unidade e limites da
   resposta (`features/settings/`); os nomes das chaves são parciais de propósito (chave nova aparece pela própria chave).
   Categorias recarregam da API depois de cada escrita (a ordem é da API). O 429 `TOO_MANY_ATTEMPTS` da senha e do código

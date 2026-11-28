@@ -8,13 +8,13 @@ Textos fixos e comportamento conferidos pelos testes unitários e e2e.
 
 ## Verificação de integridade (seção `h2` "Integridade da cadeia")
 
-| Estado      | O que aparece                                                                                                                     |
-| ----------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| parado      | texto "Confere se algum registro da trilha foi alterado ou removido." e botão "Verificar integridade"                             |
-| verificando | botão indisponível; `LoadingState` "Verificando a integridade da cadeia…"                                                         |
-| íntegra     | chip `success` "Cadeia íntegra"; "{n} registros verificados em {dd/MM/aaaa HH:mm:ss}." (`1 registro`)                             |
-| divergente  | chip `danger` "Cadeia com divergência"; "Primeiro registro divergente: {id}" em destaque; "{n} registros verificados antes dele." |
-| âncora      | acrescenta "A verificação partiu do registro {anchoredAt}, o primeiro depois do último expurgo."                                  |
+| Estado      | O que aparece                                                                                                                                                |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| parado      | texto "Confere se algum registro da trilha foi alterado ou removido." e botão "Verificar integridade"                                                        |
+| verificando | botão indisponível; `LoadingState` "Verificando a integridade da cadeia…"                                                                                    |
+| íntegra     | chip `success` "Cadeia íntegra"; "{n} registros verificados em {dd/MM/aaaa HH:mm:ss}." (`1 registro`)                                                        |
+| divergente  | chip `danger` "Cadeia com divergência"; "Primeiro registro divergente: nº {firstBrokenId}" em destaque; "{n} registros verificados antes dele."              |
+| âncora      | acrescenta "A verificação partiu do registro nº {anchoredAt}, o primeiro depois do último expurgo." (`anchoredAt` é o id do registro-âncora, apesar do nome) |
 
 O resultado vai num `role="status"` (íntegra) ou `role="alert"` (divergente). Erro: mensagem global e botão de volta.
 
