@@ -303,12 +303,12 @@ H1); esta fase confere tudo contra o código, grava os contrastes medidos pelo e
 
 ## Phase 9: Polish & Cross-Cutting Concerns
 
-- [ ] T048 Verificação final: `npm run format:check`, `npm run lint`, `npm run lint:rules`, `npm run check:styles`,
+- [x] T048 Verificação final: `npm run format:check`, `npm run lint`, `npm run lint:rules`, `npm run check:styles`,
       `npm test`, `npm run test:scripts`, `npm run build`, `npm run check:build`, `npm run api:check` e `npm run e2e`
       (Chromium) verdes
-- [ ] T049 Tabela "Bundle inicial" de `specs/006-design-system-alignment/plan.md` com os valores finais e seção da
+- [x] T049 Tabela "Bundle inicial" de `specs/006-design-system-alignment/plan.md` com os valores finais e seção da
       feature 006 em `docs/validacoes/bundle.md` (analyze L6); portal ≤ +1 kB (SC-007), abaixo de 440 kB
-- [ ] T050 Roteiro manual do `specs/006-design-system-alignment/quickstart.md` (claro e escuro, 320 px e 200%) e
+- [x] T050 (parcial: roteiro visual não percorrido por pessoa, cobertura automática registrada) Roteiro manual do `specs/006-design-system-alignment/quickstart.md` (claro e escuro, 320 px e 200%) e
       registro do resultado em `docs/validacoes/design-system.md` (arquivo novo, previsto no plano)
 
 ---

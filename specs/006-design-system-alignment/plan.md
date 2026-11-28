@@ -163,13 +163,14 @@ resolvido como o navegador desenha.
 
 ## Bundle inicial
 
-| App        | Antes (a1219b2) | Depois                            | Diferença               |
-| ---------- | --------------- | --------------------------------- | ----------------------- |
-| Portal     | 417,20 kB       | 417,67 kB depois da US3 (parcial) | +0,47 kB (meta ≤ +1 kB) |
-| Backoffice | 392,45 kB       | 392,92 kB depois da US3 (parcial) | +0,47 kB                |
+| App        | Antes (a1219b2) | Depois                                     | Diferença                   |
+| ---------- | --------------- | ------------------------------------------ | --------------------------- |
+| Portal     | 417,20 kB       | 417,86 kB (final; 417,67 kB depois da US3) | +0,66 kB (meta ≤ +1 kB, ok) |
+| Backoffice | 392,45 kB       | 392,92 kB (final, igual ao da US3)         | +0,47 kB                    |
 
-Parcial da US3: os +0,47 kB dos dois apps são as variáveis novas do tema no `styles.css` (borda, atenção, escala de
-espaço), igual nos dois. Origem esperada do crescimento: algumas variáveis novas no `styles.css` e nomes de variáveis no lugar de literais nos
+Os +0,47 kB dos dois apps são as variáveis novas do tema no `styles.css` (borda, atenção, escala de
+espaço), igual nos dois. No portal, a US4 somou +0,19 kB: nomes de variáveis no lugar de literais nos estilos da casca
+e do `PageHeader`, que estão no bundle inicial. A casca do backoffice não mudou o bundle inicial de forma mensurável. Origem esperada do crescimento: algumas variáveis novas no `styles.css` e nomes de variáveis no lugar de literais nos
 estilos dos componentes do bundle inicial (R8). Nenhum TypeScript novo no bundle inicial.
 
 ## Riscos

@@ -21,3 +21,18 @@ Medido com `ng build portal` (produção) depois da US3.
   (`NG_BUILD_OPTIMIZE_CHUNKS=1`) não reduziu nada.
 - **Meta da research R12:** chunks do fluxo até 150 kB somados (86,5 kB, ok). A meta de inicial de +5 kB foi substituída
   pela decisão do orçamento (ver `specs/002-report-submission-wizard/plan.md`, Complexity Tracking).
+
+## Feature 006 (design system) · 2026-11-28
+
+Medido com `npm run build` (produção) no início (`a1219b2`) e no fim da feature.
+
+| App        | Antes     | Depois    | Diferença |
+| ---------- | --------- | --------- | --------- |
+| Portal     | 417,20 kB | 417,86 kB | +0,66 kB  |
+| Backoffice | 392,45 kB | 392,92 kB | +0,47 kB  |
+
+- **Meta:** no máximo +1 kB no portal (decisão do usuário, `specs/006-design-system-alignment/plan.md`); ok, abaixo do
+  aviso de 440 kB.
+- **Origem:** +0,47 kB nos dois apps são as variáveis novas do tema no `styles.css` (`--canal-border`, par de atenção,
+  escala `--canal-space-*`); no portal, mais +0,19 kB de nomes de variáveis no lugar de literais nos estilos da casca e
+  do `PageHeader`, que estão no bundle inicial. Nenhum TypeScript novo no bundle inicial.
