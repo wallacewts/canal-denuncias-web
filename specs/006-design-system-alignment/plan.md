@@ -163,12 +163,13 @@ resolvido como o navegador desenha.
 
 ## Bundle inicial
 
-| App        | Antes (a1219b2) | Depois  | Diferença    |
-| ---------- | --------------- | ------- | ------------ |
-| Portal     | 417,20 kB       | a medir | meta ≤ +1 kB |
-| Backoffice | 392,45 kB       | a medir | medir        |
+| App        | Antes (a1219b2) | Depois                            | Diferença               |
+| ---------- | --------------- | --------------------------------- | ----------------------- |
+| Portal     | 417,20 kB       | 417,67 kB depois da US3 (parcial) | +0,47 kB (meta ≤ +1 kB) |
+| Backoffice | 392,45 kB       | 392,92 kB depois da US3 (parcial) | +0,47 kB                |
 
-Origem esperada do crescimento: algumas variáveis novas no `styles.css` e nomes de variáveis no lugar de literais nos
+Parcial da US3: os +0,47 kB dos dois apps são as variáveis novas do tema no `styles.css` (borda, atenção, escala de
+espaço), igual nos dois. Origem esperada do crescimento: algumas variáveis novas no `styles.css` e nomes de variáveis no lugar de literais nos
 estilos dos componentes do bundle inicial (R8). Nenhum TypeScript novo no bundle inicial.
 
 ## Riscos

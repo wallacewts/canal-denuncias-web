@@ -54,4 +54,11 @@ describe('TrackingStatus (PTRK-01)', () => {
     const el = render({ ...BASE, status: 'AWAITING_REPORTER', replyDeadline: '2000-01-31' });
     expect(text(el, 'reply-deadline')).toBe('Prazo vencido em 31/01/2000');
   });
+
+  it('status desconhecido vindo da API aparece com o tom padrão e com texto (feature 006, edge case)', () => {
+    const el = render({ ...BASE, status: 'NEW_STATUS' as ProvisionalTrackingReport['status'] });
+    const chip = el.querySelector('[data-testid="status"]') as HTMLElement;
+    expect(chip.classList).toContain('tone-info');
+    expect(chip.textContent?.trim()).not.toBe('');
+  });
 });

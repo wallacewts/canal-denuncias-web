@@ -55,8 +55,8 @@ Erros de campo são imperativos e específicos: "Descreva o que aconteceu.", "Es
 - Página: fundo `mat-sys-surface`, texto `mat-sys-on-surface`. Texto secundário (subtítulos, dicas, etapas não atuais): `mat-sys-on-surface-variant`.
 - Links, ação principal e foco: `mat-sys-primary`. O rótulo do botão cheio é `mat-sys-on-primary`.
 - Uma ação principal (`mat-flat-button`) por bloco; as demais são `mat-stroked-button` (contorno `mat-sys-outline`) ou `mat-button` (texto `mat-sys-primary`).
-- Status sempre em par contêiner + "on": neutral `mat-sys-surface-container-high` + `mat-sys-on-surface`; info `mat-sys-primary-container` + `mat-sys-on-primary-container`; success `mat-sys-tertiary-container` + `mat-sys-on-tertiary-container`; warning `mat-sys-secondary-container` + `mat-sys-on-secondary-container`; danger `mat-sys-error-container` + `mat-sys-on-error-container`.
-- O tema recebe uma única paleta, então **tertiary é igual a primary**: success e info têm a mesma cor. É o texto que diferencia; nunca dependa da cor para dizer o status.
+- Status sempre em par contêiner + "on": neutral `mat-sys-surface-container-high` + `mat-sys-on-surface`; info `mat-sys-primary-container` + `mat-sys-on-primary-container`; success `mat-sys-tertiary-container` + `mat-sys-on-tertiary-container` (terciária **verde**, própria, nos dois apps); warning `canal-warning-container` + `canal-on-warning-container` (par **amarelo** do canal, dos tons 90 e 30 da paleta amarela do Material); danger `mat-sys-error-container` + `mat-sys-on-error-container`. Os cinco fundos são distinguíveis entre si (ΔE\*ab ≥ 13 nos quatro temas; o limiar testado é 10) e todos os pares passam de 7:1. Mesmo assim, é o texto que diz o status: nunca dependa da cor (WCAG 1.4.1).
+- Avisos de tempo: o do backoffice usa o par de atenção (`canal-warning-*`); o do portal, o par de erro com borda.
 - Erro de campo: `mat-sys-error` sobre `mat-sys-surface`.
 - Mensagens da "Equipe de apuração" ficam em `mat-sys-surface-container`; as do denunciante, na superfície da página.
 

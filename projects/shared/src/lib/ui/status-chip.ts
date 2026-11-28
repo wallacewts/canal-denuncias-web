@@ -3,7 +3,11 @@ import { Component, input } from '@angular/core';
 export const STATUS_TONES = ['neutral', 'info', 'success', 'warning', 'danger'] as const;
 export type StatusTone = (typeof STATUS_TONES)[number];
 
-/** Indicador de status: o significado está sempre no texto; a cor só reforça (WCAG 1.4.1). */
+/**
+ * Indicador de status: o significado está sempre no texto; a cor só reforça (WCAG 1.4.1). Cada tom é um par fundo + texto
+ * com pelo menos 4,5:1 e fundos distinguíveis entre si nos quatro temas (docs/design-system, feature 006): sucesso na
+ * terciária verde, atenção no par amarelo do canal.
+ */
 @Component({
   selector: 'lib-status-chip',
   host: { '[class]': '"tone-" + tone()' },
@@ -11,8 +15,8 @@ export type StatusTone = (typeof STATUS_TONES)[number];
   styles: `
     :host {
       display: inline-block;
-      padding: 0.125rem 0.625rem;
-      border-radius: 999px;
+      padding: var(--canal-space-0125) var(--canal-space-0625);
+      border-radius: var(--mat-sys-corner-full);
       font: var(--mat-sys-label-large);
       border: 1px solid currentColor;
     }
@@ -29,8 +33,8 @@ export type StatusTone = (typeof STATUS_TONES)[number];
       color: var(--mat-sys-on-tertiary-container);
     }
     :host(.tone-warning) {
-      background: var(--mat-sys-secondary-container);
-      color: var(--mat-sys-on-secondary-container);
+      background: var(--canal-warning-container);
+      color: var(--canal-on-warning-container);
     }
     :host(.tone-danger) {
       background: var(--mat-sys-error-container);

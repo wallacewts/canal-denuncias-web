@@ -31,11 +31,13 @@ const LITERAL_COLOR = /#[0-9a-f]{3,8}\b|\b(rgba?|hsla?|hwb|lab|lch|oklab|oklch)\
 const LENGTH = /(^|[^\w-])-?(\d*\.)?\d+(px|rem|em|ch|vw|vh|vmin|vmax|%)/;
 
 const files = (dir) =>
-  readdirSync(dir).flatMap((name) => {
-    const path = join(dir, name);
-    if (statSync(path).isDirectory()) return files(path);
-    return /\.(scss|ts)$/.test(name) ? [path] : [];
-  });
+  statSync(dir).isFile()
+    ? [dir]
+    : readdirSync(dir).flatMap((name) => {
+        const path = join(dir, name);
+        if (statSync(path).isDirectory()) return files(path);
+        return /\.(scss|ts)$/.test(name) ? [path] : [];
+      });
 
 /** Trechos de CSS de um arquivo, com o deslocamento no arquivo (para a linha). */
 function cssBlocks(path, source) {

@@ -34,10 +34,11 @@ const TEXTS = {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 0.5rem 1rem;
-      padding: 0.75rem max(16px, env(safe-area-inset-left));
-      background: var(--mat-sys-tertiary-container);
-      color: var(--mat-sys-on-tertiary-container);
+      gap: var(--canal-space-050) var(--canal-space-100);
+      padding: var(--canal-space-075) max(var(--canal-gutter-inline), env(safe-area-inset-left));
+      /* Aviso de tempo: par de atenção (feature 006), não a cor de sucesso. */
+      background: var(--canal-warning-container);
+      color: var(--canal-on-warning-container);
     }
     p {
       margin: 0;
@@ -45,7 +46,7 @@ const TEXTS = {
     }
     .actions {
       display: flex;
-      gap: 0.5rem;
+      gap: var(--canal-space-050);
     }
   `,
 })

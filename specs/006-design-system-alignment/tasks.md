@@ -154,28 +154,28 @@ medido.
 
 ### Testes (escrever antes e ver falhar)
 
-- [ ] T019 [P] [US3] Bloco "status" em `e2e/portal/design-tokens.spec.ts`, em `light` e `dark`: para os cinco pares de
+- [x] T019 [P] [US3] Bloco "status" em `e2e/portal/design-tokens.spec.ts`, em `light` e `dark`: para os cinco pares de
       data-model.md, contraste ≥ 4,5:1; ΔE ≥ 10 entre quaisquer dois fundos; `--mat-sys-tertiary` a ΔE ≥ 10 de
       `--mat-sys-primary`; no acompanhamento (`report: awaiting`), o chip real tem fundo e texto iguais aos do par de
       atenção
-- [ ] T020 [P] [US3] Bloco "status" em `e2e/backoffice/design-tokens.spec.ts`, em `light` e `dark`: os mesmos pares e
+- [x] T020 [P] [US3] Bloco "status" em `e2e/backoffice/design-tokens.spec.ts`, em `light` e `dark`: os mesmos pares e
       distâncias; em `/usuarios`, os chips reais "Ativa" (sucesso), "Bloqueada" (atenção) e "Desativada" (neutro) com as
       cores dos pares; o aviso de expiração (relógio do simulador, como em `a11y.spec.ts`) com o par de atenção; `--mat-sys-primary` sobre
       `--canal-warning-container` ≥ 4,5:1 (texto do botão "Sair") e, portanto, ≥ 3:1 para o anel de foco (analyze M1)
-- [ ] T021 [P] [US3] Teste em `projects/shared/src/lib/ui/status-chip.spec.ts` (criar se não existir): cada tom aplica a
+- [x] T021 [P] [US3] Teste em `projects/shared/src/lib/ui/status-chip.spec.ts` (criar se não existir): cada tom aplica a
       classe `tone-*` e o texto do `label` aparece sempre (o significado está no texto, WCAG 1.4.1); em
       `projects/portal/src/app/features/tracking/tracking-status.spec.ts`, um status desconhecido vindo da API aparece com
       o tom padrão (`info`) e o texto (edge case da spec, analyze L5)
 
 ### Implementação
 
-- [ ] T022 [US3] `projects/shared/src/lib/ui/status-chip.ts`: tom `warning` com `var(--canal-warning-container)` e
+- [x] T022 [US3] `projects/shared/src/lib/ui/status-chip.ts`: tom `warning` com `var(--canal-warning-container)` e
       `var(--canal-on-warning-container)`; `border-radius: var(--mat-sys-corner-full)`; espaços com `--canal-space-0125`
       e `--canal-space-0625`; comentário do mapeamento atualizado
-- [ ] T023 [US3] `projects/backoffice/src/app/layout/session-expiry-banner.ts`: fundo e texto no par de atenção; espaços
+- [x] T023 [US3] `projects/backoffice/src/app/layout/session-expiry-banner.ts`: fundo e texto no par de atenção; espaços
       com tokens (`--canal-space-050`, `-075`, `-100`, `--canal-gutter-inline`); conferir
       `session-expiry-banner.spec.ts` verde
-- [ ] T024 [US3] Medir o bundle (`npm run build`) e registrar na tabela "Bundle inicial" de
+- [x] T024 [US3] Medir o bundle (`npm run build`) e registrar na tabela "Bundle inicial" de
       `specs/006-design-system-alignment/plan.md` a diferença parcial desta fase (FR-013). No mesmo commit (analyze H1):
       `tokens.json` com os valores novos de `mat-sys-tertiary*` e os tokens `canal-warning-*`; README do design system sem
       a nota de terciário igual ao primário, com o par de cada tom; `components/StatusChip/` e `SessionExpiryBanner/`
