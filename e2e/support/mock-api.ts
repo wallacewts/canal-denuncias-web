@@ -33,10 +33,16 @@ export interface MockScenario {
    * `TOO_MANY_MESSAGES` com `Retry-After: 90` e `unavailable`, 503 sem `code`.
    */
   send?: 'ok' | 'closed' | 'limit' | 'rate-limited' | 'invalid' | 'error' | 'unavailable' | 'slow';
-  /** Etapa da senha do backoffice: 429 recebe a mesma mensagem genérica (feature 004). */
+  /** Etapa da senha do backoffice: 429 `TOO_MANY_ATTEMPTS` com `Retry-After` (feature 010, BAUTH-08). */
   signIn?: 'ok' | 'rate-limited';
-  /** Desafio do segundo fator: código recusado ou bloqueio temporário (423). */
+  /** Desafio do segundo fator: código recusado, bloqueio temporário (423) ou 429 com `Retry-After`. */
   challenge?: 'ok' | 'invalid' | 'locked' | 'rate-limited';
+  /** Espera do 429 da entrada em segundos (padrão 840) ou `none` para o 429 sem `Retry-After` (feature 010). */
+  rateLimitRetryAfter?: number | 'none';
+  /** Parâmetros (feature 010): 500 na lista. */
+  settings?: 'ok' | 'error';
+  /** Sessões da própria pessoa (feature 010): 500 na lista. */
+  sessions?: 'ok' | 'error';
   /** Equipe (feature 005): mais de uma página de pessoas, ou só uma Administradora ativa. */
   users?: 'default' | 'many' | 'only-admin';
   /** Caixa de denúncias (feature 007): vazia ou com erro 500. */
