@@ -8,6 +8,7 @@
 import { randomBytes, randomUUID } from 'node:crypto';
 import { createServer } from 'node:http';
 import { handleAuth, newAuthState } from './auth.mjs';
+import { handleCase } from './case.mjs';
 import { handleReports } from './reports.mjs';
 import { handleUsers } from './users.mjs';
 import { pathToFileURL } from 'node:url';
@@ -101,6 +102,9 @@ const DEFAULT_SCENARIO = {
   send: 'ok',
   signIn: 'ok', // ok | rate-limited (429 na etapa da senha, mesma mensagem genérica no front)
   challenge: 'ok', // ok | invalid | locked (423)
+  caseWrite: 'ok', // ok | changed (409 REPORT_CHANGED uma vez) | unavailable (503 uma vez)
+  notes: 'some', // some | many (120 notas na denúncia 1)
+  unmet: 'known', // known | unknown (código desconhecido no unmet)
 };
 
 const daysFromToday = (n) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10);
@@ -267,6 +271,15 @@ async function handleApi(req, res, url) {
     return true;
   if (
     await handleUsers(req, res, url, session.auth, {
+      json,
+      apiError,
+      readBody,
+      scenario: session.scenario,
+    })
+  )
+    return true;
+  if (
+    await handleCase(req, res, url, session.auth, {
       json,
       apiError,
       readBody,

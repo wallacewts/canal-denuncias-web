@@ -68,6 +68,7 @@ export const ACCOUNTS = {
   analistaComDenuncias: 'analista-com-denuncias.SIMULADA@canal.test',
   gestora: 'gestora.SIMULADA@canal.test',
   dpo: 'dpo.SIMULADA@canal.test',
+  analista2: 'analista-2.SIMULADA@canal.test',
 };
 
 /** Permissões dos perfis, cópia do catálogo da API (`src/modules/access-control/abilities.ts`, D55). */
@@ -142,6 +143,12 @@ const newAccounts = () =>
         name: 'Encarregada SIMULADA',
         roles: ['DPO'],
         abilities: abilitiesFor(['DPO']),
+      }),
+      // Tratativa (feature 008): segunda Analista, elegível como responsável e sem denúncias atribuídas.
+      account(ACCOUNTS.analista2, {
+        name: 'Beatriz Analista SIMULADA',
+        roles: ['ANALYST'],
+        abilities: abilitiesFor(['ANALYST']),
       }),
     ].map((a) => [a.email.toLowerCase(), a]),
   );

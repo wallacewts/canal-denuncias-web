@@ -2,6 +2,7 @@
 // contrato da API (openapi/admin.json). Só para desenvolvimento e e2e: o build dos apps nunca importa este arquivo, e
 // as sentinelas (SIMULADA, DV-SIMUL) fazem o check:build reprovar qualquer vazamento. Nenhum relato vai para log.
 import { ACCOUNTS, currentSession, now } from './auth.mjs';
+import { activeBlock, allowedFor, retentionFor } from './case-rules.mjs';
 
 const REPORTS = '/api/admin/v1/reports';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -82,7 +83,7 @@ function content(n) {
 }
 
 /** Denúncias da sessão de teste, criadas na primeira chamada (dependem dos ids das contas e do relógio). */
-function reportsOf(auth) {
+export function reportsOf(auth) {
   if (auth.reports) return auth.reports;
   const t = now(auth);
   const analyst = auth.accounts.get(ACCOUNTS.analistaComDenuncias.toLowerCase());
@@ -116,11 +117,47 @@ function reportsOf(auth) {
       hasIdentity: n === 3,
       outcome: status === 'CONCLUDED' ? OUTCOMES[n % OUTCOMES.length] : null,
       closedAt: closed ? new Date(t - DAY).toISOString() : null,
+      replyDueAt: suspended ? new Date(t + 5 * DAY).toISOString() : null,
+      retentionUntil: retentionFor(closed ? new Date(t - DAY).toISOString() : null),
       shredded: n === 9,
       content: content(n),
+      // Gestão do caso (feature 008): bloqueios, notas e linha do tempo, mudados por case.mjs.
+      blocks: [],
+      notes: [],
+      history: initialHistory(n, status, assignedTo, t, person(manager)),
     };
   });
   return auth.reports;
+}
+
+/** Linha do tempo inicial coerente com o status e a atribuição da denúncia simulada (contracts/mock-case-api.md). */
+function initialHistory(n, status, assignedTo, t, manager) {
+  const receivedAt = new Date(t - (COUNT - n + 1) * DAY).toISOString();
+  const staff = { type: 'STAFF', user: manager };
+  const events = [
+    {
+      type: 'STATUS_CHANGED',
+      at: receivedAt,
+      actor: { type: 'REPORTER' },
+      from: null,
+      to: 'RECEIVED',
+      outcome: null,
+      justification: null,
+    },
+  ];
+  const later = (h) => new Date(Date.parse(receivedAt) + h * 3_600_000).toISOString();
+  if (assignedTo) events.push({ type: 'ASSIGNED', at: later(1), actor: staff, user: assignedTo });
+  if (status !== 'RECEIVED')
+    events.push({
+      type: 'STATUS_CHANGED',
+      at: later(2),
+      actor: staff,
+      from: 'RECEIVED',
+      to: status,
+      outcome: status === 'CONCLUDED' ? OUTCOMES[n % OUTCOMES.length] : null,
+      justification: status === 'INVALID' ? `Justificativa SIMULADA da denúncia ${n}.` : null,
+    });
+  return events;
 }
 
 const summary = (r) => ({
@@ -136,23 +173,31 @@ const summary = (r) => ({
   overdue: r.overdue,
 });
 
-const detail = (r) => ({
+const detail = (r, acc, extraUnmet) => ({
   ...summary(r),
   hasIdentity: r.hasIdentity,
   outcome: r.outcome,
   closedAt: r.closedAt,
-  // Campos da gestão do caso (feature 011 da API); a tratativa simulada vem na feature 008 do front.
-  replyDueAt: null,
-  retentionUntil: null,
-  allowedTransitions: [],
+  replyDueAt: r.replyDueAt,
+  retentionUntil: r.retentionUntil,
+  allowedTransitions: allowedFor(acc, r, extraUnmet),
   content: r.content,
 });
 
-/** Escopo como a API: Gestor e DPO todas; Analista só as atribuídas a ele. */
-const inScope = (acc) => (r) =>
-  acc.roles.includes('COMPLIANCE_MANAGER') || acc.roles.includes('DPO')
-    ? true
-    : r.assignedTo?.id === acc.id;
+/** Código desconhecido acrescentado ao `unmet` no cenário `unmet: unknown` (texto genérico na tela). */
+export const extraUnmetOf = (scenario) =>
+  scenario.unmet === 'unknown' ? 'SIMULADA_DESCONHECIDA' : null;
+
+/**
+ * Escopo como a API: Gestor e DPO todas; Analista só as atribuídas a ele; bloqueio por conflito ativo nega sempre
+ * (feature 008).
+ */
+export const inScope = (acc) => (r) =>
+  activeBlock(r, acc.id)
+    ? false
+    : acc.roles.includes('COMPLIANCE_MANAGER') || acc.roles.includes('DPO')
+      ? true
+      : r.assignedTo?.id === acc.id;
 
 const byDueAt = (a, b) => {
   if (a.dueAt === b.dueAt) return a.id.localeCompare(b.id);
@@ -248,5 +293,5 @@ export function handleReports(req, res, url, auth, helpers) {
   if (scenario.reportDetail === 'error') return fail(500, 'Internal Server Error', 'Erro interno.');
   if (scenario.reportDetail === 'unavailable')
     return fail(503, 'Service Unavailable', 'Serviço indisponível.');
-  return (json(res, 200, detail(report), noStore), true);
+  return (json(res, 200, detail(report, actor, extraUnmetOf(scenario)), noStore), true);
 }

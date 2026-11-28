@@ -38,6 +38,12 @@ export interface MockScenario {
   reports?: 'default' | 'empty' | 'error';
   /** Detalhe da denúncia: erro 500 ou cofre indisponível (503). */
   reportDetail?: 'ok' | 'error' | 'unavailable';
+  /** Tratativa (feature 008): a próxima escrita do caso responde 409 REPORT_CHANGED ou 503, uma vez. */
+  caseWrite?: 'ok' | 'changed' | 'unavailable';
+  /** Notas internas: 120 na denúncia 1. */
+  notes?: 'some' | 'many';
+  /** Acrescenta um código desconhecido às condições pendentes (texto genérico na tela). */
+  unmet?: 'known' | 'unknown';
 }
 
 /** Contadores do simulador (contracts/mock-api-tracking.md). */
@@ -64,6 +70,8 @@ export const STAFF = {
   /** Denúncias (feature 007): Gestora com duas atribuídas e DPO só de leitura. */
   gestora: 'gestora.SIMULADA@canal.test',
   dpo: 'dpo.SIMULADA@canal.test',
+  /** Tratativa (feature 008): segunda Analista, elegível como responsável. */
+  analista2: 'analista-2.SIMULADA@canal.test',
   password: 'senha-correta-SIMULADA',
   provisionalPassword: 'provisoria-SIMULADA',
   totp: '123456',

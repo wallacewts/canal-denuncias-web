@@ -31,6 +31,7 @@ export function loadContract(file) {
     if (types && !types.some((t) => t === actual || (t === 'number' && actual === 'integer')))
       return (fail(`type ${types.join(',')}`), errors);
     if (schema.enum && !schema.enum.includes(value)) fail('enum');
+    if ('const' in schema && value !== schema.const) fail('const');
     if (actual === 'string') {
       if (schema.minLength !== undefined && value.length < schema.minLength) fail('minLength');
       if (schema.maxLength !== undefined && value.length > schema.maxLength) fail('maxLength');

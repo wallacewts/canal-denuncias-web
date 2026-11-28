@@ -31,7 +31,7 @@ painéis e páginas; e2e dos fluxos no simulador e na API real, FR-024).
 
 **Purpose**: entrada do cliente gerado da tratativa.
 
-- [ ] T001 Entrada `@canal/shared/api/admin/case` em `projects/shared/src/api/admin-case.ts` (as 12 funções
+- [x] T001 Entrada `@canal/shared/api/admin/case` em `projects/shared/src/api/admin-case.ts` (as 12 funções
       `case-admin-controller-*` e `case-notes-controller-*`, importadas do arquivo de cada rota) e caminho em
       `tsconfig.json`; conferir `npm run api:check` e o `check:build` (nenhuma função nova no bundle inicial) (R1)
 
@@ -46,7 +46,7 @@ tratativa e abas) que todas as histórias usam.
 
 ### Testes (escrever antes e ver falhar)
 
-- [ ] T002 [P] Testes do simulador em `tools/mock-api/case.test.mjs` (contracts/mock-case-api.md): habilidade por rota
+- [x] T002 [P] Testes do simulador em `tools/mock-api/case.test.mjs` (contracts/mock-case-api.md): habilidade por rota
       (403 para Analista nas rotas da Gestora e para o DPO nas escritas); `allowedTransitions` por perfil e status (DPO
       vazio; `unmet: ['ASSIGNEE']` sem responsável); 400 com os quatro códigos e validação sem eco; 409
       `INVALID_TRANSITION` e `REPORT_CHANGED` (com `from` diferente); prazos, encerramento, expurgo e desfecho gravados;
@@ -54,16 +54,16 @@ tratativa e abas) que todas as histórias usam.
       atribuição, 204 em si mesma, 404 em tudo e fora da caixa para a bloqueada, `ALREADY_BLOCKED`, `NOT_BLOCKED`,
       `BLOCK_TARGET_INVALID`); autodeclaração 204; notas (DPO lê e não escreve, cursor, 400); linha do tempo coerente
       com as escritas; 410 nas rotas que cifram; cenários `caseWrite`, `notes` e `unmet`; nenhum texto livre em log
-- [ ] T003 [P] Teste de contrato em `tools/mock-api/case-contract.test.mjs`: respostas 200/201 e erros 400, 403, 404,
+- [x] T003 [P] Teste de contrato em `tools/mock-api/case-contract.test.mjs`: respostas 200/201 e erros 400, 403, 404,
       409 e 410 das 12 rotas cabem nos schemas de `openapi/admin.json` (reaproveitando `schema.mjs`), e o detalhe com
       `allowedTransitions` reais continua cabendo no schema (`reports-contract.test.mjs`)
-- [ ] T004 [P] Testes de `REPORTS/case.api.spec.ts`: cada método chama a rota e o corpo certos (transição sempre com
+- [x] T004 [P] Testes de `REPORTS/case.api.spec.ts`: cada método chama a rota e o corpo certos (transição sempre com
       `from`; `DELETE /assignee` sem corpo; notas com `limit=50` e `after`); `API_CALLER_HANDLES` com 400, 404, 409 e 410
       nas escritas e 400, 404 e 410 nas leituras; `block` devolve `null` no 204 e o estado no 201
-- [ ] T005 [P] Testes de `REPORTS/case-state.spec.ts`: `applyCaseState` copia os 10 campos, mantém relato, protocolo,
+- [x] T005 [P] Testes de `REPORTS/case-state.spec.ts`: `applyCaseState` copia os 10 campos, mantém relato, protocolo,
       categoria e identidade, recusa id diferente; teste de tipo de que os campos de `ReportCaseState` existem em
       `ReportDetail` com o mesmo tipo
-- [ ] T006 [P] Testes de `REPORTS/case-labels.spec.ts` e `REPORTS/case-messages.spec.ts`: rótulo de ação para cada
+- [x] T006 [P] Testes de `REPORTS/case-labels.spec.ts` e `REPORTS/case-messages.spec.ts`: rótulo de ação para cada
       `ReportStatus` ("Encaminhar para apuração", e "Retomar apuração" quando a origem é `AWAITING_REPORTER`);
       `unmetLabel` para `ASSIGNEE` e `REPORTER_MESSAGE` ("Envie uma mensagem ao denunciante antes.") e
       texto genérico para código desconhecido; texto de cada tipo de evento e de autor, com fallback "Evento
@@ -71,27 +71,27 @@ tratativa e abas) que todas as histórias usam.
 
 ### Implementação
 
-- [ ] T007 Tipos derivados em `REPORTS/case.types.ts` (`ReportCaseState`, `CaseTransition`, `TransitionRequirement`,
+- [x] T007 Tipos derivados em `REPORTS/case.types.ts` (`ReportCaseState`, `CaseTransition`, `TransitionRequirement`,
       `UnmetCondition`, `TransitionBody`, `AssignableUser`, `AccessBlock`, `InternalNote`, `NotesPage`, `HistoryEvent`,
       `HistoryActor`) com `ApiBody<F>` e `$Params` (data-model.md)
-- [ ] T008 [P] `REPORTS/case.api.ts` (`CaseApi`, pelo cliente gerado, R5 e R10) e `REPORTS/case-state.ts`
+- [x] T008 [P] `REPORTS/case.api.ts` (`CaseApi`, pelo cliente gerado, R5 e R10) e `REPORTS/case-state.ts`
       (`applyCaseState`, R2); T004 e T005 verdes
-- [ ] T009 [P] `REPORTS/case-labels.ts` (`transitionLabel`, `UNMET_LABELS` parcial com `unmetLabel`, `historyLabel`,
+- [x] T009 [P] `REPORTS/case-labels.ts` (`transitionLabel`, `UNMET_LABELS` parcial com `unmetLabel`, `historyLabel`,
       `actorLabel`) e `REPORTS/case-messages.ts` (códigos → mensagens, `caseErrorMessage(error)` com `errorCodes`); T006
       verde
-- [ ] T010 Simulador em `tools/mock-api/case.mjs` (12 rotas, tabela de transições própria, estado por sessão, linha do
+- [x] T010 Simulador em `tools/mock-api/case.mjs` (12 rotas, tabela de transições própria, estado por sessão, linha do
       tempo, bloqueios, notas, cenários), detalhe com `replyDueAt`, `retentionUntil` e `allowedTransitions` reais e
       bloqueio aplicado à caixa e ao detalhe em `tools/mock-api/reports.mjs`, segunda Analista em
       `tools/mock-api/auth.mjs`, ligação em `tools/mock-api/server.mjs`; T002 e T003 verdes
-- [ ] T011 [P] `e2e/support/mock-api.ts`: segunda Analista em `STAFF`; cenários `caseWrite`, `notes` e `unmet` no
+- [x] T011 [P] `e2e/support/mock-api.ts`: segunda Analista em `STAFF`; cenários `caseWrite`, `notes` e `unmet` no
       `MockScenario`
-- [ ] T012a Testes da nova estrutura do detalhe (escrever antes e ver falhar) em `REPORTS/report-detail-page.spec.ts` e
+- [x] T012a Testes da nova estrutura do detalhe (escrever antes e ver falhar) em `REPORTS/report-detail-page.spec.ts` e
       `CASE/case-actions.spec.ts`: `dl` da tratativa (status, desfecho, responsável, prioridade, prazo, prazo de resposta,
       encerramento, expurgo, cada um só quando existe); abas "Relato", "Notas internas", "Linha do tempo" e "Conflitos de
       interesse" só com `reports.triage`; aplicar um `ReportCaseState` atualiza a tela sem nova chamada a `detail`;
       `changed` anuncia e recarrega; `gone` (404/410) leva aos estados da 007 e limpa o `ReportDetailState`; os testes da
       007 continuam valendo
-- [ ] T012b Nova estrutura do detalhe em `REPORTS/report-detail-page.ts` e `CASE/case-actions.ts` (só o `dl`), abas
+- [x] T012b Nova estrutura do detalhe em `REPORTS/report-detail-page.ts` e `CASE/case-actions.ts` (só o `dl`), abas
       (`mat-tab-group` "Seções da denúncia", conteúdo sob demanda, "Notas internas" e "Linha do tempo" vazias por
       enquanto), sinal `caseVersion` e os métodos de aplicar estado, `changed` e `gone`; T012a verde (R6,
       contracts/case-screens.md)

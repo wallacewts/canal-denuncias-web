@@ -14,22 +14,22 @@ import {
   viewChild,
 } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
-import { RouterLink, convertToParamMap, type Params } from '@angular/router';
-import { LoadingState, PageHeader, StaffDateTimePipe, StatusChip } from '@canal/shared';
+import { MatTabsModule } from '@angular/material/tabs';
+import { Router, RouterLink, convertToParamMap, type Params } from '@angular/router';
+import { LoadingState, PageHeader, StaffDateTimePipe } from '@canal/shared';
 import { errorCodes } from '@canal/shared/http';
 import type { Subscription } from 'rxjs';
-import { ReportDue } from './report-due';
+import { StaffSession } from '../auth/staff-session';
+import { applyCaseState } from './case-state';
+import { CaseActions } from './case/case-actions';
+import type { CaseResult } from './case/case-result';
 import { ReportDetailState } from './report-detail.state';
 import { filtersFromParams, filtersToParams } from './report-filters';
 import {
   DATA_TYPE_LABELS,
   NOT_INFORMED,
-  OUTCOME_LABELS,
-  PRIORITY_LABELS,
   REPORTER_TYPE_LABELS,
-  STATUS_LABELS,
   occurredLabel,
-  statusTone,
 } from './report-labels';
 import { ReportsApi } from './reports.api';
 import type { ReportDetail } from './reports.types';
@@ -51,20 +51,24 @@ function viewForError(error: unknown): ViewState {
 const textOrNotInformed = (value: string | undefined): string =>
   value && value.trim() !== '' ? value : NOT_INFORMED;
 
+/** Aviso da caixa depois de declarar conflito (estado da navegação, nunca na URL; feature 008, R10). */
+export const CONFLICT_NOTICE = 'conflict';
+
 /**
- * Detalhe da denúncia (BREP-02), só de leitura nesta feature (FR-012; o DPO continua sem ações, D20). O relato fica no
- * `ReportDetailState` desta rota e é buscado a cada abertura (research R5). O título da rota é fixo, sem protocolo.
+ * Detalhe da denúncia (BREP-02) com a tratativa (feature 008): bloco "Tratativa" e abas. O relato fica no
+ * `ReportDetailState` desta rota e é buscado a cada abertura (research R5 da 007); as escritas aplicam o estado do caso
+ * sem nova leitura (R2). O título da rota é fixo, sem protocolo. O DPO não tem nenhum botão (D20).
  */
 @Component({
   selector: 'app-report-detail-page',
   imports: [
+    CaseActions,
     LoadingState,
     MatButtonModule,
+    MatTabsModule,
     PageHeader,
-    ReportDue,
     RouterLink,
     StaffDateTimePipe,
-    StatusChip,
   ],
   providers: [ReportDetailState],
   template: `
@@ -99,75 +103,85 @@ const textOrNotInformed = (value: string | undefined): string =>
       }
       @case ('ready') {
         @if (report(); as r) {
-          <section aria-labelledby="report-meta-title">
-            <h2 id="report-meta-title">Dados da denúncia</h2>
-            <dl data-testid="report-detail">
-              <dt>Categoria</dt>
-              <dd>{{ r.category.name }}</dd>
-              <dt>Tipo de denunciante</dt>
-              <dd>{{ reporterTypes[r.reporterType] }}</dd>
-              <dt>Status</dt>
-              <dd><lib-status-chip [label]="statuses[r.status]" [tone]="tone(r)" /></dd>
-              @if (r.outcome) {
-                <dt>Desfecho</dt>
-                <dd>{{ outcomes[r.outcome] }}</dd>
+          <app-case-actions [report]="r" (result)="onResult($event)" />
+          <mat-tab-group
+            aria-label="Seções da denúncia"
+            preserveContent
+            mat-stretch-tabs="false"
+            [(selectedIndex)]="tab"
+          >
+            <mat-tab label="Relato">
+              <section aria-labelledby="report-meta-title">
+                <h2 id="report-meta-title">Dados da denúncia</h2>
+                <dl data-testid="report-detail">
+                  <dt>Categoria</dt>
+                  <dd>{{ r.category.name }}</dd>
+                  <dt>Tipo de denunciante</dt>
+                  <dd>{{ reporterTypes[r.reporterType] }}</dd>
+                  <dt>Recebida em</dt>
+                  <dd>{{ r.receivedAt | staffDateTime }}</dd>
+                </dl>
+              </section>
+              @if (r.hasIdentity) {
+                <p class="notice" data-testid="identity-notice">
+                  O denunciante se identificou. A identidade fica lacrada e só é revelada pelo fluxo
+                  de revelação, com justificativa e aprovação.
+                </p>
               }
-              <dt>Prioridade</dt>
-              <dd>{{ r.priority ? priorities[r.priority] : 'Sem prioridade' }}</dd>
-              <dt>Responsável</dt>
-              <dd>{{ r.assignedTo?.name ?? 'Sem responsável' }}</dd>
-              <dt>Recebida em</dt>
-              <dd>{{ r.receivedAt | staffDateTime }}</dd>
-              <dt>Prazo</dt>
-              <dd>
-                <app-report-due [status]="r.status" [dueAt]="r.dueAt" [overdue]="r.overdue" />
-              </dd>
-              @if (r.closedAt) {
-                <dt>Encerrada em</dt>
-                <dd>{{ r.closedAt | staffDateTime }}</dd>
-              }
-            </dl>
-          </section>
-          @if (r.hasIdentity) {
-            <p class="notice" data-testid="identity-notice">
-              O denunciante se identificou. A identidade fica lacrada e só é revelada pelo fluxo de
-              revelação, com justificativa e aprovação.
-            </p>
-          }
-          <section aria-labelledby="report-content-title">
-            <h2 id="report-content-title">Relato</h2>
-            <dl data-testid="report-content">
-              <dt>Descrição</dt>
-              <dd class="pre">{{ r.content.description }}</dd>
-              <dt>Quando aconteceu</dt>
-              <dd>{{ occurred(r) }}</dd>
-              @for (item of texts(r); track item.label) {
-                <dt>{{ item.label }}</dt>
-                <dd class="pre">{{ item.value }}</dd>
-              }
-              <dt>Tipos de dados</dt>
-              <dd>{{ dataTypes(r) }}</dd>
-              <dt>Envolvidos</dt>
-              <dd>
-                @if (involved(r).length) {
-                  <ul>
-                    @for (person of involved(r); track $index) {
-                      <li>{{ person }}</li>
+              <section aria-labelledby="report-content-title">
+                <h2 id="report-content-title">Relato</h2>
+                <dl data-testid="report-content">
+                  <dt>Descrição</dt>
+                  <dd class="pre">{{ r.content.description }}</dd>
+                  <dt>Quando aconteceu</dt>
+                  <dd>{{ occurred(r) }}</dd>
+                  @for (item of texts(r); track item.label) {
+                    <dt>{{ item.label }}</dt>
+                    <dd class="pre">{{ item.value }}</dd>
+                  }
+                  <dt>Tipos de dados</dt>
+                  <dd>{{ dataTypes(r) }}</dd>
+                  <dt>Envolvidos</dt>
+                  <dd>
+                    @if (involved(r).length) {
+                      <ul>
+                        @for (person of involved(r); track $index) {
+                          <li>{{ person }}</li>
+                        }
+                      </ul>
+                    } @else {
+                      Nenhum informado
                     }
-                  </ul>
-                } @else {
-                  Nenhum informado
-                }
-              </dd>
-              @for (item of closingTexts(r); track item.label) {
-                <dt>{{ item.label }}</dt>
-                <dd class="pre">{{ item.value }}</dd>
-              }
-            </dl>
-          </section>
+                  </dd>
+                  @for (item of closingTexts(r); track item.label) {
+                    <dt>{{ item.label }}</dt>
+                    <dd class="pre">{{ item.value }}</dd>
+                  }
+                </dl>
+              </section>
+            </mat-tab>
+            <mat-tab label="Notas internas">
+              <ng-template matTabContent>
+                <div class="tab-body" data-testid="notes"></div>
+              </ng-template>
+            </mat-tab>
+            <mat-tab label="Linha do tempo">
+              <ng-template matTabContent>
+                <div class="tab-body" data-testid="history"></div>
+              </ng-template>
+            </mat-tab>
+            @if (canTriage()) {
+              <mat-tab label="Conflitos de interesse">
+                <ng-template matTabContent>
+                  <div class="tab-body" data-testid="conflicts"></div>
+                </ng-template>
+              </mat-tab>
+            }
+          </mat-tab-group>
         }
       }
     }
+    <p role="status" data-testid="announcer" class="announcer">{{ announcement() }}</p>
   `,
   styles: `
     .back {
@@ -218,6 +232,16 @@ const textOrNotInformed = (value: string | undefined): string =>
     .problem p {
       margin: 0;
     }
+    mat-tab-group {
+      max-width: 72ch;
+    }
+    .tab-body,
+    mat-tab-group section {
+      padding-block-start: var(--canal-space-100);
+    }
+    .announcer:empty {
+      margin: 0;
+    }
   `,
 })
 export class ReportDetailPage {
@@ -228,14 +252,19 @@ export class ReportDetailPage {
   private readonly state = inject(ReportDetailState);
   private readonly injector = inject(Injector);
   private readonly header = viewChild.required<PageHeader>('header');
+  private readonly router = inject(Router);
+  private readonly session = inject(StaffSession);
   private subscription: Subscription | null = null;
 
-  protected readonly statuses = STATUS_LABELS;
-  protected readonly priorities = PRIORITY_LABELS;
   protected readonly reporterTypes = REPORTER_TYPE_LABELS;
-  protected readonly outcomes = OUTCOME_LABELS;
   protected readonly view = signal<ViewState>('loading');
   protected readonly report = this.state.value;
+  /** Aba selecionada (0 = Relato); os painéis só buscam quando a aba deles está visível (R6, L3). */
+  protected readonly tab = signal(0);
+  /** Incrementado a cada escrita aceita: a linha do tempo visível recarrega (R12). */
+  protected readonly caseVersion = signal(0);
+  protected readonly announcement = signal('');
+  protected readonly canTriage = computed(() => this.session.can('reports.triage'));
   protected readonly title = computed(() => {
     const r = this.report();
     return r ? `Denúncia ${r.protocol}` : 'Denúncia';
@@ -254,6 +283,36 @@ export class ReportDetailPage {
     inject(DestroyRef).onDestroy(() => this.subscription?.unsubscribe());
   }
 
+  /** Resultado de uma ação da tratativa (R2, R4, R10). */
+  protected onResult(result: CaseResult): void {
+    switch (result.kind) {
+      case 'applied': {
+        const current = this.state.value();
+        if (current) this.state.set(applyCaseState(current, result.state));
+        this.caseVersion.update((v) => v + 1);
+        this.announcement.set(result.message);
+        return;
+      }
+      case 'changed':
+        this.announcement.set(result.message);
+        this.load();
+        return;
+      case 'gone':
+        this.subscription?.unsubscribe();
+        this.state.clear();
+        this.view.set(result.view);
+        return;
+      case 'left':
+        this.subscription?.unsubscribe();
+        this.state.clear();
+        void this.router.navigate(['/denuncias'], {
+          queryParams: this.backParams,
+          state: { notice: CONFLICT_NOTICE, fromReport: this.id() },
+        });
+        return;
+    }
+  }
+
   protected load(): void {
     this.subscription?.unsubscribe();
     this.state.clear();
@@ -266,10 +325,6 @@ export class ReportDetailPage {
       },
       error: (error: unknown) => this.view.set(viewForError(error)),
     });
-  }
-
-  protected tone(r: ReportDetail) {
-    return statusTone(r.status);
   }
 
   protected occurred(r: ReportDetail): string {

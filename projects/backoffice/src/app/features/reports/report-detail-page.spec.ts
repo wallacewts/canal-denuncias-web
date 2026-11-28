@@ -1,8 +1,15 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Location } from '@angular/common';
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { Router, provideRouter, withComponentInputBinding } from '@angular/router';
-import { Subject } from 'rxjs';
+import { Subject, of } from 'rxjs';
+import { StaffSession } from '../auth/staff-session';
+import { CaseApi } from './case.api';
+import { caseState } from './case.testing';
+import { CaseActions } from './case/case-actions';
+import type { CaseResult } from './case/case-result';
 import { ReportDetailPage } from './report-detail-page';
 import { ReportDetailState } from './report-detail.state';
 import { ReportsApi } from './reports.api';
@@ -11,7 +18,7 @@ import type { ReportDetail } from './reports.types';
 
 const ID = '0193a7b0-0000-7000-8000-000000000001';
 
-async function setup(state?: Record<string, unknown>) {
+async function setup(state?: Record<string, unknown>, abilities: readonly string[] = []) {
   const responses: Subject<ReportDetail>[] = [];
   const api = {
     detail: vi.fn(() => {
@@ -30,6 +37,21 @@ async function setup(state?: Record<string, unknown>) {
         withComponentInputBinding(),
       ),
       { provide: ReportsApi, useValue: api },
+      {
+        provide: StaffSession,
+        useValue: {
+          user: signal({ id: 'self' }),
+          can: (ability: string) => abilities.includes(ability),
+        },
+      },
+      {
+        provide: CaseApi,
+        useValue: {
+          history: vi.fn(() => of([])),
+          notes: vi.fn(() => of({ items: [], nextCursor: null })),
+          blocks: vi.fn(() => of([])),
+        },
+      },
     ],
   });
   const router = TestBed.inject(Router);
@@ -54,7 +76,14 @@ async function setup(state?: Record<string, unknown>) {
     responses.at(-1)!.error(new HttpErrorResponse({ status, error: body }));
     await render();
   };
-  return { fixture, el, api, router, render, respond, fail, responses };
+  /** Resultado emitido pelo bloco da tratativa (ou por um painel), como a página recebe. */
+  const emit = async (result: CaseResult) => {
+    (
+      fixture.debugElement.query(By.directive(CaseActions)).componentInstance as CaseActions
+    ).result.emit(result);
+    await render();
+  };
+  return { fixture, el, api, router, render, respond, fail, responses, emit };
 }
 
 const field = (el: HTMLElement, label: string) => {
@@ -207,5 +236,92 @@ describe('ReportDetailPage (US4, inexistente, fora do alcance ou expurgada)', ()
     await fail(500);
     expect(el.textContent).toContain('Não foi possível abrir a denúncia.');
     expect(el.querySelector('[data-testid="report-unavailable"]')).toBeNull();
+  });
+});
+
+describe('ReportDetailPage (tratativa: estrutura, feature 008)', () => {
+  const tabs = (el: HTMLElement) =>
+    [...el.querySelectorAll('[role="tab"]')].map((t) => t.textContent?.trim());
+
+  it('bloco da tratativa com prazo de resposta e expurgo só quando existem', async () => {
+    const { el, respond } = await setup();
+    await respond(detail());
+    expect(el.querySelector('[data-testid="case-actions"] h2')?.textContent).toBe('Tratativa');
+    expect(field(el, 'Prazo de resposta do denunciante')).toBeUndefined();
+    expect(field(el, 'Expurgo previsto em')).toBeUndefined();
+  });
+
+  it('aguardando o denunciante: prazo de resposta e prazo da equipe suspenso; encerrada: expurgo', async () => {
+    const { el, respond, render, fixture } = await setup();
+    await respond(
+      detail({ status: 'AWAITING_REPORTER', dueAt: null, replyDueAt: '2026-12-01T15:00:00.000Z' }),
+    );
+    expect(field(el, 'Prazo de resposta do denunciante')).toMatch(/01\/12\/2026/);
+    expect(field(el, 'Prazo')).toMatch(/Suspenso/);
+    fixture.debugElement.injector.get(ReportDetailState).set(
+      detail({
+        status: 'CONCLUDED',
+        dueAt: null,
+        closedAt: '2026-11-25T10:00:00.000Z',
+        retentionUntil: '2027-11-25T10:00:00.000Z',
+      }),
+    );
+    await render();
+    expect(field(el, 'Expurgo previsto em')).toMatch(/25\/11\/2027/);
+  });
+
+  it('abas: Relato, Notas internas e Linha do tempo; Conflitos de interesse só com reports.triage', async () => {
+    const reader = await setup(undefined, ['reports.read']);
+    await reader.respond(detail());
+    expect(tabs(reader.el)).toEqual(['Relato', 'Notas internas', 'Linha do tempo']);
+    reader.fixture.destroy();
+    TestBed.resetTestingModule();
+    const manager = await setup(undefined, ['reports.read', 'reports.triage', 'reports.treat']);
+    await manager.respond(detail());
+    expect(tabs(manager.el)).toEqual([
+      'Relato',
+      'Notas internas',
+      'Linha do tempo',
+      'Conflitos de interesse',
+    ]);
+  });
+
+  it('estado aplicado atualiza a tela sem nova leitura do detalhe e anuncia', async () => {
+    const { el, api, respond, emit } = await setup();
+    await respond(detail());
+    await emit({
+      kind: 'applied',
+      state: caseState({ status: 'IN_TRIAGE', assignedTo: null, allowedTransitions: [] }),
+      message: 'Status alterado para Em triagem.',
+    });
+    expect(field(el, 'Status')).toBe('Em triagem');
+    expect(field(el, 'Responsável')).toBe('Sem responsável');
+    expect(field(el, 'Descrição')).toContain('Relato de teste');
+    expect(api.detail).toHaveBeenCalledTimes(1);
+    expect(el.querySelector('[data-testid="announcer"]')?.textContent).toBe(
+      'Status alterado para Em triagem.',
+    );
+  });
+
+  it('denúncia mudou: anuncia e recarrega o detalhe', async () => {
+    const { el, api, respond, emit } = await setup();
+    await respond(detail());
+    await emit({ kind: 'changed', message: 'Essa denúncia mudou enquanto você trabalhava.' });
+    expect(api.detail).toHaveBeenCalledTimes(2);
+    await respond(detail({ status: 'IN_TRIAGE' }));
+    expect(field(el, 'Status')).toBe('Em triagem');
+    expect(el.querySelector('[data-testid="announcer"]')?.textContent).toContain('mudou');
+  });
+
+  it.each([
+    ['not-found', 'Denúncia não encontrada ou sem acesso.'],
+    ['shredded', 'Denúncia expurgada pela política de retenção.'],
+  ] as const)('perdeu o acesso (%s): mensagem da 007 e relato descartado', async (view, text) => {
+    const { el, fixture, respond, emit } = await setup();
+    await respond(detail());
+    await emit({ kind: 'gone', view });
+    expect(el.querySelector('[data-testid="report-unavailable"]')?.textContent?.trim()).toBe(text);
+    expect(fixture.debugElement.injector.get(ReportDetailState).value()).toBeNull();
+    expect(el.querySelector('[data-testid="report-content"]')).toBeNull();
   });
 });
