@@ -180,7 +180,9 @@ test.describe('verificação de integridade (US2)', () => {
 
     await mock.setScenario({ verification: 'error' });
     await verify(page).click();
-    await expect(page.getByText('Algo deu errado do nosso lado.')).toBeVisible();
+    await expect(page.locator('mat-snack-bar-container')).toContainText(
+      'Algo deu errado do nosso lado.',
+    );
     await expect(result(page)).toHaveCount(0);
     await expect(verify(page)).toBeEnabled();
   });
