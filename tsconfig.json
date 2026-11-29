@@ -16,6 +16,7 @@
       "@canal/shared/api/public": ["./projects/shared/src/api/public.ts"],
       "@canal/shared/api/public/reports": ["./projects/shared/src/api/public-reports.ts"],
       "@canal/shared/api/public/tracking": ["./projects/shared/src/api/public-tracking.ts"],
+      "@canal/shared/api/public/attachments": ["./projects/shared/src/api/public-attachments.ts"],
       "@canal/shared/http": ["./projects/shared/src/http.ts"],
       "@canal/shared/files": ["./projects/shared/src/files.ts"],
       "@canal/shared/rate-limit": ["./projects/shared/src/rate-limit.ts"],
@@ -26,7 +27,9 @@
       "@canal/shared/api/admin/case": ["./projects/shared/src/api/admin-case.ts"],
       "@canal/shared/api/admin/settings": ["./projects/shared/src/api/admin-settings.ts"],
       "@canal/shared/api/admin/sessions": ["./projects/shared/src/api/admin-sessions.ts"],
-      "@canal/shared/api/admin/audit": ["./projects/shared/src/api/admin-audit.ts"]
+      "@canal/shared/api/admin/audit": ["./projects/shared/src/api/admin-audit.ts"],
+      "@canal/shared/api/admin/attachments": ["./projects/shared/src/api/admin-attachments.ts"],
+      "@canal/shared/api/admin/identity": ["./projects/shared/src/api/admin-identity.ts"]
     },
     "target": "ES2022",
     "module": "preserve"

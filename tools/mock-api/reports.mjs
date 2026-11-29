@@ -145,7 +145,8 @@ export function reportsOf(auth) {
       receivedAt: new Date(t - (COUNT - n + 1) * DAY).toISOString(),
       dueAt,
       overdue: dueAt !== null && Date.parse(dueAt) < t,
-      hasIdentity: n === 3,
+      // Identificação (feature 015): 3 sem pedidos, 6 com um pendente e 10 com um aprovado em vigor (identity.mjs).
+      hasIdentity: [3, 6, 10].includes(n),
       outcome: status === 'CONCLUDED' ? OUTCOMES[n % OUTCOMES.length] : null,
       closedAt: closed ? new Date(t - DAY).toISOString() : null,
       replyDueAt: suspended ? new Date(t + 5 * DAY).toISOString() : null,

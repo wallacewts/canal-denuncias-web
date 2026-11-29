@@ -1,4 +1,5 @@
-// Gestão do caso simulada (CASE-01 a CASE-07 e CASE-09 da API; mensagens da equipe da feature 012 do front), conforme specs/008-backoffice-case-handling/contracts/
+// Gestão do caso simulada (CASE-01 a CASE-07 e CASE-09 da API; mensagens da equipe da feature 012 do front; anexos e
+// identidade da feature 015, em staff-attachments.mjs e identity.mjs), conforme specs/008-backoffice-case-handling/contracts/
 // mock-case-api.md e openapi/admin.json. Só para desenvolvimento e e2e: o build dos apps nunca importa este arquivo.
 // Justificativas, notas e motivos nunca vão para log.
 import { randomUUID } from 'node:crypto';
@@ -13,6 +14,8 @@ import {
   hasTeamMessage,
 } from './case-rules.mjs';
 import { extraUnmetOf, inScope, reportsOf } from './reports.mjs';
+import { handleIdentity } from './identity.mjs';
+import { handleStaffAttachments } from './staff-attachments.mjs';
 import { listMessages, sendMessage } from './staff-messages.mjs';
 
 /** Perfis que leem denúncias (os de `reports.read` no catálogo), os únicos da lista de bloqueáveis (D93). */
@@ -64,6 +67,9 @@ function seedNotes(auth, report, scenario, manager) {
  */
 export async function handleCase(req, res, url, auth, helpers) {
   const { json, apiError, readBody, scenario } = helpers;
+  // Feature 015 do front: anexos da equipe e revelação da identidade (módulos próprios, ligados aqui).
+  if (await handleStaffAttachments(req, res, url, auth, helpers)) return true;
+  if (await handleIdentity(req, res, url, auth, helpers)) return true;
   if (!url.pathname.startsWith(PREFIX)) return false;
   const [reportId, resource, sub, extra] = url.pathname.slice(PREFIX.length).split('/');
   const route = `${req.method} ${resource}${sub ? `/${sub === 'me' ? 'me' : ':userId'}` : ''}`;
