@@ -83,14 +83,21 @@
 
 **Estimativa:** M · **Marco:** Produção · **Depende de:** BREP-02, ATT-03, ATT-04
 
-- **Endpoints:** `POST /api/admin/v1/reports/:id/attachments`, `GET /api/admin/v1/attachments/:id/content`.
+- **Endpoints:** `GET` e `POST /api/admin/v1/reports/:id/attachments`,
+  `GET /api/admin/v1/reports/:id/attachments/:attachmentId/content` (o contrato da feature 013 da API põe o download sob
+  a denúncia, para o escopo ser conferido antes do anexo).
 
 **Critérios de aceite**
 
-- [ ] Lista com nome, tipo, tamanho, quem enviou e resultado da varredura.
-- [ ] Download por `Blob`, sem abrir o arquivo dentro do app.
-- [ ] Upload com as mesmas validações de ATT-01.
-- [ ] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).
+- [x] Lista com nome, tipo, tamanho e quem enviou. A API só guarda arquivos limpos (`scanStatus` é sempre `CLEAN`; as
+      recusas ficam só na trilha), então o "resultado da varredura" virou um aviso fixo na aba.
+- [x] Download por `Blob`, sem abrir o arquivo dentro do app.
+- [x] Upload com as mesmas validações de ATT-01.
+- [x] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).
+
+> Feature 015: aba "Anexos" do detalhe (padrão `Attachments`), buscada só com a aba visível; envio só para quem trata a
+> denúncia aberta, sempre interno (sem ligar a uma mensagem: pendência), com mensagem própria para cada recusa do
+> contrato; o nginx do backoffice aceita 11 MB só nessa rota. Testado contra o simulador e contra a API real.
 
 ### BREP-06 · Acesso negado e conflito
 

@@ -44,3 +44,16 @@ simulador (`e2e/backoffice/attachments.spec.ts`) envia um PDF de 1,5 MB pela tel
   `expiresAt` em prazo local.
 - **Fila sem releitura depois da decisão**: cada leitura da fila grava `IDENTITY_REVEAL_REQUESTS_VIEWED`; o pedido
   decidido é atualizado com a resposta da API.
+
+## e2e contra a API real (T028)
+
+Dentro do teste da equipe (`e2e/backoffice-api/users.spec.ts`), sem entrada a mais da Administradora: ela cadastra um
+DPO, que faz o primeiro acesso num terceiro contexto; uma denúncia com `identity` é enviada pela rota pública do portal;
+a Gestora envia pela aba "Anexos" um PDF mínimo válido (uma página, montado no teste: a API reconstrói o PDF com o
+`pdf-lib` e recusa com 415 o que não abre), confere o item e o baixa com o nome da lista, e pede a revelação; o DPO
+abre a justificativa e aprova pela fila (diálogo com a janela); a Gestora mostra a identidade dentro da janela, que não
+vai para o título e some ao trocar de aba. O DPO fica desativado no fim (também no `finally`). O 503
+`IDENTITY_SERVICE_UNAVAILABLE` no envio (identity-worker da API de dev parado) faz o teste falhar, sem pular a revelação.
+
+Execução de 2026-11-28 (`npm run e2e:api`, com a trava e o intervalo de 15 minutos): 8 passaram e 1 pulado (o primeiro
+acesso de conta sem autenticador, porque a conta de teste já tem o segredo), teste da equipe em 1,1 min.

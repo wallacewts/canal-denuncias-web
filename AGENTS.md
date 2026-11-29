@@ -99,7 +99,8 @@ gera em vez de assumir APIs antigas (zoneless e componentes standalone são o pa
 - Proteção contra falsificação de requisição: a da API por origem (AUTH-07), sem token XSRF (D63: o `provideApi` usa
   `withNoXsrfProtection()`; não volte a ligar a proteção XSRF do Angular). O proxy do backoffice repassa o `Host`
   original com a porta.
-- Arquivo de texto baixado no navegador: `downloadTextFile` de `@canal/shared/files`.
+- Arquivo baixado no navegador: `downloadTextFile` (texto gerado) e `downloadFile` (um `Blob`, como o anexo vindo da API)
+  de `@canal/shared/files`.
 - Senha provisória (gestão da equipe, feature 005): existe só nos dados do `TemporaryPasswordDialog`, nunca em estado
   de página, serviço, arquivo ou log; a página fecha os próprios diálogos ao ser destruída, para a senha sumir também no
   encerramento da sessão. Ações sobre a própria linha ficam escondidas (D21), mas quem decide é a API.
@@ -139,6 +140,22 @@ gera em vez de assumir APIs antigas (zoneless e componentes standalone são o pa
   aguardar o denunciante (`REPORTER_MESSAGE` em `case-rules.mjs`), `GET /report-categories` em `reports.mjs` e os
   cenários `staffMessages: many | error` e `reportCategories: error`; contrato em
   `tools/mock-api/staff-messages-contract.test.mjs`.
+- Anexos e identidade no backoffice (feature 015): funções geradas nas entradas `@canal/shared/api/admin/attachments` e
+  `/identity`; tipos em `features/reports/attachments.types.ts` e `features/identity/identity.types.ts`. A aba "Anexos"
+  (`AttachmentsPanel`) só busca com a aba visível, baixa por `Blob` com `downloadFile` de `@canal/shared/files` (nome da
+  lista, nunca abre no app) e envia só com `reports.treat` e `closedAt` nulo, sempre interno (sem `messageId`); recusas
+  em `classifyUploadError`. A varredura é um aviso fixo (só arquivos limpos são guardados). A aba "Identidade"
+  (`IdentityPanel`) existe só com `hasIdentity` e `identity.request`; o estado vem só da lista da API (`identityView`), a
+  contagem usa o `Date` da resposta, e a identidade vive só no sinal do painel: some no fim da janela, ao trocar de aba e
+  na destruição, e nunca vai para anúncio, título, URL ou armazenamento. A fila `/identidade/pedidos` (`identity.approve`)
+  tem o filtro `status` na URL, a justificativa ao abrir o pedido (não há rota de detalhe) e "Aprovar"/"Rejeitar" só com
+  `canDecide`, confirmados em diálogo (a aprovação lê `identityReveal.windowMinutes`); a decisão aceita é aplicada sem
+  reler a fila. O nginx do backoffice aceita 11 MB, sem buffer e com 60 s só na rota de anexos (teste
+  `scripts/backoffice-proxy.test.mjs`; decisão em `docs/validacoes/anexos-identidade.md`). O simulador tem
+  `tools/mock-api/staff-attachments.mjs` e `identity.mjs` (ligados por `case.mjs`), identificação nas denúncias 3, 6 e
+  10, e os cenários `staffAttachments`, `staffUpload`, `staffDownload`, `revealQueue`, `revealWindowSeconds` e
+  `identityService`; contrato em `tools/mock-api/attachments-identity-contract.test.mjs`. O e2e real fica no teste da
+  equipe, com um DPO criado pela Administradora no mesmo teste.
 - Anexos e identificação no portal (feature 014): funções geradas na entrada `@canal/shared/api/public/attachments`,
   tipos derivados e `toPublicAttachment(s)` em `features/attachments/attachment.model.ts`, regras do navegador
   (`attachment-rules.ts`: 10 MiB, 5 por envio, PDF/PNG/JPEG/TXT; a API decide pelo conteúdo e a quantidade é parâmetro,

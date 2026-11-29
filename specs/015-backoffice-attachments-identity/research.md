@@ -181,8 +181,8 @@ tipo detectado pelo conteúdo como a API: `%PDF`, assinatura PNG, `FFD8FF`, text
 2 e 3 com nomes `SIMULADA`) e `tools/mock-api/identity.mjs` (pedidos por denúncia, fila com cursor, decisões com quatro
 olhos, identidade só de quem pediu e dentro da janela pelo relógio simulado, `Date` do relógio simulado). Denúncias com
 identificação: 3 (sem pedidos, para o fluxo da Gestora), 6 (pedido pendente de "Analista Ocupada", para o DPO decidir) e
-10 (pedido da Gestora aprovado em vigor e um rejeitado antigo). Cenários: `attachments: empty | error`,
-`attachmentUpload: infected | type | too-large | limit | empty | closed | antivirus-down | busy | unavailable`,
+10 (pedido da Gestora aprovado em vigor e um rejeitado antigo). Cenários: `staffAttachments: empty | error`,
+`staffUpload: infected | type | too-large | limit | empty | closed | antivirus-down | busy | unavailable`,
 `revealQueue: many | error`, `revealWindowSeconds: <n>` (janela curta da aprovação e do pedido semeado, para o e2e do fim
 da janela), `identityService: unavailable`. Contrato em `tools/mock-api/attachments-identity-contract.test.mjs` contra
 `openapi/admin.json` (`schema.mjs`), e testes de comportamento em `staff-attachments.test.mjs` e `identity.test.mjs`.

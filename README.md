@@ -51,7 +51,10 @@ de produção. Tudo fica no mesmo endereço, sem CORS, e o cookie de sessão da 
   cabeçalhos de IP forjados pelo cliente, e descarta o `Set-Cookie` da resposta. Não registra acesso.
 - **Proxy do backoffice:** repassa o IP real (a API audita as ações da equipe), o cookie de sessão, o `Host` original
   com a porta (`$http_host`, para a proteção da API por origem) e o `Date` da API (`proxy_pass_header Date`, base da
-  correção de relógio dos avisos de expiração).
+  correção de relógio dos avisos de expiração). Só na rota de envio de anexos da equipe
+  (`/api/admin/v1/reports/:id/attachments`), aceita corpo de até 11 MB, sem guardar o corpo antes de repassar e com 60 s
+  de espera da resposta; as demais rotas ficam com o limite padrão de 1 MB (feature 015,
+  `docs/validacoes/anexos-identidade.md`).
 
 ## Desenvolvimento
 
@@ -235,7 +238,7 @@ estatísticas do esbuild e o `check:build` falha se o barril aparecer no bundle 
 
 ## Telas
 
-| Portal (8)               | Backoffice (10)                        |
+| Portal (8)               | Backoffice (11)                        |
 | ------------------------ | -------------------------------------- |
 | Início                   | Entrar (senha + MFA) e primeiro acesso |
 | Aviso de privacidade     | Painel                                 |
@@ -247,6 +250,7 @@ estatísticas do esbuild e o `check:build` falha se o barril aparecer no bundle 
 | Ajuda                    | Configurações                          |
 |                          | Trilha de auditoria                    |
 |                          | Meu perfil                             |
+|                          | Pedidos de identidade (DPO)            |
 
 No portal, a página inicial, as etapas da nova denúncia, a revisão, a tela do protocolo e o aviso de privacidade
 estão implementados (feature 002), e a consulta e o acompanhamento também (feature 003). A feature 009 completou o aviso
@@ -263,7 +267,9 @@ denúncias (tabela com filtros na URL e "Carregar mais") e o detalhe com o relat
 (feature 008): fila de triagem, mudança de status pela lista da API, responsável, prioridade, conflito de interesse, notas
 internas e linha do tempo; e (feature 012) as mensagens com o denunciante no detalhe, o filtro por categoria da caixa e o
 bloqueio por conflito de qualquer pessoa que lê denúncias. A trilha de auditoria também (feature 011): consulta com filtros na URL, "Carregar mais",
-detalhes do registro e verificação de integridade da cadeia.
+detalhes do registro e verificação de integridade da cadeia. Na feature 015, o detalhe ganhou as abas "Anexos" (lista,
+download por `Blob` e envio interno da equipe) e "Identidade" (pedido de revelação e a identidade só para quem pediu,
+só dentro da janela), e o DPO ganhou a fila "Pedidos de identidade" (`/identidade/pedidos`), com aprovação e rejeição.
 "Configurações" (prazos de atendimento, retenção, limite de anexos e categorias), as sessões abertas em "Meu perfil" e
 o aviso de excesso de tentativas na entrada também (feature 010).
 O envio de denúncia, a entrada da equipe, "Usuários e perfis", a caixa e o detalhe já usam a API real (com o simulador nos e2e de
@@ -289,6 +295,11 @@ próprias, com os cenários `settings`, `sessions` e `rateLimitRetryAfter` (`con
 Para os anexos do denunciante (feature 014), o simulador detecta o tipo pelos bytes, recusa o arquivo de teste EICAR, tem
 um anexo da equipe ligado à última mensagem e os cenários `attachments` e `submit: 'identity-unavailable'`
 (`contracts/mock-attachments-api.md` da feature 014).
+
+Para os anexos e a identidade no backoffice (feature 015), o simulador tem anexos semeados nas denúncias 1, 2 e 3, a
+identificação nas denúncias 3, 6 e 10 (com um pedido pendente na 6 e um aprovado da Gestora na 10) e os cenários
+`staffAttachments`, `staffUpload`, `staffDownload`, `revealQueue`, `revealWindowSeconds` e `identityService`
+(`contracts/mock-api.md` da feature 015).
 
 ## Commits
 

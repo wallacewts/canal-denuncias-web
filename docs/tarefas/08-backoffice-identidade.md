@@ -6,7 +6,10 @@ o fluxo é o mesmo.
 
 **Depende de (backend):** IDV-02 a IDV-06.
 
-**Telas existentes:** aba "Identidade" do detalhe (`/denuncias/:id`). A fila do DPO ainda não tem rota.
+**Telas existentes:** aba "Identidade" do detalhe (`/denuncias/:id`, `features/identity/identity-panel.ts`) e a fila do
+DPO em `/identidade/pedidos` (`features/identity/reveal-queue-page.ts`), feature 015 do front. Contrato da API:
+`canal-denuncias-api/specs/014-identity-vault/contracts/identidade-api.md`. Habilidades reais: `identity.request`
+(Gestora e Analista responsável) e `identity.approve` (DPO).
 
 ---
 
@@ -18,10 +21,12 @@ o fluxo é o mesmo.
 
 **Critérios de aceite**
 
-- [ ] A aba só aparece quando `hasIdentity` é verdadeiro.
-- [ ] Justificativa de 50 a 2.000 caracteres, com aviso de que o pedido e cada visualização ficam na auditoria.
-- [ ] Com um pedido pendente, mostra o status em vez de um novo formulário.
-- [ ] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).
+- [x] A aba só aparece quando `hasIdentity` é verdadeiro (e para quem tem `identity.request`; o DPO decide pela fila e
+      fica com o aviso de identidade lacrada no relato).
+- [x] Justificativa de 50 a 2.000 caracteres, com aviso de que o pedido e cada visualização ficam na auditoria.
+- [x] Com um pedido pendente, mostra o status em vez de um novo formulário (o pendente pode ser de outra pessoa:
+      `GET /reports/:id/identity-reveal-requests`, com `requestedByMe`).
+- [x] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).
 
 ### BIDV-02 · Fila de pedidos do DPO
 
@@ -32,9 +37,10 @@ o fluxo é o mesmo.
 
 **Critérios de aceite**
 
-- [ ] Lista protocolo, solicitante, data do pedido e status, com filtro por status.
-- [ ] Abre o pedido com a justificativa e um link para a denúncia (somente leitura, decisão D20).
-- [ ] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).
+- [x] Lista protocolo, solicitante, data do pedido e status, com filtro por status (na URL).
+- [x] Abre o pedido com a justificativa e um link para a denúncia (somente leitura, decisão D20). Não há rota de
+      detalhe do pedido: a justificativa vem em cada item da fila e aparece ao abrir o pedido na própria fila.
+- [x] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).
 
 ### BIDV-03 · Aprovar ou rejeitar
 
@@ -44,9 +50,10 @@ o fluxo é o mesmo.
 
 **Critérios de aceite**
 
-- [ ] Quem fez o pedido não vê os botões de decisão no próprio pedido. Se tentar pela API, o 403 é tratado.
-- [ ] Aprovar mostra a duração da janela (`identityReveal.windowMinutes`) e pede confirmação.
-- [ ] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).
+- [x] Quem fez o pedido não vê os botões de decisão no próprio pedido (`canDecide` da API). Se tentar pela API, o 403 é
+      tratado.
+- [x] Aprovar mostra a duração da janela (`identityReveal.windowMinutes`) e pede confirmação; rejeitar também pede.
+- [x] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).
 
 ### BIDV-04 · Ver a identidade dentro da janela
 
@@ -56,9 +63,13 @@ o fluxo é o mesmo.
 
 **Critérios de aceite**
 
-- [ ] Só o solicitante, só com o pedido aprovado e só dentro da janela, com contagem regressiva visível.
-- [ ] A identidade só é buscada quando a pessoa clica em "Mostrar identidade". Um aviso lembra que cada clique é
+- [x] Só o solicitante, só com o pedido aprovado e só dentro da janela, com contagem regressiva visível (pela hora da
+      API, cabeçalho `Date`).
+- [x] A identidade só é buscada quando a pessoa clica em "Mostrar identidade". Um aviso lembra que cada clique é
       auditado.
-- [ ] Ao fim da janela, ao sair da aba ou ao encerrar a sessão, a identidade some da tela e da memória.
-- [ ] Nada da identidade vai para a URL, o título da página ou o console.
-- [ ] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).
+- [x] Ao fim da janela, ao sair da aba ou ao encerrar a sessão, a identidade some da tela e da memória.
+- [x] Nada da identidade vai para a URL, o título da página ou o console.
+- [x] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).
+
+> Feature 015: padrão `IdentityReveal` no design system. Testado contra o simulador e contra a API real (a Gestora pede,
+> um DPO criado no mesmo teste aprova e a Gestora vê a identidade sumir ao trocar de aba).

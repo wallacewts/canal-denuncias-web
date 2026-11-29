@@ -16,9 +16,9 @@ Semeados: denúncia 1 (PDF do denunciante com mensagem e PNG da Gestora), 2 (tex
 com `SIMULADA`. Envio: tipo pelo conteúdo; vazio 400 `ATTACHMENT_EMPTY`; > 10 MiB 413 `{ maxBytes }`; encerrada 409
 `REPORT_CLOSED`; 50 da equipe 409 `{ max: 50 }`; não multipart ou sem `file` 400 `ATTACHMENT_UPLOAD_INVALID`.
 
-Cenários: `attachments: empty | error` (lista vazia | 500); `attachmentUpload: infected (422) | type (415) |
+Cenários: `staffAttachments: empty | error` (lista vazia | 500); `staffUpload: infected (422) | type (415) |
 too-large (413) | limit (409) | empty (400) | closed (409) | antivirus-down (503 ANTIVIRUS_UNAVAILABLE) | busy (503
-ATTACHMENTS_BUSY + Retry-After) | unavailable (503 sem code)`; `attachmentDownload: missing (404)`.
+ATTACHMENTS_BUSY + Retry-After) | unavailable (503 sem code)`; `staffDownload: missing (404)`.
 
 ## Identidade
 
