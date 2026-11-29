@@ -14,7 +14,7 @@ describe('PrivacyNoticeContent', () => {
   it('mostra versão e data (só o dia) no topo', () => {
     const { el } = setup();
     expect(el.querySelector('[data-testid=notice-version]')?.textContent?.trim()).toBe(
-      'Versão 1.0 · atualizada em 28/11/2026',
+      'Versão 1.1 · atualizada em 29/11/2026',
     );
   });
 

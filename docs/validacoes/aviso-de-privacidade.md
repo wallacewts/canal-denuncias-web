@@ -9,8 +9,12 @@ Feature 009 (PINF-02). Texto em `projects/portal/src/app/features/privacy/privac
   pediam conferência: base legal (LGPD, art. 7º, II e IX, e art. 11, II, "a"), compartilhamento com autoridades só
   quando a lei exigir ou por ordem judicial, suspensão do apagamento por obrigação legal (art. 16), backups por tempo
   indeterminado (D26), trilha de auditoria por 5 anos (D49) e direitos das pessoas citadas no relato. Identificação
-  opcional e anexos são descritos com a ressalva "quando disponível", porque ainda não estão no formulário.
-- O conteúdo está com `status: 'validated'`, versão `1.0` e data `2026-11-28`. Por isso a faixa "Versão para validação
+  opcional e anexos eram descritos com a ressalva "quando disponível", porque ainda não estavam no formulário.
+- **29/11/2026 (versão 1.1, feature 014 do front):** identificação opcional e anexos entraram no formulário (PNEW-07,
+  PNEW-08, PTRK-03), e a ressalva "quando disponível" saiu dos dois trechos (seção do cuidado com os dados e seção "Se
+  você quiser se identificar"), sem outra mudança de sentido. O usuário confirmou que o aviso continua `'validated'`, com
+  versão e data novas: a validação de 28/11/2026 já descrevia as duas funções.
+- O conteúdo está com `status: 'validated'`, versão `1.1` e data `2026-11-29`. Por isso a faixa "Versão para validação
   do DPO" não aparece. Se o texto mudar sem nova aprovação, use `status: 'for-dpo-review'` (a faixa volta) e troque para
   `'validated'` depois da aprovação, sempre com versão e data novas.
 - Continuam para o RIPD (fora deste repositório): o risco dos backups indeterminados (D26) e o prazo da trilha (D49).

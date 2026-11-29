@@ -157,8 +157,8 @@ const list = (...items: (string | TextPart[])[]): NoticeBlock => ({
 });
 
 export const PRIVACY_NOTICE: PrivacyNoticeData = {
-  version: '1.0',
-  date: '2026-11-28',
+  version: '1.1',
+  date: '2026-11-29',
   status: 'validated',
   // Dados de demonstração (feature 013): fictícios, trocar pelos reais antes de produção.
   organization: {
@@ -231,7 +231,7 @@ export const PRIVACY_NOTICE: PrivacyNoticeData = {
       title: 'Como protegemos',
       blocks: [
         p(
-          'O relato, as mensagens e os anexos (quando disponíveis) são cifrados antes de serem guardados, cada ' +
+          'O relato, as mensagens e os anexos são cifrados antes de serem guardados, cada ' +
             'denúncia com uma chave própria. As chaves ficam num cofre separado do banco de dados. Quem tem acesso ao ' +
             'banco sem passar pelo sistema vê só dados ilegíveis.',
         ),
@@ -316,7 +316,7 @@ export const PRIVACY_NOTICE: PrivacyNoticeData = {
       title: 'Se você quiser se identificar',
       blocks: [
         p(
-          'Identificar-se é opcional e, quando disponível no formulário, funciona assim: se você decidir se ' +
+          'Identificar-se é opcional e funciona assim: se você decidir se ' +
             'identificar, a sua identidade é guardada separada do relato, com uma chave própria, num serviço à parte. ' +
             'A equipe trabalha na denúncia sem ver quem você é. A identidade só é revelada quando uma pessoa justifica ' +
             'a necessidade e outra pessoa aprova, e isso fica registrado.',

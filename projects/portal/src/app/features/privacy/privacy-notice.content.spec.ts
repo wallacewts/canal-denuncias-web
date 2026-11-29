@@ -112,9 +112,10 @@ describe('conteúdo do aviso de privacidade', () => {
     expect(resolvePart({ retention: 'invalid' }, empty).placeholder).toBe(true);
   });
 
-  it('descreve identificação e anexos com a ressalva "quando disponível"', () => {
+  it('descreve identificação e anexos sem a ressalva "quando disponível" (entregues na feature 014)', () => {
     const text = JSON.stringify(PRIVACY_NOTICE.sections);
-    expect(text).toContain('anexos (quando disponíveis)');
-    expect(text).toContain('quando disponível no formulário');
+    expect(text).toContain('O relato, as mensagens e os anexos são cifrados');
+    expect(text).toContain('Identificar-se é opcional e funciona assim');
+    expect(text).not.toContain('quando disponíve');
   });
 });

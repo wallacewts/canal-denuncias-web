@@ -3,7 +3,9 @@
 > **Validação:** texto escrito a partir da LGPD e das decisões do projeto (`research.md`, R10). O usuário informou em
 > 28/11/2026 que ele pode ser considerado validado pelo DPO, inclusive os trechos que antes pediam conferência (base legal,
 > compartilhamento, suspensão do apagamento, backups, trilha de 5 anos, identificação e anexos com "quando disponível" e
-> direitos das pessoas citadas). Registro em `docs/validacoes/aviso-de-privacidade.md`.
+> direitos das pessoas citadas). Registro em `docs/validacoes/aviso-de-privacidade.md`. Versão 1.1 (29/11/2026, feature 014
+> do front): a ressalva "quando disponível" saiu, porque identificação e anexos entraram no formulário (confirmado pelo
+> usuário).
 >
 > Os campos entre `{chaves}` vêm do arquivo de conteúdo (`data-model.md`). Dados da empresa e prazos de retenção não são
 > texto do DPO: enquanto vazios, aparecem na tela como `[a preencher: …]` e ficam como pendência.
@@ -51,7 +53,7 @@ que não pode ser revertido), então ninguém da empresa consegue ver ou recuper
 
 ## 4. Como protegemos
 
-O relato, as mensagens e os anexos (quando disponíveis) são cifrados antes de serem guardados, cada denúncia com uma
+O relato, as mensagens e os anexos são cifrados antes de serem guardados, cada denúncia com uma
 chave própria. As chaves ficam num cofre separado do banco de dados. Quem tem acesso ao banco sem passar pelo sistema vê
 só dados ilegíveis.
 
@@ -101,7 +103,7 @@ A equipe vê a data e a hora exatas das mensagens. No acompanhamento, você vê 
 
 ## 9. Se você quiser se identificar
 
-Identificar-se é opcional e, quando disponível no formulário, funciona assim: se você decidir se identificar, a sua
+Identificar-se é opcional e funciona assim: se você decidir se identificar, a sua
 identidade é guardada separada do relato, com uma
 chave própria, num serviço à parte. A equipe trabalha na denúncia sem ver quem você é. A identidade só é revelada quando
 uma pessoa justifica a necessidade e outra pessoa aprova, e isso fica registrado.
