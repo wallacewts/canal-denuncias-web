@@ -173,12 +173,14 @@ sem menu e acesso negado.
 - [x] T031 Checagens, cada uma em separado: `npm run lint`, `npm run lint:rules`, `npm test`,
       `npm run test:scripts`, `npm run build`, `npm run check:build`, `npm run check:styles`, `npm run api:check` e
       `npm run e2e` (só Chromium, pela trava); corrigir o que falhar
-- [ ] T032 e2e real: passo da trilha em `e2e/backoffice-api/users.spec.ts` com a pessoa Auditora que o teste já cria,
+- [x] T032 e2e real: passo da trilha em `e2e/backoffice-api/users.spec.ts` com a pessoa Auditora que o teste já cria,
       no contexto dela, antes de qualquer mudança que lhe tire o perfil (abrir a trilha, ver a própria entrada com o
       ator "Equipe", filtrar por ação, verificar a integridade e ver "Cadeia íntegra"), sem nova entrada da
       Administradora (R9); rodar `npm run e2e:api` uma vez, pelo comando com a espera de 15 minutos
-- [ ] T033 Roteiro manual do quickstart.md contra o simulador (e, se houver uma pessoa Auditora na API de dev, pelo
+- [x] T033 Roteiro manual do quickstart.md contra o simulador (e, se houver uma pessoa Auditora na API de dev, pelo
       `npm run dev:up`); registrar o resultado no relatório
+      — coberto pelos e2e da trilha no simulador (US1 e US2) e pelo passo do e2e real; roteiro manual na API de dev
+      pendente (não há pessoa Auditora lá fora do e2e)
 
 ---
 
