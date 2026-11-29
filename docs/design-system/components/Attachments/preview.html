@@ -1,0 +1,82 @@
+<!-- @dsCard group="Telas da equipe" height=360 -->
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>Attachments</title>
+    <style>
+      h2 {
+        font: var(--mat-sys-title-medium);
+        margin: 0 0 var(--space-075);
+      }
+      .notice {
+        padding: var(--space-075) var(--space-100);
+        border: var(--border-hairline) solid var(--canal-border);
+        border-radius: var(--mat-sys-corner-small);
+        background: var(--mat-sys-surface-container);
+      }
+      ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-075);
+      }
+      li {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-050) var(--space-100);
+        padding: var(--space-075) var(--space-100);
+        border: var(--border-hairline) solid var(--canal-border);
+        border-radius: var(--mat-sys-corner-small);
+      }
+      li p {
+        margin: 0;
+      }
+      .name {
+        font-weight: 700;
+        overflow-wrap: anywhere;
+      }
+      .meta {
+        font: var(--mat-sys-body-small);
+        color: var(--mat-sys-on-surface-variant);
+      }
+      button {
+        font: var(--mat-sys-label-large);
+        padding: var(--space-050) var(--space-100);
+        border: var(--border-hairline) solid var(--canal-border);
+        border-radius: var(--mat-sys-corner-full);
+        background: transparent;
+        color: var(--mat-sys-primary);
+      }
+    </style>
+  </head>
+  <body>
+    <h2>Anexos da denúncia</h2>
+    <p class="notice">
+      Só ficam guardados os arquivos aprovados pelo antivírus. Os recusados não entram na lista.
+    </p>
+    <ul aria-label="Anexos">
+      <li>
+        <div>
+          <p class="name">anexo-1.pdf</p>
+          <p class="meta">PDF · 2,4 MB</p>
+          <p class="meta">Enviado por Denunciante em 21/11/2026 10:00:00</p>
+          <p class="meta">Veio com uma mensagem</p>
+        </div>
+        <button type="button" aria-label="Baixar anexo-1.pdf">Baixar</button>
+      </li>
+      <li>
+        <div>
+          <p class="name">planilha-de-acessos.png</p>
+          <p class="meta">Imagem PNG · 820 KB</p>
+          <p class="meta">Enviado por Ana Gestora em 22/11/2026 09:12:45</p>
+        </div>
+        <button type="button" aria-label="Baixar planilha-de-acessos.png">Baixar</button>
+      </li>
+    </ul>
+  </body>
+</html>

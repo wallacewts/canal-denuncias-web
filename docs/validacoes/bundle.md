@@ -133,3 +133,15 @@ Medido com `ng build backoffice --stats-json` (produção), com o estado do repo
 
 - **Backoffice:** a aba "Mensagens" vai no chunk do detalhe e o filtro no da caixa; as funções geradas novas ficam nas
   entradas `@canal/shared/api/admin/case` e `/reports`, já carregadas sob demanda. Nada entra no inicial.
+
+## Anexos e identidade no backoffice (T027 da feature 015) · 2026-11-28
+
+Medido com `ng build backoffice --stats-json` (produção), com o estado do repositório no momento.
+
+| App        | Antes (fim da 012) | Depois    | Chunks da feature                                                                      |
+| ---------- | ------------------ | --------- | -------------------------------------------------------------------------------------- |
+| Backoffice | 393,63 kB          | 393,82 kB | `report-detail-page` 153,97 kB (era 130,83 kB); `reveal-queue-page` 12,79 kB (4,07 kB) |
+
+- **Backoffice:** as abas "Anexos" e "Identidade" vão no chunk do detalhe e a fila do DPO é `loadComponent`; as funções
+  geradas ficam nas entradas novas `@canal/shared/api/admin/attachments` e `/identity`, fora do inicial (nenhum texto
+  das telas no `main`, conferido no build). No inicial entra só a declaração da rota `identidade/pedidos` (+0,19 kB).
