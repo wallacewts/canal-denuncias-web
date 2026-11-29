@@ -122,3 +122,14 @@ Medido com `ng build backoffice --stats-json` (produção), com o estado do repo
   `@canal/shared/api/admin/settings` e `/sessions`, fora do inicial (nenhum texto das telas no `main`, conferido no
   build). No inicial entram só `routeAllowed` e `StaffSession.signOut()` (+0,53 kB, medida que também inclui o que a 011
   tinha no repositório no momento).
+
+## Mensagens, filtro por categoria e bloqueio (T020 da feature 012) · 2026-11-28
+
+Medido com `ng build backoffice --stats-json` (produção), com o estado do repositório no momento.
+
+| App        | Antes (fim da 010) | Depois    | Chunks da feature                                                       |
+| ---------- | ------------------ | --------- | ----------------------------------------------------------------------- |
+| Backoffice | 393,63 kB          | 393,63 kB | `report-detail-page` 130,83 kB (24,81 kB); `report-inbox-page` 10,24 kB |
+
+- **Backoffice:** a aba "Mensagens" vai no chunk do detalhe e o filtro no da caixa; as funções geradas novas ficam nas
+  entradas `@canal/shared/api/admin/case` e `/reports`, já carregadas sob demanda. Nada entra no inicial.

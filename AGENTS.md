@@ -119,7 +119,19 @@ gera em vez de assumir APIs antigas (zoneless e componentes standalone são o pa
   `tools/mock-api/case.mjs` (12 rotas), a conta `analista-2` e os cenários `caseWrite: changed | unavailable`,
   `notes: many` e `unmet: unknown`; contrato em `tools/mock-api/case-contract.test.mjs`. O e2e real da tratativa fica no
   teste da equipe, com a Gestora já logada; aguardar o denunciante exige antes uma mensagem da equipe (feature 012 da API),
-  criada no e2e por `fetch` na mesma origem.
+  enviada no e2e pela aba "Mensagens".
+- Mensagens, filtro por categoria e bloqueio (feature 012 do front): funções geradas nas entradas existentes
+  (`/admin/case` para mensagens e pessoas bloqueáveis, `/admin/reports` para as categorias), tipos em `case.types.ts` e
+  `reports.types.ts`. A aba "Mensagens" (`MessagesPanel`) só busca com a aba visível (ler marca como lidas as mensagens do
+  denunciante para quem trata) e mostra o campo só com `reports.treat` e `closedAt` nulo (o DPO só lê, D20); o envio não
+  devolve o estado do caso, então o painel emite `refresh` e a página relê o detalhe e aplica só o estado
+  (`applyCaseState`), sem trocar a tela. Recusas do envio em `classifyMessageError`, sempre com o rascunho mantido. O
+  filtro "Categoria" vai na query string (`categoryId`, só UUID), com as desativadas marcadas e a caixa funcionando sem a
+  lista. O `BlockDialog` usa `/blockable-users` (Analistas, Gestoras e DPO, com os perfis) e avisa quando a pessoa
+  escolhida é quem está logada. O simulador tem `tools/mock-api/staff-messages.mjs`, a exigência da mensagem antes de
+  aguardar o denunciante (`REPORTER_MESSAGE` em `case-rules.mjs`), `GET /report-categories` em `reports.mjs` e os
+  cenários `staffMessages: many | error` e `reportCategories: error`; contrato em
+  `tools/mock-api/staff-messages-contract.test.mjs`.
 - Trilha de auditoria (feature 011): funções geradas na entrada `@canal/shared/api/admin/audit`, tipos derivados em
   `features/audit/audit.types.ts` (ação e recurso com `Record` exaustivo em `audit-labels.ts` e texto genérico para
   código novo). Filtros na query string (UUID, códigos e datas), cursor e registros só na tela; o período vale o dia

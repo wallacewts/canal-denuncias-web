@@ -18,17 +18,16 @@
 **Critérios de aceite**
 
 - [x] Tabela com protocolo, categoria, tipo de denunciante, status, prioridade, responsável, recebimento e prazo.
-- [ ] Filtros por status, categoria, prioridade, "atribuídas a mim" e "vencidas". Os filtros podem ir na query string,
+- [x] Filtros por status, categoria, prioridade, "atribuídas a mim" e "vencidas". Os filtros podem ir na query string,
       porque não são dados sensíveis.
-      Pendência (feature 007): o filtro por categoria depende de uma lista de categorias legível com `reports.list` na
-      API (ponto em aberto 10 do README); a caixa sai sem ele.
+      Feature 012: o filtro por categoria usa a lista da API para os filtros da equipe (`GET /report-categories`, CAT-05,
+      D92), com as desativadas marcadas; ponto em aberto 10 resolvido.
 - [x] "Carregar mais" com o cursor da API (sem paginação por número de página).
 - [x] Prazo vencido destacado. Em `AWAITING_REPORTER`, o prazo da equipe aparece como suspenso (decisão D23).
 - [x] Datas com hora exata.
 - [x] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).
 
-> Feature 007: implementado e testado contra o simulador e contra a API real, menos o filtro por categoria (pendência
-> acima). Status, prioridade, "atribuídas a mim" e "vencidas" estão na query string.
+> Feature 007: implementado e testado contra o simulador e contra a API real; o filtro por categoria chegou na feature 012. Status, categoria, prioridade, "atribuídas a mim" e "vencidas" estão na query string.
 
 ### BREP-02 · Detalhe: relato
 
@@ -71,10 +70,14 @@
 
 **Critérios de aceite**
 
-- [ ] Conversa com indicação de quem escreveu na equipe e "Denunciante" para o outro lado.
-- [ ] Aviso no campo de envio: o denunciante vê a mensagem como "Equipe de apuração".
-- [ ] Botão de atualizar. Só quem pode tratar a denúncia vê o campo de envio (o DPO não vê).
-- [ ] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).
+- [x] Conversa com indicação de quem escreveu na equipe e "Denunciante" para o outro lado.
+- [x] Aviso no campo de envio: o denunciante vê a mensagem como "Equipe de apuração".
+- [x] Botão de atualizar. Só quem pode tratar a denúncia vê o campo de envio (o DPO não vê).
+- [x] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).
+
+> Feature 012: aba "Mensagens" do detalhe (padrão `CaseMessages`), buscada só com a aba visível; depois do envio, o
+> estado do caso é relido e "Aguardar o denunciante" deixa de pedir a mensagem (D82). Testado contra o simulador e
+> contra a API real.
 
 ### BREP-05 · Detalhe: anexos
 

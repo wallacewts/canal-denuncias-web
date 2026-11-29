@@ -1,0 +1,66 @@
+<!-- @dsCard group="Telas da equipe" height=320 -->
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>CaseMessages</title>
+    <style>
+      .notice {
+        padding: var(--space-075) var(--space-100);
+        border: var(--border-hairline) solid var(--canal-border);
+        border-radius: var(--mat-sys-corner-small);
+        background: var(--mat-sys-surface-container);
+        font-weight: 700;
+      }
+      ol {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-075);
+      }
+      li {
+        padding: var(--space-075) var(--space-100);
+        border: var(--border-hairline) solid var(--canal-border);
+        border-radius: var(--mat-sys-corner-small);
+      }
+      li p {
+        margin: 0;
+      }
+      .meta {
+        font: var(--mat-sys-body-small);
+        color: var(--mat-sys-on-surface-variant);
+      }
+      .author {
+        font-weight: 700;
+      }
+      .body {
+        white-space: pre-wrap;
+      }
+      li.team {
+        background: var(--mat-sys-surface-container);
+      }
+      h2 {
+        font: var(--mat-sys-title-medium);
+        margin: 0 0 var(--space-075);
+      }
+    </style>
+  </head>
+  <body>
+    <h2>Conversa com o denunciante</h2>
+    <ol>
+      <li>
+        <p class="meta"><span class="author">Denunciante</span> · 21/11/2026 10:00:00</p>
+        <p class="body">Vi a planilha aberta numa pasta compartilhada.</p>
+      </li>
+      <li class="team">
+        <p class="meta">
+          <span class="author">Ana Analista</span> · 22/11/2026 09:12:45 · Lida pelo denunciante
+        </p>
+        <p class="body">Você lembra o nome da pasta?</p>
+      </li>
+    </ol>
+    <p class="notice">O denunciante vê a mensagem como "Equipe de apuração", sem o seu nome.</p>
+  </body>
+</html>

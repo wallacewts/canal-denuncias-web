@@ -63,7 +63,8 @@ desfecho.
       que o denunciante verá o desfecho (decisão D22).
 - [x] "Aguardar denunciante" só é oferecido depois de enviar uma mensagem. A tela mostra o prazo de resposta do
       denunciante e o SLA da equipe como suspenso (decisão D23). (Feature 008: a API diz a condição em `unmet:
-REPORTER_MESSAGE` e a tela mostra "Envie uma mensagem ao denunciante antes."; a tela de mensagens é a BREP-04.)
+REPORTER_MESSAGE` e a tela mostra "Envie uma mensagem ao denunciante antes."; a aba "Mensagens" chegou na feature 012,
+      BREP-04.)
 - [x] Erro 409 de transição inválida recarrega o detalhe e explica o motivo.
 - [x] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).
 
@@ -96,8 +97,8 @@ REPORTER_MESSAGE` e a tela mostra "Envie uma mensagem ao denunciante antes."; a 
 
 > Decisões do usuário (feature 008): o DPO não tem nenhum botão no detalhe, nem o de declarar conflito (D20 ao pé da
 > letra); a autodeclaração depende de `reports.triage` ou `reports.treat`, e o conflito de um DPO é registrado pela
-> Gestora. Pendência dependente da API: hoje a Gestora só bloqueia Analistas (lista `/assignable-users`); bloquear outra
-> Gestora ou o DPO espera uma lista da equipe legível com `reports.triage` (pedido no backlog da API).
+> Gestora. Feature 012: a Gestora escolhe quem bloquear na lista de pessoas bloqueáveis da API (`/blockable-users`,
+> CASE-09, D93: Analistas, Gestoras e DPO, com os perfis), inclusive a si mesma, com o aviso de perda do acesso.
 
 ### BCASE-07 · Prazo de resposta vencido
 

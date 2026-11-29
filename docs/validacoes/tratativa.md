@@ -53,3 +53,20 @@ Cada rodada deixa no banco de desenvolvimento:
   - a da tratativa, arquivada e com nota, mensagem da equipe e justificativa;
   - a do conflito, recebida e com a Gestora bloqueada;
 - uma pessoa desativada.
+
+## Mensagens, filtro por categoria e bloqueio contra a API real (T021 da feature 012) · 2026-11-28
+
+No mesmo teste da equipe (`e2e/backoffice-api/users.spec.ts`), sem nenhuma entrada a mais da Administradora:
+
+- **Caixa:** a Gestora filtra por status e pela categoria da denúncia enviada (lista de `GET /report-categories`); a
+  volta do detalhe mantém os dois filtros na URL.
+- **Tratativa:** a mensagem da equipe que liberava "Aguardar o denunciante" deixou de ser criada por `fetch` e passou a
+  ser enviada pela aba "Mensagens"; a mensagem aparece com o nome da pessoa e o botão fica disponível sem recarregar
+  (estado do caso relido pela tela).
+- **Conflito:** antes de declarar conflito sobre a segunda denúncia, a Gestora abre "Bloquear pessoa" e se vê na lista
+  de bloqueáveis (`GET /blockable-users`) com os perfis; volta sem bloquear.
+
+**Resultado:** verde na primeira rodada (`source ~/.e2e-canal && npm run e2e:api`, pela trava e com 15 minutos desde a
+rodada anterior): 8 passaram e 1 pulado (o primeiro acesso de conta sem autenticador). A rodada deixa no banco de
+desenvolvimento o mesmo de antes (três denúncias de teste e uma pessoa desativada), mais a mensagem da equipe enviada
+pela tela.
