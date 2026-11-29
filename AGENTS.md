@@ -226,6 +226,17 @@ gera em vez de assumir APIs antigas (zoneless e componentes standalone são o pa
   `outline-variant` no build) reprovam o que fugir disso, e `e2e/*/design-tokens.spec.ts` mede borda e status nos
   quatro temas. Axe e layout rodam em claro e escuro, com as tags da WCAG 2.2 AA (`e2e/support/a11y.ts`). Mudança no
   visual atualiza o design system na mesma mudança.
+- Layout (feature 018): toda página fica num `PageContainer` (`<lib-page>`, só de `@canal/shared/layout`, nunca do barril),
+  com a largura do tipo de página (`--canal-content-max-width` no portal e nas telas de leitura da equipe,
+  `--canal-width-admin` na moldura do backoffice, `--canal-width-form-narrow`/`-first-access` na entrada); nenhuma
+  largura literal (o `check:styles` reprova). Padrões de tela do barril `@canal/shared` (fora da entrada de layout, para o
+  `App` não levar ao bundle inicial o que eles importam): `PageSection`, `DataList`, `Notice`,
+  `LoadError`, `FormActions` (botão principal com largura automática) e `CharCounter` ("123 / 5.000"); ação principal
+  da página em `[pageActions]` do `PageHeader`; texto oculto só com `.canal-visually-hidden`. Uma rolagem só, a do
+  documento: no backoffice o cabeçalho e o menu (256 px) ficam fixos e a área de conteúdo do Material não tem altura
+  nem `overflow`; não volte a pôr rolagem interna nem `overflow: hidden` em contêiner de página. Os e2e
+  `page-layout.spec.ts` medem centralização, rolagem única, volta ao topo e as abas do detalhe sem paginação, e o
+  `expectNoHorizontalScroll` mede também os elementos que rolam. Decisões em `docs/validacoes/layout.md`.
 - Textos de interface em português; nomes de código em inglês.
 
 ## Princípios

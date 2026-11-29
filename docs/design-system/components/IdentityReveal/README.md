@@ -12,7 +12,7 @@ componentes da lib.
 
 - Livre: aviso numa faixa com borda `canal-border` sobre `mat-sys-surface-container` ("O pedido e cada visualização
   ficam registrados na trilha de auditoria. O DPO decide se aprova; se aprovar, só você poderá ver a identidade, por
-  tempo limitado."), `textarea` "Justificativa" com contador "N de 2.000 caracteres (mínimo 50)" e `FormFieldError`,
+  tempo limitado."), `textarea` "Justificativa" com contador `CharCounter` "N / 2.000 (mínimo 50)" e `FormFieldError`,
   "Enviar pedido" (`mat-flat-button`).
 - Pendente (de qualquer pessoa): "Aguardando a decisão do DPO." em negrito e "Você pediu em …" ou "Outra pessoa da
   equipe pediu em …", sem formulário.

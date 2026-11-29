@@ -1,0 +1,33 @@
+<!-- @dsCard group="Status" height=110 -->
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>LoadError</title>
+    <style>
+      .problem {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--space-075) var(--space-100);
+      }
+      p {
+        margin: 0;
+      }
+      button {
+        padding: var(--space-050) var(--space-150);
+        border: 1px solid var(--mat-sys-outline);
+        border-radius: var(--mat-sys-corner-full);
+        background: transparent;
+        color: var(--mat-sys-primary);
+        font: var(--mat-sys-label-large);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="problem" role="alert">
+      <p>Não foi possível carregar as denúncias.</p>
+      <button type="button">Tentar de novo</button>
+    </div>
+  </body>
+</html>

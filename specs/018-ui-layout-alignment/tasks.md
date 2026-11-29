@@ -56,11 +56,11 @@ Formato: `- [ ] Tnnn [P?] [USn] descrição com caminho`. `[P]` = arquivos difer
 
 ## Phase 6: Polish e validação
 
-- [ ] T036 Design system: README ("Espaço e layout", tipos de página, rolagem, componentes), `tokens.json` (larguras como propriedades CSS, `--canal-width-admin`, menu de 256 px), READMEs novos (`PageContainer`, `PageSection`, `DataList`, `Notice`, `LoadError`, `FormActions`, `CharCounter`) e atualizados (`PageHeader`, `WizardProgress`, `DataTable`, `Dashboard`, `CaseActions`)
-- [ ] T037 `AGENTS.md`: regra de layout (contêiner, larguras, rolagem) e `CLAUDE.md`/`.specify/feature.json` apontando para a feature
-- [ ] T038 Captura e sonda nas seis resoluções; comparação antes/depois registrada em `specs/018-ui-layout-alignment/quickstart.md`
-- [ ] T039 Suítes e checagens pelo container, uma por vez: lint, format:check, lint:rules, test, test:scripts, build, check:build, check:styles, api:check, e2e completo (Chromium)
-- [ ] T040 Bundle inicial depois da mudança, comparado com T002; commit final
+- [x] T036 Design system: README ("Espaço e layout", tipos de página, rolagem, componentes), `tokens.json` (larguras como propriedades CSS, `--canal-width-admin`, menu de 256 px), READMEs novos (`PageContainer`, `PageSection`, `DataList`, `Notice`, `LoadError`, `FormActions`, `CharCounter`) e atualizados (`PageHeader`, `WizardProgress`, `DataTable`, `Dashboard`, `CaseActions`)
+- [x] T037 `AGENTS.md`: regra de layout (contêiner, larguras, rolagem) e `CLAUDE.md`/`.specify/feature.json` apontando para a feature
+- [x] T038 Captura e sonda nas seis resoluções; comparação antes/depois registrada em `specs/018-ui-layout-alignment/quickstart.md`
+- [x] T039 Suítes e checagens pelo container, uma por vez: lint, format:check, lint:rules, test, test:scripts, build, check:build, check:styles, api:check, e2e completo (Chromium)
+- [x] T040 Bundle inicial depois da mudança, comparado com T002; commit final
 
 ## Dependencies
 

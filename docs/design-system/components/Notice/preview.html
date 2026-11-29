@@ -1,0 +1,29 @@
+<!-- @dsCard group="Diálogos e avisos" height=170 -->
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>Notice</title>
+    <style>
+      .notice {
+        max-inline-size: 65ch;
+        margin: 0 0 var(--space-100);
+        padding: var(--space-075) var(--space-100);
+        border: 1px solid var(--canal-border);
+        border-radius: var(--mat-sys-corner-small);
+        background: var(--mat-sys-surface-container);
+      }
+      .warning {
+        background: var(--canal-warning-container);
+        color: var(--canal-on-warning-container);
+      }
+    </style>
+  </head>
+  <body>
+    <p class="notice"><strong>Notas internas não são vistas pelo denunciante.</strong></p>
+    <p class="notice warning">
+      Os metadados dos arquivos são removidos no servidor. Mesmo assim, confira o conteúdo antes de
+      enviar.
+    </p>
+  </body>
+</html>

@@ -9,7 +9,7 @@ texto com largura `width-reading`: "Se você se identificar, seus dados ficam la
 são revelados quando alguém da equipe pede com uma justificativa e outra pessoa aprova. Toda revelação fica registrada
 na trilha de auditoria."; `fieldset` com a legenda "Você quer se identificar?" e dois `mat-radio-button` ("Não quero me
 identificar", "Quero me identificar"); com a segunda opção, três `mat-form-field` outline (Nome, obrigatório; Cargo;
-Contato, com a dica "E-mail ou telefone, se quiser retorno."), cada um com o contador "N de 200 caracteres" e
+Contato, com a dica "E-mail ou telefone, se quiser retorno."), cada um com o contador `CharCounter` "N / 200" e
 `appSensitiveInput`.
 
 **Erros** (`mat-error`, foco no primeiro campo com erro ao continuar): "Informe o seu nome." / "Use no máximo 200

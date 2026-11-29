@@ -17,7 +17,7 @@ Aba "Mensagens" do detalhe da denúncia no backoffice (feature 012, BREP-04): a 
 - "Carregar mais" pelo cursor da API, com a quantidade nova anunciada.
 - Campo de envio, só para quem trata a denúncia não encerrada (o DPO só lê, D20): aviso numa faixa com borda
   `canal-border` sobre `mat-sys-surface-container`, "O denunciante vê a mensagem como "Equipe de apuração", sem o seu
-  nome."; `textarea` "Nova mensagem" com contador "N de 5.000 caracteres" (sem `maxlength`) e `FormFieldError`;
+  nome."; `textarea` "Nova mensagem" com contador `CharCounter` "N / 5.000" (sem `maxlength`) e `FormFieldError`;
   "Enviar mensagem" (`mat-flat-button`), protegido contra clique duplo. O envio é anunciado pela página ("Mensagem
   enviada.") e o bloco da tratativa é atualizado com o estado do caso lido de novo.
 - Encerrada: "Esta denúncia foi encerrada. A conversa fica disponível para leitura." no lugar do campo.

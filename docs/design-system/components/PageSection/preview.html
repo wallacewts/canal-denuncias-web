@@ -1,0 +1,47 @@
+<!-- @dsCard group="Estrutura" height=170 -->
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>PageSection</title>
+    <style>
+      .head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-050) var(--space-100);
+        margin-block-end: var(--space-075);
+      }
+      h2 {
+        margin: 0;
+        font: var(--mat-sys-title-medium);
+      }
+      section + section {
+        margin-block-start: var(--space-150);
+      }
+      p {
+        margin: 0;
+      }
+      a {
+        color: var(--mat-sys-primary);
+      }
+    </style>
+  </head>
+  <body>
+    <section>
+      <div class="head">
+        <h2>Categoria</h2>
+        <a href="#">Editar categoria</a>
+      </div>
+      <p>Vazamento de dados</p>
+    </section>
+    <section>
+      <div class="head">
+        <h2>Envolvidos</h2>
+        <a href="#">Editar envolvidos</a>
+      </div>
+      <p>Nenhum envolvido informado.</p>
+    </section>
+  </body>
+</html>

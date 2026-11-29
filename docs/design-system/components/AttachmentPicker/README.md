@@ -7,7 +7,7 @@ e as recusas anunciadas. Usado na etapa "Anexos" do wizard e no formulário de m
 andamento do envio na tela do protocolo (ver `ProtocolReceipt`) e a seção "Anexos" do acompanhamento (ver
 `MessageThread`).
 
-**Estrutura, nesta ordem:** aviso (`--canal-warning-container` / `--canal-on-warning-container`, borda `canal-border`,
+**Estrutura, nesta ordem:** aviso (`Notice` de atenção desde a feature 018; `--canal-warning-container` / `--canal-on-warning-container`, borda `canal-border`,
 raio `mat-sys-corner-small`, largura `width-reading`): "Os metadados dos arquivos (autor, localização, aparelho) são
 removidos no servidor antes de guardar. Mesmo assim, confira o conteúdo antes de enviar: o arquivo em si pode identificar
 você."; regra em `.hint` ("Até 5 arquivos, de até 10 MB cada, em PDF, PNG, JPEG ou texto (.txt)."); `mat-stroked-button`
