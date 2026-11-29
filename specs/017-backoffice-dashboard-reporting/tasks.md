@@ -183,6 +183,9 @@ violação.
       com `dashboard.read`), no contexto dela e antes de qualquer mudança que lhe tire o perfil: painel com os cartões,
       relatórios com indicadores e série, exportação baixada; sem nova entrada da Administradora; rodar uma vez, na
       trava, respeitando os 15 minutos do `e2e-api.last` e com `touch` no fim
+      — rodado uma vez em 2026-11-29: o teste da equipe parou antes do passo novo, no passo dos anexos da feature 015
+      (envio de anexo da API de dev recusado; portal com 503 no envio de anexo e de mensagem com anexo), fora desta
+      feature. O passo do painel e dos relatórios não chegou a rodar; repetir quando a API de dev estiver saudável
 
 ---
 
