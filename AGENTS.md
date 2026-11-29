@@ -17,7 +17,8 @@ gera em vez de assumir APIs antigas (zoneless e componentes standalone são o pa
   registrar uma decisão.
 - Chamadas à API usam o prefixo `api:` (`http.get('api:/public/v1/...')`), tratado por `apiInterceptor`. Prefira o cliente
   gerado (`@canal/shared/api/public` e `/admin`). Nunca edite `projects/shared/src/lib/api/generated/`: atualize com
-  `npm run api:sync` (copia os contratos da API) e `npm run api:generate`. O CI roda `npm run api:check`.
+  `npm run api:sync` (copia os contratos da API; serviço `api-sync`) e `npm run api:generate`, pelo container. O CI
+  roda `npm run api:check`.
 - O portal nunca importa `@canal/shared/api/admin` (o lint reprova).
 - Nada de `console.*` no código dos apps e da lib (regra `no-console`). Erros são tratados pelo `errorInterceptor` e pelo
   `AppErrorHandler`.
@@ -27,16 +28,32 @@ gera em vez de assumir APIs antigas (zoneless e componentes standalone são o pa
   mesma aba. Estado sensível de tela usa `ScreenState<T>` fornecido no
   componente de rota.
 - O proxy `/api` do portal remove IP e cookies; não mude isso sem registrar decisão.
-- Testes de ponta a ponta: `npm run e2e` (Playwright no container oficial). Todo teste usa a fixture `privacyGuards` de
+- Comandos só pelo Docker (feature 016): o host tem só Docker e Docker Compose, sem Node. Um único `up` sobe cada
+  ambiente: `docker compose -f docker-compose.dev.yml up -d --wait` (dev) e `docker compose up -d --wait` (produção
+  local). Cada ambiente tem um entrypoint sh com toda a inicialização: `docker/dev/entrypoint.sh` (volumes para o
+  usuário do host, `npm ci` quando o `package-lock.json` muda, com `flock` para o portal e o backoffice instalarem uma
+  vez só, e depois o comando do serviço) e `docker/nginx/entrypoint.sh` (gera a configuração a partir dos templates,
+  só variáveis `APP_*`, e sobe o nginx; `npm ci` e build ficam na imagem). Todo comando npm roda no container:
+  `docker compose -f docker-compose.dev.yml run --rm workspace npm ...` (testes, lint, build, checks, `api:generate`,
+  `api:check`, `test:scripts`) e `run --rm api-sync` (`api:sync`, com o repositório da API montado). Nunca rode `npm`,
+  `npx` ou `node` no host, nunca crie script npm que chame o Docker, script sh de atalho ou Makefile
+  (`scripts/docker-only.test.mjs` reprova). Os hooks do Git (`.husky/`) chamam o `workspace` com
+  `run --rm --no-deps -T`. Agentes em paralelo serializam os e2e com uma trava própria (`flock`), que não vai para o
+  README. O README é para o desenvolvedor: comandos e explicação direta, sem códigos de decisão (`Dxx`), números de
+  feature ou referências ao Spec Kit; decisões ficam em `docs/` e aqui.
+- Testes de ponta a ponta: `docker compose -f docker-compose.yml -f docker-compose.e2e.yml run --rm --build e2e` e, no
+  fim, sempre o `down --remove-orphans` dos mesmos arquivos (Playwright no container oficial; o script `npm run e2e` é só
+  o comando de dentro do container). Todo teste usa a fixture `privacyGuards` de
   `e2e/fixtures/privacy-guards.ts`. Nunca use `bypassCSP`. Por enquanto só no Chromium (`E2E_BROWSERS`, padrão
   `chromium`; o Firefox está desativado temporariamente, ver `docs/validacoes/navegadores-e2e.md`). Contra a API real
-  (com ela rodando no host): `source ~/.e2e-canal && npm run e2e:api`, só os testes de `e2e/backoffice-api/` e
-  `e2e/portal-api/` (o envio real cria uma denúncia de teste no banco da API), num único
-  processo (`workers: 1`); entradas da mesma conta usam `freshTotp` (`e2e/support/totp.ts`), porque a API recusa um
-  código do autenticador já aceito. O arquivo de credenciais nunca é lido, impresso nem copiado.
-- Ambiente de desenvolvimento em Docker: `docker-compose.dev.yml` (`npm run dev:up`, `dev:up:mock`, `dev:test`,
-  `dev:e2e`...; `scripts/dev.sh`), portas 4201/4301/4443 em `DEV_BIND_ADDRESS` (padrão 127.0.0.1; no WSL2, 0.0.0.0), sem tocar nas 4200/4300 do compose de
-  produção. O proxy `/api` do `ng serve` fica em `docker/dev/proxy.*.mjs` e repete as garantias do nginx (portal sem IP
+  (com ela rodando no host): `source ~/.e2e-canal &&` o mesmo `run` com `-f docker-compose.e2e-api.yml` a mais (o
+  compose repassa `E2E_API_EMAIL`, `E2E_API_PASSWORD` e `E2E_API_TOTP_SECRET` do ambiente, sem valor no arquivo), só
+  os testes de `e2e/backoffice-api/` e `e2e/portal-api/` (o envio real cria uma denúncia de teste no banco da API), num
+  único processo (`workers: 1`); entradas da mesma conta usam `freshTotp` (`e2e/support/totp.ts`), porque a API recusa
+  um código do autenticador já aceito. O arquivo de credenciais e as variáveis nunca são lidos, impressos nem copiados.
+- Ambiente de desenvolvimento em Docker: `docker-compose.dev.yml` (imagem `docker/dev/Dockerfile`, Node 26.13.1 com
+  `git`; comandos de subida, logs e parada no README), portas 4201/4301/4443 em `DEV_BIND_ADDRESS` (padrão 127.0.0.1;
+  no WSL2, 0.0.0.0), sem tocar nas 4200/4300 do compose de produção. O proxy `/api` do `ng serve` fica em `docker/dev/proxy.*.mjs` e repete as garantias do nginx (portal sem IP
   e sem cookies; backoffice com `Host` e porta, cookie e `Date` da API): mudou um proxy, mude o outro na mesma mudança.
   Os e2e rodam sempre no build de produção (nginx), nunca no `ng serve`, que não tem CSP; não copie a CSP para o dev
   server nem afrouxe os testes para ele. Nunca `docker compose ... down -v` (apaga os volumes do ambiente). Decisão em
@@ -46,7 +63,7 @@ gera em vez de assumir APIs antigas (zoneless e componentes standalone são o pa
   é `ApiBody<F>` (`@canal/shared/api/admin` e `/public`); as funções geradas ficam em entradas por área
   (`@canal/shared/api/admin/auth`, `/users`, `/reports` e `@canal/shared/api/public/reports`, `/tracking`) para não
   irem para o bundle inicial.
-- O servidor simulado da API fica em `tools/mock-api` (e2e e `npm run dev:mock-api`). Os apps nunca importam `tools/` nem
+- O servidor simulado da API fica em `tools/mock-api` (e2e e serviço `mock-api` do ambiente de dev). Os apps nunca importam `tools/` nem
   `e2e/` (o lint reprova), e o `check:build` reprova sentinelas do simulador (`DV-SIMUL`, `SIMULADA`, `__mock`) no build.
 - O envio de denúncia usa o cliente gerado (`@canal/shared/api/public/reports`), com os tipos derivados em
   `features/new-report/report-submission.model.ts`; 409 e 413 do envio têm mensagem genérica na revisão. O simulador

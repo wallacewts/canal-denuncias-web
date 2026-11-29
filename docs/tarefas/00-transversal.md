@@ -103,7 +103,8 @@ CSP ativa.
 O Playwright não roda no Ubuntu 20.04 das máquinas atuais. Os testes rodam num container com a imagem oficial do
 Playwright, localmente e no CI.
 
-- **Telas e componentes:** `e2e/`, script `npm run e2e` (sobe o compose e roda o container do Playwright).
+- **Telas e componentes:** `e2e/`, comando `docker compose -f docker-compose.yml -f docker-compose.e2e.yml run --rm
+--build e2e` (sobe os apps e roda o container do Playwright; feature 016, sem Node no host).
 
 **Critérios de aceite**
 

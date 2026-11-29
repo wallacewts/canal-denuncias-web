@@ -4,10 +4,88 @@ Data: 2026-11-28. Pedido do usuário: um compose de desenvolvimento com hot relo
 unitários, os e2e e os testes manuais. O registro de decisões fica no `docs/adr/README.md` da API: esta é a D73 (a D72
 é o ambiente de desenvolvimento da API, com o Vault persistente).
 
+## Atualização da feature 016 (2026-11-29): só Docker no host
+
+Pedido do usuário: o host de quem desenvolve tem só Docker e Docker Compose, sem Node, npm, asdf ou make; qualquer
+comando npm roda no container, e nenhum script do `package.json` chama o Docker. Sem atalhos (nenhum script sh de
+conveniência nem Makefile): o README documenta os comandos `docker compose` completos. Ajuste pedido em seguida: um
+único `up` sobe cada ambiente (dev e produção local), com um entrypoint sh por ambiente, e o README fica só com
+comandos e explicação direta (sem o stack antigo, códigos de decisão ou Spec Kit). A mesma mudança vale para a API
+(feita no repositório dela). Esta atualização substitui o que a decisão original diz sobre `npm run dev:*`,
+`scripts/dev.sh`, `scripts/e2e.sh`, `scripts/e2e-api.sh`, `docker-compose.dev-e2e.yml`, o serviço `install` e o
+`docker/dev/install.sh`, que foram removidos.
+
+- **Um `up` por ambiente:** `docker compose -f docker-compose.dev.yml up -d --wait` (portal e backoffice com hot
+  reload) e `docker compose up -d --wait` (nginx, como em produção).
+- **Entrypoint de dev** (`docker/dev/entrypoint.sh`, usado por `portal`, `backoffice`, `workspace` e `api-sync`):
+  começa como root só para entregar os volumes a `DEV_UID:DEV_GID`, roda `npm ci` quando o hash do
+  `package-lock.json` muda (o `prepare` do husky configura o `core.hooksPath`) e executa o comando do serviço sem
+  root. Portal e backoffice sobem juntos: uma trava `flock` no volume do cache do npm faz só um deles instalar. Fica no
+  bind (não na imagem), para uma mudança valer no próximo `up` sem rebuild.
+- **Entrypoint de produção** (`docker/nginx/entrypoint.sh`, `ENTRYPOINT` do `Dockerfile`): gera
+  `/etc/nginx/conf.d/<nome>` de cada template com `envsubst` restrito às variáveis `APP_*` (as do nginx, como
+  `$request_id` do nonce, ficam intactas), confere com `nginx -t` e sobe o nginx. O `npm ci` e o build ficam na
+  imagem. O `HEALTHCHECK` ganhou `--start-interval=1s`, para o `up --wait` não esperar o primeiro intervalo de 30 s.
+- **Imagem de dev** (`docker/dev/Dockerfile`): `node:26.13.1-trixie-slim` com `git` e `safe.directory /work`, para o
+  `api:check`, o lint-staged, o commitlint e o husky no container.
+- **Scripts do `package.json`** só os que rodam no container: `start:*` (agora com host, porta e proxy do container,
+  comando dos serviços dos apps), `build*`, `test`, `lint`, `format*`, `prepare`, `lint:rules`, `check:*`, `api:*`,
+  `test:scripts` e `e2e` (`playwright test`, o comando do container do Playwright). Saem `e2e:api` (o alvo vem do
+  `E2E_TARGET` do compose) e todos os `dev:*`. `scripts/docker-only.test.mjs` reprova a volta deles.
+- **`api:sync`**: serviço `api-sync`, com `${CANAL_API_DIR:-../canal-denuncias-api}` montado só para leitura em
+  `/canal-denuncias-api` (o `../canal-denuncias-api` visto de `/work`), como o `CANAL_WEB_DIR` da API. Fica fora do
+  `workspace` e com `create_host_path: false`, para a falta do repositório da API não quebrar os testes e os hooks nem
+  criar uma pasta vazia no host.
+- **e2e**: `docker compose -f docker-compose.yml -f docker-compose.e2e.yml run --rm --build e2e` e depois o `down
+--remove-orphans` dos mesmos arquivos (com `-f docker-compose.e2e-api.yml` no real). O `run` espera a instalação e
+  os serviços saudáveis e sai com o código do Playwright. O projeto `canal-denuncias-web-e2e` (o `name` do e2e substitui
+  o do compose de produção) tem o próprio `install` (o `workspace` do dev com `command: true`) e os próprios volumes,
+  porque sem Node no host não há `node_modules` no repositório, e compartilhar o volume do dev entre projetos gera aviso
+  a cada execução ou exige `external: true` (que quebra no CI). O e2e real usa o mesmo projeto.
+- **Credenciais do e2e real**: `E2E_API_EMAIL`, `E2E_API_PASSWORD` e `E2E_API_TOTP_SECRET` sem valor no compose
+  (passagem do ambiente), carregadas com `source ~/.e2e-canal &&` no mesmo comando.
+- **Hooks**: `.husky/pre-commit` e `.husky/commit-msg` rodam o lint-staged e o commitlint com `docker compose -f
+docker-compose.dev.yml run --rm --no-deps -T workspace`. Sem `HUSKY=0` nos containers: o `prepare` do `npm ci` do
+  container configura o `core.hooksPath`. O `pre-commit` repassa o `GIT_INDEX_FILE` (índice temporário de `commit -a`)
+  com o caminho de dentro do container. Worktrees do Git não funcionam com os hooks.
+- **UID**: `DEV_UID` e `DEV_GID` (padrão 1000) no `.env` local, também para o e2e (antes `E2E_UID`, exportado pelos
+  scripts). O CI usa o UID do runner.
+- **CI**: o job `quality` continua com Node direto; o job `e2e` roda os comandos do README, sem Node.
+
+### Validação da feature 016
+
+Todos os comandos rodaram como estão no README, num shell sem Node no `PATH`
+(`env -i HOME=$HOME PATH=/usr/local/bin:/usr/bin:/bin`, com `command -v node` vazio), em 2026-11-29:
+
+- Dev do zero: depois de remover só o volume `canal-denuncias-web-dev_node_modules`, `docker compose -f
+docker-compose.dev.yml up -d --wait` subiu o portal e o backoffice saudáveis em 22 s; o entrypoint de um deles
+  rodou o `npm ci` (465 pacotes, com o `prepare` do husky) e o outro esperou a trava. Hot reload: mudança em `main.ts`
+  dos dois apps com `Page reload sent to client(s)`. Simulador (`--profile mock`): categorias simuladas pelo proxy.
+- Produção do zero: depois de remover as imagens `canal-denuncias-web-portal` e `-backoffice`, `docker compose up -d
+--wait` buildou e subiu os dois nginx saudáveis; CSP com nonce diferente por requisição, HSTS e `X-Frame-Options`,
+  `proxy_pass` com o `APP_API_UPSTREAM` e o proxy `/api` respondendo. O passo de cabeçalhos do CI (`docker run` da
+  imagem, sem compose) passou, com o nginx como UID 101.
+- `npm test` (887 testes: 107 da lib, 323 do portal, 457 do backoffice), `lint`, `format:check`, `lint:rules`,
+  `check:styles`, `test:scripts` (243, com `scripts/docker-only.test.mjs`, que falhou antes da mudança), `build` e
+  `check:build` pelo `workspace`, verdes.
+- `api-sync` + `api:generate` sem diferença com os contratos que o front usa (os do commit `f19a6ca` da API, por
+  `CANAL_API_DIR`, e Prettier em `openapi/`); `api:check` verde. Sem a pasta da API, o Compose recusa o `run` e não
+  cria nada no host. Os contratos atuais da API (commits `31df1b7` e `ba6bec5`) já são mais novos que os do front:
+  sincronizá-los fica para outra feature.
+- e2e no simulador: 498 passaram (Chromium), duas vezes (antes e depois do ajuste dos entrypoints); `run` com código de
+  saída do Playwright (1 com `--grep` sem testes) e `down` limpando containers e rede. Relatório servido em
+  `http://localhost:9323` pelo comando do README.
+- e2e real: antes do ajuste, 8 passaram e 1 foi pulado (primeiro acesso de conta sem autenticador, que a conta de teste
+  já não é). REAL_E2E_PLACEHOLDER
+- Hooks num clone descartável, com projeto Compose próprio: a primeira instalação pelo entrypoint configurou o
+  `core.hooksPath`; mensagem fora do padrão recusada pelo commitlint; `.ts` mal formatado entrou formatado; `git
+commit -a` (índice temporário) também.
+
 ## Decisão
 
 - **Compose separado** (`docker-compose.dev.yml`, projeto `canal-denuncias-web-dev`). O `docker-compose.yml` (nginx
-  como em produção, 4200/4300), os `docker-compose.e2e*.yml`, `scripts/e2e.sh`, `scripts/e2e-api.sh` e o CI não mudam.
+  como em produção, 4200/4300), os `docker-compose.e2e*.yml`, `scripts/e2e.sh`, `scripts/e2e-api.sh` e o CI não mudam
+  (ver a atualização da feature 016 acima).
 - **`ng serve` em container**, imagem `node:26.13.1-trixie-slim` (mesma versão do `.tool-versions`, npm 11.20.0;
   Debian, como a imagem do Playwright, para o mesmo `node_modules` servir aos dois). Código por bind e `node_modules`,
   cache do Angular e cache do npm em volumes. O serviço `install` roda `npm ci` só quando o hash do
