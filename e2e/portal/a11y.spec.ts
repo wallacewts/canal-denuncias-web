@@ -60,6 +60,16 @@ for (const scheme of COLOR_SCHEMES) {
       await page.getByRole('button', { name: 'Adicionar envolvido' }).click();
       await analyze('envolvidos');
       await page.getByRole('button', { name: 'Continuar' }).click();
+      await expect(page.locator('h1')).toHaveText('Anexos');
+      await analyze('anexos');
+      await page.getByRole('button', { name: 'Continuar' }).click();
+      await page.getByRole('radio', { name: 'Quero me identificar', exact: true }).check();
+      await page.getByRole('button', { name: 'Continuar' }).click();
+      await expect(page.getByText('Informe o seu nome.')).toBeVisible();
+      await analyze('identificação com erro');
+      await page.getByRole('radio', { name: 'Não quero me identificar' }).check();
+      await page.getByRole('button', { name: 'Continuar' }).click();
+      await expect(page.locator('h1')).toHaveText('Revisão');
       await analyze('revisão');
       await page.getByRole('button', { name: 'Ler o aviso de privacidade' }).click();
       await expect(page.getByRole('dialog')).toBeVisible();

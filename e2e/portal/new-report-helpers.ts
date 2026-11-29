@@ -32,6 +32,14 @@ export async function fillMinimalReport(page: Page) {
 
   await expectStep(page, 'Envolvidos', 4);
   await page.getByRole('button', { name: 'Continuar' }).click();
+  await skipOptionalSteps(page);
+}
 
-  await expectStep(page, 'Revisão', 5);
+/** Da etapa de anexos à revisão sem anexar nem se identificar (etapas 5 e 6, feature 014). */
+export async function skipOptionalSteps(page: Page) {
+  await expectStep(page, 'Anexos', 5);
+  await page.getByRole('button', { name: 'Continuar' }).click();
+  await expectStep(page, 'Identificação', 6);
+  await page.getByRole('button', { name: 'Continuar' }).click();
+  await expectStep(page, 'Revisão', 7);
 }

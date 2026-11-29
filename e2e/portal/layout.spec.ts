@@ -38,6 +38,22 @@ for (const scheme of COLOR_SCHEMES) {
         await page.getByRole('button', { name: 'Adicionar envolvido' }).click();
         await expectNoHorizontalScroll(page);
         await page.getByRole('button', { name: 'Continuar' }).click();
+        // Anexos com nome longo e uma recusa (feature 014).
+        await page.getByTestId('file-input').setInputFiles([
+          {
+            name: `${'nome-longo-'.repeat(20)}.pdf`,
+            mimeType: 'application/pdf',
+            buffer: Buffer.from('%PDF-1.4'),
+          },
+          { name: 'programa.exe', mimeType: 'application/x-msdownload', buffer: Buffer.from('MZ') },
+        ]);
+        await expectNoHorizontalScroll(page);
+        await page.getByRole('button', { name: 'Continuar' }).click();
+        await page.getByRole('radio', { name: 'Quero me identificar', exact: true }).check();
+        await page.getByLabel('Nome').fill('Fulana');
+        await expectNoHorizontalScroll(page);
+        await page.getByRole('button', { name: 'Continuar' }).click();
+        await expect(page.locator('h1')).toHaveText('Revisão');
         await expectNoHorizontalScroll(page);
         await page.getByRole('button', { name: 'Enviar denúncia' }).click();
         await expect(page.locator('h1')).toHaveText('Protocolo gerado');

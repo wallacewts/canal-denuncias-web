@@ -1,6 +1,11 @@
 import { expect, test } from '../fixtures/privacy-guards';
 import { MOCK_RECEIPT, useMockSession } from '../support/mock-api';
-import { DESCRIPTION, expectStep, fillMinimalReport } from './new-report-helpers';
+import {
+  DESCRIPTION,
+  expectStep,
+  fillMinimalReport,
+  skipOptionalSteps,
+} from './new-report-helpers';
 import { reloadWhenSettled } from '../support/reload';
 import { expectNoBlocking } from '../support/a11y';
 import { COLOR_SCHEMES } from '../support/contrast';
@@ -30,11 +35,12 @@ test.describe('rascunho sem rastro e sem perda por engano', () => {
     await expectStep(page, 'Categoria', 2);
   });
 
-  test('etapas de anexos e identificação não existem nesta versão', async ({ page }) => {
+  test('anexos e identificação (feature 014) não podem ser abertos pulando as etapas obrigatórias', async ({
+    page,
+  }) => {
     for (const path of ['/nova-denuncia/anexos', '/nova-denuncia/identificacao']) {
       await page.goto(path);
-      // Desde a feature 009, endereço desconhecido mostra a página não encontrada (antes, voltava ao início).
-      await expect(page.locator('h1')).toHaveText('Página não encontrada');
+      await expectStep(page, 'Tipo de denunciante', 1);
     }
   });
 
@@ -69,6 +75,7 @@ test.describe('rascunho sem rastro e sem perda por engano', () => {
       await expect(page.getByLabel('Descrição')).toHaveValue(DESCRIPTION);
       await page.getByRole('button', { name: 'Continuar' }).click();
       await page.getByRole('button', { name: 'Continuar' }).click();
+      await skipOptionalSteps(page);
       // De volta à revisão (tela recriada), envia de novo, ainda com erro, e tenta de novo na mesma tela.
       await page.getByRole('button', { name: 'Enviar denúncia' }).click();
       await expect(page.getByRole('alert')).toContainText('Não foi possível enviar');
@@ -125,7 +132,7 @@ test.describe('rascunho sem rastro e sem perda por engano', () => {
 
     await name.fill('n'.repeat(200));
     await page.getByRole('button', { name: 'Continuar' }).click();
-    await expectStep(page, 'Revisão', 5);
+    await skipOptionalSteps(page);
     await page.getByRole('button', { name: 'Enviar denúncia' }).click();
     await expect(page.locator('h1')).toHaveText('Protocolo gerado');
     expect((await mock.stats()).submissions).toBe(1);

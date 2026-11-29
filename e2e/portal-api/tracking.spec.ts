@@ -116,6 +116,35 @@ test('acompanhamento real: abre com protocolo e chave, mostra "Recebida" e a lin
   await expect(page.getByTestId('status')).toHaveText('Recebida');
   await expect(page.locator('mat-snack-bar-container')).toHaveCount(0);
 
+  // 5b. Anexo sozinho pelo acompanhamento (PTRK-03, feature 014): 201 no formato do contrato, nome anexo-1.txt, e o
+  // download devolve o conteúdo (sem metadados, o texto continua igual).
+  const uploaded = page.waitForResponse(
+    (r) => r.url().endsWith('/api/public/v1/me/attachments') && r.request().method() === 'POST',
+  );
+  await page.getByTestId('file-input').setInputFiles([
+    {
+      name: 'complemento-ficticio.txt',
+      mimeType: 'text/plain',
+      buffer: Buffer.from('Complemento fictício.\n'),
+    },
+  ]);
+  await page.getByRole('button', { name: 'Enviar anexos' }).click();
+  const uploadResponse = await uploaded;
+  expect(uploadResponse.status()).toBe(201);
+  expect(uploadResponse.request().headers()['authorization'] === `Bearer ${token}`).toBe(true);
+  const attachment = (await uploadResponse.json()) as Record<string, unknown>;
+  expect(Object.keys(attachment).sort()).toEqual(
+    ['author', 'id', 'messageId', 'mimeType', 'name', 'sentOn', 'sizeBytes'].sort(),
+  );
+  expect(attachment['name']).toBe('anexo-1.txt');
+  expect(attachment['messageId']).toBeNull();
+  const list = page.getByTestId('attachments');
+  await expect(list).toContainText('anexo-1.txt');
+  const download = page.waitForEvent('download');
+  await list.getByRole('button', { name: 'Baixar anexo-1.txt' }).click();
+  expect((await download).suggestedFilename()).toBe('anexo-1.txt');
+  await expect(page.locator('mat-snack-bar-container')).toHaveCount(0);
+
   // Nada na URL (guardas), no título ou no armazenamento.
   const title = await page.title();
   for (const value of [protocol, accessKey, token, MESSAGE])

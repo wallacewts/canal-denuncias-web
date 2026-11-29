@@ -191,7 +191,13 @@ test.describe('envio de denúncia', () => {
     await expectStep(page, 'Envolvidos', 4);
     await pressButton('Continuar');
 
-    await expectStep(page, 'Revisão', 5);
+    await expectStep(page, 'Anexos', 5);
+    await pressButton('Continuar');
+
+    await expectStep(page, 'Identificação', 6);
+    await pressButton('Continuar');
+
+    await expectStep(page, 'Revisão', 7);
     await pressButton('Enviar denúncia');
 
     await expect(page.locator('h1')).toHaveText('Protocolo gerado');

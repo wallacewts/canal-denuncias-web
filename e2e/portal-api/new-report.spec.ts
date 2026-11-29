@@ -7,6 +7,9 @@ import { DESCRIPTION, expectStep, fillMinimalReport } from '../portal/new-report
  * denúncia de teste no banco da API de desenvolvimento; o relato é fictício. Sem conta: o portal é anônimo.
  */
 const PROTOCOL = /^DV-[0-9A-HJKMNP-TV-Z]{5}-[0-9A-HJKMNP-TV-Z]{5}$/;
+/** Nome do arquivo e da pessoa, fictícios: nunca na URL, no título ou no armazenamento. */
+const ATTACHMENT_NAME = 'evidencia-ficticia-e2e.txt';
+const IDENTITY_NAME = 'Pessoa Fictícia do e2e';
 const ACCESS_KEY = /^[0-9A-HJKMNP-TV-Z]{4}(-[0-9A-HJKMNP-TV-Z]{4}){6}$/;
 
 test('envio real: categorias da API, envolvido com 200 caracteres, protocolo e chave só em memória', async ({
@@ -14,6 +17,8 @@ test('envio real: categorias da API, envolvido com 200 caracteres, protocolo e c
   privacyGuards,
 }) => {
   privacyGuards.trackSensitive('CPFs');
+  privacyGuards.trackSensitive(ATTACHMENT_NAME);
+  privacyGuards.trackSensitive(IDENTITY_NAME);
   const submissions: { status: number; cookie: boolean }[] = [];
   page.on('response', async (response) => {
     if (response.url().endsWith('/api/public/v1/reports') && response.request().method() === 'POST')
@@ -30,12 +35,51 @@ test('envio real: categorias da API, envolvido com 200 caracteres, protocolo e c
   await page.getByLabel('Nome do envolvido 1').fill('n'.repeat(200));
   await page.getByLabel('Função do envolvido 1').fill('Analista de teste');
   await page.getByRole('button', { name: 'Continuar' }).click();
-  await expectStep(page, 'Revisão', 5);
+  // Anexo (PNEW-07) e identificação (PNEW-08) reais, feature 014: um texto e o nome fictício.
+  await expectStep(page, 'Anexos', 5);
+  await page.getByTestId('file-input').setInputFiles([
+    {
+      name: ATTACHMENT_NAME,
+      mimeType: 'text/plain',
+      buffer: Buffer.from('Evidência fictícia do e2e.\n'),
+    },
+  ]);
+  await page.getByRole('button', { name: 'Continuar' }).click();
+  await expectStep(page, 'Identificação', 6);
+  await page.getByRole('radio', { name: 'Quero me identificar', exact: true }).check();
+  await page.getByLabel('Nome').fill(IDENTITY_NAME);
+  await page.getByRole('button', { name: 'Continuar' }).click();
+  await expectStep(page, 'Revisão', 7);
   await expect(page.getByText(DESCRIPTION.slice(0, 20))).toBeVisible();
+  await expect(page.getByText('Você se identificou.')).toBeVisible();
 
+  const uploads: { status: number; auth: boolean; cookie: boolean }[] = [];
+  page.on('response', async (response) => {
+    if (
+      response.url().endsWith('/api/public/v1/me/attachments') &&
+      response.request().method() === 'POST'
+    ) {
+      const headers = await response.request().allHeaders();
+      uploads.push({
+        status: response.status(),
+        auth: 'authorization' in headers,
+        cookie: 'cookie' in headers,
+      });
+    }
+  });
+  const closed = page.waitForResponse(
+    (r) =>
+      r.url().endsWith('/api/public/v1/tracking/sessions/current') &&
+      r.request().method() === 'DELETE',
+  );
   await page.getByRole('button', { name: 'Enviar denúncia' }).click();
   await expect(page.locator('h1')).toHaveText('Protocolo gerado');
   await expect(page).toHaveURL(/\/nova-denuncia\/protocolo$/);
+  await expect(page.getByTestId('uploads-status')).toHaveText('Todos os anexos foram enviados.', {
+    timeout: 30_000,
+  });
+  expect(uploads).toEqual([{ status: 201, auth: true, cookie: false }]);
+  expect((await closed).status()).toBe(204);
 
   const protocol = (await page.getByTestId('protocol').textContent())?.trim() ?? '';
   const accessKey = (await page.getByTestId('access-key').textContent())?.trim() ?? '';
