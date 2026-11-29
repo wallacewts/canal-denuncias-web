@@ -16,6 +16,7 @@ export function summary(n: number, overrides: Partial<ReportSummary> = {}): Repo
     assignedTo: { id: '0193a7b0-0000-7000-8000-000000000950', name: 'Ana Analista' },
     receivedAt: '2026-11-20T12:00:00.000Z',
     dueAt: '2026-12-20T12:00:00.000Z',
+    legalHold: false,
     overdue: false,
     ...overrides,
   };

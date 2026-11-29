@@ -209,6 +209,8 @@ const summary = (r) => ({
   assignedTo: r.assignedTo,
   receivedAt: r.receivedAt,
   dueAt: r.dueAt,
+  // Retenção legal (feature 016 da API): nenhuma denúncia simulada está em legal hold.
+  legalHold: false,
   overdue: r.overdue,
 });
 
