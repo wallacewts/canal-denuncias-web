@@ -1,8 +1,9 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpContext } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { ReporterSession } from '../session/reporter-session';
 import type { ApiPolicy } from './api-policy';
+import { REPORTER_BEARER } from './credentials.interceptor';
 import { provideApi } from './provide-api';
 
 const PORTAL: ApiPolicy = {
@@ -55,6 +56,45 @@ describe('credentialsInterceptor', () => {
       const other = httpTesting.expectOne('/api/public/v1/reports');
       expect(other.request.headers.has('Authorization')).toBe(false);
       other.flush({});
+    });
+
+    it('credencial no contexto (REPORTER_BEARER) vence a da sessão, só nas rotas do denunciante', () => {
+      const { http, httpTesting, session } = setup(PORTAL);
+      session.start('token-do-acompanhamento', new Date(Date.now() + 60_000));
+      const context = () => new HttpContext().set(REPORTER_BEARER, 'token-do-wizard');
+
+      http.post('api:/public/v1/me/attachments', {}, { context: context() }).subscribe();
+      const upload = httpTesting.expectOne('/api/public/v1/me/attachments');
+      expect(upload.request.headers.get('Authorization')).toBe('Bearer token-do-wizard');
+      upload.flush({});
+
+      http.delete('api:/public/v1/tracking/sessions/current', { context: context() }).subscribe();
+      const close = httpTesting.expectOne('/api/public/v1/tracking/sessions/current');
+      expect(close.request.headers.get('Authorization')).toBe('Bearer token-do-wizard');
+      close.flush(null);
+
+      http.post('api:/public/v1/tracking/sessions', {}, { context: context() }).subscribe();
+      const open = httpTesting.expectOne('/api/public/v1/tracking/sessions');
+      expect(open.request.headers.has('Authorization')).toBe(false);
+      open.flush({});
+
+      // Sem contexto, continua a credencial do acompanhamento.
+      http.get('api:/public/v1/me/report').subscribe();
+      const me = httpTesting.expectOne('/api/public/v1/me/report');
+      expect(me.request.headers.get('Authorization')).toBe('Bearer token-do-acompanhamento');
+      me.flush({});
+    });
+
+    it('credencial no contexto funciona sem acompanhamento aberto', () => {
+      const { http, httpTesting } = setup(PORTAL);
+      http
+        .get('api:/public/v1/me/attachments', {
+          context: new HttpContext().set(REPORTER_BEARER, 'token-do-wizard'),
+        })
+        .subscribe();
+      const req = httpTesting.expectOne('/api/public/v1/me/attachments');
+      expect(req.request.headers.get('Authorization')).toBe('Bearer token-do-wizard');
+      req.flush({});
     });
 
     it('item sem barra no fim vale só para o caminho exato (encerrar o acesso, não abrir)', () => {

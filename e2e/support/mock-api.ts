@@ -8,7 +8,20 @@ export interface MockScenario {
   /** Categorias: lista vazia, 500 ou 503 sem `code` (feature 009). */
   categories?: 'ok' | 'empty' | 'error' | 'unavailable';
   /** Envio: 400, 500, 409 `PROTOCOL_UNAVAILABLE`, 413, 503 sem `code` ou 201 depois de esperar. */
-  submit?: 'ok' | 'invalid' | 'error' | 'conflict' | 'too-large' | 'unavailable' | 'slow';
+  submit?:
+    | 'ok'
+    | 'invalid'
+    | 'error'
+    | 'conflict'
+    | 'too-large'
+    | 'unavailable'
+    | 'slow'
+    | 'identity-unavailable';
+  /**
+   * Anexos do denunciante (feature 014): 503 `ATTACHMENTS_BUSY`, 503 `ANTIVIRUS_UNAVAILABLE`, 503 sem `code`, 429
+   * `TOO_MANY_ATTACHMENTS` (`Retry-After: 600`) ou 201 depois de 2 s.
+   */
+  attachments?: 'ok' | 'busy' | 'antivirus-down' | 'unavailable' | 'rate-limited' | 'slow';
   /** Abertura do acesso: 401 `INVALID_CREDENTIALS`, 429 `TOO_MANY_ATTEMPTS` com ou sem `Retry-After`, 503, 500. */
   access?:
     'ok' | 'invalid' | 'rate-limited' | 'rate-limited-no-header' | 'unavailable' | 'error' | 'slow';
@@ -73,6 +86,12 @@ export interface MockStats {
   closes: number;
   messages: number;
   messageReads: number;
+  /** Envios de anexo recebidos (feature 014). */
+  uploads: number;
+  /** `messageId` de cada anexo aceito, ou `null`. */
+  uploadMessageIds: (string | null)[];
+  /** Nomes dos cabeçalhos do último envio de anexo (prova do proxy, sem valores). */
+  uploadHeaders: string[];
 }
 
 /** Contas e credenciais do simulador de autenticação (specs/004-backoffice-sign-in/contracts/auth-api.md). */

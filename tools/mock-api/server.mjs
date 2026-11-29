@@ -11,6 +11,7 @@ import { handleAudit } from './audit.mjs';
 import { handleAuth, newAuthState } from './auth.mjs';
 import { handleCase } from './case.mjs';
 import { handleReports } from './reports.mjs';
+import { attachmentStats, handleReporterAttachments } from './reporter-attachments.mjs';
 import { handleSettings, publicCategoriesOf } from './settings.mjs';
 import { handleUsers } from './users.mjs';
 import { pathToFileURL } from 'node:url';
@@ -97,7 +98,7 @@ const ALLOWED_FIELDS = new Set([
 
 const DEFAULT_SCENARIO = {
   categories: 'ok', // ok | empty | error (500) | unavailable (503 sem code)
-  submit: 'ok', // ok | invalid | error | conflict | too-large | unavailable (503 sem code) | slow
+  submit: 'ok', // ok | invalid | error | conflict | too-large | unavailable (503 sem code) | slow | identity-unavailable
   access: 'ok', // ok | invalid | rate-limited | rate-limited-no-header | unavailable | error | slow
   me: 'ok',
   report: 'received',
@@ -110,6 +111,7 @@ const DEFAULT_SCENARIO = {
   unmet: 'known', // known | unknown (código desconhecido no unmet)
   audit: 'default', // default | empty | error (500) — trilha de auditoria (feature 011)
   verification: 'ok', // ok | broken | anchored | error (500) | slow
+  attachments: 'ok', // ok | busy | antivirus-down | unavailable | rate-limited | slow (feature 014)
 };
 
 const daysFromToday = (n) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10);
@@ -268,6 +270,7 @@ async function handleApi(req, res, url) {
         closes: t.closes,
         messages: t.messages,
         messageReads: t.messageReads,
+        ...attachmentStats(t),
       }),
       true
     );
@@ -364,6 +367,15 @@ async function handleApi(req, res, url) {
         ? [{ path: 'description', code: 'invalid_length', message: 'Campo inválido: description' }]
         : validateSubmission(body);
     if (issues.length) return (json(res, 400, apiError(400, 'Bad Request', issues)), true);
+    // Serviço de identidade indisponível (feature 014 da API): só quando a pessoa se identificou; nada é gravado.
+    if (session.scenario.submit === 'identity-unavailable' && 'identity' in body)
+      return (
+        json(res, 503, {
+          ...apiError(503, 'Service Unavailable', 'Serviço indisponível.'),
+          code: 'IDENTITY_SERVICE_UNAVAILABLE',
+        }),
+        true
+      );
     if (session.scenario.submit === 'slow') await new Promise((r) => setTimeout(r, 2_000));
     return (
       json(res, 201, { ...RECEIPT, receivedOn: today() }, { 'Cache-Control': 'no-store' }),
@@ -704,7 +716,19 @@ async function handleTracking(req, res, url, session) {
     if (current.status === 'AWAITING_REPORTER') t.report = 'in-review';
     return (json(res, 201, created, noStore), true);
   }
-  return false;
+  // Anexos do denunciante (ATT-02, feature 014 do front): envio, lista e download.
+  return handleReporterAttachments(req, res, url, t, {
+    json,
+    apiError,
+    unavailable,
+    scenario: session.scenario.attachments,
+    canReply: () => buildReport(session).canReply,
+    reporterMessageIds: () =>
+      [...baseMessages(session), ...t.extra]
+        .filter((m) => m.author === 'REPORTER')
+        .map((m) => m.id),
+    teamMessageId: baseMessages(session).length ? messageId('BASE3') : null,
+  });
 }
 
 async function handle(req, res) {

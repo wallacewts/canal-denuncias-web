@@ -1,8 +1,15 @@
-import type { HttpInterceptorFn } from '@angular/common/http';
+import { HttpContextToken, type HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { ReporterSession } from '../session/reporter-session';
 import { apiPath } from './api.interceptor';
 import { API_POLICY } from './api-policy';
+
+/**
+ * Credencial do denunciante para UMA requisição, no lugar da `ReporterSession` (feature 014, R2): o envio dos anexos do
+ * wizard usa a credencial aberta com o protocolo e a chave recém-criados, sem trocar a de um acompanhamento aberto na
+ * mesma aba. Vale só nas rotas de `bearerFor` da política; a credencial fica só na memória de quem chama.
+ */
+export const REPORTER_BEARER = new HttpContextToken<string | null>(() => null);
 
 /**
  * Aplica a política de credenciais do app às chamadas `api:` (FTRV-03).
@@ -23,7 +30,9 @@ export const credentialsInterceptor: HttpInterceptorFn = (req, next) => {
     return next(req.clone({ withCredentials: true }));
   }
 
-  const token = bearerRoute(policy.bearerFor, path) ? inject(ReporterSession).token() : null;
+  const token = bearerRoute(policy.bearerFor, path)
+    ? (req.context.get(REPORTER_BEARER) ?? inject(ReporterSession).token())
+    : null;
   return next(
     req.clone({
       withCredentials: false,
