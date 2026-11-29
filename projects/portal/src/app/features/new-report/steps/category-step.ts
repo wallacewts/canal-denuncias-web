@@ -15,6 +15,7 @@ import { ReportSubmissionApi } from '../report-submission.api';
 import type { Category } from '../report-submission.model';
 import { isServiceUnavailable } from '../service-unavailable';
 import { STEP_STYLES } from './step-styles';
+import { FormActions } from '@canal/shared/layout';
 
 type LoadStatus = 'loading' | 'error' | 'unavailable' | 'ready';
 
@@ -31,6 +32,7 @@ type LoadStatus = 'loading' | 'error' | 'unavailable' | 'ready';
     FieldErrorLink,
     LoadingState,
     EmptyState,
+    FormActions,
   ],
   template: `
     <lib-page-header title="Categoria" />
@@ -43,17 +45,17 @@ type LoadStatus = 'loading' | 'error' | 'unavailable' | 'ready';
           O canal está indisponível no momento. O que você já preencheu continua guardado: tente de
           novo mais tarde.
         </p>
-        <div class="actions">
+        <lib-form-actions>
           <a mat-button routerLink="../tipo">Voltar</a>
           <button mat-flat-button type="button" (click)="load()">Tentar de novo</button>
-        </div>
+        </lib-form-actions>
       }
       @case ('error') {
         <p>Não foi possível carregar as categorias. O que você já preencheu continua guardado.</p>
-        <div class="actions">
+        <lib-form-actions>
           <a mat-button routerLink="../tipo">Voltar</a>
           <button mat-flat-button type="button" (click)="load()">Tentar de novo</button>
-        </div>
+        </lib-form-actions>
       }
       @case ('ready') {
         @if (categories().length === 0) {
@@ -61,7 +63,7 @@ type LoadStatus = 'loading' | 'error' | 'unavailable' | 'ready';
             title="Não é possível enviar uma denúncia agora."
             description="Nenhuma categoria está disponível. Tente de novo mais tarde."
           />
-          <div class="actions"><a mat-button routerLink="../tipo">Voltar</a></div>
+          <lib-form-actions><a mat-button routerLink="../tipo">Voltar</a></lib-form-actions>
         } @else {
           <form [formGroup]="group" (ngSubmit)="next()" novalidate>
             <fieldset>
@@ -88,10 +90,10 @@ type LoadStatus = 'loading' | 'error' | 'unavailable' | 'ready';
                 [messages]="{ required: 'Escolha uma categoria para continuar.' }"
               />
             </fieldset>
-            <div class="actions">
+            <lib-form-actions>
               <a mat-button routerLink="../tipo">Voltar</a>
               <button mat-flat-button type="submit">Continuar</button>
-            </div>
+            </lib-form-actions>
           </form>
         }
       }

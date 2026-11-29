@@ -9,6 +9,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { PageHeader, SensitiveInput } from '@canal/shared';
 import { IDENTITY_TEXT_MAX, ReportDraftState } from '../report-draft.state';
 import { STEP_STYLES } from './step-styles';
+import { CharCounter, FormActions } from '@canal/shared/layout';
 
 /**
  * Etapa 6 (PNEW-08): identificação opcional. "Não quero me identificar" vem marcada; com "Quero me identificar", o nome
@@ -25,6 +26,8 @@ import { STEP_STYLES } from './step-styles';
     RouterLink,
     PageHeader,
     SensitiveInput,
+    FormActions,
+    CharCounter,
   ],
   template: `
     <lib-page-header
@@ -60,7 +63,9 @@ import { STEP_STYLES } from './step-styles';
               @if (field.hint) {
                 <mat-hint>{{ field.hint }}</mat-hint>
               }
-              <mat-hint align="end">{{ control.value.length }} de {{ max }} caracteres</mat-hint>
+              <mat-hint align="end">
+                <lib-char-counter [length]="control.value.length" [max]="max" />
+              </mat-hint>
               @if (control.hasError('required')) {
                 <mat-error>Informe o seu nome.</mat-error>
               } @else if (control.hasError('maxlength')) {
@@ -72,10 +77,10 @@ import { STEP_STYLES } from './step-styles';
           }
         </div>
       }
-      <div class="actions">
+      <lib-form-actions>
         <a mat-button routerLink="../anexos">Voltar</a>
         <button mat-flat-button type="submit">Continuar</button>
-      </div>
+      </lib-form-actions>
     </form>
   `,
   styles: [

@@ -172,13 +172,13 @@ describe('TrackingMessages (PTRK-02)', () => {
     expect(item.textContent).toContain('Equipe de apuração');
   });
 
-  it('contador mostra quantos caracteres restam', async () => {
+  it('contador mostra quantos caracteres foram usados do limite (D6, feature 018)', async () => {
     const { el, fixture } = render();
     const field = el.querySelector('textarea') as HTMLTextAreaElement;
     field.value = 'abc';
     field.dispatchEvent(new Event('input'));
     fixture.detectChanges();
-    expect(el.textContent).toContain('Restam 4997 caracteres');
+    expect(el.textContent).toContain('3 de 5.000 caracteres');
   });
 
   it('desabilita o envio durante a requisição', async () => {

@@ -15,6 +15,7 @@ import { ReportSubmissionApi } from './report-submission.api';
 import { isServiceUnavailable } from './service-unavailable';
 import type { DataType, ReporterType } from './report-submission.model';
 import { toSubmission } from './to-submission';
+import { DataList, FormActions, PageSection } from '@canal/shared/layout';
 
 const REPORTER_LABELS: Record<ReporterType, string> = {
   EMPLOYEE: 'Colaborador',
@@ -78,26 +79,24 @@ const MONTHS = [
 /** Etapa 5 (PNEW-06): revisão e envio. Todo texto é exibido como texto, nunca como HTML. */
 @Component({
   selector: 'app-review-page',
-  imports: [MatButtonModule, RouterLink, PageHeader],
+  imports: [MatButtonModule, RouterLink, PageHeader, FormActions, DataList, PageSection],
   template: `
     <lib-page-header
       title="Revisão"
       subtitle="Confira o que será enviado. Você pode editar qualquer etapa."
     />
     @let d = draft.value();
-    <section>
-      <h2>Tipo de denunciante</h2>
+    <lib-section heading="Tipo de denunciante">
+      <a sectionActions routerLink="../tipo">Editar tipo de denunciante</a>
       <p>{{ reporterLabel() }}</p>
-      <a routerLink="../tipo">Editar tipo de denunciante</a>
-    </section>
-    <section>
-      <h2>Categoria</h2>
+    </lib-section>
+    <lib-section heading="Categoria">
+      <a sectionActions routerLink="../categoria">Editar categoria</a>
       <p>{{ draft.categoryName() ?? d.category.code }}</p>
-      <a routerLink="../categoria">Editar categoria</a>
-    </section>
-    <section>
-      <h2>Relato</h2>
-      <dl>
+    </lib-section>
+    <lib-section heading="Relato">
+      <a sectionActions routerLink="../relato">Editar relato</a>
+      <lib-data-list>
         <dt>Descrição</dt>
         <dd class="pre">{{ d.content.description }}</dd>
         <dt>Quando aconteceu</dt>
@@ -110,11 +109,10 @@ const MONTHS = [
           <dt>Tipos de dados</dt>
           <dd>{{ dataTypes() }}</dd>
         }
-      </dl>
-      <a routerLink="../relato">Editar relato</a>
-    </section>
-    <section>
-      <h2>Envolvidos</h2>
+      </lib-data-list>
+    </lib-section>
+    <lib-section heading="Envolvidos">
+      <a sectionActions routerLink="../envolvidos">Editar envolvidos</a>
       @if (involved().length) {
         <ul>
           @for (person of involved(); track $index) {
@@ -124,10 +122,9 @@ const MONTHS = [
       } @else {
         <p>Nenhum envolvido informado.</p>
       }
-      <a routerLink="../envolvidos">Editar envolvidos</a>
-    </section>
-    <section>
-      <h2>Anexos</h2>
+    </lib-section>
+    <lib-section heading="Anexos">
+      <a sectionActions routerLink="../anexos">Editar anexos</a>
       @if (attachments().length) {
         <p>
           {{ attachments().length }} {{ attachments().length === 1 ? 'arquivo' : 'arquivos' }}. Os
@@ -141,13 +138,12 @@ const MONTHS = [
       } @else {
         <p>Nenhum arquivo.</p>
       }
-      <a routerLink="../anexos">Editar anexos</a>
-    </section>
-    <section>
-      <h2>Identificação</h2>
+    </lib-section>
+    <lib-section heading="Identificação">
+      <a sectionActions routerLink="../identificacao">Editar identificação</a>
       @if (d.identity.choice === 'identified') {
         <p>Você se identificou.</p>
-        <dl>
+        <lib-data-list>
           <dt>Nome</dt>
           <dd class="pre">{{ d.identity.name }}</dd>
           @if (d.identity.jobTitle.trim()) {
@@ -158,12 +154,11 @@ const MONTHS = [
             <dt>Contato</dt>
             <dd class="pre">{{ d.identity.contact }}</dd>
           }
-        </dl>
+        </lib-data-list>
       } @else {
         <p>Você não quer se identificar.</p>
       }
-      <a routerLink="../identificacao">Editar identificação</a>
-    </section>
+    </lib-section>
 
     <p class="privacy">
       Antes de enviar, leia como os seus dados são tratados.
@@ -172,28 +167,15 @@ const MONTHS = [
     @if (failure(); as reason) {
       <p class="error" role="alert">{{ failureMessages[reason] }}</p>
     }
-    <div class="actions">
+    <lib-form-actions>
       <a mat-button routerLink="../identificacao">Voltar</a>
       <button mat-flat-button type="button" [disabled]="submitting()" (click)="submit()">
         {{ failure() ? 'Tentar de novo' : 'Enviar denúncia' }}
       </button>
-    </div>
+    </lib-form-actions>
     <p role="status" class="status">{{ submitting() ? 'Enviando a denúncia…' : '' }}</p>
   `,
   styles: `
-    section {
-      margin-block-end: var(--canal-space-150);
-    }
-    h2 {
-      font: var(--mat-sys-title-medium);
-      margin: 0 0 var(--canal-space-025);
-    }
-    dt {
-      font-weight: 700;
-    }
-    dd {
-      margin: 0 0 var(--canal-space-050);
-    }
     .pre {
       white-space: pre-wrap;
       overflow-wrap: anywhere;
@@ -203,11 +185,6 @@ const MONTHS = [
     }
     .files li {
       overflow-wrap: anywhere;
-    }
-    .actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: var(--canal-space-075) var(--canal-space-100);
     }
   `,
 })

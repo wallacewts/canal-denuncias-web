@@ -40,6 +40,9 @@ let nextId = 0;
       font: var(--mat-sys-title-medium);
       overflow-wrap: anywhere;
     }
+    .canal-section__head + * {
+      margin-block-start: 0;
+    }
     .canal-section > section > :last-child {
       margin-block-end: 0;
     }

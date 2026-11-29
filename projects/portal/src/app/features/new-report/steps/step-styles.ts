@@ -1,4 +1,4 @@
-/** Estilos comuns das etapas do wizard (lista de opções e barra de ações). */
+/** Estilos comuns das etapas do wizard (lista de opções; a barra de ações é o FormActions da lib). */
 export const STEP_STYLES = `
   .options {
     display: flex;
@@ -10,13 +10,6 @@ export const STEP_STYLES = `
     display: block;
     color: var(--mat-sys-on-surface-variant);
     font: var(--mat-sys-body-small);
-  }
-  .actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--canal-space-075) var(--canal-space-100);
-    align-items: center;
-    margin-block-start: var(--canal-space-150);
   }
   fieldset {
     border: 0;

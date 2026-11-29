@@ -5,6 +5,7 @@ import { PageHeader } from '@canal/shared';
 import { AttachmentPicker } from '../../attachments/attachment-picker';
 import { ReportDraftState } from '../report-draft.state';
 import { STEP_STYLES } from './step-styles';
+import { FormActions } from '@canal/shared/layout';
 
 /**
  * Etapa 5 (PNEW-07): anexos, opcional. Os arquivos ficam só no rascunho em memória e são enviados logo depois da
@@ -12,7 +13,7 @@ import { STEP_STYLES } from './step-styles';
  */
 @Component({
   selector: 'app-attachments-step',
-  imports: [MatButtonModule, RouterLink, PageHeader, AttachmentPicker],
+  imports: [MatButtonModule, RouterLink, PageHeader, AttachmentPicker, FormActions],
   template: `
     <lib-page-header
       title="Anexos"
@@ -22,10 +23,10 @@ import { STEP_STYLES } from './step-styles';
       [files]="draft.attachments()"
       (filesChange)="draft.setAttachments($event)"
     />
-    <div class="actions">
+    <lib-form-actions>
       <a mat-button routerLink="../envolvidos">Voltar</a>
       <button mat-flat-button type="button" (click)="next()">Continuar</button>
-    </div>
+    </lib-form-actions>
   `,
   styles: [STEP_STYLES],
 })

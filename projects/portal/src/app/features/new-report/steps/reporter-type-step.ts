@@ -7,6 +7,7 @@ import { FieldErrorLink, FormFieldError, PageHeader } from '@canal/shared';
 import { ReportDraftState } from '../report-draft.state';
 import type { ReporterType } from '../report-submission.model';
 import { STEP_STYLES } from './step-styles';
+import { FormActions } from '@canal/shared/layout';
 
 const OPTIONS: readonly { value: ReporterType; label: string; hint: string }[] = [
   { value: 'EMPLOYEE', label: 'Colaborador', hint: 'Você trabalha na empresa.' },
@@ -28,6 +29,7 @@ const OPTIONS: readonly { value: ReporterType; label: string; hint: string }[] =
     PageHeader,
     FormFieldError,
     FieldErrorLink,
+    FormActions,
   ],
   template: `
     <lib-page-header title="Tipo de denunciante" />
@@ -56,9 +58,9 @@ const OPTIONS: readonly { value: ReporterType; label: string; hint: string }[] =
           [messages]="{ required: 'Escolha uma opção para continuar.' }"
         />
       </fieldset>
-      <div class="actions">
+      <lib-form-actions>
         <button mat-flat-button type="submit">Continuar</button>
-      </div>
+      </lib-form-actions>
     </form>
   `,
   styles: STEP_STYLES,

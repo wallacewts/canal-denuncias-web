@@ -32,6 +32,7 @@ import { MESSAGE_AUTHOR_LABELS } from './tracking-labels';
 import { TrackingApi } from './tracking.api';
 import type { MessageAuthor } from './tracking.model';
 import { TrackingViewState } from './tracking-view.state';
+import { CharCounter, FormActions, PageSection } from '@canal/shared/layout';
 
 /**
  * Limite do texto da mensagem (MSG-01). A API conta pontos de código; o portal conta unidades UTF-16 (o `length` do
@@ -68,15 +69,21 @@ export const SEND_FAILURES = {
     FormFieldError,
     FieldErrorLink,
     AttachmentPicker,
+    CharCounter,
+    FormActions,
+    PageSection,
   ],
   template: `
-    <section aria-labelledby="messages-title">
-      <div class="heading">
-        <h2 id="messages-title">Mensagens</h2>
-        <button mat-stroked-button type="button" [disabled]="refreshing()" (click)="refresh()">
-          Atualizar
-        </button>
-      </div>
+    <lib-section heading="Mensagens" headingId="messages-title">
+      <button
+        sectionActions
+        mat-stroked-button
+        type="button"
+        [disabled]="refreshing()"
+        (click)="refresh()"
+      >
+        Atualizar
+      </button>
       <p aria-live="polite" data-testid="messages-live" class="live">{{ liveText() }}</p>
       @if (unavailable()) {
         <p data-testid="messages-unavailable">
@@ -126,7 +133,9 @@ export const SEND_FAILURES = {
               [spellcheckAllowed]="true"
               [libFieldError]="replyError"
             ></textarea>
-            <mat-hint>Restam {{ remaining() }} caracteres</mat-hint>
+            <mat-hint align="end">
+              <lib-char-counter [length]="replyValue().length" [max]="maxLength" />
+            </mat-hint>
           </mat-form-field>
           <lib-form-field-error
             #replyError
@@ -147,9 +156,11 @@ export const SEND_FAILURES = {
             <p role="alert" class="error" data-testid="send-failure">{{ failure }}</p>
           }
           <p role="status" class="status">{{ sendingText() }}</p>
-          <button mat-flat-button type="submit" [disabled]="sending() || !canSend()">
-            {{ replyValue().trim() || !files().length ? 'Enviar mensagem' : 'Enviar anexos' }}
-          </button>
+          <lib-form-actions>
+            <button mat-flat-button type="submit" [disabled]="sending() || !canSend()">
+              {{ replyValue().trim() || !files().length ? 'Enviar mensagem' : 'Enviar anexos' }}
+            </button>
+          </lib-form-actions>
         </form>
       } @else {
         <p data-testid="closed-note">
@@ -176,20 +187,9 @@ export const SEND_FAILURES = {
           {{ downloadFailedText }}
         </p>
       }
-    </section>
+    </lib-section>
   `,
   styles: `
-    .heading {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: var(--canal-space-050);
-    }
-    h2 {
-      font: var(--mat-sys-title-medium);
-      margin: 0;
-    }
     .messages {
       list-style: none;
       margin: 0 0 var(--canal-space-100);
@@ -262,9 +262,7 @@ export class TrackingMessages {
   protected readonly messages = computed(() => this.view.value()?.messages ?? []);
   protected readonly unavailable = computed(() => this.view.value()?.messages === null);
   protected readonly canReply = computed(() => this.view.value()?.report.canReply ?? false);
-  protected readonly remaining = computed(() =>
-    Math.max(0, MAX_MESSAGE_LENGTH - this.replyValue().length),
-  );
+  protected readonly maxLength = MAX_MESSAGE_LENGTH;
   /** Arquivos escolhidos para o próximo envio (memória da tela) e o motivo dos já recusados pela API. */
   protected readonly files = signal<readonly File[]>([]);
   protected readonly notes = signal<ReadonlyMap<File, string>>(new Map());

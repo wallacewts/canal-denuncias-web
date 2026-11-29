@@ -3,6 +3,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { PortalDatePipe, StatusChip, type StatusTone } from '@canal/shared';
 import { outcomeLabel, statusLabel } from './tracking-labels';
 import type { PublicStatus, TrackingReport } from './tracking.model';
+import { DataList, PageSection } from '@canal/shared/layout';
 
 const TONES: Record<PublicStatus, StatusTone> = {
   RECEIVED: 'neutral',
@@ -20,11 +21,10 @@ const today = () => {
 /** Andamento (PTRK-01): status em texto, desfecho quando concluída, categoria, recebimento e prazo de resposta. */
 @Component({
   selector: 'app-tracking-status',
-  imports: [MatButtonModule, PortalDatePipe, StatusChip],
+  imports: [MatButtonModule, PortalDatePipe, StatusChip, DataList, PageSection],
   template: `
-    <section aria-labelledby="tracking-status-title" class="status">
-      <h2 id="tracking-status-title">Situação</h2>
-      <dl>
+    <lib-section heading="Situação" headingId="tracking-status-title">
+      <lib-data-list layout="inline">
         <dt>Status</dt>
         <dd><lib-status-chip data-testid="status" [label]="label()" [tone]="tone()" /></dd>
         @if (outcome(); as o) {
@@ -35,7 +35,7 @@ const today = () => {
         <dd data-testid="category">{{ report().category.name }}</dd>
         <dt>Recebida em</dt>
         <dd data-testid="received-on">{{ report().receivedOn | portalDate }}</dd>
-      </dl>
+      </lib-data-list>
       @if (report().status === 'AWAITING_REPORTER' && report().replyDeadline; as deadline) {
         <div class="deadline">
           <p data-testid="reply-deadline">
@@ -48,26 +48,9 @@ const today = () => {
           <button mat-flat-button type="button" (click)="replyNow.emit()">Responder agora</button>
         </div>
       }
-    </section>
+    </lib-section>
   `,
   styles: `
-    h2 {
-      font: var(--mat-sys-title-medium);
-      margin: 0 0 var(--canal-space-050);
-    }
-    dl {
-      display: grid;
-      grid-template-columns: max-content 1fr;
-      gap: var(--canal-space-050) var(--canal-space-100);
-      margin: 0;
-    }
-    dt {
-      font-weight: 700;
-    }
-    dd {
-      margin: 0;
-      overflow-wrap: anywhere;
-    }
     .deadline {
       margin-block-start: var(--canal-space-100);
       padding: var(--canal-space-100);

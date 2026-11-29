@@ -7,6 +7,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { PageHeader, SensitiveInput } from '@canal/shared';
 import { INVOLVED_TEXT_MAX, MAX_INVOLVED, ReportDraftState } from '../report-draft.state';
 import { STEP_STYLES } from './step-styles';
+import { CharCounter, FormActions } from '@canal/shared/layout';
 
 /** Etapa 4 (PNEW-05): envolvidos, opcional, até 20, tudo por teclado; nome e função até 200 caracteres (PNEW-09). */
 @Component({
@@ -19,6 +20,8 @@ import { STEP_STYLES } from './step-styles';
     RouterLink,
     PageHeader,
     SensitiveInput,
+    FormActions,
+    CharCounter,
   ],
   template: `
     <lib-page-header
@@ -39,8 +42,8 @@ import { STEP_STYLES } from './step-styles';
                 appSensitiveInput
               />
               <mat-hint align="end"
-                >{{ row.controls.name.value.length }} de {{ textMax }} caracteres</mat-hint
-              >
+                ><lib-char-counter [length]="row.controls.name.value.length" [max]="textMax"
+              /></mat-hint>
               @if (row.controls.name.hasError('maxlength')) {
                 <mat-error>Use no máximo {{ textMax }} caracteres.</mat-error>
               }
@@ -49,8 +52,8 @@ import { STEP_STYLES } from './step-styles';
               <mat-label>Função do envolvido {{ i + 1 }}</mat-label>
               <input matInput type="text" formControlName="role" appSensitiveInput />
               <mat-hint align="end"
-                >{{ row.controls.role.value.length }} de {{ textMax }} caracteres</mat-hint
-              >
+                ><lib-char-counter [length]="row.controls.role.value.length" [max]="textMax"
+              /></mat-hint>
               @if (row.controls.role.hasError('maxlength')) {
                 <mat-error>Use no máximo {{ textMax }} caracteres.</mat-error>
               }
@@ -67,10 +70,10 @@ import { STEP_STYLES } from './step-styles';
       @if (atLimit()) {
         <p class="hint">Você pode informar no máximo {{ max }} envolvidos.</p>
       }
-      <div class="actions">
+      <lib-form-actions>
         <a mat-button routerLink="../relato">Voltar</a>
         <button mat-flat-button type="submit">Continuar</button>
-      </div>
+      </lib-form-actions>
     </form>
   `,
   styles: [

@@ -11,6 +11,7 @@ import { TrackingStatus } from './tracking-status';
 import { TrackingTimeline } from './tracking-timeline';
 import { TrackingMessages } from './tracking-messages';
 import { TrackingAttachments } from './tracking-attachments';
+import { PageSection } from '@canal/shared/layout';
 
 /** Acompanhamento da denúncia (PTRK-01 a PTRK-04). Só abre com a credencial em memória (guard). */
 @Component({
@@ -23,13 +24,13 @@ import { TrackingAttachments } from './tracking-attachments';
     TrackingTimeline,
     TrackingMessages,
     TrackingAttachments,
+    PageSection,
   ],
   providers: [TrackingViewState],
   template: `
-    <div class="top">
-      <lib-page-header title="Acompanhamento da denúncia" />
-      <button mat-stroked-button type="button" (click)="exit()">Sair</button>
-    </div>
+    <lib-page-header title="Acompanhamento da denúncia">
+      <button pageActions mat-stroked-button type="button" (click)="exit()">Sair</button>
+    </lib-page-header>
     <app-expiry-banner />
     @if (view.value(); as v) {
       <app-tracking-status [report]="v.report" (replyNow)="focusReply()" />
@@ -41,30 +42,23 @@ import { TrackingAttachments } from './tracking-attachments';
     } @else {
       <p role="status">Carregando o andamento…</p>
     }
-    <section aria-labelledby="tracking-guidance-title" class="guidance">
-      <h2 id="tracking-guidance-title">Ao terminar</h2>
+    <lib-section heading="Ao terminar" headingId="tracking-guidance-title" class="guidance">
       <p>
         Clique em Sair e feche a aba. Não salve a chave no navegador. Se estiver num computador de
         outra pessoa, nada da denúncia fica guardado nele.
       </p>
       <button mat-stroked-button type="button" (click)="exit()">Sair</button>
-    </section>
+    </lib-section>
   `,
   styles: `
-    :host {
-      display: grid;
-      gap: var(--canal-space-150);
-    }
-    .top {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: var(--canal-space-050);
-    }
-    .guidance h2 {
-      font: var(--mat-sys-title-medium);
-      margin: 0 0 var(--canal-space-050);
+    /* Mesmo ritmo das outras páginas: o espaço entre os blocos é o das seções (space-150). */
+    app-expiry-banner,
+    app-tracking-status,
+    app-tracking-timeline,
+    app-tracking-messages,
+    app-tracking-attachments {
+      display: block;
+      margin-block-end: var(--canal-space-150);
     }
     .guidance p {
       max-width: var(--canal-width-reading);

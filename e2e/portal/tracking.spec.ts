@@ -145,7 +145,7 @@ test.describe('mensagens com a equipe', () => {
     const describedBy = await field.getAttribute('aria-describedby');
     expect(describedBy).toBeTruthy();
     await field.fill('x'.repeat(5_000));
-    await expect(page.getByText('Restam 0 caracteres')).toBeVisible();
+    await expect(page.getByText('5.000 / 5.000')).toBeVisible();
     await send.click();
     await expect(list(page)).toHaveCount(5);
   });

@@ -13,6 +13,7 @@ import { normalizeProtocol } from './normalize-protocol';
 import { type EndReason, ReporterAccess } from './reporter-access';
 import { TrackingApi } from './tracking.api';
 import { InvalidTrackingResponseError } from './tracking-validation';
+import { FormActions } from '@canal/shared/layout';
 
 const END_MESSAGES: Record<EndReason, string> = {
   expired: 'Seu acesso terminou. Informe o protocolo e a chave de novo.',
@@ -56,6 +57,7 @@ export class TrackingAccessForm implements OnDestroy {
     SensitiveInput,
     FormFieldError,
     FieldErrorLink,
+    FormActions,
   ],
   providers: [TrackingAccessForm],
   template: `
@@ -112,7 +114,9 @@ export class TrackingAccessForm implements OnDestroy {
         <p role="alert" class="error">{{ message }}</p>
       }
       <p role="status" class="status">{{ submitting() ? 'Consultando…' : '' }}</p>
-      <button mat-flat-button type="submit" [disabled]="submitting()">Consultar</button>
+      <lib-form-actions>
+        <button mat-flat-button type="submit" [disabled]="submitting()">Consultar</button>
+      </lib-form-actions>
     </form>
     <!--
       Seção sem aria-labelledby, de propósito: no Firefox, com o campo de senha preenchido, calcular o nome acessível de
@@ -156,6 +160,7 @@ export class TrackingAccessForm implements OnDestroy {
     }
     .guidance h2 {
       font: var(--mat-sys-title-medium);
+      margin: 0 0 var(--canal-space-075);
     }
   `,
 })

@@ -17,6 +17,7 @@ import {
 } from '../report-draft.state';
 import { DATA_TYPES, type DataType } from '../report-submission.model';
 import { STEP_STYLES } from './step-styles';
+import { CharCounter, FormActions } from '@canal/shared/layout';
 
 const DATA_TYPE_LABELS: Record<DataType, string> = {
   PERSONAL: 'Dados pessoais',
@@ -61,6 +62,8 @@ const OPTIONAL_FIELDS = [
     PageHeader,
     FormFieldError,
     SensitiveInput,
+    FormActions,
+    CharCounter,
   ],
   template: `
     <lib-page-header title="Relato" />
@@ -82,7 +85,7 @@ const OPTIONAL_FIELDS = [
         ></textarea>
       </mat-form-field>
       <p id="description-counter" class="counter">
-        {{ count(descriptionLength()) }} de {{ count(max) }} caracteres (mínimo de {{ min }})
+        <lib-char-counter [length]="descriptionLength()" [max]="max" [min]="min" />
       </p>
       <lib-form-field-error
         #descriptionError
@@ -172,17 +175,22 @@ const OPTIONAL_FIELDS = [
           } @else {
             <input matInput type="text" [formControlName]="field.key" appSensitiveInput />
           }
-          <mat-hint align="end">Até {{ count(textMax) }} caracteres</mat-hint>
+          <mat-hint align="end">
+            <lib-char-counter
+              [length]="(group.controls[field.key].value ?? '').length"
+              [max]="textMax"
+            />
+          </mat-hint>
           @if (group.controls[field.key].hasError('maxlength')) {
             <mat-error>Use no máximo {{ count(textMax) }} caracteres.</mat-error>
           }
         </mat-form-field>
       }
 
-      <div class="actions">
+      <lib-form-actions>
         <a mat-button routerLink="../categoria">Voltar</a>
         <button mat-flat-button type="submit">Continuar</button>
-      </div>
+      </lib-form-actions>
     </form>
   `,
   styles: [
@@ -194,8 +202,11 @@ const OPTIONAL_FIELDS = [
       .guidance {
         max-width: var(--canal-width-reading);
       }
+      /* Contador abaixo do campo, à direita, como o mat-hint dos outros campos (D6). */
       .counter {
         margin: calc(-1 * var(--canal-space-075)) 0 0;
+        padding-inline: var(--canal-space-100);
+        text-align: end;
         font: var(--mat-sys-body-small);
         color: var(--mat-sys-on-surface-variant);
       }

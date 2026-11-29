@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { RouterLink } from '@angular/router';
 import { PageHeader } from '@canal/shared';
+import { FormActions, PageSection } from '@canal/shared/layout';
 
 /**
  * Página inicial (PINF-01): o que é o canal, o que pode ser relatado, quem pode relatar e como o anonimato é
@@ -9,19 +10,18 @@ import { PageHeader } from '@canal/shared';
  */
 @Component({
   selector: 'app-home-page',
-  imports: [MatButtonModule, RouterLink, PageHeader],
+  imports: [MatButtonModule, RouterLink, PageHeader, FormActions, PageSection],
   template: `
     <lib-page-header
       title="Canal de Denúncias"
       subtitle="Relate vazamentos de dados e falhas de segurança de forma segura e anônima."
     />
-    <div class="actions">
+    <lib-form-actions class="hero">
       <a mat-flat-button routerLink="/nova-denuncia">Fazer uma denúncia</a>
       <a mat-stroked-button routerLink="/consultar">Consultar uma denúncia</a>
-    </div>
+    </lib-form-actions>
 
-    <section>
-      <h2>O que você pode relatar</h2>
+    <lib-section heading="O que você pode relatar">
       <ul>
         <li>
           <strong>Vazamento de dados:</strong> dados da empresa, de clientes ou de colaboradores
@@ -36,19 +36,17 @@ import { PageHeader } from '@canal/shared';
           indicar um incidente.
         </li>
       </ul>
-    </section>
+    </lib-section>
 
-    <section>
-      <h2>Quem pode relatar</h2>
+    <lib-section heading="Quem pode relatar">
       <ul>
         <li><strong>Colaboradores</strong> da empresa.</li>
         <li><strong>Parceiros:</strong> empresas e prestadores ligados ao negócio.</li>
         <li><strong>Terceiros:</strong> qualquer pessoa que tenha visto algo suspeito.</li>
       </ul>
-    </section>
+    </lib-section>
 
-    <section>
-      <h2>Como protegemos você</h2>
+    <lib-section heading="Como protegemos você">
       <ul>
         <li>
           <strong>Sem cadastro:</strong> você recebe um protocolo e uma chave para acompanhar a
@@ -66,22 +64,12 @@ import { PageHeader } from '@canal/shared';
       <p class="tip">
         Para mais anonimato, use um dispositivo e uma rede pessoais, e não os da empresa.
       </p>
-    </section>
+    </lib-section>
   `,
   styles: `
-    .actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: var(--canal-space-075) var(--canal-space-100);
+    /* As ações da página inicial vêm logo abaixo do título, com o espaço de seção depois delas. */
+    .hero {
       margin-block: 0 var(--canal-space-200);
-    }
-    section {
-      margin-block-end: var(--canal-space-150);
-      max-width: var(--canal-content-max-width);
-    }
-    h2 {
-      font: var(--mat-sys-title-medium);
-      margin: 0 0 var(--canal-space-050);
     }
     ul {
       margin: 0;

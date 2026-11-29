@@ -7,6 +7,7 @@ import { AttachmentsApi } from '../attachments/attachments.api';
 import { ReporterAccess } from './reporter-access';
 import { MESSAGE_AUTHOR_LABELS } from './tracking-labels';
 import { TrackingViewState } from './tracking-view.state';
+import { PageSection } from '@canal/shared/layout';
 
 /** Texto da falha do download, na própria seção (nunca snackbar). */
 export const DOWNLOAD_FAILED = 'Não foi possível baixar o arquivo agora. Tente de novo.';
@@ -18,10 +19,9 @@ export const DOWNLOAD_FAILED = 'Não foi possível baixar o arquivo agora. Tente
  */
 @Component({
   selector: 'app-tracking-attachments',
-  imports: [MatButtonModule, PortalDatePipe],
+  imports: [MatButtonModule, PortalDatePipe, PageSection],
   template: `
-    <section aria-labelledby="attachments-title">
-      <h2 id="attachments-title">Anexos</h2>
+    <lib-section heading="Anexos" headingId="attachments-title">
       @if (attachments() === null) {
         <p data-testid="attachments-unavailable">Não foi possível carregar os anexos agora.</p>
       } @else if (list().length) {
@@ -44,13 +44,9 @@ export const DOWNLOAD_FAILED = 'Não foi possível baixar o arquivo agora. Tente
       @if (downloadFailed()) {
         <p role="alert" class="error" data-testid="download-failed">{{ downloadFailedText }}</p>
       }
-    </section>
+    </lib-section>
   `,
   styles: `
-    h2 {
-      font: var(--mat-sys-title-medium);
-      margin: 0 0 var(--canal-space-050);
-    }
     .attachments {
       list-style: none;
       margin: 0;

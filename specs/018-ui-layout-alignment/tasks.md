@@ -32,11 +32,11 @@ Formato: `- [ ] Tnnn [P?] [USn] descrição com caminho`. `[P]` = arquivos difer
 
 ## Phase 3: US3 Portal (P2)
 
-- [ ] T021 [US3] Etapas do wizard sem largura própria; `FormActions` no `STEP_STYLES` → componente; `CharCounter` no relato e na identificação: `features/new-report/steps/*.ts`, `step-styles.ts`
-- [ ] T022 [US3] Revisão e protocolo com `PageSection`, `DataList`, `Notice` e `FormActions`: `features/new-report/review-page.ts`, `protocol-issued-page.ts`
-- [ ] T023 [US3] Consulta e acompanhamento: formulário na coluna, `FormActions`, `CharCounter`, `Notice`, `PageSection`, `DataList`, "Sair" no cabeçalho, vão do título: `features/tracking/*.ts`, `features/attachments/attachment-picker.ts`
-- [ ] T024 [US3] Institucionais sem `max-width` locais, com `PageSection` e `FormActions`: `features/home/home-page.ts`, `features/help/help-page.ts`, `features/not-found/not-found-page.ts`, `features/privacy/privacy-notice-content.ts`
-- [ ] T025 [US3] Atualizar unitários e e2e afetados (contador, estrutura) e commit
+- [x] T021 [US3] Etapas do wizard sem largura própria; `FormActions` no `STEP_STYLES` → componente; `CharCounter` no relato e na identificação: `features/new-report/steps/*.ts`, `step-styles.ts`
+- [x] T022 [US3] Revisão e protocolo com `PageSection`, `DataList`, `Notice` e `FormActions`: `features/new-report/review-page.ts`, `protocol-issued-page.ts`
+- [x] T023 [US3] Consulta e acompanhamento: formulário na coluna, `FormActions`, `CharCounter`, `Notice`, `PageSection`, `DataList`, "Sair" no cabeçalho, vão do título: `features/tracking/*.ts`, `features/attachments/attachment-picker.ts`
+- [x] T024 [US3] Institucionais sem `max-width` locais, com `PageSection` e `FormActions`: `features/home/home-page.ts`, `features/help/help-page.ts`, `features/not-found/not-found-page.ts`, `features/privacy/privacy-notice-content.ts`
+- [x] T025 [US3] Atualizar unitários e e2e afetados (contador, estrutura) e commit
 
 ## Phase 4: US4 Detalhe (P2)
 

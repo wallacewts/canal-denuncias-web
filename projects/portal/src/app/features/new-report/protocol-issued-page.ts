@@ -10,6 +10,7 @@ import { formatBytes } from '../attachments/attachment-rules';
 import { AttachmentUploads, type UploadItem } from './attachment-uploads';
 import { ReceiptState } from './receipt.state';
 import { downloadReceipt } from './receipt-file';
+import { DataList, FormActions, Notice, PageSection } from '@canal/shared/layout';
 
 type CopyTarget = 'protocol' | 'accessKey';
 const COPY_LABELS: Record<CopyTarget, string> = { protocol: 'Protocolo', accessKey: 'Chave' };
@@ -28,15 +29,19 @@ const UPLOADING_TITLE = 'Sair antes de terminar o envio dos anexos?';
     RouterLink,
     PageHeader,
     PortalDatePipe,
+    FormActions,
+    DataList,
+    Notice,
+    PageSection,
   ],
   template: `
     <lib-page-header title="Protocolo gerado" />
     @if (receipt.receipt(); as r) {
-      <p class="warning">
+      <lib-notice tone="warning" class="warning">
         <strong>Esta é a única vez que a chave aparece.</strong> Não é possível recuperá-la. Sem
         ela, você não consegue acompanhar a denúncia. Anote, copie ou baixe agora.
-      </p>
-      <dl>
+      </lib-notice>
+      <lib-data-list>
         <dt>Protocolo</dt>
         <dd>
           <span class="value" data-testid="protocol">{{ r.protocol }}</span>
@@ -49,8 +54,8 @@ const UPLOADING_TITLE = 'Sair antes de terminar o envio dos anexos?';
         <dd>
           <span data-testid="received-on">{{ r.receivedOn | portalDate }}</span>
         </dd>
-      </dl>
-      <div class="actions">
+      </lib-data-list>
+      <lib-form-actions>
         <button mat-stroked-button type="button" (click)="copy('protocol')">
           Copiar protocolo
         </button>
@@ -58,11 +63,10 @@ const UPLOADING_TITLE = 'Sair antes de terminar o envio dos anexos?';
         <button mat-stroked-button type="button" (click)="download()">
           Baixar comprovante (.txt)
         </button>
-      </div>
+      </lib-form-actions>
       <p role="status" class="status">{{ copyStatus() }}</p>
       @if (uploads.items().length) {
-        <section aria-labelledby="uploads-title" class="uploads">
-          <h2 id="uploads-title">Anexos</h2>
+        <lib-section heading="Anexos" headingId="uploads-title" class="uploads">
           <ul aria-label="Envio dos anexos">
             @for (item of uploads.items(); track item.id) {
               <li>
@@ -82,7 +86,7 @@ const UPLOADING_TITLE = 'Sair antes de terminar o envio dos anexos?';
               o protocolo e a chave.
             </p>
           }
-        </section>
+        </lib-section>
       }
       <mat-checkbox
         [checked]="receipt.acknowledged()"
@@ -90,7 +94,7 @@ const UPLOADING_TITLE = 'Sair antes de terminar o envio dos anexos?';
       >
         Guardei o protocolo e a chave
       </mat-checkbox>
-      <div class="actions">
+      <lib-form-actions>
         <button
           mat-flat-button
           type="button"
@@ -99,46 +103,27 @@ const UPLOADING_TITLE = 'Sair antes de terminar o envio dos anexos?';
         >
           Concluir
         </button>
-      </div>
+      </lib-form-actions>
     } @else {
       <p>
         O protocolo e a chave não podem mais ser exibidos. Se você enviou uma denúncia, use os dados
         que guardou.
       </p>
-      <div class="actions">
+      <lib-form-actions>
         <a mat-button routerLink="/consultar">Consultar uma denúncia</a>
         <a mat-button routerLink="/">Ir para o início</a>
-      </div>
+      </lib-form-actions>
     }
   `,
   styles: `
-    .warning {
-      max-width: var(--canal-width-reading);
-    }
-    dt {
-      font-weight: 700;
-    }
-    dd {
-      margin: 0 0 var(--canal-space-075);
-    }
     .value {
       font: var(--mat-sys-title-medium);
       font-family: monospace;
       user-select: all;
       overflow-wrap: anywhere;
     }
-    .actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: var(--canal-space-075) var(--canal-space-100);
-      margin-block: var(--canal-space-100);
-    }
     .status {
       min-height: 1.25rem;
-    }
-    .uploads h2 {
-      font: var(--mat-sys-title-medium);
-      margin: 0 0 var(--canal-space-050);
     }
     .uploads ul {
       list-style: none;

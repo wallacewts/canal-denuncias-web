@@ -19,6 +19,7 @@ import {
   formatBytes,
   selectFiles,
 } from './attachment-rules';
+import { Notice } from '@canal/shared/layout';
 
 /**
  * Escolha de anexos (PNEW-07, PTRK-03; padrão `AttachmentPicker` do design system): aviso de metadados, regras, botão
@@ -28,13 +29,13 @@ import {
  */
 @Component({
   selector: 'app-attachment-picker',
-  imports: [MatButtonModule],
+  imports: [MatButtonModule, Notice],
   template: `
-    <p class="notice" data-testid="metadata-notice">
+    <lib-notice tone="warning" class="notice" data-testid="metadata-notice">
       Os metadados dos arquivos (autor, localização, aparelho) são removidos no servidor antes de
       guardar. Mesmo assim, confira o conteúdo antes de enviar: o arquivo em si pode identificar
       você.
-    </p>
+    </lib-notice>
     <p class="hint">
       Até {{ max }} arquivos, de até 10 MB cada, em PDF, PNG, JPEG ou texto (.txt).
     </p>
@@ -97,12 +98,6 @@ import {
     }
     .notice {
       margin: 0;
-      max-width: var(--canal-width-reading);
-      padding: var(--canal-space-075) var(--canal-space-100);
-      border: 1px solid var(--canal-border);
-      border-radius: var(--mat-sys-corner-small);
-      background: var(--canal-warning-container);
-      color: var(--canal-on-warning-container);
     }
     .hint {
       margin: 0;
