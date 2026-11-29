@@ -98,6 +98,12 @@ export interface MockScenario {
   revealWindowSeconds?: number;
   /** Serviço de identidade: 503 `IDENTITY_SERVICE_UNAVAILABLE` na visualização. */
   identityService?: 'ok' | 'unavailable';
+  /** Indicadores (feature 017): período sem denúncias, todo grupo `"<3"` ou erro 500. */
+  reporting?: 'default' | 'empty' | 'suppressed' | 'error';
+  /** Série mensal (feature 017): meses alternados com `"<3"` ou erro 500. */
+  monthly?: 'default' | 'suppressed' | 'error';
+  /** Exportação CSV (feature 017): erro 500. */
+  reportingExport?: 'ok' | 'error';
 }
 
 /** Contadores do simulador (contracts/mock-api-tracking.md). */
@@ -114,6 +120,8 @@ export interface MockStats {
   uploadMessageIds: (string | null)[];
   /** Nomes dos cabeçalhos do último envio de anexo (prova do proxy, sem valores). */
   uploadHeaders: string[];
+  /** Chamadas aos indicadores (feature 017), com os parâmetros recebidos. */
+  reportingCalls: { route: 'summary' | 'monthly' | 'export'; params: Record<string, string> }[];
 }
 
 /** Contas e credenciais do simulador de autenticação (specs/004-backoffice-sign-in/contracts/auth-api.md). */

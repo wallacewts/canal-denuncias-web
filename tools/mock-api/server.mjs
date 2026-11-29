@@ -10,6 +10,7 @@ import { createServer } from 'node:http';
 import { handleAudit } from './audit.mjs';
 import { handleAuth, newAuthState } from './auth.mjs';
 import { handleCase } from './case.mjs';
+import { handleReporting } from './reporting.mjs';
 import { handleReports } from './reports.mjs';
 import { attachmentStats, handleReporterAttachments } from './reporter-attachments.mjs';
 import { handleSettings, publicCategoriesOf } from './settings.mjs';
@@ -112,6 +113,9 @@ const DEFAULT_SCENARIO = {
   audit: 'default', // default | empty | error (500) — trilha de auditoria (feature 011)
   verification: 'ok', // ok | broken | anchored | error (500) | slow
   attachments: 'ok', // ok | busy | antivirus-down | unavailable | rate-limited | slow (feature 014)
+  reporting: 'default', // default | empty | suppressed | error (500) — indicadores (feature 017)
+  monthly: 'default', // default | suppressed | error (500)
+  reportingExport: 'ok', // ok | error (500)
 };
 
 const daysFromToday = (n) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10);
@@ -141,6 +145,7 @@ const sessionOf = (req) => {
       submissions: 0,
       tracking: newTracking(),
       auth: newAuthState(),
+      reportingCalls: [], // parâmetros de cada chamada aos indicadores (feature 017)
     });
   return sessions.get(id);
 };
@@ -244,6 +249,7 @@ async function handleApi(req, res, url) {
     session.submissions = 0;
     session.tracking = newTracking();
     session.auth = newAuthState();
+    session.reportingCalls = [];
     res.writeHead(204);
     res.end();
     return true;
@@ -271,6 +277,7 @@ async function handleApi(req, res, url) {
         messages: t.messages,
         messageReads: t.messageReads,
         ...attachmentStats(t),
+        reportingCalls: session.reportingCalls,
       }),
       true
     );
@@ -313,6 +320,15 @@ async function handleApi(req, res, url) {
     return true;
   if (
     await handleAudit(req, res, url, session.auth, { json, apiError, scenario: session.scenario })
+  )
+    return true;
+  if (
+    handleReporting(req, res, url, session.auth, {
+      json,
+      apiError,
+      scenario: session.scenario,
+      calls: session.reportingCalls,
+    })
   )
     return true;
   if (
