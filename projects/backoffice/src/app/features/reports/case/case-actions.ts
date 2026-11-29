@@ -36,6 +36,7 @@ import { CASE_DIALOG_WIDTH } from './case-dialog';
 import { closingResult, stayingMessage, type CaseResult } from './case-result';
 import { SelfConflictDialog, type SelfConflictDialogData } from './self-conflict-dialog';
 import { TransitionDialog, type TransitionDialogData } from './transition-dialog';
+import { DataList } from '@canal/shared/layout';
 
 /**
  * Bloco "Tratativa" do detalhe (feature 008, R6 e contracts/case-screens.md): o estado do caso em `dl` e, nas
@@ -50,42 +51,59 @@ import { TransitionDialog, type TransitionDialogData } from './transition-dialog
     ReportDue,
     StaffDateTimePipe,
     StatusChip,
+    DataList,
   ],
   template: `
     <section aria-labelledby="case-title" data-testid="case-actions">
       <h2 #heading id="case-title" tabindex="-1">Tratativa</h2>
-      <dl>
-        <dt>Status</dt>
-        <dd><lib-status-chip [label]="statuses[report().status]" [tone]="tone()" /></dd>
+      <lib-data-list layout="grid">
+        <div>
+          <dt>Status</dt>
+          <dd><lib-status-chip [label]="statuses[report().status]" [tone]="tone()" /></dd>
+        </div>
         @if (report().outcome; as outcome) {
-          <dt>Desfecho</dt>
-          <dd>{{ outcomes[outcome] }}</dd>
+          <div>
+            <dt>Desfecho</dt>
+            <dd>{{ outcomes[outcome] }}</dd>
+          </div>
         }
-        <dt>Responsável</dt>
-        <dd>{{ report().assignedTo?.name ?? 'Sem responsável' }}</dd>
-        <dt>Prioridade</dt>
-        <dd>{{ priority() }}</dd>
-        <dt>Prazo</dt>
-        <dd>
-          <app-report-due
-            [status]="report().status"
-            [dueAt]="report().dueAt"
-            [overdue]="report().overdue"
-          />
-        </dd>
+        <div>
+          <dt>Responsável</dt>
+          <dd>{{ report().assignedTo?.name ?? 'Sem responsável' }}</dd>
+        </div>
+        <div>
+          <dt>Prioridade</dt>
+          <dd>{{ priority() }}</dd>
+        </div>
+        <div>
+          <dt>Prazo</dt>
+          <dd>
+            <app-report-due
+              [status]="report().status"
+              [dueAt]="report().dueAt"
+              [overdue]="report().overdue"
+            />
+          </dd>
+        </div>
         @if (report().replyDueAt; as replyDueAt) {
-          <dt>Prazo de resposta do denunciante</dt>
-          <dd>{{ replyDueAt | staffDateTime }}</dd>
+          <div>
+            <dt>Prazo de resposta do denunciante</dt>
+            <dd>{{ replyDueAt | staffDateTime }}</dd>
+          </div>
         }
         @if (report().closedAt; as closedAt) {
-          <dt>Encerrada em</dt>
-          <dd>{{ closedAt | staffDateTime }}</dd>
+          <div>
+            <dt>Encerrada em</dt>
+            <dd>{{ closedAt | staffDateTime }}</dd>
+          </div>
         }
         @if (report().retentionUntil; as retentionUntil) {
-          <dt>Expurgo previsto em</dt>
-          <dd>{{ retentionUntil | staffDateTime }}</dd>
+          <div>
+            <dt>Expurgo previsto em</dt>
+            <dd>{{ retentionUntil | staffDateTime }}</dd>
+          </div>
         }
-      </dl>
+      </lib-data-list>
 
       @if (report().allowedTransitions.length) {
         <div
@@ -183,21 +201,18 @@ import { TransitionDialog, type TransitionDialogData } from './transition-dialog
     </section>
   `,
   styles: `
+    /* Painel da tratativa (feature 018, D3): coluna ao lado das abas em telas largas, acima delas nas estreitas. */
+    :host {
+      display: block;
+    }
     section {
-      margin-block-end: var(--canal-space-150);
-      max-width: var(--canal-content-max-width);
+      padding: var(--canal-space-100) var(--canal-space-125);
+      border: 1px solid var(--canal-border);
+      border-radius: var(--mat-sys-corner-small);
+      background: var(--mat-sys-surface-container-low);
     }
     h2 {
       font: var(--mat-sys-title-medium);
-      margin: 0 0 var(--canal-space-050);
-    }
-    dl {
-      margin: 0;
-    }
-    dt {
-      font-weight: 700;
-    }
-    dd {
       margin: 0 0 var(--canal-space-075);
     }
     h3 {

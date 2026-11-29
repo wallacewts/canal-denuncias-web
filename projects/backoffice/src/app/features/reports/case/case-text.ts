@@ -6,10 +6,6 @@ export const NOTE_MAX = 5_000;
 
 const pt = (n: number) => n.toLocaleString('pt-BR');
 
-/** Contador visível do design system: "120 de 2.000 caracteres" (nunca `maxlength`, que corta em silêncio). */
-export const counterText = (length: number, max: number): string =>
-  `${pt(length)} de ${pt(max)} caracteres`;
-
 export const tooLongMessage = (max: number): string => `Use no máximo ${pt(max)} caracteres.`;
 
 /** Só espaços conta como vazio (a API recusa). */

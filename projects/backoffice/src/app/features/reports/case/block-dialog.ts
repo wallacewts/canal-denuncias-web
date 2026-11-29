@@ -14,7 +14,8 @@ import { StaffSession } from '../../auth/staff-session';
 import { roleLabels } from '../../users/roles';
 import type { BlockableUser } from '../case.types';
 import { closingResult, stayingMessage, type CaseResult } from './case-result';
-import { REASON_MAX, counterText, requiredText, tooLongMessage } from './case-text';
+import { REASON_MAX, requiredText, tooLongMessage } from './case-text';
+import { CharCounter, LoadError } from '@canal/shared/layout';
 
 export interface BlockDialogData {
   readonly reportId: string;
@@ -38,6 +39,8 @@ export interface BlockDialogData {
     FormFieldError,
     FieldErrorLink,
     LoadingState,
+    LoadError,
+    CharCounter,
   ],
   template: `
     <h2 mat-dialog-title>Bloquear pessoa</h2>
@@ -48,10 +51,7 @@ export interface BlockDialogData {
             <lib-loading-state label="Carregando as pessoas…" />
           }
           @case ('error') {
-            <div class="problem" role="alert">
-              <p>Não foi possível carregar as pessoas.</p>
-              <button mat-stroked-button type="button" (click)="load()">Tentar de novo</button>
-            </div>
+            <lib-load-error message="Não foi possível carregar as pessoas." (retry)="load()" />
           }
           @default {
             @if (users().length === 0) {
@@ -88,7 +88,9 @@ export interface BlockDialogData {
                   [libFieldError]="reasonError"
                   autocomplete="off"
                 ></textarea>
-                <mat-hint>{{ counter() }}</mat-hint>
+                <mat-hint align="end"
+                  ><lib-char-counter [length]="text().length" [max]="maxLength"
+                /></mat-hint>
               </mat-form-field>
               <lib-form-field-error
                 #reasonError
@@ -135,12 +137,6 @@ export interface BlockDialogData {
       background: var(--canal-warning-container);
       color: var(--canal-on-warning-container);
     }
-    .problem {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: var(--canal-space-075) var(--canal-space-100);
-    }
     .refusal {
       color: var(--mat-sys-error);
     }
@@ -165,7 +161,7 @@ export class BlockDialog {
     initialValue: null,
   });
   private readonly text = toSignal(this.form.controls.reason.valueChanges, { initialValue: '' });
-  protected readonly counter = computed(() => counterText(this.text().length, REASON_MAX));
+  protected readonly maxLength = REASON_MAX;
   protected readonly blocksAssignee = computed(
     () => this.chosen() !== null && this.chosen() === this.data.assignee?.id,
   );

@@ -1,7 +1,6 @@
 import {
   Component,
   DestroyRef,
-  computed,
   effect,
   inject,
   input,
@@ -21,7 +20,8 @@ import { classifyCaseError } from '../case-messages';
 import { CaseApi } from '../case.api';
 import type { InternalNote } from '../case.types';
 import { closingResult, stayingMessage, type CaseResult } from './case-result';
-import { NOTE_MAX, counterText, requiredText, tooLongMessage } from './case-text';
+import { NOTE_MAX, requiredText, tooLongMessage } from './case-text';
+import { CharCounter, FormActions, LoadError, Notice } from '@canal/shared/layout';
 
 const loaded = (n: number) => (n === 1 ? '1 nota carregada.' : `${n} notas carregadas.`);
 
@@ -41,19 +41,20 @@ const loaded = (n: number) => (n === 1 ? '1 nota carregada.' : `${n} notas carre
     FormFieldError,
     FieldErrorLink,
     StaffDateTimePipe,
+    LoadError,
+    Notice,
+    CharCounter,
+    FormActions,
   ],
   template: `
     <div data-testid="notes">
-      <p class="notice">Notas internas não são vistas pelo denunciante.</p>
+      <lib-notice class="notice">Notas internas não são vistas pelo denunciante.</lib-notice>
       @switch (state()) {
         @case ('loading') {
           <lib-loading-state label="Carregando as notas…" />
         }
         @case ('error') {
-          <div class="problem" role="alert">
-            <p>Não foi possível carregar as notas.</p>
-            <button mat-stroked-button type="button" (click)="reload()">Tentar de novo</button>
-          </div>
+          <lib-load-error message="Não foi possível carregar as notas." (retry)="reload()" />
         }
         @case ('ready') {
           @if (notes().length === 0) {
@@ -72,10 +73,7 @@ const loaded = (n: number) => (n === 1 ? '1 nota carregada.' : `${n} notas carre
             </ol>
           }
           @if (moreFailed()) {
-            <div class="problem" role="alert">
-              <p>Não foi possível carregar mais notas.</p>
-              <button mat-stroked-button type="button" (click)="loadMore()">Tentar de novo</button>
-            </div>
+            <lib-load-error message="Não foi possível carregar mais notas." (retry)="loadMore()" />
           } @else if (nextCursor()) {
             <button
               mat-stroked-button
@@ -101,7 +99,9 @@ const loaded = (n: number) => (n === 1 ? '1 nota carregada.' : `${n} notas carre
               [libFieldError]="bodyError"
               autocomplete="off"
             ></textarea>
-            <mat-hint>{{ counter() }}</mat-hint>
+            <mat-hint align="end"
+              ><lib-char-counter [length]="text().length" [max]="maxLength"
+            /></mat-hint>
           </mat-form-field>
           <lib-form-field-error
             #bodyError
@@ -111,7 +111,9 @@ const loaded = (n: number) => (n === 1 ? '1 nota carregada.' : `${n} notas carre
           @if (refusal()) {
             <p class="refusal" role="alert">{{ refusal() }}</p>
           }
-          <button mat-flat-button type="submit" [disabled]="sending()">Registrar nota</button>
+          <lib-form-actions>
+            <button mat-flat-button type="submit" [disabled]="sending()">Registrar nota</button>
+          </lib-form-actions>
         </form>
       }
       <p role="status" class="announcer" data-testid="notes-announcer">{{ announcement() }}</p>
@@ -119,11 +121,6 @@ const loaded = (n: number) => (n === 1 ? '1 nota carregada.' : `${n} notas carre
   `,
   styles: `
     .notice {
-      margin-top: 0;
-      padding: var(--canal-space-075) var(--canal-space-100);
-      border: 1px solid var(--canal-border);
-      border-radius: var(--mat-sys-corner-small);
-      background: var(--mat-sys-surface-container);
       font-weight: 700;
     }
     .notes {
@@ -163,12 +160,6 @@ const loaded = (n: number) => (n === 1 ? '1 nota carregada.' : `${n} notas carre
     .write mat-form-field {
       width: 100%;
     }
-    .problem {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: var(--canal-space-075) var(--canal-space-100);
-    }
     .refusal {
       color: var(--mat-sys-error);
     }
@@ -201,7 +192,7 @@ export class NotesPanel {
     body: new FormControl('', { nonNullable: true, validators: requiredText(NOTE_MAX) }),
   });
   private readonly text = toSignal(this.form.controls.body.valueChanges, { initialValue: '' });
-  protected readonly counter = computed(() => counterText(this.text().length, NOTE_MAX));
+  protected readonly maxLength = NOTE_MAX;
 
   constructor() {
     effect(() => {

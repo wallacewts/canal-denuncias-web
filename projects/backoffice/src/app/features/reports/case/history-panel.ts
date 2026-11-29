@@ -17,6 +17,7 @@ import { CaseApi } from '../case.api';
 import type { HistoryEvent } from '../case.types';
 import { OUTCOME_LABELS } from '../report-labels';
 import { closingResult, type CaseResult } from './case-result';
+import { LoadError } from '@canal/shared/layout';
 
 /**
  * Aba "Linha do tempo" (BREP-03; feature 008, R12): eventos do caso em ordem cronológica, com autor (nome da equipe,
@@ -26,7 +27,7 @@ import { closingResult, type CaseResult } from './case-result';
  */
 @Component({
   selector: 'app-history-panel',
-  imports: [LoadingState, MatButtonModule, StaffDateTimePipe],
+  imports: [LoadingState, MatButtonModule, StaffDateTimePipe, LoadError],
   template: `
     <div data-testid="history">
       @switch (state()) {
@@ -34,10 +35,7 @@ import { closingResult, type CaseResult } from './case-result';
           <lib-loading-state label="Carregando a linha do tempo…" />
         }
         @case ('error') {
-          <div class="problem" role="alert">
-            <p>Não foi possível carregar a linha do tempo.</p>
-            <button mat-stroked-button type="button" (click)="load()">Tentar de novo</button>
-          </div>
+          <lib-load-error message="Não foi possível carregar a linha do tempo." (retry)="load()" />
         }
         @case ('ready') {
           @if (events().length === 0) {
@@ -86,12 +84,6 @@ import { closingResult, type CaseResult } from './case-result';
     .pre {
       white-space: pre-wrap;
       overflow-wrap: anywhere;
-    }
-    .problem {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: var(--canal-space-075) var(--canal-space-100);
     }
   `,
 })

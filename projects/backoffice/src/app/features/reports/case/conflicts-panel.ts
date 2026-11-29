@@ -18,6 +18,7 @@ import type { AccessBlock } from '../case.types';
 import { BlockDialog, type BlockDialogData } from './block-dialog';
 import { CASE_DIALOG_WIDTH } from './case-dialog';
 import { closingResult, stayingMessage, type CaseResult } from './case-result';
+import { LoadError } from '@canal/shared/layout';
 
 /**
  * Aba "Conflitos de interesse", só para quem tria (BCASE-06; feature 008, R10): bloqueios ativos com o motivo
@@ -26,7 +27,7 @@ import { closingResult, stayingMessage, type CaseResult } from './case-result';
  */
 @Component({
   selector: 'app-conflicts-panel',
-  imports: [LoadingState, MatButtonModule, StaffDateTimePipe],
+  imports: [LoadingState, MatButtonModule, StaffDateTimePipe, LoadError],
   template: `
     <div data-testid="conflicts">
       <button mat-stroked-button type="button" class="block" (click)="openBlock($event)">
@@ -37,10 +38,7 @@ import { closingResult, stayingMessage, type CaseResult } from './case-result';
           <lib-loading-state label="Carregando os bloqueios…" />
         }
         @case ('error') {
-          <div class="problem" role="alert">
-            <p>Não foi possível carregar os bloqueios.</p>
-            <button mat-stroked-button type="button" (click)="load()">Tentar de novo</button>
-          </div>
+          <lib-load-error message="Não foi possível carregar os bloqueios." (retry)="load()" />
         }
         @case ('ready') {
           @if (blocks().length === 0) {
@@ -105,12 +103,6 @@ import { closingResult, stayingMessage, type CaseResult } from './case-result';
     .reason {
       white-space: pre-wrap;
       overflow-wrap: anywhere;
-    }
-    .problem {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: var(--canal-space-075) var(--canal-space-100);
     }
     .refusal {
       color: var(--mat-sys-error);

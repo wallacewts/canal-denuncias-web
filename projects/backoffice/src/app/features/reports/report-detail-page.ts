@@ -40,6 +40,7 @@ import {
 } from './report-labels';
 import { ReportsApi } from './reports.api';
 import type { ReportDetail } from './reports.types';
+import { DataList, LoadError, Notice, PageSection } from '@canal/shared/layout';
 
 type ViewState = 'loading' | 'ready' | 'error' | 'not-found' | 'shredded';
 
@@ -80,6 +81,10 @@ const textOrNotInformed = (value: string | undefined): string =>
     PageHeader,
     RouterLink,
     StaffDateTimePipe,
+    DataList,
+    LoadError,
+    Notice,
+    PageSection,
   ],
   providers: [ReportDetailState],
   template: `
@@ -107,148 +112,151 @@ const textOrNotInformed = (value: string | undefined): string =>
         </p>
       }
       @case ('error') {
-        <div class="problem" role="alert">
-          <p>Não foi possível abrir a denúncia.</p>
-          <button mat-stroked-button type="button" (click)="load()">Tentar de novo</button>
-        </div>
+        <lib-load-error message="Não foi possível abrir a denúncia." (retry)="load()" />
       }
       @case ('ready') {
         @if (report(); as r) {
-          <app-case-actions [report]="r" (result)="onResult($event)" />
-          <mat-tab-group
-            aria-label="Seções da denúncia"
-            preserveContent
-            mat-stretch-tabs="false"
-            [(selectedIndex)]="tab"
-          >
-            <mat-tab label="Relato">
-              <section aria-labelledby="report-meta-title">
-                <h2 id="report-meta-title">Dados da denúncia</h2>
-                <dl data-testid="report-detail">
-                  <dt>Categoria</dt>
-                  <dd>{{ r.category.name }}</dd>
-                  <dt>Tipo de denunciante</dt>
-                  <dd>{{ reporterTypes[r.reporterType] }}</dd>
-                  <dt>Recebida em</dt>
-                  <dd>{{ r.receivedAt | staffDateTime }}</dd>
-                </dl>
-              </section>
-              @if (r.hasIdentity) {
-                <p class="notice" data-testid="identity-notice">
-                  O denunciante se identificou. A identidade fica lacrada e só é revelada pelo fluxo
-                  de revelação, com justificativa e aprovação.
-                </p>
-              }
-              <section aria-labelledby="report-content-title">
-                <h2 id="report-content-title">Relato</h2>
-                <dl data-testid="report-content">
-                  <dt>Descrição</dt>
-                  <dd class="pre">{{ r.content.description }}</dd>
-                  <dt>Quando aconteceu</dt>
-                  <dd>{{ occurred(r) }}</dd>
-                  @for (item of texts(r); track item.label) {
-                    <dt>{{ item.label }}</dt>
-                    <dd class="pre">{{ item.value }}</dd>
-                  }
-                  <dt>Tipos de dados</dt>
-                  <dd>{{ dataTypes(r) }}</dd>
-                  <dt>Envolvidos</dt>
-                  <dd>
-                    @if (involved(r).length) {
-                      <ul>
-                        @for (person of involved(r); track $index) {
-                          <li>{{ person }}</li>
-                        }
-                      </ul>
-                    } @else {
-                      Nenhum informado
+          <!-- Tratativa ao lado das abas quando a área comporta as sete abas sem paginação; acima delas, senão (D3). -->
+          <div class="detail">
+            <div class="layout">
+              <app-case-actions class="case" [report]="r" (result)="onResult($event)" />
+              <mat-tab-group
+                class="tabs canal-tabs-compact"
+                aria-label="Seções da denúncia"
+                preserveContent
+                mat-stretch-tabs="false"
+                [(selectedIndex)]="tab"
+              >
+                <mat-tab label="Relato">
+                  <div class="tab-body">
+                    <lib-section heading="Dados da denúncia" headingId="report-meta-title">
+                      <lib-data-list layout="inline" data-testid="report-detail">
+                        <dt>Categoria</dt>
+                        <dd>{{ r.category.name }}</dd>
+                        <dt>Tipo de denunciante</dt>
+                        <dd>{{ reporterTypes[r.reporterType] }}</dd>
+                        <dt>Recebida em</dt>
+                        <dd>{{ r.receivedAt | staffDateTime }}</dd>
+                      </lib-data-list>
+                    </lib-section>
+                    @if (r.hasIdentity) {
+                      <lib-notice data-testid="identity-notice">
+                        O denunciante se identificou. A identidade fica lacrada e só é revelada pelo
+                        fluxo de revelação, com justificativa e aprovação.
+                      </lib-notice>
                     }
-                  </dd>
-                  @for (item of closingTexts(r); track item.label) {
-                    <dt>{{ item.label }}</dt>
-                    <dd class="pre">{{ item.value }}</dd>
-                  }
-                </dl>
-              </section>
-            </mat-tab>
-            <mat-tab label="Mensagens">
-              <ng-template matTabContent>
-                <div class="tab-body">
-                  <app-messages-panel
-                    [reportId]="r.id"
-                    [canWrite]="canTreat()"
-                    [closed]="r.closedAt !== null"
-                    [active]="tab() === 1"
-                    (result)="onResult($event)"
-                  />
-                </div>
-              </ng-template>
-            </mat-tab>
-            <mat-tab label="Anexos">
-              <ng-template matTabContent>
-                <div class="tab-body">
-                  <app-attachments-panel
-                    [reportId]="r.id"
-                    [canWrite]="canTreat()"
-                    [closed]="r.closedAt !== null"
-                    [active]="tab() === 2"
-                    (result)="onResult($event)"
-                  />
-                </div>
-              </ng-template>
-            </mat-tab>
-            <mat-tab label="Notas internas">
-              <ng-template matTabContent>
-                <div class="tab-body">
-                  <app-notes-panel
-                    [reportId]="r.id"
-                    [canWrite]="canTreat()"
-                    [active]="tab() === 3"
-                    (result)="onResult($event)"
-                  />
-                </div>
-              </ng-template>
-            </mat-tab>
-            <mat-tab label="Linha do tempo">
-              <ng-template matTabContent>
-                <div class="tab-body">
-                  <app-history-panel
-                    [reportId]="r.id"
-                    [active]="tab() === 4"
-                    [version]="caseVersion()"
-                    (result)="onResult($event)"
-                  />
-                </div>
-              </ng-template>
-            </mat-tab>
-            @if (showIdentity()) {
-              <mat-tab label="Identidade">
-                <ng-template matTabContent>
-                  <div class="tab-body">
-                    <app-identity-panel
-                      [reportId]="r.id"
-                      [active]="tab() === identityTab"
-                      (result)="onResult($event)"
-                    />
+                    <lib-section heading="Relato" headingId="report-content-title" class="reading">
+                      <lib-data-list data-testid="report-content">
+                        <dt>Descrição</dt>
+                        <dd class="pre">{{ r.content.description }}</dd>
+                        <dt>Quando aconteceu</dt>
+                        <dd>{{ occurred(r) }}</dd>
+                        @for (item of texts(r); track item.label) {
+                          <dt>{{ item.label }}</dt>
+                          <dd class="pre">{{ item.value }}</dd>
+                        }
+                        <dt>Tipos de dados</dt>
+                        <dd>{{ dataTypes(r) }}</dd>
+                        <dt>Envolvidos</dt>
+                        <dd>
+                          @if (involved(r).length) {
+                            <ul>
+                              @for (person of involved(r); track $index) {
+                                <li>{{ person }}</li>
+                              }
+                            </ul>
+                          } @else {
+                            Nenhum informado
+                          }
+                        </dd>
+                        @for (item of closingTexts(r); track item.label) {
+                          <dt>{{ item.label }}</dt>
+                          <dd class="pre">{{ item.value }}</dd>
+                        }
+                      </lib-data-list>
+                    </lib-section>
                   </div>
-                </ng-template>
-              </mat-tab>
-            }
-            @if (canTriage()) {
-              <mat-tab label="Conflitos de interesse">
-                <ng-template matTabContent>
-                  <div class="tab-body">
-                    <app-conflicts-panel
-                      [reportId]="r.id"
-                      [assignee]="r.assignedTo"
-                      [active]="tab() === conflictsTab()"
-                      (result)="onResult($event)"
-                    />
-                  </div>
-                </ng-template>
-              </mat-tab>
-            }
-          </mat-tab-group>
+                </mat-tab>
+                <mat-tab label="Mensagens">
+                  <ng-template matTabContent>
+                    <div class="tab-body">
+                      <app-messages-panel
+                        [reportId]="r.id"
+                        [canWrite]="canTreat()"
+                        [closed]="r.closedAt !== null"
+                        [active]="tab() === 1"
+                        (result)="onResult($event)"
+                      />
+                    </div>
+                  </ng-template>
+                </mat-tab>
+                <mat-tab label="Anexos">
+                  <ng-template matTabContent>
+                    <div class="tab-body">
+                      <app-attachments-panel
+                        [reportId]="r.id"
+                        [canWrite]="canTreat()"
+                        [closed]="r.closedAt !== null"
+                        [active]="tab() === 2"
+                        (result)="onResult($event)"
+                      />
+                    </div>
+                  </ng-template>
+                </mat-tab>
+                <mat-tab label="Notas internas">
+                  <ng-template matTabContent>
+                    <div class="tab-body">
+                      <app-notes-panel
+                        [reportId]="r.id"
+                        [canWrite]="canTreat()"
+                        [active]="tab() === 3"
+                        (result)="onResult($event)"
+                      />
+                    </div>
+                  </ng-template>
+                </mat-tab>
+                <mat-tab label="Linha do tempo">
+                  <ng-template matTabContent>
+                    <div class="tab-body">
+                      <app-history-panel
+                        [reportId]="r.id"
+                        [active]="tab() === 4"
+                        [version]="caseVersion()"
+                        (result)="onResult($event)"
+                      />
+                    </div>
+                  </ng-template>
+                </mat-tab>
+                @if (showIdentity()) {
+                  <mat-tab label="Identidade">
+                    <ng-template matTabContent>
+                      <div class="tab-body">
+                        <app-identity-panel
+                          [reportId]="r.id"
+                          [active]="tab() === identityTab"
+                          (result)="onResult($event)"
+                        />
+                      </div>
+                    </ng-template>
+                  </mat-tab>
+                }
+                @if (canTriage()) {
+                  <mat-tab label="Conflitos de interesse">
+                    <ng-template matTabContent>
+                      <div class="tab-body">
+                        <app-conflicts-panel
+                          [reportId]="r.id"
+                          [assignee]="r.assignedTo"
+                          [active]="tab() === conflictsTab()"
+                          (result)="onResult($event)"
+                        />
+                      </div>
+                    </ng-template>
+                  </mat-tab>
+                }
+              </mat-tab-group>
+            </div>
+          </div>
         }
       }
     }
@@ -259,22 +267,24 @@ const textOrNotInformed = (value: string | undefined): string =>
       display: inline-block;
       margin-bottom: var(--canal-space-075);
     }
-    section {
-      margin-block-end: var(--canal-space-150);
+    /* Grade do detalhe (feature 018, D3): a consulta de contêiner usa a largura da área do detalhe (sem o menu). */
+    .detail {
+      container-type: inline-size;
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--canal-space-150);
+      align-items: start;
+    }
+    /* 66rem: as sete abas compactas (cerca de 730 px) cabem em 5/7 da área, com a tratativa nos outros 2/7. */
+    @container (min-width: 66rem) {
+      .layout {
+        grid-template-columns: minmax(0, 2fr) minmax(0, 5fr);
+      }
+    }
+    .reading {
       max-width: var(--canal-content-max-width);
-    }
-    h2 {
-      font: var(--mat-sys-title-medium);
-      margin: 0 0 var(--canal-space-050);
-    }
-    dl {
-      margin: 0;
-    }
-    dt {
-      font-weight: 700;
-    }
-    dd {
-      margin: 0 0 var(--canal-space-075);
     }
     dd ul {
       margin: 0;
@@ -284,30 +294,12 @@ const textOrNotInformed = (value: string | undefined): string =>
       white-space: pre-wrap;
       overflow-wrap: anywhere;
     }
-    .notice {
-      max-width: var(--canal-content-max-width);
-      padding: var(--canal-space-075) var(--canal-space-100);
-      border: 1px solid var(--canal-border);
-      border-radius: var(--mat-sys-corner-small);
-      background: var(--mat-sys-surface-container);
-    }
-    .problem {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: var(--canal-space-075) var(--canal-space-100);
-    }
     .unavailable {
       font: var(--mat-sys-title-medium);
     }
-    .problem p {
-      margin: 0;
-    }
-    mat-tab-group {
-      max-width: var(--canal-content-max-width);
-    }
-    .tab-body,
-    mat-tab-group section {
+    /* flow-root contém as margens dos painéis: o corpo da aba não ganha rolagem interna de poucos px (P10). */
+    .tab-body {
+      display: flow-root;
       padding-block-start: var(--canal-space-100);
     }
     .announcer:empty {

@@ -21,7 +21,8 @@ import { classifyCaseError, classifyMessageError } from '../case-messages';
 import { CaseApi } from '../case.api';
 import type { MessageAuthor, StaffMessage } from '../case.types';
 import { closingResult, type CaseResult } from './case-result';
-import { NOTE_MAX, counterText, requiredText, tooLongMessage } from './case-text';
+import { NOTE_MAX, requiredText, tooLongMessage } from './case-text';
+import { CharCounter, FormActions, LoadError, Notice } from '@canal/shared/layout';
 
 /** Limite do texto da mensagem no contrato (MSG-03): o mesmo da nota. */
 const MESSAGE_MAX = NOTE_MAX;
@@ -50,6 +51,10 @@ export const messageAuthorLabel = (author: MessageAuthor): string =>
     FormFieldError,
     FieldErrorLink,
     StaffDateTimePipe,
+    LoadError,
+    Notice,
+    CharCounter,
+    FormActions,
   ],
   template: `
     <div data-testid="messages">
@@ -70,10 +75,7 @@ export const messageAuthorLabel = (author: MessageAuthor): string =>
           <lib-loading-state label="Carregando as mensagens…" />
         }
         @case ('error') {
-          <div class="problem" role="alert">
-            <p>Não foi possível carregar as mensagens.</p>
-            <button mat-stroked-button type="button" (click)="reload()">Tentar de novo</button>
-          </div>
+          <lib-load-error message="Não foi possível carregar as mensagens." (retry)="reload()" />
         }
         @case ('ready') {
           @if (messages().length === 0) {
@@ -95,10 +97,10 @@ export const messageAuthorLabel = (author: MessageAuthor): string =>
             </ol>
           }
           @if (moreFailed()) {
-            <div class="problem" role="alert">
-              <p>Não foi possível carregar mais mensagens.</p>
-              <button mat-stroked-button type="button" (click)="loadMore()">Tentar de novo</button>
-            </div>
+            <lib-load-error
+              message="Não foi possível carregar mais mensagens."
+              (retry)="loadMore()"
+            />
           } @else if (nextCursor()) {
             <button
               mat-stroked-button
@@ -115,9 +117,9 @@ export const messageAuthorLabel = (author: MessageAuthor): string =>
 
       @if (showForm()) {
         <form [formGroup]="form" (ngSubmit)="submit()" novalidate class="write">
-          <p class="notice">
+          <lib-notice class="notice">
             O denunciante vê a mensagem como "Equipe de apuração", sem o seu nome.
-          </p>
+          </lib-notice>
           <mat-form-field appearance="outline">
             <mat-label>Nova mensagem</mat-label>
             <textarea
@@ -127,7 +129,9 @@ export const messageAuthorLabel = (author: MessageAuthor): string =>
               [libFieldError]="bodyError"
               autocomplete="off"
             ></textarea>
-            <mat-hint>{{ counter() }}</mat-hint>
+            <mat-hint align="end"
+              ><lib-char-counter [length]="text().length" [max]="maxLength"
+            /></mat-hint>
           </mat-form-field>
           <lib-form-field-error
             #bodyError
@@ -137,9 +141,11 @@ export const messageAuthorLabel = (author: MessageAuthor): string =>
           @if (refusal()) {
             <p class="refusal" role="alert">{{ refusal() }}</p>
           }
-          <button mat-flat-button type="submit" [disabled]="sending() || closedRefusal()">
-            Enviar mensagem
-          </button>
+          <lib-form-actions>
+            <button mat-flat-button type="submit" [disabled]="sending() || closedRefusal()">
+              Enviar mensagem
+            </button>
+          </lib-form-actions>
         </form>
       } @else if (canWrite() && closed()) {
         <p class="closed">Esta denúncia foi encerrada. A conversa fica disponível para leitura.</p>
@@ -200,21 +206,8 @@ export const messageAuthorLabel = (author: MessageAuthor): string =>
     .write mat-form-field {
       width: 100%;
     }
-    .notice {
-      margin-top: 0;
-      padding: var(--canal-space-075) var(--canal-space-100);
-      border: 1px solid var(--canal-border);
-      border-radius: var(--mat-sys-corner-small);
-      background: var(--mat-sys-surface-container);
-    }
     .closed {
       margin-top: var(--canal-space-150);
-    }
-    .problem {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: var(--canal-space-075) var(--canal-space-100);
     }
     .refusal {
       color: var(--mat-sys-error);
@@ -254,7 +247,7 @@ export class MessagesPanel {
     body: new FormControl('', { nonNullable: true, validators: requiredText(MESSAGE_MAX) }),
   });
   private readonly text = toSignal(this.form.controls.body.valueChanges, { initialValue: '' });
-  protected readonly counter = computed(() => counterText(this.text().length, MESSAGE_MAX));
+  protected readonly maxLength = MESSAGE_MAX;
   protected readonly showForm = computed(
     () => this.canWrite() && (!this.closed() || this.closedRefusal()),
   );

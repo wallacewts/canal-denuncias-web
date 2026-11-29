@@ -28,6 +28,7 @@ import { AttachmentsApi } from '../attachments.api';
 import type { StaffAttachment } from '../attachments.types';
 import { classifyCaseError } from '../case-messages';
 import { closingResult, type CaseResult } from './case-result';
+import { LoadError, Notice } from '@canal/shared/layout';
 
 const DOWNLOAD_MISSING = 'Não foi possível baixar este anexo. A lista foi atualizada.';
 
@@ -39,22 +40,19 @@ const DOWNLOAD_MISSING = 'Não foi possível baixar este anexo. A lista foi atua
  */
 @Component({
   selector: 'app-attachments-panel',
-  imports: [LoadingState, MatButtonModule, StaffDateTimePipe],
+  imports: [LoadingState, MatButtonModule, StaffDateTimePipe, LoadError, Notice],
   template: `
     <div data-testid="attachments">
       <h2 id="attachments-title">Anexos da denúncia</h2>
-      <p class="notice" data-testid="scan-notice">
+      <lib-notice class="notice" data-testid="scan-notice">
         Só ficam guardados os arquivos aprovados pelo antivírus. Os recusados não entram na lista.
-      </p>
+      </lib-notice>
       @switch (state()) {
         @case ('loading') {
           <lib-loading-state label="Carregando os anexos…" />
         }
         @case ('error') {
-          <div class="problem" role="alert">
-            <p>Não foi possível carregar os anexos.</p>
-            <button mat-stroked-button type="button" (click)="reload()">Tentar de novo</button>
-          </div>
+          <lib-load-error message="Não foi possível carregar os anexos." (retry)="reload()" />
         }
         @case ('ready') {
           @if (items().length === 0) {
@@ -91,10 +89,10 @@ const DOWNLOAD_MISSING = 'Não foi possível baixar este anexo. A lista foi atua
 
       @if (showUpload()) {
         <div class="upload">
-          <p class="notice">
+          <lib-notice class="notice">
             O arquivo fica só para a equipe; o denunciante não o vê. Aceitos: PDF, PNG, JPEG ou
             texto (.txt), até 10 MB.
-          </p>
+          </lib-notice>
           <input
             #picker
             type="file"
@@ -131,13 +129,6 @@ const DOWNLOAD_MISSING = 'Não foi possível baixar este anexo. A lista foi atua
     h2 {
       font: var(--mat-sys-title-medium);
       margin: 0 0 var(--canal-space-075);
-    }
-    .notice {
-      margin-top: 0;
-      padding: var(--canal-space-075) var(--canal-space-100);
-      border: 1px solid var(--canal-border);
-      border-radius: var(--mat-sys-corner-small);
-      background: var(--mat-sys-surface-container);
     }
     .items {
       list-style: none;
@@ -178,12 +169,6 @@ const DOWNLOAD_MISSING = 'Não foi possível baixar este anexo. A lista foi atua
     }
     .picker {
       display: none;
-    }
-    .problem {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: var(--canal-space-075) var(--canal-space-100);
     }
     .refusal {
       color: var(--mat-sys-error);

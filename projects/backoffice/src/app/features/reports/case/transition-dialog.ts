@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -15,7 +15,8 @@ import type { CaseTransition, TransitionBody } from '../case.types';
 import { OUTCOME_LABELS, STATUS_LABELS } from '../report-labels';
 import type { Outcome, ReportStatus } from '../reports.types';
 import { closingResult, stayingMessage, type CaseResult } from './case-result';
-import { REASON_MAX, counterText, requiredText, tooLongMessage } from './case-text';
+import { REASON_MAX, requiredText, tooLongMessage } from './case-text';
+import { CharCounter } from '@canal/shared/layout';
 
 export interface TransitionDialogData {
   readonly reportId: string;
@@ -41,6 +42,7 @@ const OUTCOMES = Object.keys(OUTCOME_LABELS) as Outcome[];
     MatRadioModule,
     FormFieldError,
     FieldErrorLink,
+    CharCounter,
   ],
   template: `
     <h2 mat-dialog-title>Mudar para {{ statuses[data.transition.to] }}?</h2>
@@ -72,7 +74,9 @@ const OUTCOMES = Object.keys(OUTCOME_LABELS) as Outcome[];
               [libFieldError]="justificationError"
               autocomplete="off"
             ></textarea>
-            <mat-hint>{{ counter() }}</mat-hint>
+            <mat-hint align="end"
+              ><lib-char-counter [length]="text().length" [max]="maxLength"
+            /></mat-hint>
           </mat-form-field>
           <lib-form-field-error
             #justificationError
@@ -147,7 +151,7 @@ export class TransitionDialog {
     justification: this.justification,
   });
   private readonly text = toSignal(this.justification.valueChanges, { initialValue: '' });
-  protected readonly counter = computed(() => counterText(this.text().length, REASON_MAX));
+  protected readonly maxLength = REASON_MAX;
 
   protected submit(): void {
     if (this.sending()) return;

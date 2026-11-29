@@ -9,6 +9,7 @@ import { classifyCaseError } from '../case-messages';
 import { CaseApi } from '../case.api';
 import type { AssignableUser } from '../case.types';
 import { closingResult, stayingMessage, type CaseResult } from './case-result';
+import { LoadError } from '@canal/shared/layout';
 
 export interface AssigneeDialogData {
   readonly reportId: string;
@@ -28,6 +29,7 @@ export interface AssigneeDialogData {
     MatRadioModule,
     FormFieldError,
     LoadingState,
+    LoadError,
   ],
   template: `
     <h2 mat-dialog-title>Alterar responsável</h2>
@@ -38,10 +40,7 @@ export interface AssigneeDialogData {
             <lib-loading-state label="Carregando as analistas…" />
           }
           @case ('error') {
-            <div class="problem" role="alert">
-              <p>Não foi possível carregar as analistas.</p>
-              <button mat-stroked-button type="button" (click)="load()">Tentar de novo</button>
-            </div>
+            <lib-load-error message="Não foi possível carregar as analistas." (retry)="load()" />
           }
           @default {
             @if (users().length === 0) {
@@ -87,12 +86,6 @@ export interface AssigneeDialogData {
     .options {
       display: flex;
       flex-direction: column;
-    }
-    .problem {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: var(--canal-space-075) var(--canal-space-100);
     }
     .refusal {
       color: var(--mat-sys-error);

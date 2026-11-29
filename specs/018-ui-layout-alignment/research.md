@@ -47,14 +47,16 @@ cópias de `.visually-hidden` (caixa, prazo, usuários, auditoria), o `.announce
 ## R4. Abas do detalhe sem paginação (D3, P2)
 
 **Decisão:** tirar o `max-width: 72ch` do `mat-tab-group`; deixar as abas do detalhe com o espaçamento compacto
-(`space-075` de cada lado do rótulo, por uma classe do canal aplicada ao grupo e escrita no tema, porque o rótulo fica
+(`space-0625` de cada lado do rótulo e sem a largura mínima de 90 px do Material, por uma classe do canal aplicada ao grupo e escrita no tema, porque o rótulo fica
 no template do `MatTabHeader`); grade do detalhe com consulta de contêiner: a partir de 66rem de área, duas colunas
 (abas 5fr, tratativa 2fr); abaixo, a tratativa acima das abas em grade compacta (`auto-fill` com `minmax(min(12rem,
 100%), 1fr)`).
 
-**Medição:** as sete abas da Gestora somam 897 px com o espaçamento do Material (24 px) e 729 px com 12 px. Com o menu
-de 256 px e o gutter de 16 px, a área do detalhe tem 736 px em 1024 px de janela (abas cabem empilhadas), 1078 px em
-1366 (duas colunas: abas 753 px) e 1152 px em 1440.
+**Medição:** as sete abas da Gestora somam 897 px com o espaçamento do Material (24 px de cada lado e largura mínima de
+90 px). Com 12 px de cada lado ainda somavam 772 px (a largura mínima segurava três abas) e paginavam em 1024 e 1366 px
+(medido no e2e); com `space-0625` e sem a largura mínima, ficam em cerca de 700 px. Com o menu de 256 px e o gutter de
+16 px, a área do detalhe tem 736 px em 1024 px de janela (abas cabem empilhadas), 1078 px em 1366 (duas colunas: abas
+753 px) e 1152 px em 1440.
 
 ## R5. Larguras por tipo de página (D1)
 

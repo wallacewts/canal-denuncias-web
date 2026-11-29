@@ -22,4 +22,4 @@ Tema (`_theme.scss`):
 - `--canal-width-reading: 65ch`, `--canal-content-max-width: 72ch` (já existia), `--canal-width-form-narrow: 28rem`,
   `--canal-width-form-medium: 32rem`, `--canal-width-first-access: 36rem`, `--canal-width-admin: 90rem` (novo).
 - `.canal-visually-hidden`: texto só para leitor de tela, com `inset-inline-start: 0`.
-- `.canal-tabs-compact .mdc-tab`: rótulo das abas com `padding-inline: var(--canal-space-075)`.
+- `.canal-tabs-compact .mdc-tab`: rótulo das abas com `padding-inline: var(--canal-space-0625)` e sem a largura mínima de 90 px do Material.

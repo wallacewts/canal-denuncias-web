@@ -99,7 +99,8 @@
   // Abas com o espaçamento compacto do canal (detalhe da denúncia, feature 018): o rótulo vem do template do
   // MatTabHeader, fora do CSS encapsulado da página, e o Material não tem token para esse espaçamento.
   .canal-tabs-compact .mdc-tab {
-    padding-inline: var(--canal-space-075);
+    min-width: 0;
+    padding-inline: var(--canal-space-0625);
   }
 
   // Foco sempre visível para quem navega por teclado (WCAG 2.4.7).

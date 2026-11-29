@@ -37,6 +37,7 @@ import {
 } from './identity-messages';
 import { IdentityApi } from './identity.api';
 import type { RevealedIdentity, RevealRequestSummary } from './identity.types';
+import { CharCounter, FormActions, LoadError, Notice } from '@canal/shared/layout';
 
 const pt = (n: number) => n.toLocaleString('pt-BR');
 
@@ -63,6 +64,10 @@ const notBlank = (control: AbstractControl): ValidationErrors | null =>
     FormFieldError,
     FieldErrorLink,
     StaffDateTimePipe,
+    LoadError,
+    Notice,
+    CharCounter,
+    FormActions,
   ],
   template: `
     <div data-testid="identity">
@@ -72,10 +77,10 @@ const notBlank = (control: AbstractControl): ValidationErrors | null =>
           <lib-loading-state label="Carregando os pedidos de revelação…" />
         }
         @case ('error') {
-          <div class="problem" role="alert">
-            <p>Não foi possível carregar os pedidos de revelação.</p>
-            <button mat-stroked-button type="button" (click)="reload()">Tentar de novo</button>
-          </div>
+          <lib-load-error
+            message="Não foi possível carregar os pedidos de revelação."
+            (retry)="reload()"
+          />
         }
         @case ('ready') {
           @switch (view().kind) {
@@ -93,11 +98,11 @@ const notBlank = (control: AbstractControl): ValidationErrors | null =>
             @case ('approved') {
               <div class="status">
                 <p class="lead">Seu pedido foi aprovado.</p>
-                <p class="notice">
+                <lib-notice class="notice">
                   Cada vez que você mostra a identidade, a consulta fica registrada na trilha de
                   auditoria. A identidade some da tela quando a janela termina ou quando você sai
                   desta aba.
-                </p>
+                </lib-notice>
                 <p role="timer" aria-live="off" data-testid="reveal-countdown">
                   A janela termina em {{ remaining() }}.
                 </p>
@@ -127,10 +132,10 @@ const notBlank = (control: AbstractControl): ValidationErrors | null =>
             }
             @default {
               <form [formGroup]="form" (ngSubmit)="submit()" novalidate class="request">
-                <p class="notice">
+                <lib-notice class="notice">
                   O pedido e cada visualização ficam registrados na trilha de auditoria. O DPO
                   decide se aprova; se aprovar, só você poderá ver a identidade, por tempo limitado.
-                </p>
+                </lib-notice>
                 <mat-form-field appearance="outline">
                   <mat-label>Justificativa</mat-label>
                   <textarea
@@ -140,14 +145,20 @@ const notBlank = (control: AbstractControl): ValidationErrors | null =>
                     [libFieldError]="justificationError"
                     autocomplete="off"
                   ></textarea>
-                  <mat-hint>{{ counter() }}</mat-hint>
+                  <mat-hint align="end"
+                    ><lib-char-counter [length]="text().length" [max]="maxLength" [min]="minLength"
+                  /></mat-hint>
                 </mat-form-field>
                 <lib-form-field-error
                   #justificationError
                   [control]="justification"
                   [messages]="errorMessages"
                 />
-                <button mat-flat-button type="submit" [disabled]="sending()">Enviar pedido</button>
+                <lib-form-actions>
+                  <button mat-flat-button type="submit" [disabled]="sending()">
+                    Enviar pedido
+                  </button>
+                </lib-form-actions>
               </form>
             }
           }
@@ -195,12 +206,6 @@ const notBlank = (control: AbstractControl): ValidationErrors | null =>
     .lead {
       font-weight: 700;
     }
-    .notice {
-      padding: var(--canal-space-075) var(--canal-space-100);
-      border: 1px solid var(--canal-border);
-      border-radius: var(--mat-sys-corner-small);
-      background: var(--mat-sys-surface-container);
-    }
     .request mat-form-field {
       width: 100%;
     }
@@ -244,12 +249,6 @@ const notBlank = (control: AbstractControl): ValidationErrors | null =>
     .meta {
       font: var(--mat-sys-body-small);
       color: var(--mat-sys-on-surface-variant);
-    }
-    .problem {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: var(--canal-space-075) var(--canal-space-100);
     }
     .refusal {
       color: var(--mat-sys-error);
@@ -314,10 +313,8 @@ export class IdentityPanel {
   });
   protected readonly form = new FormGroup({ justification: this.justification });
   private readonly text = toSignal(this.justification.valueChanges, { initialValue: '' });
-  protected readonly counter = computed(
-    () =>
-      `${pt(this.text().length)} de ${pt(JUSTIFICATION_MAX)} caracteres (mínimo ${JUSTIFICATION_MIN})`,
-  );
+  protected readonly maxLength = JUSTIFICATION_MAX;
+  protected readonly minLength = JUSTIFICATION_MIN;
   protected readonly errorMessages = {
     required: 'Escreva a justificativa.',
     minlength: `A justificativa precisa ter pelo menos ${JUSTIFICATION_MIN} caracteres.`,
