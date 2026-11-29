@@ -13,12 +13,17 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { Router } from '@angular/router';
-import { FieldErrorLink, FormFieldError, PageHeader, SensitiveInput } from '@canal/shared';
+import {
+  FieldErrorLink,
+  FormActions,
+  FormFieldError,
+  PageHeader,
+  SensitiveInput,
+} from '@canal/shared';
 import { finalize } from 'rxjs';
 import { AuthApi } from './auth.api';
 import { EnrollmentState } from './enrollment-state';
 import { StaffSession } from './staff-session';
-import { FormActions } from '@canal/shared/layout';
 
 /**
  * Cadastro do aplicativo autenticador no primeiro acesso (BAUTH-03). O QR code vem da API como PNG embutido (R6: `src`

@@ -5,13 +5,12 @@ import { MatButtonModule } from '@angular/material/button';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
-import { FieldErrorLink, FormFieldError } from '@canal/shared';
+import { CharCounter, FieldErrorLink, FormFieldError } from '@canal/shared';
 import { finalize } from 'rxjs';
 import { classifyCaseError } from '../case-messages';
 import { CaseApi } from '../case.api';
 import { stayingMessage, type CaseResult } from './case-result';
 import { REASON_MAX, optionalText, tooLongMessage } from './case-text';
-import { CharCounter } from '@canal/shared/layout';
 
 export interface SelfConflictDialogData {
   readonly reportId: string;

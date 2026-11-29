@@ -1,8 +1,7 @@
 import { Component } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { RouterLink } from '@angular/router';
-import { PageHeader } from '@canal/shared';
-import { FormActions } from '@canal/shared/layout';
+import { FormActions, PageHeader } from '@canal/shared';
 
 /**
  * Página não encontrada (PINF-04, feature 009), na rota curinga. Texto fixo: o componente não lê o endereço (nem

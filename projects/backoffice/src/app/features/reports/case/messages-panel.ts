@@ -15,14 +15,22 @@ import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
-import { FieldErrorLink, FormFieldError, LoadingState, StaffDateTimePipe } from '@canal/shared';
+import {
+  CharCounter,
+  FieldErrorLink,
+  FormActions,
+  FormFieldError,
+  LoadError,
+  LoadingState,
+  Notice,
+  StaffDateTimePipe,
+} from '@canal/shared';
 import { finalize, type Subscription } from 'rxjs';
 import { classifyCaseError, classifyMessageError } from '../case-messages';
 import { CaseApi } from '../case.api';
 import type { MessageAuthor, StaffMessage } from '../case.types';
 import { closingResult, type CaseResult } from './case-result';
 import { NOTE_MAX, requiredText, tooLongMessage } from './case-text';
-import { CharCounter, FormActions, LoadError, Notice } from '@canal/shared/layout';
 
 /** Limite do texto da mensagem no contrato (MSG-03): o mesmo da nota. */
 const MESSAGE_MAX = NOTE_MAX;

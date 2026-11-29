@@ -53,44 +53,34 @@ export async function expectNoHorizontalScroll(page: Page): Promise<void> {
  * qualquer rolagem vertical que não seja a do documento, nos contêineres da estrutura das páginas.
  */
 export async function expectSingleVerticalScroll(page: Page): Promise<void> {
-  const problems = await page.evaluate(() => {
-    const out: string[] = [];
-    const selectors = [
-      'app-root',
-      'app-shell',
-      'main',
-      'mat-sidenav-container',
-      'mat-sidenav-content',
-      'lib-page',
-      '.mat-mdc-tab-body-content',
-    ];
-    for (const el of document.querySelectorAll(selectors.join(','))) {
-      const style = getComputedStyle(el);
-      const extra = el.scrollHeight - el.clientHeight;
-      if (extra <= 1) continue;
-      if (['hidden', 'clip'].includes(style.overflowY))
-        out.push(`${el.tagName.toLowerCase()} esconde ${extra}px`);
-      if (['auto', 'scroll'].includes(style.overflowY))
-        out.push(`${el.tagName.toLowerCase()} rola ${extra}px por dentro`);
-    }
-    return out;
-  });
-  expect(problems, 'rolagem escondida ou interna na estrutura da página').toEqual([]);
+  // Com polling: a troca de aba do Material tem transição, e só o estado final conta.
+  await expect
+    .poll(() => page.evaluate(structuralScrollProblems), {
+      message: 'rolagem escondida ou interna na estrutura da página',
+    })
+    .toEqual([]);
 }
 
-/** Posição de um elemento em relação à janela e ao contêiner de página (`lib-page`) mais próximo. */
-export async function horizontalGaps(page: Page, selector: string) {
-  return page
-    .locator(selector)
-    .first()
-    .evaluate((el) => {
-      const rect = el.getBoundingClientRect();
-      const parent = (el.parentElement ?? document.body).getBoundingClientRect();
-      return {
-        width: rect.width,
-        left: rect.left - parent.left,
-        right: parent.right - rect.right,
-        maxWidth: parseFloat(getComputedStyle(el).maxInlineSize) || Infinity,
-      };
-    });
+function structuralScrollProblems(): string[] {
+  const out: string[] = [];
+  const selectors = [
+    'app-root',
+    'app-shell',
+    'main',
+    'mat-sidenav-container',
+    'mat-sidenav-content',
+    'lib-page',
+    '.mat-mdc-tab-body-active .mat-mdc-tab-body-content',
+  ];
+  for (const el of document.querySelectorAll(selectors.join(','))) {
+    const style = getComputedStyle(el);
+    if (style.visibility === 'hidden' || el.getClientRects().length === 0) continue;
+    const extra = el.scrollHeight - el.clientHeight;
+    if (extra <= 1) continue;
+    if (['hidden', 'clip'].includes(style.overflowY))
+      out.push(`${el.tagName.toLowerCase()} esconde ${extra}px`);
+    if (['auto', 'scroll'].includes(style.overflowY))
+      out.push(`${el.tagName.toLowerCase()} rola ${extra}px por dentro`);
+  }
+  return out;
 }

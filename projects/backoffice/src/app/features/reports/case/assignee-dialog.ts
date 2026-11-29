@@ -3,13 +3,12 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { MatButtonModule } from '@angular/material/button';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatRadioModule } from '@angular/material/radio';
-import { FormFieldError, LoadingState } from '@canal/shared';
+import { FormFieldError, LoadError, LoadingState } from '@canal/shared';
 import { finalize } from 'rxjs';
 import { classifyCaseError } from '../case-messages';
 import { CaseApi } from '../case.api';
 import type { AssignableUser } from '../case.types';
 import { closingResult, stayingMessage, type CaseResult } from './case-result';
-import { LoadError } from '@canal/shared/layout';
 
 export interface AssigneeDialogData {
   readonly reportId: string;

@@ -15,7 +15,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatDialog, type MatDialogRef } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
-import { ConfirmDialog, StaffDateTimePipe, StatusChip } from '@canal/shared';
+import { ConfirmDialog, DataList, StaffDateTimePipe, StatusChip } from '@canal/shared';
 import { finalize, type Observable } from 'rxjs';
 import { StaffSession } from '../../auth/staff-session';
 import { transitionLabel, unmetLabel } from '../case-labels';
@@ -36,7 +36,6 @@ import { CASE_DIALOG_WIDTH } from './case-dialog';
 import { closingResult, stayingMessage, type CaseResult } from './case-result';
 import { SelfConflictDialog, type SelfConflictDialogData } from './self-conflict-dialog';
 import { TransitionDialog, type TransitionDialogData } from './transition-dialog';
-import { DataList } from '@canal/shared/layout';
 
 /**
  * Bloco "Tratativa" do detalhe (feature 008, R6 e contracts/case-screens.md): o estado do caso em `dl` e, nas

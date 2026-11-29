@@ -1,9 +1,8 @@
 import { Component, computed, input, output } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
-import { PortalDatePipe, StatusChip, type StatusTone } from '@canal/shared';
+import { DataList, PageSection, PortalDatePipe, StatusChip, type StatusTone } from '@canal/shared';
 import { outcomeLabel, statusLabel } from './tracking-labels';
 import type { PublicStatus, TrackingReport } from './tracking.model';
-import { DataList, PageSection } from '@canal/shared/layout';
 
 const TONES: Record<PublicStatus, StatusTone> = {
   RECEIVED: 'neutral',

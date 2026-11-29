@@ -16,7 +16,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { Location } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
-import { EmptyState, LoadingState, PageHeader } from '@canal/shared';
+import { EmptyState, LoadError, LoadingState, PageHeader } from '@canal/shared';
 import { Subject, catchError, map, of, switchMap } from 'rxjs';
 import { filtersFromParams, filtersToParams, hasFilters, NO_FILTERS } from './report-filters';
 import { CONFLICT_NOTICE, CONFLICT_NOTICE_TEXT } from './report-navigation';
@@ -31,7 +31,6 @@ import type {
   ReportStatus,
   ReportSummary,
 } from './reports.types';
-import { LoadError } from '@canal/shared/layout';
 
 interface PageRequest {
   readonly filters: ReportFilters;

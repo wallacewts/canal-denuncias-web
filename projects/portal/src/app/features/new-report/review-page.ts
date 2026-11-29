@@ -3,7 +3,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { PageHeader } from '@canal/shared';
+import { DataList, FormActions, PageHeader, PageSection } from '@canal/shared';
 // Entrada secundária: o barril levaria a lib inteira para o bundle inicial (ver src/http.ts).
 import { errorCodes } from '@canal/shared/http';
 import { formatBytes } from '../attachments/attachment-rules';
@@ -15,7 +15,6 @@ import { ReportSubmissionApi } from './report-submission.api';
 import { isServiceUnavailable } from './service-unavailable';
 import type { DataType, ReporterType } from './report-submission.model';
 import { toSubmission } from './to-submission';
-import { DataList, FormActions, PageSection } from '@canal/shared/layout';
 
 const REPORTER_LABELS: Record<ReporterType, string> = {
   EMPLOYEE: 'Colaborador',

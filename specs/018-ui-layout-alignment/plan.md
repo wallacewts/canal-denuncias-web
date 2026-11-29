@@ -8,7 +8,7 @@
 
 Corrigir a implementação das telas dos dois apps para usar o design system, sem trocá-lo. A mudança estrutural vem
 primeiro: tokens de largura no tema (os de `tokens.json` mais a largura administrativa de 90rem), uma entrada
-secundária da lib `@canal/shared/layout` com o contêiner de página e os padrões repetidos (seção, lista de dados,
+secundária da lib `@canal/shared/layout` com o contêiner de página, os padrões repetidos no barril (seção, lista de dados,
 aviso, erro com "Tentar de novo", barra de ações e contador), o utilitário único de texto oculto, os três layouts
 (portal com coluna centralizada de 72ch para as páginas institucionais e os formulários; backoffice com moldura
 administrativa de até 90rem; entrada do backoffice com contêiner estreito) e a rolagem do backoffice pelo documento,

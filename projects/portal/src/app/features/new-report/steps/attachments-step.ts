@@ -1,11 +1,10 @@
 import { Component, inject } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { PageHeader } from '@canal/shared';
+import { FormActions, PageHeader } from '@canal/shared';
 import { AttachmentPicker } from '../../attachments/attachment-picker';
 import { ReportDraftState } from '../report-draft.state';
 import { STEP_STYLES } from './step-styles';
-import { FormActions } from '@canal/shared/layout';
 
 /**
  * Etapa 5 (PNEW-07): anexos, opcional. Os arquivos ficam só no rascunho em memória e são enviados logo depois da

@@ -4,10 +4,9 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { PageHeader, SensitiveInput } from '@canal/shared';
+import { CharCounter, FormActions, PageHeader, SensitiveInput } from '@canal/shared';
 import { INVOLVED_TEXT_MAX, MAX_INVOLVED, ReportDraftState } from '../report-draft.state';
 import { STEP_STYLES } from './step-styles';
-import { CharCounter, FormActions } from '@canal/shared/layout';
 
 /** Etapa 4 (PNEW-05): envolvidos, opcional, até 20, tudo por teclado; nome e função até 200 caracteres (PNEW-09). */
 @Component({

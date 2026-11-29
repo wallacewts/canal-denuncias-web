@@ -1,8 +1,7 @@
 import { Component, input } from '@angular/core';
-import { PortalDatePipe } from '@canal/shared';
+import { PageSection, PortalDatePipe } from '@canal/shared';
 import { statusLabel } from './tracking-labels';
 import type { TimelineEntry } from './tracking.model';
-import { PageSection } from '@canal/shared/layout';
 
 /** Linha do tempo (PTRK-01): só datas e status públicos, sem hora, sem justificativas e sem nome de quem tratou. */
 @Component({

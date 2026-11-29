@@ -19,7 +19,7 @@ import {
   formatBytes,
   selectFiles,
 } from './attachment-rules';
-import { Notice } from '@canal/shared/layout';
+import { Notice } from '@canal/shared';
 
 /**
  * Escolha de anexos (PNEW-07, PTRK-03; padrão `AttachmentPicker` do design system): aviso de metadados, regras, botão

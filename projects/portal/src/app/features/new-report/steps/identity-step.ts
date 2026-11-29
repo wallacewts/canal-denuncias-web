@@ -6,10 +6,9 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatRadioModule } from '@angular/material/radio';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { PageHeader, SensitiveInput } from '@canal/shared';
+import { CharCounter, FormActions, PageHeader, SensitiveInput } from '@canal/shared';
 import { IDENTITY_TEXT_MAX, ReportDraftState } from '../report-draft.state';
 import { STEP_STYLES } from './step-styles';
-import { CharCounter, FormActions } from '@canal/shared/layout';
 
 /**
  * Etapa 6 (PNEW-08): identificação opcional. "Não quero me identificar" vem marcada; com "Quero me identificar", o nome

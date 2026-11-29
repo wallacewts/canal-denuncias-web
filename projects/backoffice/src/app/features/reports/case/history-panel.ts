@@ -9,7 +9,7 @@ import {
   untracked,
 } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
-import { LoadingState, StaffDateTimePipe } from '@canal/shared';
+import { LoadError, LoadingState, StaffDateTimePipe } from '@canal/shared';
 import type { Subscription } from 'rxjs';
 import { actorLabel, historyText } from '../case-labels';
 import { classifyCaseError } from '../case-messages';
@@ -17,7 +17,6 @@ import { CaseApi } from '../case.api';
 import type { HistoryEvent } from '../case.types';
 import { OUTCOME_LABELS } from '../report-labels';
 import { closingResult, type CaseResult } from './case-result';
-import { LoadError } from '@canal/shared/layout';
 
 /**
  * Aba "Linha do tempo" (BREP-03; feature 008, R12): eventos do caso em ordem cronológica, com autor (nome da equipe,

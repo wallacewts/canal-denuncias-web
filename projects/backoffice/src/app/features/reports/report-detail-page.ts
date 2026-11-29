@@ -16,7 +16,15 @@ import {
 import { MatButtonModule } from '@angular/material/button';
 import { MatTabsModule } from '@angular/material/tabs';
 import { Router, RouterLink, convertToParamMap, type Params } from '@angular/router';
-import { LoadingState, PageHeader, StaffDateTimePipe } from '@canal/shared';
+import {
+  DataList,
+  LoadError,
+  LoadingState,
+  Notice,
+  PageHeader,
+  PageSection,
+  StaffDateTimePipe,
+} from '@canal/shared';
 import { errorCodes } from '@canal/shared/http';
 import type { Subscription } from 'rxjs';
 import { StaffSession } from '../auth/staff-session';
@@ -40,7 +48,6 @@ import {
 } from './report-labels';
 import { ReportsApi } from './reports.api';
 import type { ReportDetail } from './reports.types';
-import { DataList, LoadError, Notice, PageSection } from '@canal/shared/layout';
 
 type ViewState = 'loading' | 'ready' | 'error' | 'not-found' | 'shredded';
 
@@ -297,10 +304,13 @@ const textOrNotInformed = (value: string | undefined): string =>
     .unavailable {
       font: var(--mat-sys-title-medium);
     }
-    /* flow-root contém as margens dos painéis: o corpo da aba não ganha rolagem interna de poucos px (P10). */
+    /*
+     * O corpo da aba não pode ganhar rolagem interna de poucos px (P10): flow-root contém as margens dos painéis, e o
+     * espaço embaixo cobre a área de toque do último botão do Material (48 px num botão de 40 px).
+     */
     .tab-body {
       display: flow-root;
-      padding-block-start: var(--canal-space-100);
+      padding-block: var(--canal-space-100) var(--canal-space-050);
     }
     .announcer:empty {
       margin: 0;

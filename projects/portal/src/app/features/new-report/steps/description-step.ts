@@ -7,7 +7,13 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatRadioModule } from '@angular/material/radio';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { FormFieldError, PageHeader, SensitiveInput } from '@canal/shared';
+import {
+  CharCounter,
+  FormActions,
+  FormFieldError,
+  PageHeader,
+  SensitiveInput,
+} from '@canal/shared';
 import {
   DESCRIPTION_MAX,
   DESCRIPTION_MIN,
@@ -17,7 +23,6 @@ import {
 } from '../report-draft.state';
 import { DATA_TYPES, type DataType } from '../report-submission.model';
 import { STEP_STYLES } from './step-styles';
-import { CharCounter, FormActions } from '@canal/shared/layout';
 
 const DATA_TYPE_LABELS: Record<DataType, string> = {
   PERSONAL: 'Dados pessoais',

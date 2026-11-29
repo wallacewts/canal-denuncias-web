@@ -8,7 +8,7 @@ import {
   signal,
 } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
-import { EmptyState, LoadingState, PageHeader } from '@canal/shared';
+import { EmptyState, LoadError, LoadingState, PageHeader } from '@canal/shared';
 import type { Subscription } from 'rxjs';
 import { classifyCaseError } from '../reports/case-messages';
 import { CaseApi } from '../reports/case.api';
@@ -16,7 +16,6 @@ import { NO_FILTERS } from '../reports/report-filters';
 import { ReportTable } from '../reports/report-table';
 import { ReportsApi } from '../reports/reports.api';
 import type { ReportStatus, ReportSummary } from '../reports/reports.types';
-import { LoadError } from '@canal/shared/layout';
 
 const loaded = (n: number) => (n === 1 ? '1 denúncia carregada.' : `${n} denúncias carregadas.`);
 const CHANGED = 'Essa denúncia mudou enquanto você trabalhava. A lista foi atualizada.';

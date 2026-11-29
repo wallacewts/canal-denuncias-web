@@ -1,6 +1,6 @@
 import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { EmptyState, PageHeader } from '@canal/shared';
+import { EmptyState, PageHeader, PageSection } from '@canal/shared';
 import type { Subscription } from 'rxjs';
 import { StaffSession } from '../auth/staff-session';
 import { DashboardCard } from './dashboard-card';
@@ -13,7 +13,6 @@ import {
   type DashboardCardState,
 } from './dashboard-cards';
 import { DashboardApi } from './dashboard.api';
-import { PageSection } from '@canal/shared/layout';
 
 /**
  * Painel inicial por perfil (feature 017, BRPT-01): cartões pelas permissões do `/me`, cada um com uma consulta à caixa

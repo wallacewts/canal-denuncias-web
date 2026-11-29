@@ -6,6 +6,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
   EmptyState,
   FieldErrorLink,
+  FormActions,
   FormFieldError,
   LoadingState,
   PageHeader,
@@ -15,7 +16,6 @@ import { ReportSubmissionApi } from '../report-submission.api';
 import type { Category } from '../report-submission.model';
 import { isServiceUnavailable } from '../service-unavailable';
 import { STEP_STYLES } from './step-styles';
-import { FormActions } from '@canal/shared/layout';
 
 type LoadStatus = 'loading' | 'error' | 'unavailable' | 'ready';
 

@@ -6,7 +6,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { LoadingState, PageHeader, StaffDateTimePipe } from '@canal/shared';
+import { LoadError, LoadingState, PageHeader, StaffDateTimePipe } from '@canal/shared';
 import { filter, finalize, map, switchMap, type Subscription } from 'rxjs';
 import { StaffSession } from '../auth/staff-session';
 import {
@@ -28,7 +28,7 @@ import {
   queueStatusFromParams,
   queueStatusToParams,
 } from './reveal-queue-filters';
-import { LoadError, PageContainer } from '@canal/shared/layout';
+import { PageContainer } from '@canal/shared/layout';
 
 const loaded = (n: number) => (n === 1 ? '1 pedido carregado.' : `${n} pedidos carregados.`);
 

@@ -11,7 +11,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { HttpErrorResponse } from '@angular/common/http';
 import { MatButtonModule } from '@angular/material/button';
 import { ActivatedRoute, Router } from '@angular/router';
-import { EmptyState, LoadingState, PageHeader } from '@canal/shared';
+import { EmptyState, LoadError, LoadingState, PageHeader, PageSection } from '@canal/shared';
 import { Subject, catchError, map, of, switchMap } from 'rxjs';
 import { AuditApi } from './audit.api';
 import { AuditFiltersForm } from './audit-filters-form';
@@ -24,7 +24,6 @@ import {
 import { AuditTable } from './audit-table';
 import { AuditVerificationPanel } from './audit-verification-panel';
 import type { AuditFilters, AuditPage, AuditRecord } from './audit.types';
-import { LoadError, PageSection } from '@canal/shared/layout';
 
 interface PageRequest {
   readonly filters: AuditFilters;

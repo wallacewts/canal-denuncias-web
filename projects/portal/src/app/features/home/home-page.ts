@@ -1,8 +1,7 @@
 import { Component } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { RouterLink } from '@angular/router';
-import { PageHeader } from '@canal/shared';
-import { FormActions, PageSection } from '@canal/shared/layout';
+import { FormActions, PageHeader, PageSection } from '@canal/shared';
 
 /**
  * Página inicial (PINF-01): o que é o canal, o que pode ser relatado, quem pode relatar e como o anonimato é

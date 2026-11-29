@@ -3,14 +3,21 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { Router, RouterLink } from '@angular/router';
-import { ConfirmDialog, PageHeader, PortalDatePipe } from '@canal/shared';
+import {
+  ConfirmDialog,
+  DataList,
+  FormActions,
+  Notice,
+  PageHeader,
+  PageSection,
+  PortalDatePipe,
+} from '@canal/shared';
 import { type Observable, of, tap } from 'rxjs';
 import { uploadFailureText } from '../attachments/attachment-errors';
 import { formatBytes } from '../attachments/attachment-rules';
 import { AttachmentUploads, type UploadItem } from './attachment-uploads';
 import { ReceiptState } from './receipt.state';
 import { downloadReceipt } from './receipt-file';
-import { DataList, FormActions, Notice, PageSection } from '@canal/shared/layout';
 
 type CopyTarget = 'protocol' | 'accessKey';
 const COPY_LABELS: Record<CopyTarget, string> = { protocol: 'Protocolo', accessKey: 'Chave' };

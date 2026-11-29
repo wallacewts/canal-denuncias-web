@@ -6,7 +6,7 @@ import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/materia
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatRadioModule } from '@angular/material/radio';
-import { FieldErrorLink, FormFieldError } from '@canal/shared';
+import { CharCounter, FieldErrorLink, FormFieldError } from '@canal/shared';
 import { finalize } from 'rxjs';
 import { transitionDone, transitionLabel } from '../case-labels';
 import { classifyCaseError } from '../case-messages';
@@ -16,7 +16,6 @@ import { OUTCOME_LABELS, STATUS_LABELS } from '../report-labels';
 import type { Outcome, ReportStatus } from '../reports.types';
 import { closingResult, stayingMessage, type CaseResult } from './case-result';
 import { REASON_MAX, requiredText, tooLongMessage } from './case-text';
-import { CharCounter } from '@canal/shared/layout';
 
 export interface TransitionDialogData {
   readonly reportId: string;

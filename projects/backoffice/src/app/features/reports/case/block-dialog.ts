@@ -6,7 +6,13 @@ import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/materia
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatRadioModule } from '@angular/material/radio';
-import { FieldErrorLink, FormFieldError, LoadingState } from '@canal/shared';
+import {
+  CharCounter,
+  FieldErrorLink,
+  FormFieldError,
+  LoadError,
+  LoadingState,
+} from '@canal/shared';
 import { finalize } from 'rxjs';
 import { classifyCaseError } from '../case-messages';
 import { CaseApi } from '../case.api';
@@ -15,7 +21,6 @@ import { roleLabels } from '../../users/roles';
 import type { BlockableUser } from '../case.types';
 import { closingResult, stayingMessage, type CaseResult } from './case-result';
 import { REASON_MAX, requiredText, tooLongMessage } from './case-text';
-import { CharCounter, LoadError } from '@canal/shared/layout';
 
 export interface BlockDialogData {
   readonly reportId: string;

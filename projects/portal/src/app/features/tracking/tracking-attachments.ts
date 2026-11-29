@@ -1,13 +1,12 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
-import { PortalDatePipe } from '@canal/shared';
+import { PageSection, PortalDatePipe } from '@canal/shared';
 import { MIME_TYPE_LABELS, type PublicAttachment } from '../attachments/attachment.model';
 import { formatBytes } from '../attachments/attachment-rules';
 import { AttachmentsApi } from '../attachments/attachments.api';
 import { ReporterAccess } from './reporter-access';
 import { MESSAGE_AUTHOR_LABELS } from './tracking-labels';
 import { TrackingViewState } from './tracking-view.state';
-import { PageSection } from '@canal/shared/layout';
 
 /** Texto da falha do download, na própria seção (nunca snackbar). */
 export const DOWNLOAD_FAILED = 'Não foi possível baixar o arquivo agora. Tente de novo.';

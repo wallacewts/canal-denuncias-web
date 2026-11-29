@@ -1,6 +1,6 @@
 import { type AfterViewInit, Component, inject, signal, viewChild } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
-import { PageHeader } from '@canal/shared';
+import { PageHeader, PageSection } from '@canal/shared';
 import { forkJoin } from 'rxjs';
 import { AttachmentsApi } from '../attachments/attachments.api';
 import { ExpiryBanner } from './expiry-banner';
@@ -11,7 +11,6 @@ import { TrackingStatus } from './tracking-status';
 import { TrackingTimeline } from './tracking-timeline';
 import { TrackingMessages } from './tracking-messages';
 import { TrackingAttachments } from './tracking-attachments';
-import { PageSection } from '@canal/shared/layout';
 
 /** Acompanhamento da denúncia (PTRK-01 a PTRK-04). Só abre com a credencial em memória (guard). */
 @Component({

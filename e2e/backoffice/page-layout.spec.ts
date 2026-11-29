@@ -184,3 +184,22 @@ for (const width of [1366, 1440]) {
     ).toBe(true);
   });
 }
+
+test('detalhe: o corpo das abas não rola por dentro (mensagens, notas e identidade)', async ({
+  page,
+  request,
+}) => {
+  await signInByApi(page, request, STAFF.gestora);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(DETAIL);
+  for (const [tab, testid] of [
+    ['Mensagens', 'messages'],
+    ['Notas internas', 'notes'],
+    ['Identidade', 'identity'],
+  ]) {
+    await page.getByRole('tab', { name: tab, exact: true }).click();
+    await expect(page.getByTestId(testid)).toBeVisible();
+    await expect(page.getByTestId(testid).locator('button').last()).toBeVisible();
+    await expectSingleVerticalScroll(page);
+  }
+});

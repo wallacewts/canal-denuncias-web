@@ -10,7 +10,7 @@ import {
 } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog, type MatDialogRef } from '@angular/material/dialog';
-import { ConfirmDialog, LoadingState, StaffDateTimePipe } from '@canal/shared';
+import { ConfirmDialog, LoadError, LoadingState, StaffDateTimePipe } from '@canal/shared';
 import type { Subscription } from 'rxjs';
 import { classifyCaseError } from '../case-messages';
 import { CaseApi } from '../case.api';
@@ -18,7 +18,6 @@ import type { AccessBlock } from '../case.types';
 import { BlockDialog, type BlockDialogData } from './block-dialog';
 import { CASE_DIALOG_WIDTH } from './case-dialog';
 import { closingResult, stayingMessage, type CaseResult } from './case-result';
-import { LoadError } from '@canal/shared/layout';
 
 /**
  * Aba "Conflitos de interesse", só para quem tria (BCASE-06; feature 008, R10): bloqueios ativos com o motivo

@@ -3,7 +3,7 @@ import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { ActivatedRoute, Router } from '@angular/router';
-import { EmptyState, LoadingState, PageHeader } from '@canal/shared';
+import { EmptyState, LoadError, LoadingState, PageHeader, PageSection } from '@canal/shared';
 import { downloadFile } from '@canal/shared/files';
 import { catchError, map, of, switchMap, tap, type Subscription } from 'rxjs';
 import { MonthlyChart } from './monthly-chart';
@@ -12,7 +12,6 @@ import type { MonthlyItem, ReportingSummary } from './reporting.types';
 import { periodFromParams, periodToParams, todayInSaoPaulo, type Period } from './reporting-period';
 import { ReportingPeriodForm } from './reporting-period-form';
 import { ReportingSummaryView } from './reporting-summary';
-import { LoadError, PageSection } from '@canal/shared/layout';
 
 type SummaryState =
   | { readonly status: 'loading' }

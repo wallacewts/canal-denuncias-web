@@ -13,13 +13,12 @@ import { MatButtonModule } from '@angular/material/button';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
-import { FieldErrorLink, FormFieldError } from '@canal/shared';
+import { CharCounter, FieldErrorLink, FormFieldError } from '@canal/shared';
 import { errorCodes } from '@canal/shared/http';
 import { finalize, startWith } from 'rxjs';
 import { CategoriesApi } from './categories.api';
 import type { AdminCategory, CategoryChanges } from './categories.types';
 import { tooLongMessage } from './settings-labels';
-import { CharCounter } from '@canal/shared/layout';
 
 export interface CategoryDialogData {
   /** Sem categoria: criar. Com categoria: editar nome, descrição e ordem (o código não muda). */

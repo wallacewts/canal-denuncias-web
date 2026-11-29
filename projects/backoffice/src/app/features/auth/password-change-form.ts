@@ -11,13 +11,12 @@ import {
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
-import { FieldErrorLink, FormFieldError, SensitiveInput } from '@canal/shared';
+import { FieldErrorLink, FormActions, FormFieldError, SensitiveInput } from '@canal/shared';
 import { finalize } from 'rxjs';
 import { AuthApi, type Timed } from './auth.api';
 import { errorCodes } from '@canal/shared/http';
 import type { StepResponse } from './auth.types';
 import { StaffSession } from './staff-session';
-import { FormActions } from '@canal/shared/layout';
 
 /** Mínimo da política (AUTH-05). Só tamanho e confirmação são conferidos na tela; senha comum é decidida pela API. */
 const MIN_LENGTH = 12;

@@ -21,7 +21,16 @@ import {
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
-import { FieldErrorLink, FormFieldError, LoadingState, StaffDateTimePipe } from '@canal/shared';
+import {
+  CharCounter,
+  FieldErrorLink,
+  FormActions,
+  FormFieldError,
+  LoadError,
+  LoadingState,
+  Notice,
+  StaffDateTimePipe,
+} from '@canal/shared';
 import { finalize, type Subscription } from 'rxjs';
 import { classifyCaseError } from '../reports/case-messages';
 import { closingResult, type CaseResult } from '../reports/case/case-result';
@@ -37,7 +46,6 @@ import {
 } from './identity-messages';
 import { IdentityApi } from './identity.api';
 import type { RevealedIdentity, RevealRequestSummary } from './identity.types';
-import { CharCounter, FormActions, LoadError, Notice } from '@canal/shared/layout';
 
 const pt = (n: number) => n.toLocaleString('pt-BR');
 

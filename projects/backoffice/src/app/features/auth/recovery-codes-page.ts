@@ -3,11 +3,10 @@ import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { Router } from '@angular/router';
-import { PageHeader } from '@canal/shared';
+import { FormActions, PageHeader } from '@canal/shared';
 import { downloadTextFile } from '@canal/shared/files';
 import { EnrollmentState } from './enrollment-state';
 import { SignInFlow } from './sign-in-flow';
-import { FormActions } from '@canal/shared/layout';
 
 /** Nome fixo: não identifica a pessoa (R7). */
 export const RECOVERY_FILE_NAME = 'codigos-de-recuperacao.txt';

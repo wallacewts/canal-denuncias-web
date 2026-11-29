@@ -13,7 +13,7 @@ import {
   type ElementRef,
 } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
-import { LoadingState, StaffDateTimePipe } from '@canal/shared';
+import { LoadError, LoadingState, Notice, StaffDateTimePipe } from '@canal/shared';
 import { downloadFile } from '@canal/shared/files';
 import { finalize, type Subscription } from 'rxjs';
 import {
@@ -28,7 +28,6 @@ import { AttachmentsApi } from '../attachments.api';
 import type { StaffAttachment } from '../attachments.types';
 import { classifyCaseError } from '../case-messages';
 import { closingResult, type CaseResult } from './case-result';
-import { LoadError, Notice } from '@canal/shared/layout';
 
 const DOWNLOAD_MISSING = 'Não foi possível baixar este anexo. A lista foi atualizada.';
 

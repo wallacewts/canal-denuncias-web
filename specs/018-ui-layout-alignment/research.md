@@ -5,16 +5,17 @@ Base: `diagnostico.md` aprovado (medições em 6 resoluções, P1 a P16) e as de
 ## R1. Onde vive o contêiner de página
 
 **Decisão:** componente `PageContainer` (`lib-page`) numa entrada secundária nova da lib, `@canal/shared/layout`
-(`projects/shared/src/layout.ts`), junto dos demais componentes de layout (seção, lista de dados, aviso, erro com
-"Tentar de novo", barra de ações e contador de caracteres).
+(`projects/shared/src/layout.ts`), só com ele. Os demais componentes de layout (seção, lista de dados, aviso, erro com
+"Tentar de novo", barra de ações e contador) ficam no barril `@canal/shared`, como os outros componentes da lib.
 
 **Por quê:** o `App` do portal está no bundle inicial e não pode importar do barril `@canal/shared` (o `check:build`
-reprova). Uma entrada secundária com um arquivo por componente deixa o `App` levar só o `PageContainer` (algumas
-centenas de bytes), e as rotas sob demanda levam o resto. Os componentes ficam fora do barril, para que nenhum símbolo
-do bundle inicial seja reimportado pelo barril numa rota.
+reprova). A primeira versão exportava os sete componentes pela entrada de layout: como a lib entra por código-fonte
+(caminho do `tsconfig`), o build não pode assumir que os módulos não têm efeitos colaterais, e o `App` levou junto o
+botão do Material que o `LoadError` importa (+6,75 kB no bundle inicial do portal, medido no build). Com a entrada só com
+o contêiner, o custo volta a ser o do próprio componente.
 
-**Alternativas:** CSS solto no `App` e em cada página (é o que existe hoje e causou o problema); exportar pelo barril
-(proibido no bundle inicial).
+**Alternativas:** CSS solto no `App` e em cada página (é o que existia e causou o problema); tudo pela entrada de layout
+(rejeitada pela medição acima).
 
 ## R2. Estrutura de rolagem do backoffice (D2)
 

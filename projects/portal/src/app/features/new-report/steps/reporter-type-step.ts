@@ -3,11 +3,10 @@ import { ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatRadioModule } from '@angular/material/radio';
 import { ActivatedRoute, Router } from '@angular/router';
-import { FieldErrorLink, FormFieldError, PageHeader } from '@canal/shared';
+import { FieldErrorLink, FormActions, FormFieldError, PageHeader } from '@canal/shared';
 import { ReportDraftState } from '../report-draft.state';
 import type { ReporterType } from '../report-submission.model';
 import { STEP_STYLES } from './step-styles';
-import { FormActions } from '@canal/shared/layout';
 
 const OPTIONS: readonly { value: ReporterType; label: string; hint: string }[] = [
   { value: 'EMPLOYEE', label: 'Colaborador', hint: 'Você trabalha na empresa.' },

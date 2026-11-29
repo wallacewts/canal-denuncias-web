@@ -5,7 +5,13 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { Router } from '@angular/router';
-import { FieldErrorLink, FormFieldError, PageHeader, SensitiveInput } from '@canal/shared';
+import {
+  FieldErrorLink,
+  FormActions,
+  FormFieldError,
+  PageHeader,
+  SensitiveInput,
+} from '@canal/shared';
 // Entrada secundária, fora do bundle inicial (ver src/rate-limit.ts).
 import { tooManyAttempts } from '@canal/shared/rate-limit';
 import { finalize } from 'rxjs';
@@ -13,7 +19,6 @@ import { normalizeProtocol } from './normalize-protocol';
 import { type EndReason, ReporterAccess } from './reporter-access';
 import { TrackingApi } from './tracking.api';
 import { InvalidTrackingResponseError } from './tracking-validation';
-import { FormActions } from '@canal/shared/layout';
 
 const END_MESSAGES: Record<EndReason, string> = {
   expired: 'Seu acesso terminou. Informe o protocolo e a chave de novo.',

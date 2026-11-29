@@ -19,6 +19,7 @@ import { Router } from '@angular/router';
 import {
   ConfirmDialog,
   EmptyState,
+  LoadError,
   LoadingState,
   PageHeader,
   StaffDateTimePipe,
@@ -43,7 +44,6 @@ import type {
   UserFilters,
   UserStatus,
 } from './users.types';
-import { LoadError } from '@canal/shared/layout';
 
 const STATUS: Record<UserStatus, { label: string; tone: StatusTone }> = {
   ACTIVE: { label: 'Ativa', tone: 'success' },

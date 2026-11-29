@@ -5,7 +5,15 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
-import { FieldErrorLink, FormFieldError, PortalDatePipe, SensitiveInput } from '@canal/shared';
+import {
+  CharCounter,
+  FieldErrorLink,
+  FormActions,
+  FormFieldError,
+  PageSection,
+  PortalDatePipe,
+  SensitiveInput,
+} from '@canal/shared';
 // Entrada secundária: o barril colocaria a lib inteira no bundle inicial (ver src/http.ts).
 import { errorCodes } from '@canal/shared/http';
 import { TOO_MANY_MESSAGES_LEAD, tooManyAttempts } from '@canal/shared/rate-limit';
@@ -32,7 +40,6 @@ import { MESSAGE_AUTHOR_LABELS } from './tracking-labels';
 import { TrackingApi } from './tracking.api';
 import type { MessageAuthor } from './tracking.model';
 import { TrackingViewState } from './tracking-view.state';
-import { CharCounter, FormActions, PageSection } from '@canal/shared/layout';
 
 /**
  * Limite do texto da mensagem (MSG-01). A API conta pontos de código; o portal conta unidades UTF-16 (o `length` do

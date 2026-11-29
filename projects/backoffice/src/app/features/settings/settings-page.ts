@@ -1,13 +1,13 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
-import { LoadingState, PageHeader } from '@canal/shared';
+import { LoadingState, Notice, PageHeader } from '@canal/shared';
 import { StaffSession } from '../auth/staff-session';
 import { CategoriesSection } from './categories-section';
 import { SettingRow } from './setting-row';
 import { settingGroup } from './settings-labels';
 import { SettingsApi } from './settings.api';
 import type { Setting } from './settings.types';
-import { Notice, PageContainer } from '@canal/shared/layout';
+import { PageContainer } from '@canal/shared/layout';
 
 /**
  * Configurações (BADM-06 e BADM-07). Cada seção aparece só para quem tem a permissão dela (`abilities` do `/me`); quem
