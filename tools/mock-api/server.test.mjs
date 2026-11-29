@@ -108,7 +108,12 @@ const invalid = [
   ['tipo de denunciante desconhecido', { ...VALID, reporterType: 'BOSS' }, 'reporterType'],
   ['tipo de dado desconhecido', { ...VALID, dataTypes: ['HEALTH'] }, 'dataTypes'],
   ['data em formato errado', { ...VALID, occurredOn: '10/2026' }, 'occurredOn'],
-  ['campo de identificação', { ...VALID, identity: { name: 'Fulano' } }, 'identity'],
+  ['identificação sem nome', { ...VALID, identity: { jobTitle: 'Fulano' } }, 'identity'],
+  [
+    'campo de identificação desconhecido',
+    { ...VALID, identity: { name: 'Fulano', cpf: 'BOSS' } },
+    'identity',
+  ],
 ];
 
 for (const [name, body, path] of invalid) {

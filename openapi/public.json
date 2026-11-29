@@ -866,6 +866,28 @@
                     "minLength": 1,
                     "type": "string"
                   },
+                  "identity": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "contact": {
+                        "maxLength": 200,
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "jobTitle": {
+                        "maxLength": 200,
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "name": {
+                        "maxLength": 200,
+                        "minLength": 1,
+                        "type": "string"
+                      }
+                    },
+                    "required": ["name"],
+                    "type": "object"
+                  },
                   "involved": {
                     "items": {
                       "additionalProperties": false,
@@ -933,7 +955,7 @@
                 }
               }
             },
-            "description": "Denúncia recebida. `accessKey` aparece só aqui (o servidor guarda apenas o hash); `receivedOn` é a data do recebimento em America/Sao_Paulo."
+            "description": "Denúncia recebida. `accessKey` aparece só aqui (o servidor guarda apenas o hash); `receivedOn` é a data do recebimento em America/Sao_Paulo. A resposta é a mesma com ou sem `identity` (a identificação opcional é lacrada por um serviço isolado e nunca aparece em leitura da equipe fora do fluxo de revelação)."
           },
           "400": {
             "content": {
@@ -943,7 +965,7 @@
                 }
               }
             },
-            "description": "corpo inválido (inclusive categoria inexistente ou inativa e qualquer campo de identificação)"
+            "description": "corpo inválido (inclusive categoria inexistente ou inativa e identificação sem nome, com campo a mais ou acima de 200 caracteres)"
           },
           "409": {
             "content": {
@@ -954,6 +976,16 @@
               }
             },
             "description": "códigos: PROTOCOL_UNAVAILABLE"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "códigos: IDENTITY_SERVICE_UNAVAILABLE"
           }
         },
         "tags": ["public"]

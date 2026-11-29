@@ -91,6 +91,7 @@ const ALLOWED_FIELDS = new Set([
   'occurredOn',
   'dataTypes',
   'involved',
+  'identity',
   ...OPTIONAL_TEXTS,
 ]);
 
@@ -160,6 +161,8 @@ const isFilledText = (v, max) => isText(v, max) && v.length > 0;
 
 /** Nome e função de cada envolvido: de 1 a 200 caracteres, como a API (feature 009; PNEW-09 do front). */
 const INVOLVED_TEXT_MAX = 200;
+const IDENTITY_FIELDS = ['name', 'jobTitle', 'contact'];
+const IDENTITY_TEXT_MAX = 200;
 
 /** Valida o corpo como REP-02. Devolve as issues (código e caminho), nunca o valor recebido. */
 function validateSubmission(body) {
@@ -206,6 +209,18 @@ function validateSubmission(body) {
           (!('role' in p) || isFilledText(p.role, INVOLVED_TEXT_MAX)),
       );
     if (!ok) issue('involved', 'invalid_value');
+  }
+  // Identificação opcional (feature 014 da API): nome obrigatório, cargo e contato opcionais, de 1 a 200 caracteres.
+  if ('identity' in body) {
+    const id = body.identity;
+    const ok =
+      typeof id === 'object' &&
+      id !== null &&
+      !Array.isArray(id) &&
+      Object.keys(id).every((k) => IDENTITY_FIELDS.includes(k)) &&
+      isFilledText(id.name, IDENTITY_TEXT_MAX) &&
+      ['jobTitle', 'contact'].every((k) => !(k in id) || isFilledText(id[k], IDENTITY_TEXT_MAX));
+    if (!ok) issue('identity', 'invalid_value');
   }
   return issues;
 }

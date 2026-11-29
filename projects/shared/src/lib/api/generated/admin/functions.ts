@@ -21,6 +21,14 @@ export type { CategoriesAdminControllerCreate$Params as CategoriesAdminControlle
 export { categoriesAdminControllerCreate as categoriesAdminControllerCreate } from './fn/admin/categories-admin-controller-create';
 export type { CategoriesAdminControllerUpdate$Params as CategoriesAdminControllerUpdate$Params } from './fn/admin/categories-admin-controller-update';
 export { categoriesAdminControllerUpdate as categoriesAdminControllerUpdate } from './fn/admin/categories-admin-controller-update';
+export type { RevealDecisionsControllerList$Params as RevealDecisionsControllerList$Params } from './fn/admin/reveal-decisions-controller-list';
+export { revealDecisionsControllerList as revealDecisionsControllerList } from './fn/admin/reveal-decisions-controller-list';
+export type { RevealDecisionsControllerApprove$Params as RevealDecisionsControllerApprove$Params } from './fn/admin/reveal-decisions-controller-approve';
+export { revealDecisionsControllerApprove as revealDecisionsControllerApprove } from './fn/admin/reveal-decisions-controller-approve';
+export type { RevealDecisionsControllerIdentity$Params as RevealDecisionsControllerIdentity$Params } from './fn/admin/reveal-decisions-controller-identity';
+export { revealDecisionsControllerIdentity as revealDecisionsControllerIdentity } from './fn/admin/reveal-decisions-controller-identity';
+export type { RevealDecisionsControllerReject$Params as RevealDecisionsControllerReject$Params } from './fn/admin/reveal-decisions-controller-reject';
+export { revealDecisionsControllerReject as revealDecisionsControllerReject } from './fn/admin/reveal-decisions-controller-reject';
 export type { MeControllerMe$Params as MeControllerMe$Params } from './fn/admin/me-controller-me';
 export { meControllerMe as meControllerMe } from './fn/admin/me-controller-me';
 export type { MeSecurityControllerChangePassword$Params as MeSecurityControllerChangePassword$Params } from './fn/admin/me-security-controller-change-password';
@@ -61,6 +69,10 @@ export type { CaseAdminControllerBlockable$Params as CaseAdminControllerBlockabl
 export { caseAdminControllerBlockable as caseAdminControllerBlockable } from './fn/admin/case-admin-controller-blockable';
 export type { CaseNotesControllerHistory$Params as CaseNotesControllerHistory$Params } from './fn/admin/case-notes-controller-history';
 export { caseNotesControllerHistory as caseNotesControllerHistory } from './fn/admin/case-notes-controller-history';
+export type { RevealRequestsControllerList$Params as RevealRequestsControllerList$Params } from './fn/admin/reveal-requests-controller-list';
+export { revealRequestsControllerList as revealRequestsControllerList } from './fn/admin/reveal-requests-controller-list';
+export type { RevealRequestsControllerCreate$Params as RevealRequestsControllerCreate$Params } from './fn/admin/reveal-requests-controller-create';
+export { revealRequestsControllerCreate as revealRequestsControllerCreate } from './fn/admin/reveal-requests-controller-create';
 export type { StaffMessagesControllerList$Params as StaffMessagesControllerList$Params } from './fn/admin/staff-messages-controller-list';
 export { staffMessagesControllerList as staffMessagesControllerList } from './fn/admin/staff-messages-controller-list';
 export type { StaffMessagesControllerSend$Params as StaffMessagesControllerSend$Params } from './fn/admin/staff-messages-controller-send';

@@ -130,7 +130,15 @@ const bodies = [
   ['campo de envolvido desconhecido', { ...VALID, involved: [{ email: 'a@b.c' }] }],
   ['tipo de denunciante desconhecido', { ...VALID, reporterType: 'BOSS' }],
   ['tipo de dado desconhecido', { ...VALID, dataTypes: ['HEALTH'] }],
-  ['campo de identificação', { ...VALID, identity: { name: 'Fulano' } }],
+  ['identificação só com nome', { ...VALID, identity: { name: 'Fulano' } }],
+  [
+    'identificação completa',
+    { ...VALID, identity: { name: 'Fulano', jobTitle: 'Analista', contact: 'f@exemplo.com.br' } },
+  ],
+  ['identificação sem nome', { ...VALID, identity: { contact: 'f@exemplo.com.br' } }],
+  ['nome de identificação vazio', { ...VALID, identity: { name: '' } }],
+  ['nome de identificação com 201 caracteres', { ...VALID, identity: { name: 'y'.repeat(201) } }],
+  ['campo de identificação desconhecido', { ...VALID, identity: { name: 'A', cpf: '1' } }],
 ];
 
 for (const [name, body] of bodies) {

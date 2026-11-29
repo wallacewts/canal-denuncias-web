@@ -16,6 +16,11 @@ export interface ReportsPublicControllerSubmit$Params {
 'description': string;
 'evidenceNotes'?: string;
 'howKnown'?: string;
+'identity'?: {
+'contact'?: string;
+'jobTitle'?: string;
+'name': string;
+};
 'involved'?: Array<{
 'name'?: string;
 'role'?: string;
