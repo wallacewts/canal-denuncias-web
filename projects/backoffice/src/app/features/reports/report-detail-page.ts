@@ -21,6 +21,8 @@ import { errorCodes } from '@canal/shared/http';
 import type { Subscription } from 'rxjs';
 import { StaffSession } from '../auth/staff-session';
 import { applyCaseState } from './case-state';
+import { IdentityPanel } from '../identity/identity-panel';
+import { AttachmentsPanel } from './case/attachments-panel';
 import { CaseActions } from './case/case-actions';
 import { ConflictsPanel } from './case/conflicts-panel';
 import { HistoryPanel } from './case/history-panel';
@@ -58,16 +60,18 @@ const textOrNotInformed = (value: string | undefined): string =>
 
 /**
  * Detalhe da denúncia (BREP-02) com a tratativa (feature 008): bloco "Tratativa" e abas; mensagens com o denunciante
- * desde a feature 012 (BREP-04). O relato fica no
+ * desde a feature 012 (BREP-04); anexos (BREP-05) e identidade (BIDV-01 e BIDV-04) desde a feature 015. O relato fica no
  * `ReportDetailState` desta rota e é buscado a cada abertura (research R5 da 007); as escritas aplicam o estado do caso
  * sem nova leitura (R2). O título da rota é fixo, sem protocolo. O DPO não tem nenhum botão (D20).
  */
 @Component({
   selector: 'app-report-detail-page',
   imports: [
+    AttachmentsPanel,
     CaseActions,
     ConflictsPanel,
     HistoryPanel,
+    IdentityPanel,
     MessagesPanel,
     NotesPanel,
     LoadingState,
@@ -180,13 +184,26 @@ const textOrNotInformed = (value: string | undefined): string =>
                 </div>
               </ng-template>
             </mat-tab>
+            <mat-tab label="Anexos">
+              <ng-template matTabContent>
+                <div class="tab-body">
+                  <app-attachments-panel
+                    [reportId]="r.id"
+                    [canWrite]="canTreat()"
+                    [closed]="r.closedAt !== null"
+                    [active]="tab() === 2"
+                    (result)="onResult($event)"
+                  />
+                </div>
+              </ng-template>
+            </mat-tab>
             <mat-tab label="Notas internas">
               <ng-template matTabContent>
                 <div class="tab-body">
                   <app-notes-panel
                     [reportId]="r.id"
                     [canWrite]="canTreat()"
-                    [active]="tab() === 2"
+                    [active]="tab() === 3"
                     (result)="onResult($event)"
                   />
                 </div>
@@ -197,13 +214,26 @@ const textOrNotInformed = (value: string | undefined): string =>
                 <div class="tab-body">
                   <app-history-panel
                     [reportId]="r.id"
-                    [active]="tab() === 3"
+                    [active]="tab() === 4"
                     [version]="caseVersion()"
                     (result)="onResult($event)"
                   />
                 </div>
               </ng-template>
             </mat-tab>
+            @if (showIdentity()) {
+              <mat-tab label="Identidade">
+                <ng-template matTabContent>
+                  <div class="tab-body">
+                    <app-identity-panel
+                      [reportId]="r.id"
+                      [active]="tab() === identityTab"
+                      (result)="onResult($event)"
+                    />
+                  </div>
+                </ng-template>
+              </mat-tab>
+            }
             @if (canTriage()) {
               <mat-tab label="Conflitos de interesse">
                 <ng-template matTabContent>
@@ -211,7 +241,7 @@ const textOrNotInformed = (value: string | undefined): string =>
                     <app-conflicts-panel
                       [reportId]="r.id"
                       [assignee]="r.assignedTo"
-                      [active]="tab() === 4"
+                      [active]="tab() === conflictsTab()"
                       (result)="onResult($event)"
                     />
                   </div>
@@ -307,6 +337,13 @@ export class ReportDetailPage {
   protected readonly announcement = signal('');
   protected readonly canTriage = computed(() => this.session.can('reports.triage'));
   protected readonly canTreat = computed(() => this.session.can('reports.treat'));
+  /** Aba "Identidade" (feature 015, R7): só numa denúncia com identificação e para quem pode pedir a revelação. */
+  protected readonly showIdentity = computed(
+    () => this.report()?.hasIdentity === true && this.session.can('identity.request'),
+  );
+  /** Índices das abas condicionais, depois das cinco fixas (Relato, Mensagens, Anexos, Notas, Linha do tempo). */
+  protected readonly identityTab = 5;
+  protected readonly conflictsTab = computed(() => (this.showIdentity() ? 6 : 5));
   protected readonly title = computed(() => {
     const r = this.report();
     return r ? `Denúncia ${r.protocol}` : 'Denúncia';
