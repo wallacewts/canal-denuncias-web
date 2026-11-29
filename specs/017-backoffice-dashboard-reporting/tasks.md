@@ -33,7 +33,7 @@ npm ...`). Arquivos compartilhados (`tsconfig.json`, `tools/mock-api/server.mjs`
 
 ## Phase 1: Setup (US1)
 
-- [ ] T001 Conferir que nada muda em `app.routes.ts` (`/painel` sem permissão, `/relatorios` com `dashboard.read`,
+- [x] T001 Conferir que nada muda em `app.routes.ts` (`/painel` sem permissão, `/relatorios` com `dashboard.read`,
       ambos `loadComponent`) e que a caixa já entende `status`, `assignedTo=me` e `overdue` na query string
       (`report-filters.ts`); anotar em research.md se algo divergir
 
@@ -48,31 +48,31 @@ atalhos, falha de um cartão e axe.
 
 ### Tests for User Story 1 ⚠️
 
-- [ ] T002 [P] [US1] `DASH/dashboard-cards.spec.ts`: `cardsFor` por permissão (treat → atribuídas; triage →
+- [x] T002 [P] [US1] `DASH/dashboard-cards.spec.ts`: `cardsFor` por permissão (treat → atribuídas; triage →
       aguardando triagem e vencidas; os dois → três cartões na ordem; nenhum → lista vazia; `dashboard.read` só liga o
       atalho de relatórios); filtros de cada cartão; `countOf`/`overdueOf` com e sem próxima página (100 + cursor →
       "100 ou mais"; todos vencidos com cursor → "100 ou mais"); `countText` pt-BR; nenhuma função devolve dado do item
       além de contagem
-- [ ] T003 [P] [US1] `DASH/dashboard.api.spec.ts`: `page(filters)` chama `GET api:/admin/v1/reports` com `limit=100` e
+- [x] T003 [P] [US1] `DASH/dashboard.api.spec.ts`: `page(filters)` chama `GET api:/admin/v1/reports` com `limit=100` e
       só os filtros do cartão (`HttpTestingController`), sem `API_CALLER_HANDLES` de status
-- [ ] T004 [P] [US1] `DASH/dashboard-card.spec.ts`: carregando com `role="status"`; pronto com número, frase e link
+- [x] T004 [P] [US1] `DASH/dashboard-card.spec.ts`: carregando com `role="status"`; pronto com número, frase e link
       com `queryParams`; zero com "Nada pendente aqui."; complemento das vencidas com o link próprio; falha com a frase
       e "Tentar de novo" emitindo `retry`
-- [ ] T005 [US1] `DASH/dashboard-page.spec.ts`: cartões pelas permissões do `StaffSession` (falso); uma consulta por
+- [x] T005 [US1] `DASH/dashboard-page.spec.ts`: cartões pelas permissões do `StaffSession` (falso); uma consulta por
       cartão, em paralelo; falha de um cartão não afeta os outros e "Tentar de novo" refaz só ele; sem permissões, a
-      orientação e nenhuma requisição; atalho "Ver relatórios" só com `dashboard.read`; foco no título; nenhum
+      orientação e nenhuma requisição; atalho "Ver relatórios" só com `dashboard.read`; nenhum
       protocolo do simulado no DOM
 
 ### Implementation for User Story 1
 
-- [ ] T006 [P] [US1] `DASH/dashboard-cards.ts` (`cardsFor`, `countOf`, `overdueOf`, `countText`) e
+- [x] T006 [P] [US1] `DASH/dashboard-cards.ts` (`cardsFor`, `countOf`, `overdueOf`, `countText`) e
       `DASH/dashboard.api.ts` (`reportsAdminControllerList` com `limit: 100`) (R1, R2)
-- [ ] T007 [US1] `DASH/dashboard-card.ts` e `DASH/dashboard-page.ts` (substitui o placeholder; `PageHeader`,
+- [x] T007 [US1] `DASH/dashboard-card.ts` e `DASH/dashboard-page.ts` (substitui o placeholder; `PageHeader`,
       `LoadingState`, `EmptyState`, `RouterLink`, tokens), conforme contracts/dashboard-screen.md
-- [ ] T008 [US1] e2e `e2e/backoffice/dashboard.spec.ts` no simulador: Analista com denúncias (número e vencidas,
+- [x] T008 [US1] e2e `e2e/backoffice/dashboard.spec.ts` no simulador: Analista com denúncias (número e vencidas,
       atalho leva a `/denuncias?assignedTo=me` com a lista filtrada), Gestora (três cartões, atalhos `status=RECEIVED`
       e `overdue=true`), DPO (só "Ver relatórios"), Administradora (orientação), cartão com falha (cenário `reports:
-    error`, se não derrubar a tela) e axe em claro e escuro; conferir que os e2e que abrem `/painel` (a11y, layout,
+  error`, se não derrubar a tela) e axe em claro e escuro; conferir que os e2e que abrem `/painel` (a11y, layout,
       design-tokens, session-expiry, guards) continuam verdes
 
 **Checkpoint**: US1 completa; checagens parciais; relatório curto da P1 (sem esperar resposta).

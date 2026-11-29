@@ -30,20 +30,23 @@ for (const scheme of COLOR_SCHEMES) {
       await expectBorderToken(page);
     });
 
-    test('cartão de placeholder e cartões da equipe com borda de pelo menos 3:1', async ({
+    test('cartões do painel com borda de pelo menos 3:1 (feature 017)', async ({
       page,
       request,
     }) => {
-      await signInByApi(page, request, STAFF.admin);
+      await signInByApi(page, request, STAFF.gestora);
       await page.goto('/painel');
-      const placeholder = page.locator('mat-card').first();
-      await expect(placeholder).toBeVisible();
+      const card = page.locator('[data-card] .card').first();
+      await expect(card).toBeVisible();
       const surface = await resolveColor(page, 'var(--mat-sys-surface)');
-      const cardBorder = await elementColor(placeholder, 'border-top-color');
-      expect(contrast(cardBorder, surface), 'borda do mat-card').toBeGreaterThanOrEqual(
-        MIN_BORDER_CONTRAST,
-      );
+      expect(
+        contrast(await elementColor(card, 'border-top-color'), surface),
+        'borda do cartão do painel',
+      ).toBeGreaterThanOrEqual(MIN_BORDER_CONTRAST);
+    });
 
+    test('cartões da equipe com borda de pelo menos 3:1', async ({ page, request }) => {
+      await signInByApi(page, request, STAFF.admin);
       await page.goto('/usuarios');
       const userCard = page.getByTestId('user-card').first();
       await expect(userCard).toBeVisible();

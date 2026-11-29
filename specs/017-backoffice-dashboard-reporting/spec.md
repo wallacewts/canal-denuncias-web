@@ -48,7 +48,7 @@ o carregamento, a falha de um cartão sem derrubar os outros e o axe em claro e 
 4. **Given** uma contagem zero, **When** o cartão aparece, **Then** mostra "0" com uma frase de que não há nada
    pendente, e o atalho continua disponível.
 5. **Given** os números ainda chegando, **When** o painel abre, **Then** cada cartão mostra o carregamento anunciado
-   (`role="status"`), e o título da página recebe o foco.
+   (`role="status"`).
 6. **Given** a falha de uma das consultas (5xx, sem conexão), **When** as outras respondem, **Then** só o cartão afetado
    mostra "Não foi possível carregar este número." com "Tentar de novo", e os demais aparecem normalmente.
 7. **Given** uma pessoa que pode ver os relatórios (`dashboard.read`), **When** abre o painel, **Then** vê o atalho

@@ -4,7 +4,7 @@ Componente `DashboardPage` (substitui o placeholder, mesmo arquivo e nome), sem 
 
 ## Estrutura
 
-- `lib-page-header` "Painel", com foco no título ao abrir, e uma frase: "O que pede a sua atenção agora."
+- `lib-page-header` "Painel" (sem mover o foco, como as outras telas do menu) e uma frase: "O que pede a sua atenção agora."
 - Grade de cartões (`ul` com `li`, uma coluna abaixo de 600px), na ordem: "Atribuídas a você", "Aguardando triagem",
   "Vencidas". Cada cartão (`app-dashboard-card`, `section` com `aria-labelledby` do título `h2`):
   - carregando: `lib-loading-state` "Carregando…" (`role="status"`);
