@@ -76,6 +76,28 @@ export interface MockScenario {
   audit?: 'default' | 'empty' | 'error';
   /** Verificação da cadeia: quebrada, ancorada depois de expurgo, erro 500 ou íntegra depois de 1,5 s. */
   verification?: 'ok' | 'broken' | 'anchored' | 'error' | 'slow';
+  /** Anexos no backoffice (feature 015): lista vazia ou erro 500. */
+  staffAttachments?: 'default' | 'empty' | 'error';
+  /** Envio de anexo pela equipe (feature 015): a recusa forçada do contrato. */
+  staffUpload?:
+    | 'ok'
+    | 'infected'
+    | 'type'
+    | 'too-large'
+    | 'limit'
+    | 'empty'
+    | 'closed'
+    | 'antivirus-down'
+    | 'busy'
+    | 'unavailable';
+  /** Download de anexo pela equipe (feature 015): 404 do anexo. */
+  staffDownload?: 'ok' | 'missing';
+  /** Fila do DPO (feature 015): 45 pedidos a mais na denúncia 6 ou erro 500. */
+  revealQueue?: 'default' | 'many' | 'error';
+  /** Janela da revelação em segundos (aprovações e o pedido semeado da denúncia 10), para o e2e do fim da janela. */
+  revealWindowSeconds?: number;
+  /** Serviço de identidade: 503 `IDENTITY_SERVICE_UNAVAILABLE` na visualização. */
+  identityService?: 'ok' | 'unavailable';
 }
 
 /** Contadores do simulador (contracts/mock-api-tracking.md). */
