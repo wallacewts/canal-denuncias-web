@@ -55,6 +55,10 @@ export interface MockScenario {
   notes?: 'some' | 'many';
   /** Acrescenta um código desconhecido às condições pendentes (texto genérico na tela). */
   unmet?: 'known' | 'unknown';
+  /** Mensagens da equipe (feature 012): 130 na denúncia 2 ou erro 500 na leitura. */
+  staffMessages?: 'some' | 'many' | 'error';
+  /** Categorias do filtro da caixa (feature 012): erro 500. */
+  reportCategories?: 'ok' | 'error';
   /** Trilha de auditoria (feature 011): lista vazia ou erro 500. */
   audit?: 'default' | 'empty' | 'error';
   /** Verificação da cadeia: quebrada, ancorada depois de expurgo, erro 500 ou íntegra depois de 1,5 s. */

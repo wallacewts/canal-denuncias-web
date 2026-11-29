@@ -141,6 +141,59 @@ test.describe('filtros da caixa (US2)', () => {
       await expect(row.getByTestId('report-due')).toContainText('Vencida');
   });
 
+  test('categoria (feature 012): desativada marcada, na URL, mantida na volta do detalhe e limpável', async ({
+    page,
+    request,
+  }) => {
+    await signInByApi(page, request, STAFF.gestora);
+    await page.goto('/denuncias');
+    const category = page.getByLabel('Categoria');
+    await expect(category).toBeEnabled();
+    await expect(category.locator('option')).toHaveText([
+      'Todas',
+      'Vazamento de dados',
+      'Prática inadequada de segurança',
+      'Atividade suspeita',
+      'Categoria desativada SIMULADA (desativada)',
+    ]);
+    await category.selectOption({ label: 'Categoria desativada SIMULADA (desativada)' });
+    await expect(page).toHaveURL(/\/denuncias\?categoryId=0193a7b0-0000-7000-8000-000000000904$/);
+    await expect(rows(page)).toHaveCount(1);
+    await expect(rows(page)).toContainText('Categoria desativada SIMULADA');
+
+    await category.selectOption({ label: 'Vazamento de dados' });
+    await page.getByLabel('Status').selectOption('UNDER_INVESTIGATION');
+    await expect(rows(page).first()).toBeVisible();
+    for (const row of await rows(page).all()) {
+      await expect(row).toContainText('Vazamento de dados');
+      await expect(row).toContainText('Em apuração');
+    }
+    const url = page.url();
+    await rows(page).first().locator('a').click();
+    await page.getByRole('link', { name: 'Voltar para a caixa' }).click();
+    await expect(page).toHaveURL(url);
+    await expect(category.locator('option:checked')).toHaveText('Vazamento de dados');
+
+    await page.goto('/denuncias?categoryId=0193a7b0-0000-7000-8000-000000000999');
+    await expect(category.locator('option:checked')).toHaveText('Categoria não encontrada');
+    await expect(page.getByText('Nenhuma denúncia com esses filtros.')).toBeVisible();
+    await page.getByRole('button', { name: 'Limpar filtros' }).first().click();
+    await expect(page).toHaveURL(/\/denuncias$/);
+  });
+
+  test('categorias indisponíveis: filtro desligado com aviso, a caixa continua', async ({
+    page,
+    request,
+  }) => {
+    await signInByApi(page, request, STAFF.gestora, { reportCategories: 'error' });
+    await page.goto('/denuncias');
+    await expect(rows(page).first()).toBeVisible();
+    await expect(page.getByLabel('Categoria')).toBeDisabled();
+    await expect(page.getByTestId('report-filters')).toContainText(
+      'Não foi possível carregar as categorias.',
+    );
+  });
+
   test('filtro desconhecido no endereço é ignorado; lista vazia oferece limpar', async ({
     page,
     request,

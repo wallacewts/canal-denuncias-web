@@ -45,6 +45,7 @@ test.describe('mudança de status (US1)', () => {
     privacyGuards,
   }) => {
     privacyGuards.trackSensitive('Justificativa e2e XQZ');
+    privacyGuards.trackSensitive('Pergunta e2e XQZ');
     await signInByApi(page, request, STAFF.gestora);
     await open(page, 10);
     await expect(field(page, 'Status')).toHaveText('Recebida');
@@ -56,6 +57,16 @@ test.describe('mudança de status (US1)', () => {
 
     await transition(page, 'Encaminhar para apuração');
     await expect(field(page, 'Status')).toHaveText('Em apuração');
+
+    // Feature 012: aguardar o denunciante pede uma mensagem da equipe, enviada pela aba "Mensagens".
+    const wait = actions(page).getByRole('button', { name: 'Aguardar o denunciante' });
+    await expect(wait).toBeDisabled();
+    await expect(wait).toHaveAccessibleDescription('Envie uma mensagem ao denunciante antes.');
+    await page.getByRole('tab', { name: 'Mensagens' }).click();
+    await page.getByLabel('Nova mensagem').fill('Pergunta e2e XQZ');
+    await page.getByRole('button', { name: 'Enviar mensagem' }).click();
+    await expect(page.getByTestId('message-item').last()).toContainText('Pergunta e2e XQZ');
+    await expect(wait).toBeEnabled();
 
     await transition(page, 'Aguardar o denunciante');
     await expect(field(page, 'Prazo')).toContainText('Suspenso');
@@ -238,7 +249,7 @@ test.describe('conflito de interesse (US4)', () => {
     await expect(panel).toContainText('Nenhum bloqueio ativo nesta denúncia.');
     await panel.getByRole('button', { name: 'Bloquear pessoa' }).click();
     const dialog = page.getByRole('dialog', { name: 'Bloquear pessoa' });
-    await dialog.getByRole('radio', { name: 'Analista Ocupada SIMULADA' }).check();
+    await dialog.getByRole('radio', { name: 'Analista Ocupada SIMULADA · Analista' }).check();
     await expect(dialog).toContainText(
       'Analista Ocupada SIMULADA é a responsável. A atribuição será desfeita.',
     );
@@ -257,6 +268,40 @@ test.describe('conflito de interesse (US4)', () => {
     await page.getByRole('alertdialog').getByRole('button', { name: 'Remover bloqueio' }).click();
     await expect(panel).toContainText('Nenhum bloqueio ativo nesta denúncia.');
     await expect(page.getByTestId('announcer')).toHaveText('Bloqueio removido.');
+  });
+});
+
+test.describe('bloqueio de toda a equipe (feature 012, US3)', () => {
+  test('Gestora bloqueia o DPO pela lista de bloqueáveis; escolher a si mesma avisa a perda do acesso', async ({
+    page,
+    request,
+    privacyGuards,
+  }) => {
+    privacyGuards.trackSensitive('Conflito do DPO XQZ');
+    await signInByApi(page, request, STAFF.gestora);
+    await open(page, 21);
+    await page.getByRole('tab', { name: 'Conflitos de interesse' }).click();
+    const panel = page.getByTestId('conflicts');
+    await panel.getByRole('button', { name: 'Bloquear pessoa' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Bloquear pessoa' });
+    await expect(
+      dialog.getByRole('radio', { name: 'Gestora SIMULADA · Gestor de compliance' }),
+    ).toBeVisible();
+    await dialog.getByRole('radio', { name: /^Gestora SIMULADA/ }).check();
+    await expect(dialog).toContainText('Você perde o acesso a esta denúncia na hora.');
+    await dialog.getByRole('radio', { name: /· Encarregado de dados \(DPO\)$/ }).check();
+    await expect(dialog).not.toContainText('Você perde o acesso');
+    await dialog.getByLabel('Motivo').fill('Conflito do DPO XQZ');
+    await dialog.getByRole('button', { name: 'Bloquear' }).click();
+    await expect(dialog).toHaveCount(0);
+    await expect(page.getByTestId('announcer')).toHaveText('Bloqueio registrado.');
+    await expect(panel.getByTestId('block-item')).toContainText('Conflito do DPO XQZ');
+
+    await signInInPage(page, STAFF.dpo);
+    await page.goto(reportUrl(21));
+    await expect(page.getByTestId('report-unavailable')).toHaveText(
+      'Denúncia não encontrada ou sem acesso.',
+    );
   });
 });
 

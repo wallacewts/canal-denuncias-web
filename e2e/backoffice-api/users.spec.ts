@@ -212,7 +212,7 @@ test.describe('equipe com usuário de teste', () => {
       await test.step('caixa e detalhe pela Gestora: denúncia enviada pelo portal, filtrada e aberta', async () => {
         const categories = await request.get(`${PORTAL_API}/categories`);
         expect(categories.status()).toBe(200);
-        const [category] = (await categories.json()) as { code: string }[];
+        const [category] = (await categories.json()) as { code: string; name: string }[];
         const description = `Relato fictício do e2e da caixa ${stamp}. `.padEnd(120, 'x');
         privacyGuards.trackSensitive(`caixa ${stamp}`);
         const sent = await request.post(`${PORTAL_API}/reports`, {
@@ -227,6 +227,10 @@ test.describe('equipe com usuário de teste', () => {
         await expect(inbox.getByRole('heading', { level: 1 })).toHaveText('Caixa de denúncias');
         await inbox.getByLabel('Status').selectOption('RECEIVED');
         await expect(inbox).toHaveURL(/\/denuncias\?status=RECEIVED$/);
+        // Feature 012: filtro por categoria (lista da API para os filtros da equipe), pelo nome da categoria enviada.
+        await inbox.getByLabel('Categoria').selectOption({ label: category.name });
+        await expect(inbox).toHaveURL(/\/denuncias\?status=RECEIVED&categoryId=[0-9a-f-]{36}$/);
+        const filtered = inbox.url();
         const link = inbox.getByRole('link', { name: protocol, exact: true });
         const more = inbox.getByRole('button', { name: 'Carregar mais' });
         await expect(inbox.getByTestId('report-row').first()).toBeVisible();
@@ -244,7 +248,7 @@ test.describe('equipe com usuário de teste', () => {
         );
         expect(await inbox.title()).not.toContain(protocol);
         await inbox.getByRole('link', { name: 'Voltar para a caixa' }).click();
-        await expect(inbox).toHaveURL(/\/denuncias\?status=RECEIVED$/);
+        await expect(inbox).toHaveURL(filtered);
         await expect(inbox.getByText(`caixa ${stamp}`)).toHaveCount(0);
       });
 
@@ -269,6 +273,8 @@ test.describe('equipe com usuário de teste', () => {
         const noteText = `Nota fictícia do e2e ${stamp}`;
         privacyGuards.trackSensitive(justification);
         privacyGuards.trackSensitive(noteText);
+        const messageText = `Mensagem fictícia do e2e ${stamp}`;
+        privacyGuards.trackSensitive(messageText);
         expect(reportId).not.toBe('');
 
         await gp.goto('/triagem');
@@ -308,16 +314,15 @@ test.describe('equipe com usuário de teste', () => {
         const wait = actions.getByRole('button', { name: 'Aguardar o denunciante' });
         await expect(wait).toBeDisabled();
         await expect(wait).toHaveAccessibleDescription('Envie uma mensagem ao denunciante antes.');
-        const sentMessage = await gp.evaluate(async (id) => {
-          const res = await fetch(`/api/admin/v1/reports/${id}/messages`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ body: 'Mensagem fictícia do e2e da tratativa.' }),
-          });
-          return res.status;
-        }, reportId);
-        expect(sentMessage).toBe(201);
-        await reloadWhenSettled(gp);
+        // Feature 012 do front: a mensagem é enviada pela aba "Mensagens" e o estado do caso é relido.
+        await gp.getByRole('tab', { name: 'Mensagens' }).click();
+        await gp.getByLabel('Nova mensagem').fill(messageText);
+        await gp.getByRole('button', { name: 'Enviar mensagem' }).click();
+        await expect(gp.getByTestId('message-item').last()).toContainText(messageText);
+        await expect(gp.getByTestId('message-item').last()).toContainText(
+          `${personName} Renomeada`,
+        );
+        await expect(wait).toBeEnabled();
         await transition('Aguardar o denunciante');
         await expect(field('Prazo')).toContainText('Suspenso');
         await expect(field('Prazo de resposta do denunciante')).toBeVisible();
@@ -369,6 +374,15 @@ test.describe('equipe com usuário de teste', () => {
         await link.click();
         await expect(gp.getByRole('heading', { level: 1 })).toHaveText(`Denúncia ${second}`);
         const secondUrl = gp.url();
+        // Feature 012: a lista de bloqueáveis traz a própria Gestora, com os perfis (só conferida, sem bloquear).
+        await gp.getByRole('tab', { name: 'Conflitos de interesse' }).click();
+        await gp.getByTestId('conflicts').getByRole('button', { name: 'Bloquear pessoa' }).click();
+        const blockDialog = gp.getByRole('dialog', { name: 'Bloquear pessoa' });
+        await expect(
+          blockDialog.getByRole('radio', { name: new RegExp(`^${personName} Renomeada · `) }),
+        ).toBeVisible();
+        await blockDialog.getByRole('button', { name: 'Voltar' }).click();
+        await expect(blockDialog).toHaveCount(0);
         await gp.getByRole('button', { name: 'Declarar conflito de interesse' }).click();
         await gp.getByRole('dialog').getByRole('button', { name: 'Declarar conflito' }).click();
         await expect(gp).toHaveURL(/\/denuncias\?status=RECEIVED$/);
