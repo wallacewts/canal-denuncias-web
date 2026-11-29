@@ -7,17 +7,19 @@ import {
   validatePrivacyNotice,
 } from './privacy-notice.content';
 
-const filled: PrivacyNoticeData = {
+/** Aviso com todos os dados da empresa e prazos ainda não informados (a regra do espaço reservado continua valendo). */
+const empty: PrivacyNoticeData = {
   ...PRIVACY_NOTICE,
   organization: {
-    controllerName: 'Empresa Exemplo S.A.',
-    controllerDocument: '00.000.000/0001-00',
-    controllerAddress: 'Rua Exemplo, 1',
-    dpoName: 'Encarregado',
-    dpoContact: 'canal de contato',
+    controllerName: null,
+    controllerDocument: null,
+    controllerAddress: null,
+    dpoName: null,
+    dpoContact: null,
   },
-  retentionDays: { invalid: 180, unsubstantiated: 365, substantiated: 1825 },
+  retentionDays: { invalid: null, unsubstantiated: null, substantiated: null },
 };
+const filled = PRIVACY_NOTICE;
 
 describe('conteúdo do aviso de privacidade', () => {
   it('o conteúdo entregue é válido e está validado pelo DPO', () => {
@@ -33,10 +35,26 @@ describe('conteúdo do aviso de privacidade', () => {
     }
   });
 
-  it('pendência registrada: lista os dados da empresa e os prazos ainda não informados', () => {
-    // Quando alguém preencher um campo, atualize esta lista e a pendência em docs/validacoes/aviso-de-privacidade.md,
-    // no backlog (docs/tarefas/04) e no README.
-    expect(pendingFields(PRIVACY_NOTICE)).toEqual([
+  it('dados de demonstração (feature 013): empresa de exemplo e prazos atuais da API, nada pendente', () => {
+    // Dados fictícios por decisão do usuário: trocar pelos reais antes de produção
+    // (docs/validacoes/aviso-de-privacidade.md). Prazos: valores atuais de retention.* na API.
+    expect(PRIVACY_NOTICE.organization).toEqual({
+      controllerName: 'Empresa Exemplo Ltda.',
+      controllerDocument: '00.000.000/0001-00',
+      controllerAddress: 'Rua Exemplo, 100, Centro, São Paulo/SP, CEP 00000-000',
+      dpoName: 'Encarregado Exemplo',
+      dpoContact: 'dpo@exemplo.com.br',
+    });
+    expect(PRIVACY_NOTICE.retentionDays).toEqual({
+      invalid: 180,
+      unsubstantiated: 365,
+      substantiated: 1825,
+    });
+    expect(pendingFields(PRIVACY_NOTICE)).toEqual([]);
+  });
+
+  it('dado não informado volta a ser listado como pendente, na ordem da tela', () => {
+    expect(pendingFields(empty)).toEqual([
       'nome do controlador',
       'CNPJ do controlador',
       'endereço do controlador',
@@ -46,11 +64,10 @@ describe('conteúdo do aviso de privacidade', () => {
       'prazo para denúncia improcedente',
       'prazo para denúncia procedente',
     ]);
-    expect(pendingFields(filled)).toEqual([]);
   });
 
   it('campos pendentes não impedem o estado validado', () => {
-    expect(validatePrivacyNotice({ ...PRIVACY_NOTICE, status: 'validated' })).toEqual([]);
+    expect(validatePrivacyNotice({ ...empty, status: 'validated' })).toEqual([]);
     expect(validatePrivacyNotice({ ...filled, status: 'for-dpo-review' })).toEqual([]);
   });
 
@@ -80,19 +97,19 @@ describe('conteúdo do aviso de privacidade', () => {
 
   it('resolve trechos: texto, valor do campo, prazo em dias ou espaço reservado', () => {
     expect(resolvePart('texto', PRIVACY_NOTICE)).toEqual({ text: 'texto', placeholder: false });
-    expect(resolvePart({ organization: 'dpoContact' }, PRIVACY_NOTICE)).toEqual({
+    expect(resolvePart({ organization: 'dpoContact' }, empty)).toEqual({
       text: '[a preencher: contato do encarregado]',
       placeholder: true,
     });
     expect(resolvePart({ organization: 'dpoContact' }, filled)).toEqual({
-      text: 'canal de contato',
+      text: 'dpo@exemplo.com.br',
       placeholder: false,
     });
     expect(resolvePart({ retention: 'substantiated' }, filled)).toEqual({
       text: '1.825 dias',
       placeholder: false,
     });
-    expect(resolvePart({ retention: 'invalid' }, PRIVACY_NOTICE).placeholder).toBe(true);
+    expect(resolvePart({ retention: 'invalid' }, empty).placeholder).toBe(true);
   });
 
   it('descreve identificação e anexos com a ressalva "quando disponível"', () => {

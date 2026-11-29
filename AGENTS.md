@@ -58,7 +58,9 @@ gera em vez de assumir APIs antigas (zoneless e componentes standalone são o pa
   deriva o modelo dos tipos gerados. Não crie outros tipos de resposta da API escritos à mão.
 - Páginas institucionais do portal (feature 009): textos em arquivos de conteúdo (`features/privacy/privacy-notice.content.ts`,
   `features/help/help.content.ts`), só interpolados (nunca HTML); dado da empresa não informado fica `null` e aparece como
-  "[a preencher: …]", listado por `pendingFields` (nunca invente um valor). A página não encontrada (rota curinga) não lê
+  "[a preencher: …]", listado por `pendingFields` (nunca invente um valor como real). Desde a feature 013 os dados da
+  empresa são de demonstração (fictícios, a trocar antes de produção) e os prazos copiam os da API
+  (`docs/validacoes/aviso-de-privacidade.md`). A página não encontrada (rota curinga) não lê
   nem mostra o endereço. No envio, 502, 503 e 504 (`SERVICE_UNAVAILABLE_STATUSES`) ficam em `API_CALLER_HANDLES` e têm
   mensagem própria na etapa de categoria e na revisão, sem perder o rascunho; simulador com `categories` e
   `submit: 'unavailable'`.
@@ -73,7 +75,9 @@ gera em vez de assumir APIs antigas (zoneless e componentes standalone são o pa
   (`/public/v1/me/` e o encerramento, nunca a abertura). Respostas que chegam depois do encerramento são descartadas
   (`isCurrent`). A mensagem do encerramento aparece só na tela de consulta (`endReason`), nunca como snackbar. Na
   consulta, 400 e 401 têm a mensagem genérica; 429 `TOO_MANY_ATTEMPTS` tem a de muitas tentativas com a espera do
-  `Retry-After` em minutos (`too-many-attempts.ts`); 5xx (inclusive o 503 sem `code`) ficam com a mensagem padrão.
+  `Retry-After` em minutos (`tooManyAttempts` de `@canal/shared/rate-limit`, regra única do portal e do backoffice,
+  feature 013; nunca reexporte por `@canal/shared/http`, que está no bundle inicial); 5xx (inclusive o 503 sem `code`)
+  ficam com a mensagem padrão.
 - Status que a tela trata sozinha vão em `API_CALLER_HANDLES` (o `errorInterceptor` não mostra mensagem nem roda o
   401 para eles). No portal, o 401 é silencioso (`silentUnauthenticated`): o `ReporterAccess` avisa a pessoa.
 - O simulador tem cenários de acompanhamento (`access`, `me`, `close`, `report`, `messages`, `send`) e `newTeamMessage()`
@@ -145,10 +149,11 @@ gera em vez de assumir APIs antigas (zoneless e componentes standalone são o pa
 - Configurações e perfil (feature 010): quem edita cada parâmetro vem só do `editable` da API, e unidade e limites da
   resposta (`features/settings/`); os nomes das chaves são parciais de propósito (chave nova aparece pela própria chave).
   Categorias recarregam da API depois de cada escrita (a ordem é da API). O 429 `TOO_MANY_ATTEMPTS` da senha e do código
-  mostra a espera do `Retry-After` e desabilita o botão até lá (`features/auth/too-many-attempts.ts`, só em memória); o
-  401 da senha continua genérico. O simulador tem `tools/mock-api/settings.mjs` (parâmetros e categorias, com a lista
-  pública lendo as ativas), as sessões próprias no `auth.mjs` e os cenários `settings`, `sessions` e
-  `rateLimitRetryAfter`; o teste de contrato é `tools/mock-api/settings-contract.test.mjs`.
+  mostra a espera do `Retry-After` e desabilita o botão até lá (`AttemptsWait` em `features/auth/too-many-attempts.ts`,
+  só em memória, com a mensagem de `@canal/shared/rate-limit`); o 401 da senha continua genérico. O simulador tem
+  `tools/mock-api/settings.mjs` (parâmetros e categorias, com a lista pública lendo as ativas), as sessões próprias no
+  `auth.mjs` e os cenários `settings`, `sessions` e `rateLimitRetryAfter`; o teste de contrato é
+  `tools/mock-api/settings-contract.test.mjs`.
 - O simulador tem contas da equipe (`STAFF` em `e2e/support/mock-api.ts`), cenários `signIn` e `challenge`, relógio
   (`advanceClock`) e revogação de sessões. Recarregar no e2e: `reloadWhenSettled` (`e2e/support/reload.ts`).
 - Toda tela nova segue o design system em `docs/design-system/` (tokens, componentes, voz e acessibilidade): use os

@@ -36,8 +36,14 @@ test.describe('aviso de privacidade', () => {
     for (const title of SECTIONS) {
       await expect(page.getByRole('heading', { level: 2, name: title })).toBeVisible();
     }
-    // Dados da empresa ainda não informados: espaço reservado visível, nunca um valor inventado.
-    await expect(page.getByTestId('placeholder').first()).toContainText('[a preencher:');
+    // Dados de demonstração (feature 013): empresa de exemplo e prazos atuais da API, sem espaço reservado.
+    await expect(page.getByTestId('placeholder')).toHaveCount(0);
+    await expect(
+      page.getByText('denúncia procedente ou parcialmente procedente: 1.825 dias.'),
+    ).toBeVisible();
+    await expect(
+      page.getByText(/Controlador: Empresa Exemplo Ltda\., CNPJ 00\.000\.000\/0001-00/),
+    ).toBeVisible();
   });
 
   test('o índice leva o foco ao título da seção, sem mudar a URL', async ({ page }) => {

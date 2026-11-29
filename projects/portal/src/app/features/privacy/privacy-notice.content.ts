@@ -3,9 +3,13 @@
  * `specs/009-portal-institutional-pages/contracts/privacy-notice-text.md`: mudou um, mude o outro na mesma mudança.
  *
  * O texto foi considerado validado pelo DPO (informado pelo usuário em 28/11/2026; registro em
- * `docs/validacoes/aviso-de-privacidade.md`). Dados da empresa e prazos de retenção não são texto do DPO: enquanto forem
- * `null`, aparecem na tela como "[a preencher: …]" e ficam listados por `pendingFields()`. Como preencher: quickstart da
- * feature 009. Nunca invente um valor.
+ * `docs/validacoes/aviso-de-privacidade.md`). Dados da empresa e prazos de retenção não são texto do DPO: um campo
+ * `null` aparece na tela como "[a preencher: …]" e fica listado por `pendingFields()`. Como preencher: quickstart da
+ * feature 009. Nunca invente um valor como se fosse real.
+ *
+ * Feature 013 (decisão do usuário): os dados da empresa são de DEMONSTRAÇÃO, claramente fictícios, e precisam ser
+ * trocados pelos reais antes de produção. Os prazos copiam os valores atuais de `retention.*` na API (180, 365 e 1.825
+ * dias); mudou no backoffice, mude aqui.
  */
 
 export type NoticeStatus = 'for-dpo-review' | 'validated';
@@ -156,17 +160,19 @@ export const PRIVACY_NOTICE: PrivacyNoticeData = {
   version: '1.0',
   date: '2026-11-28',
   status: 'validated',
+  // Dados de demonstração (feature 013): fictícios, trocar pelos reais antes de produção.
   organization: {
-    controllerName: null,
-    controllerDocument: null,
-    controllerAddress: null,
-    dpoName: null,
-    dpoContact: null,
+    controllerName: 'Empresa Exemplo Ltda.',
+    controllerDocument: '00.000.000/0001-00',
+    controllerAddress: 'Rua Exemplo, 100, Centro, São Paulo/SP, CEP 00000-000',
+    dpoName: 'Encarregado Exemplo',
+    dpoContact: 'dpo@exemplo.com.br',
   },
+  // Valores atuais da API: retention.invalidDays, retention.unsubstantiatedDays e retention.substantiatedDays.
   retentionDays: {
-    invalid: null,
-    unsubstantiated: null,
-    substantiated: null,
+    invalid: 180,
+    unsubstantiated: 365,
+    substantiated: 1825,
   },
   intro: [
     'Este aviso explica o que acontece com as informações que você envia pelo Canal de Denúncias. O canal foi feito ' +

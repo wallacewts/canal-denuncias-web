@@ -15,25 +15,28 @@ Feature 009 (PINF-02). Texto em `projects/portal/src/app/features/privacy/privac
   `'validated'` depois da aprovação, sempre com versão e data novas.
 - Continuam para o RIPD (fora deste repositório): o risco dos backups indeterminados (D26) e o prazo da trilha (D49).
 
-## Pendência: dados da empresa e prazos de retenção
+## Dados da empresa e prazos de retenção (demonstração)
 
-Não são texto do DPO e ainda não foram informados. Aparecem na tela como "[a preencher: …]" e são listados pelo teste
-`pendingFields` (`privacy-notice.content.spec.ts`). Não fazem o teste nem o build falharem.
+Não são texto do DPO. **28/11/2026 (feature 013, decisão do usuário):** os 5 dados da empresa foram preenchidos com dados
+de **demonstração**, claramente fictícios, e os 3 prazos com os valores atuais da API. **Antes de produção, troque os
+dados da empresa pelos reais** e confira os prazos na tela de Configurações do backoffice. Um campo que voltar a ser
+`null` aparece como "[a preencher: …]" e é listado por `pendingFields` (`privacy-notice.content.spec.ts`).
 
-| Campo                             | Rótulo na tela                   | Onde conferir                                              |
-| --------------------------------- | -------------------------------- | ---------------------------------------------------------- |
-| `organization.controllerName`     | nome do controlador              | Dados públicos da empresa                                  |
-| `organization.controllerDocument` | CNPJ do controlador              | Dados públicos da empresa                                  |
-| `organization.controllerAddress`  | endereço do controlador          | Dados públicos da empresa                                  |
-| `organization.dpoName`            | nome do encarregado              | Nome do encarregado ou da função, como a empresa preferir  |
-| `organization.dpoContact`         | contato do encarregado           | Canal de contato público (nunca e-mail pessoal)            |
-| `retentionDays.invalid`           | prazo para denúncia inválida     | Backoffice, Configurações: `retention.invalidDays`         |
-| `retentionDays.unsubstantiated`   | prazo para denúncia improcedente | Backoffice, Configurações: `retention.unsubstantiatedDays` |
-| `retentionDays.substantiated`     | prazo para denúncia procedente   | Backoffice, Configurações: `retention.substantiatedDays`   |
+| Campo                             | Valor atual                                           | Origem / onde conferir                                            |
+| --------------------------------- | ----------------------------------------------------- | ----------------------------------------------------------------- |
+| `organization.controllerName`     | Empresa Exemplo Ltda.                                 | Exemplo fictício; trocar pelos dados públicos da empresa          |
+| `organization.controllerDocument` | 00.000.000/0001-00                                    | Exemplo fictício; trocar pelos dados públicos da empresa          |
+| `organization.controllerAddress`  | Rua Exemplo, 100, Centro, São Paulo/SP, CEP 00000-000 | Exemplo fictício; trocar pelos dados públicos da empresa          |
+| `organization.dpoName`            | Encarregado Exemplo                                   | Exemplo fictício; nome do encarregado ou da função                |
+| `organization.dpoContact`         | dpo@exemplo.com.br                                    | Exemplo fictício; canal de contato público (nunca e-mail pessoal) |
+| `retentionDays.invalid`           | 180 dias                                              | API: `retention.invalidDays` (desfecho nulo, denúncia inválida)   |
+| `retentionDays.unsubstantiated`   | 365 dias                                              | API: `retention.unsubstantiatedDays` (improcedente)               |
+| `retentionDays.substantiated`     | 1.825 dias                                            | API: `retention.substantiatedDays` (procedente ou parcial)        |
 
-Os valores iniciais do banco da API para os prazos são 180, 365 e 1.825 dias, mas o aviso deve mostrar o que está
-configurado. Como preencher: `specs/009-portal-institutional-pages/quickstart.md`. Ao preencher um campo, atualize a
-lista esperada no teste, esta tabela, o backlog (`docs/tarefas/04-portal-paginas-institucionais.md`) e o README.
+Os prazos são os valores iniciais do banco da API (migração `SeedCatalog`; chaves e limites em
+`src/modules/catalog/settings-catalog.ts`). Como trocar: `specs/009-portal-institutional-pages/quickstart.md`. Ao mudar um
+valor, atualize o teste (`privacy-notice.content.spec.ts`), esta tabela e, se for a troca pelos dados reais, o backlog
+(`docs/tarefas/04-portal-paginas-institucionais.md`) e o README.
 
 **Risco aceito:** não há rota pública de parâmetros, então os prazos do aviso são copiados à mão. Sempre que alguém
 mudar um prazo de retenção no backoffice, este arquivo e o aviso precisam mudar juntos (a mudança vale só para denúncias

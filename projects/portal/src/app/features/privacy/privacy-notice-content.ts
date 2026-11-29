@@ -54,11 +54,11 @@ import {
           @if (block.kind === 'paragraph') {
             <p>
               @for (part of block.parts; track $index) {
-                @if (part.placeholder) {
-                  <span class="placeholder" data-testid="placeholder">{{ part.text }}</span>
-                } @else {
-                  {{ part.text }}
-                }
+                <span
+                  [class.placeholder]="part.placeholder"
+                  [attr.data-testid]="part.placeholder ? 'placeholder' : null"
+                  >{{ part.text }}</span
+                >
               }
             </p>
           } @else {
@@ -66,11 +66,11 @@ import {
               @for (item of block.items; track $index) {
                 <li>
                   @for (part of item; track $index) {
-                    @if (part.placeholder) {
-                      <span class="placeholder" data-testid="placeholder">{{ part.text }}</span>
-                    } @else {
-                      {{ part.text }}
-                    }
+                    <span
+                      [class.placeholder]="part.placeholder"
+                      [attr.data-testid]="part.placeholder ? 'placeholder' : null"
+                      >{{ part.text }}</span
+                    >
                   }
                 </li>
               }

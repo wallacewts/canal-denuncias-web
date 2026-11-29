@@ -57,13 +57,34 @@ describe('PrivacyNoticeContent', () => {
   });
 
   it('dados não informados aparecem como espaço reservado visível', () => {
-    const { el } = setup();
+    const data: PrivacyNoticeData = {
+      ...PRIVACY_NOTICE,
+      organization: { ...PRIVACY_NOTICE.organization, dpoContact: null },
+      retentionDays: { ...PRIVACY_NOTICE.retentionDays, substantiated: null },
+    };
+    const { el } = setup({ data });
     const placeholders = [...el.querySelectorAll('[data-testid=placeholder]')].map(
       (s) => s.textContent,
     );
-    expect(placeholders).toContain('[a preencher: contato do encarregado]');
-    expect(placeholders).toContain('[a preencher: prazo para denúncia procedente]');
+    expect(placeholders).toEqual([
+      '[a preencher: prazo para denúncia procedente]',
+      '[a preencher: contato do encarregado]',
+    ]);
     expect(el.querySelector('span.placeholder')).not.toBeNull();
+  });
+
+  it('dados de demonstração preenchidos: prazos em dias e empresa de exemplo, sem espaço reservado', () => {
+    const { el } = setup();
+    expect(el.querySelector('[data-testid=placeholder]')).toBeNull();
+    // Valores colados à pontuação, sem espaço sobrando antes de ";", "," ou ".".
+    const text = el.textContent!.replace(/\s+/g, ' ');
+    expect(text).toContain('denúncia procedente ou parcialmente procedente: 1.825 dias.');
+    expect(text).toContain('denúncia considerada inválida: 180 dias;');
+    expect(text).toContain(
+      'Controlador: Empresa Exemplo Ltda., CNPJ 00.000.000/0001-00, Rua Exemplo, 100, Centro, São Paulo/SP, CEP ' +
+        '00000-000.',
+    );
+    expect(text).toContain('Contato do encarregado: dpo@exemplo.com.br.');
   });
 
   it('nunca interpreta o texto como HTML', () => {

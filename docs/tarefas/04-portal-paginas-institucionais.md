@@ -36,9 +36,10 @@ denunciar.
 - [x] Link para o aviso no rodapé de todas as telas e na revisão do envio (PNEW-06).
 - [x] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).
 
-> Feature 009: concluído. Texto considerado validado pelo DPO (informado pelo usuário em 28/11/2026). **Pendência:** os
-> dados da empresa (controlador, CNPJ, endereço, encarregado e contato) e os 3 prazos de retenção ainda aparecem como
-> "[a preencher: …]"; ver `docs/validacoes/aviso-de-privacidade.md`.
+> Feature 009: concluído. Texto considerado validado pelo DPO (informado pelo usuário em 28/11/2026). Feature 013: os
+> dados da empresa (controlador, CNPJ, endereço, encarregado e contato) são de **demonstração**, fictícios, e precisam
+> ser trocados pelos reais antes de produção; os 3 prazos de retenção copiam os valores atuais da API (180, 365 e 1.825
+> dias). Ver `docs/validacoes/aviso-de-privacidade.md`.
 
 ### PINF-03 · Ajuda e perguntas frequentes
 
