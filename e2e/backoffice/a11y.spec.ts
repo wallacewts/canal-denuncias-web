@@ -65,7 +65,7 @@ for (const scheme of COLOR_SCHEMES) {
     }) => {
       await signInByApi(page, request, STAFF.admin);
       await page.goto('/usuarios');
-      await expect(page.getByTestId('user-card').first()).toBeVisible();
+      await expect(page.getByTestId('user-row').first()).toBeVisible();
       await expectNoBlocking(page, 'lista da equipe');
 
       await page.getByRole('button', { name: 'Cadastrar pessoa' }).click();
@@ -85,7 +85,7 @@ for (const scheme of COLOR_SCHEMES) {
       await page.getByRole('button', { name: 'Fechar' }).click();
       await expect(page.getByRole('dialog')).toHaveCount(0);
 
-      const card = (email: string) => page.getByTestId('user-card').filter({ hasText: email });
+      const card = (email: string) => page.getByTestId('user-row').filter({ hasText: email });
       await card(STAFF.admin).getByTestId('user-actions').click();
       await page.getByRole('menuitem', { name: 'Perfis' }).click();
       await expect(page.getByRole('dialog', { name: /^Perfis de / })).toContainText(
@@ -194,7 +194,7 @@ test('equipe só com teclado: cadastro, senha provisória e bloqueio, com o foco
 }) => {
   await signInByApi(page, request, STAFF.admin);
   await page.goto('/usuarios');
-  await expect(page.getByTestId('user-card').first()).toBeVisible();
+  await expect(page.getByTestId('user-row').first()).toBeVisible();
   const createButton = page.getByRole('button', { name: 'Cadastrar pessoa' });
 
   await tabTo(page, /Cadastrar pessoa/);
@@ -236,9 +236,9 @@ test('equipe só com teclado: cadastro, senha provisória e bloqueio, com o foco
   await page.keyboard.press('Tab');
   await expect(confirmDialog.getByRole('button', { name: 'Bloquear' })).toBeFocused();
   await page.keyboard.press('Enter');
-  await expect(
-    page.getByTestId('user-card').filter({ hasText: STAFF.semPermissoes }),
-  ).toContainText('Bloqueada');
+  await expect(page.getByTestId('user-row').filter({ hasText: STAFF.semPermissoes })).toContainText(
+    'Bloqueada',
+  );
   await expect(trigger).toBeFocused();
 });
 

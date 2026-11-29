@@ -13,6 +13,7 @@ import {
   type DashboardCardState,
 } from './dashboard-cards';
 import { DashboardApi } from './dashboard.api';
+import { PageSection } from '@canal/shared/layout';
 
 /**
  * Painel inicial por perfil (feature 017, BRPT-01): cartões pelas permissões do `/me`, cada um com uma consulta à caixa
@@ -21,7 +22,7 @@ import { DashboardApi } from './dashboard.api';
  */
 @Component({
   selector: 'app-dashboard-page',
-  imports: [DashboardCard, EmptyState, PageHeader, RouterLink],
+  imports: [DashboardCard, EmptyState, PageHeader, RouterLink, PageSection],
   template: `
     <lib-page-header title="Painel" subtitle="O que pede a sua atenção agora." />
 
@@ -36,11 +37,10 @@ import { DashboardApi } from './dashboard.api';
     }
 
     @if (canSeeReports) {
-      <section class="reports" aria-labelledby="dashboard-reports">
-        <h2 id="dashboard-reports">Relatórios</h2>
+      <lib-section class="reports" heading="Relatórios" headingId="dashboard-reports">
         <p>Indicadores agregados do canal, série mensal e exportação.</p>
         <a routerLink="/relatorios">Ver relatórios</a>
-      </section>
+      </lib-section>
     }
 
     @if (cards.length === 0 && !canSeeReports) {
@@ -64,10 +64,6 @@ import { DashboardApi } from './dashboard.api';
     }
     .reports {
       max-width: var(--canal-content-max-width);
-    }
-    .reports h2 {
-      margin: 0 0 var(--canal-space-050);
-      font: var(--mat-sys-title-medium);
     }
     .reports p {
       margin: 0 0 var(--canal-space-050);

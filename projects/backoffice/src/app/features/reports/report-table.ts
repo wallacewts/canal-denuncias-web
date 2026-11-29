@@ -94,9 +94,10 @@ import type { ReportSummary } from './reports.types';
       border-collapse: collapse;
       font: var(--mat-sys-body-medium);
     }
+    /* Nove colunas: padding horizontal space-050 para a triagem caber a 1366 px com o menu (feature 018). */
     th,
     td {
-      padding: var(--canal-space-050) var(--canal-space-075);
+      padding: var(--canal-space-050);
       text-align: start;
       vertical-align: middle;
       border-bottom: 1px solid var(--canal-border);
@@ -104,9 +105,9 @@ import type { ReportSummary } from './reports.types';
     tbody tr:last-child td {
       border-bottom: none;
     }
+    /* Cabeçalho pode quebrar linha ("Tipo de denunciante"): a triagem cabe sem rolagem a 1366 px (feature 018). */
     th {
       font: var(--mat-sys-title-small);
-      white-space: nowrap;
       background: var(--mat-sys-surface-container);
     }
     .protocol {

@@ -18,7 +18,8 @@ import { errorCodes } from '@canal/shared/http';
 import { finalize, startWith } from 'rxjs';
 import { CategoriesApi } from './categories.api';
 import type { AdminCategory, CategoryChanges } from './categories.types';
-import { counterText, tooLongMessage } from './settings-labels';
+import { tooLongMessage } from './settings-labels';
+import { CharCounter } from '@canal/shared/layout';
 
 export interface CategoryDialogData {
   /** Sem categoria: criar. Com categoria: editar nome, descrição e ordem (o código não muda). */
@@ -52,6 +53,7 @@ const SORT_MESSAGE = 'Use um número inteiro de 0 a 1.000.000.';
     MatInputModule,
     FormFieldError,
     FieldErrorLink,
+    CharCounter,
   ],
   template: `
     <h2 mat-dialog-title>{{ editing ? 'Editar categoria' : 'Nova categoria' }}</h2>
@@ -80,7 +82,9 @@ const SORT_MESSAGE = 'Use um número inteiro de 0 a 1.000.000.';
         <mat-form-field appearance="outline">
           <mat-label>Nome</mat-label>
           <input matInput formControlName="name" autocomplete="off" [libFieldError]="nameError" />
-          <mat-hint>{{ nameCounter() }}</mat-hint>
+          <mat-hint align="end"
+            ><lib-char-counter [length]="(values().name ?? '').length" [max]="nameMax"
+          /></mat-hint>
         </mat-form-field>
         <lib-form-field-error
           #nameError
@@ -95,7 +99,11 @@ const SORT_MESSAGE = 'Use um número inteiro de 0 a 1.000.000.';
             rows="3"
             [libFieldError]="descriptionError"
           ></textarea>
-          <mat-hint>{{ descriptionCounter() }}</mat-hint>
+          <mat-hint align="end"
+            ><lib-char-counter
+              [length]="(values().description ?? '').length"
+              [max]="descriptionMax"
+          /></mat-hint>
         </mat-form-field>
         <lib-form-field-error
           #descriptionError
@@ -185,12 +193,8 @@ export class CategoryDialog {
     this.form.valueChanges.pipe(startWith(this.form.getRawValue())),
     { requireSync: true },
   );
-  protected readonly nameCounter = computed(() =>
-    counterText((this.values().name ?? '').length, NAME_MAX),
-  );
-  protected readonly descriptionCounter = computed(() =>
-    counterText((this.values().description ?? '').length, DESCRIPTION_MAX),
-  );
+  protected readonly nameMax = NAME_MAX;
+  protected readonly descriptionMax = DESCRIPTION_MAX;
   protected readonly changed = computed(() => {
     this.values();
     return Object.keys(this.changes()).length > 0;

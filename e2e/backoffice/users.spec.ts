@@ -14,7 +14,7 @@ test.describe('lista da equipe (US1)', () => {
     await signInByApi(page, request, STAFF.admin, { users: 'many' });
     await page.goto('/usuarios');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Usuários e perfis');
-    const cards = page.getByTestId('user-card');
+    const cards = page.getByTestId('user-row');
     await expect(cards).toHaveCount(50);
     await expect(cards.filter({ hasText: STAFF.admin })).toContainText('Você');
 
@@ -85,12 +85,12 @@ test.describe('cadastro (US2)', () => {
 
     await page.getByRole('button', { name: 'Fechar' }).click();
     await expect(page.getByText(password)).toHaveCount(0);
-    const card = page.getByTestId('user-card').filter({ hasText: 'nova.e2e.SIMULADA@canal.test' });
+    const card = page.getByTestId('user-row').filter({ hasText: 'nova.e2e.SIMULADA@canal.test' });
     await expect(card).toContainText('Aguardando o primeiro acesso');
     await expect(page.getByRole('status').filter({ hasText: 'Pessoa cadastrada.' })).toBeVisible();
 
     await reloadWhenSettled(page);
-    await expect(page.getByTestId('user-card').first()).toBeVisible();
+    await expect(page.getByTestId('user-row').first()).toBeVisible();
     await expect(page.getByText(password)).toHaveCount(0);
 
     const again = await openCreate(page, 'Outra', 'NOVA.E2E.simulada@canal.test');
@@ -126,7 +126,7 @@ test.describe('cadastro (US2)', () => {
 
 test.describe('nome e status (US3)', () => {
   const card = (page: Page, email: string) =>
-    page.getByTestId('user-card').filter({ hasText: email });
+    page.getByTestId('user-row').filter({ hasText: email });
   async function act(page: Page, email: string, action: string) {
     await card(page, email).getByTestId('user-actions').click();
     await page.getByRole('menuitem', { name: action }).click();
@@ -238,7 +238,7 @@ test.describe('nome e status (US3)', () => {
 
 test.describe('perfis (US4)', () => {
   const card = (page: Page, email: string) =>
-    page.getByTestId('user-card').filter({ hasText: email });
+    page.getByTestId('user-row').filter({ hasText: email });
   async function openRoles(page: Page, email: string) {
     await card(page, email).getByTestId('user-actions').click();
     await page.getByRole('menuitem', { name: 'Perfis' }).click();
@@ -315,7 +315,7 @@ test.describe('perfis (US4)', () => {
 
 test.describe('segundo fator (US5)', () => {
   const card = (page: Page, email: string) =>
-    page.getByTestId('user-card').filter({ hasText: email });
+    page.getByTestId('user-row').filter({ hasText: email });
 
   test('redefinir o segundo fator de outra pessoa: confirmação, "Sem segundo fator" e sessões encerradas; a própria linha não tem a ação', async ({
     page,

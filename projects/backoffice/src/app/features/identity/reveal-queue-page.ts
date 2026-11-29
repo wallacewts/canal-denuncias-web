@@ -28,6 +28,7 @@ import {
   queueStatusFromParams,
   queueStatusToParams,
 } from './reveal-queue-filters';
+import { LoadError, PageContainer } from '@canal/shared/layout';
 
 const loaded = (n: number) => (n === 1 ? '1 pedido carregado.' : `${n} pedidos carregados.`);
 
@@ -47,133 +48,137 @@ const loaded = (n: number) => (n === 1 ? '1 pedido carregado.' : `${n} pedidos c
     PageHeader,
     RouterLink,
     StaffDateTimePipe,
+    LoadError,
+    PageContainer,
   ],
   template: `
-    <lib-page-header
-      title="Pedidos de identidade"
-      subtitle="Pedidos de revelação da identidade do denunciante. Quem pediu nunca decide o próprio pedido."
-    />
+    <lib-page width="reading" align="start">
+      <lib-page-header
+        title="Pedidos de identidade"
+        subtitle="Pedidos de revelação da identidade do denunciante. Quem pediu nunca decide o próprio pedido."
+      />
 
-    <section class="filters" aria-label="Filtros">
-      <mat-form-field appearance="outline">
-        <mat-label>Status</mat-label>
-        <select matNativeControl id="queue-status" (change)="setStatus($any($event.target).value)">
-          <option value="">Todos</option>
-          @for (status of statuses; track status) {
-            <option [value]="status" [selected]="status === currentStatus()">
-              {{ statusOptions[status] }}
-            </option>
-          }
-        </select>
-      </mat-form-field>
-    </section>
+      <section class="filters" aria-label="Filtros">
+        <mat-form-field appearance="outline">
+          <mat-label>Status</mat-label>
+          <select
+            matNativeControl
+            id="queue-status"
+            (change)="setStatus($any($event.target).value)"
+          >
+            <option value="">Todos</option>
+            @for (status of statuses; track status) {
+              <option [value]="status" [selected]="status === currentStatus()">
+                {{ statusOptions[status] }}
+              </option>
+            }
+          </select>
+        </mat-form-field>
+      </section>
 
-    @if (refusal()) {
-      <p class="refusal" role="alert" data-testid="queue-refusal">{{ refusal() }}</p>
-    }
-
-    @switch (state()) {
-      @case ('loading') {
-        <lib-loading-state label="Carregando os pedidos…" />
+      @if (refusal()) {
+        <p class="refusal" role="alert" data-testid="queue-refusal">{{ refusal() }}</p>
       }
-      @case ('error') {
-        <div class="problem" role="alert">
-          <p>Não foi possível carregar os pedidos.</p>
-          <button mat-stroked-button type="button" (click)="reload()">Tentar de novo</button>
-        </div>
-      }
-      @case ('ready') {
-        @if (items().length === 0) {
-          <p>Nenhum pedido encontrado.</p>
-        } @else {
-          <ul class="items" aria-label="Pedidos de revelação">
-            @for (r of items(); track r.id) {
-              <li data-testid="reveal-queue-item">
-                <div class="head">
-                  <p class="protocol">{{ r.report.protocol }}</p>
-                  <p class="status">{{ statusLabel(r) }}</p>
-                </div>
-                <p>{{ r.report.category.name }}</p>
-                <p class="meta">
-                  Pedido por {{ r.requestedBy.name }} em {{ r.createdAt | staffDateTime }}
-                </p>
-                <div class="actions">
-                  <button
-                    mat-stroked-button
-                    type="button"
-                    [attr.aria-expanded]="expanded().has(r.id)"
-                    [attr.aria-controls]="'reveal-details-' + r.id"
-                    (click)="toggle(r.id)"
-                  >
-                    Ver justificativa
-                  </button>
-                  @if (r.canDecide) {
-                    <button
-                      mat-flat-button
-                      type="button"
-                      [disabled]="deciding() !== null"
-                      (click)="decide(r, 'approve')"
-                    >
-                      Aprovar
-                    </button>
+
+      @switch (state()) {
+        @case ('loading') {
+          <lib-loading-state label="Carregando os pedidos…" />
+        }
+        @case ('error') {
+          <lib-load-error message="Não foi possível carregar os pedidos." (retry)="reload()" />
+        }
+        @case ('ready') {
+          @if (items().length === 0) {
+            <p>Nenhum pedido encontrado.</p>
+          } @else {
+            <ul class="items" aria-label="Pedidos de revelação">
+              @for (r of items(); track r.id) {
+                <li data-testid="reveal-queue-item">
+                  <div class="head">
+                    <p class="protocol">{{ r.report.protocol }}</p>
+                    <p class="status">{{ statusLabel(r) }}</p>
+                  </div>
+                  <p>{{ r.report.category.name }}</p>
+                  <p class="meta">
+                    Pedido por {{ r.requestedBy.name }} em {{ r.createdAt | staffDateTime }}
+                  </p>
+                  <div class="actions">
                     <button
                       mat-stroked-button
                       type="button"
-                      [disabled]="deciding() !== null"
-                      (click)="decide(r, 'reject')"
+                      [attr.aria-expanded]="expanded().has(r.id)"
+                      [attr.aria-controls]="'reveal-details-' + r.id"
+                      (click)="toggle(r.id)"
                     >
-                      Rejeitar
+                      Ver justificativa
                     </button>
-                  }
-                </div>
-                @if (expanded().has(r.id)) {
-                  <div class="details" [id]="'reveal-details-' + r.id">
-                    <p class="label">Justificativa</p>
-                    @if (r.justification !== null) {
-                      <p class="pre">{{ r.justification }}</p>
-                    } @else {
-                      <p>A justificativa não está mais disponível (denúncia expurgada).</p>
+                    @if (r.canDecide) {
+                      <button
+                        mat-flat-button
+                        type="button"
+                        [disabled]="deciding() !== null"
+                        (click)="decide(r, 'approve')"
+                      >
+                        Aprovar
+                      </button>
+                      <button
+                        mat-stroked-button
+                        type="button"
+                        [disabled]="deciding() !== null"
+                        (click)="decide(r, 'reject')"
+                      >
+                        Rejeitar
+                      </button>
                     }
-                    @if (r.decidedAt) {
-                      <p>
-                        Decidido{{ r.decidedBy ? ' por ' + r.decidedBy.name : '' }} em
-                        {{ r.decidedAt | staffDateTime }}
-                      </p>
-                    }
-                    @if (r.expiresAt) {
-                      <p>Janela até {{ r.expiresAt | staffDateTime }}</p>
-                    }
-                    <a [routerLink]="['/denuncias', r.report.id]">Abrir denúncia</a>
                   </div>
-                }
-              </li>
-            }
-          </ul>
-        }
-        @if (moreFailed()) {
-          <div class="problem" role="alert">
-            <p>Não foi possível carregar mais pedidos.</p>
-            <button mat-stroked-button type="button" (click)="loadMore()">Tentar de novo</button>
-          </div>
-        } @else if (nextCursor()) {
-          <button
-            mat-stroked-button
-            type="button"
-            class="more"
-            [attr.aria-busy]="loadingMore()"
-            (click)="loadMore()"
-          >
-            Carregar mais
-          </button>
+                  @if (expanded().has(r.id)) {
+                    <div class="details" [id]="'reveal-details-' + r.id">
+                      <p class="label">Justificativa</p>
+                      @if (r.justification !== null) {
+                        <p class="pre">{{ r.justification }}</p>
+                      } @else {
+                        <p>A justificativa não está mais disponível (denúncia expurgada).</p>
+                      }
+                      @if (r.decidedAt) {
+                        <p>
+                          Decidido{{ r.decidedBy ? ' por ' + r.decidedBy.name : '' }} em
+                          {{ r.decidedAt | staffDateTime }}
+                        </p>
+                      }
+                      @if (r.expiresAt) {
+                        <p>Janela até {{ r.expiresAt | staffDateTime }}</p>
+                      }
+                      <a [routerLink]="['/denuncias', r.report.id]">Abrir denúncia</a>
+                    </div>
+                  }
+                </li>
+              }
+            </ul>
+          }
+          @if (moreFailed()) {
+            <lib-load-error
+              message="Não foi possível carregar mais pedidos."
+              (retry)="loadMore()"
+            />
+          } @else if (nextCursor()) {
+            <button
+              mat-stroked-button
+              type="button"
+              class="more"
+              [attr.aria-busy]="loadingMore()"
+              (click)="loadMore()"
+            >
+              Carregar mais
+            </button>
+          }
         }
       }
-    }
-    <p role="status" class="announcer" data-testid="announcer">{{ announcement() }}</p>
+      <p role="status" class="announcer" data-testid="announcer">{{ announcement() }}</p>
+    </lib-page>
   `,
   styles: `
     :host {
       display: block;
-      max-width: var(--canal-content-max-width);
     }
     .filters mat-form-field {
       inline-size: 100%;
@@ -227,12 +232,6 @@ const loaded = (n: number) => (n === 1 ? '1 pedido carregado.' : `${n} pedidos c
     }
     .more {
       margin-top: var(--canal-space-100);
-    }
-    .problem {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: var(--canal-space-075) var(--canal-space-100);
     }
     .refusal {
       color: var(--mat-sys-error);

@@ -40,19 +40,19 @@ Formato: `- [ ] Tnnn [P?] [USn] descrição com caminho`. `[P]` = arquivos difer
 
 ## Phase 4: US4 Detalhe (P2)
 
-- [ ] T026 [US4] Grade do detalhe (consulta de contêiner 66rem; tratativa ao lado ou acima), abas compactas, sem `max-width` no grupo de abas; `PageSection`/`DataList`/`Notice`/`LoadError` em `features/reports/report-detail-page.ts`
-- [ ] T027 [US4] Tratativa compacta (`DataList` em grade) em `features/reports/case/case-actions.ts`
-- [ ] T028 [P] [US4] Painéis das abas com os componentes da lib e `CharCounter`: `case/messages-panel.ts`, `notes-panel.ts`, `attachments-panel.ts`, `history-panel.ts`, `conflicts-panel.ts`, `features/identity/identity-panel.ts`, `case-text.ts`
-- [ ] T029 [US4] Corpo das abas sem rolagem interna (sem 4 px de sobra) e e2e das abas sem paginação em 1024/1366/1440/1920; commit
+- [x] T026 [US4] Grade do detalhe (consulta de contêiner 66rem; tratativa ao lado ou acima), abas compactas, sem `max-width` no grupo de abas; `PageSection`/`DataList`/`Notice`/`LoadError` em `features/reports/report-detail-page.ts`
+- [x] T027 [US4] Tratativa compacta (`DataList` em grade) em `features/reports/case/case-actions.ts`
+- [x] T028 [P] [US4] Painéis das abas com os componentes da lib e `CharCounter`: `case/messages-panel.ts`, `notes-panel.ts`, `attachments-panel.ts`, `history-panel.ts`, `conflicts-panel.ts`, `features/identity/identity-panel.ts`, `case-text.ts`
+- [x] T029 [US4] Corpo das abas sem rolagem interna (sem 4 px de sobra) e e2e das abas sem paginação em 1024/1366/1440/1920; commit
 
 ## Phase 5: US5 Backoffice (P3)
 
-- [ ] T030 [P] [US5] Caixa, triagem e auditoria: `LoadError`, filtros e cabeçalho: `features/reports/report-inbox-page.ts`, `features/triage/triage-page.ts`, `features/audit/*.ts`
-- [ ] T031 [P] [US5] Relatórios e painel: "Exportar CSV" no cabeçalho, `PageSection`, `LoadError`: `features/reporting/*.ts`, `features/dashboard/*.ts`
-- [ ] T032 [US5] Usuários em tabela de dados ("Cadastrar pessoa" no cabeçalho, mesmas ações e permissões): `features/users/users-page.ts` (+ spec e e2e)
-- [ ] T033 [P] [US5] Configurações, perfil e pedidos de identidade com `PageContainer` de leitura alinhado ao início, `PageSection`, `DataList`, `Notice`, `LoadError` e `CharCounter`: `features/settings/*.ts`, `features/profile/*.ts`, `features/identity/reveal-queue-page.ts`
-- [ ] T034 [P] [US5] Diálogos com contador (`CharCounter`): `case/transition-dialog.ts`, `block-dialog.ts`, `self-conflict-dialog.ts`, `features/settings/category-dialog.ts`, `settings-labels.ts`
-- [ ] T035 [US5] Atualizar unitários e e2e afetados; commit
+- [x] T030 [P] [US5] Caixa, triagem e auditoria: `LoadError`, filtros e cabeçalho: `features/reports/report-inbox-page.ts`, `features/triage/triage-page.ts`, `features/audit/*.ts`
+- [x] T031 [P] [US5] Relatórios e painel: "Exportar CSV" no cabeçalho, `PageSection`, `LoadError`: `features/reporting/*.ts`, `features/dashboard/*.ts`
+- [x] T032 [US5] Usuários em tabela de dados ("Cadastrar pessoa" no cabeçalho, mesmas ações e permissões): `features/users/users-page.ts` (+ spec e e2e)
+- [x] T033 [P] [US5] Configurações, perfil e pedidos de identidade com `PageContainer` de leitura alinhado ao início, `PageSection`, `DataList`, `Notice`, `LoadError` e `CharCounter`: `features/settings/*.ts`, `features/profile/*.ts`, `features/identity/reveal-queue-page.ts`
+- [x] T034 [P] [US5] Diálogos com contador (`CharCounter`): `case/transition-dialog.ts`, `block-dialog.ts`, `self-conflict-dialog.ts`, `features/settings/category-dialog.ts`, `settings-labels.ts`
+- [x] T035 [US5] Atualizar unitários e e2e afetados; commit
 
 ## Phase 6: Polish e validação
 

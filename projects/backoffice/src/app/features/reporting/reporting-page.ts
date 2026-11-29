@@ -12,6 +12,7 @@ import type { MonthlyItem, ReportingSummary } from './reporting.types';
 import { periodFromParams, periodToParams, todayInSaoPaulo, type Period } from './reporting-period';
 import { ReportingPeriodForm } from './reporting-period-form';
 import { ReportingSummaryView } from './reporting-summary';
+import { LoadError, PageSection } from '@canal/shared/layout';
 
 type SummaryState =
   | { readonly status: 'loading' }
@@ -44,25 +45,29 @@ const samePeriod = (a: Period, b: Period) => a.from === b.from && a.to === b.to;
     PageHeader,
     ReportingPeriodForm,
     ReportingSummaryView,
+    LoadError,
+    PageSection,
   ],
   template: `
     <lib-page-header
       title="Relatórios"
       subtitle='Números agregados do canal, sem dados de nenhuma denúncia. Grupos com menos de 3 denúncias aparecem como "Menos de 3".'
-    />
+    >
+      <button
+        pageActions
+        mat-stroked-button
+        type="button"
+        data-testid="export"
+        [disabled]="exportState() === 'exporting'"
+        (click)="exportCsv()"
+      >
+        {{ exportState() === 'exporting' ? 'Exportando…' : 'Exportar CSV' }}
+      </button>
+    </lib-page-header>
 
     <section class="period" aria-label="Período e exportação">
       <app-reporting-period-form [period]="period()" (apply)="applyPeriod($event)" />
       <div class="export">
-        <button
-          mat-stroked-button
-          type="button"
-          data-testid="export"
-          [disabled]="exportState() === 'exporting'"
-          (click)="exportCsv()"
-        >
-          {{ exportState() === 'exporting' ? 'Exportando…' : 'Exportar CSV' }}
-        </button>
         @if (exportState() === 'refused') {
           <p class="problem" role="alert">
             O período não foi aceito. Revise as datas e tente de novo.
@@ -87,12 +92,10 @@ const samePeriod = (a: Period, b: Period) => a.from === b.from && a.to === b.to;
           </p>
         }
         @case ('error') {
-          <div role="alert">
-            <p class="problem">Não foi possível carregar os indicadores.</p>
-            <button mat-stroked-button type="button" (click)="reloadSummary()">
-              Tentar de novo
-            </button>
-          </div>
+          <lib-load-error
+            message="Não foi possível carregar os indicadores."
+            (retry)="reloadSummary()"
+          />
         }
         @case ('ready') {
           @if (summaryValue(); as value) {
@@ -109,23 +112,27 @@ const samePeriod = (a: Period, b: Period) => a.from === b.from && a.to === b.to;
       }
     </section>
 
-    <section class="block" data-testid="monthly" aria-labelledby="monthly-title">
-      <h2 id="monthly-title">Recebidas e encerradas por mês</h2>
+    <lib-section
+      class="block"
+      data-testid="monthly"
+      heading="Recebidas e encerradas por mês"
+      headingId="monthly-title"
+    >
       @switch (monthly().status) {
         @case ('loading') {
           <lib-loading-state label="Carregando a série mensal…" />
         }
         @case ('error') {
-          <div role="alert">
-            <p class="problem">Não foi possível carregar a série mensal.</p>
-            <button mat-stroked-button type="button" (click)="loadMonthly()">Tentar de novo</button>
-          </div>
+          <lib-load-error
+            message="Não foi possível carregar a série mensal."
+            (retry)="loadMonthly()"
+          />
         }
         @case ('ready') {
           <app-monthly-chart [items]="monthlyItems()" />
         }
       }
-    </section>
+    </lib-section>
 
     <p class="canal-visually-hidden" role="status" data-testid="announcer">{{ announcement() }}</p>
   `,
@@ -146,10 +153,6 @@ const samePeriod = (a: Period, b: Period) => a.from === b.from && a.to === b.to;
     }
     .block {
       margin-block-end: var(--canal-space-200);
-    }
-    .block h2 {
-      margin: 0 0 var(--canal-space-075);
-      font: var(--mat-sys-title-medium);
     }
     .problem {
       margin: 0 0 var(--canal-space-075);

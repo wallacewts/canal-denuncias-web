@@ -45,15 +45,18 @@ for (const scheme of COLOR_SCHEMES) {
       ).toBeGreaterThanOrEqual(MIN_BORDER_CONTRAST);
     });
 
-    test('cartões da equipe com borda de pelo menos 3:1', async ({ page, request }) => {
+    test('tabela da equipe com borda de pelo menos 3:1 (tabela de dados desde a feature 018)', async ({
+      page,
+      request,
+    }) => {
       await signInByApi(page, request, STAFF.admin);
       await page.goto('/usuarios');
-      const userCard = page.getByTestId('user-card').first();
-      await expect(userCard).toBeVisible();
-      const userBorder = await elementColor(userCard, 'border-top-color');
+      const region = page.getByRole('region', { name: 'Tabela da equipe' });
+      await expect(region).toBeVisible();
+      const border = await elementColor(region, 'border-top-color');
       expect(
-        contrast(userBorder, await effectiveBackground(userCard)),
-        'borda do cartão da equipe',
+        contrast(border, await effectiveBackground(region)),
+        'borda da tabela da equipe',
       ).toBeGreaterThanOrEqual(MIN_BORDER_CONTRAST);
     });
 
@@ -100,7 +103,7 @@ for (const scheme of COLOR_SCHEMES) {
     test('chips reais da equipe com as cores de cada tom', async ({ page, request }) => {
       await signInByApi(page, request, STAFF.admin);
       await page.goto('/usuarios');
-      await expect(page.getByTestId('user-card').first()).toBeVisible();
+      await expect(page.getByTestId('user-row').first()).toBeVisible();
       for (const [label, tone] of [
         ['Ativa', 'success'],
         ['Bloqueada', 'warning'],

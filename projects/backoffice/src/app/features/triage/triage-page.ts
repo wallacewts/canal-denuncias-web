@@ -16,6 +16,7 @@ import { NO_FILTERS } from '../reports/report-filters';
 import { ReportTable } from '../reports/report-table';
 import { ReportsApi } from '../reports/reports.api';
 import type { ReportStatus, ReportSummary } from '../reports/reports.types';
+import { LoadError } from '@canal/shared/layout';
 
 const loaded = (n: number) => (n === 1 ? '1 denúncia carregada.' : `${n} denúncias carregadas.`);
 const CHANGED = 'Essa denúncia mudou enquanto você trabalhava. A lista foi atualizada.';
@@ -90,7 +91,7 @@ class QueueList {
  */
 @Component({
   selector: 'app-triage-page',
-  imports: [EmptyState, LoadingState, MatButtonModule, PageHeader, ReportTable],
+  imports: [EmptyState, LoadingState, MatButtonModule, PageHeader, ReportTable, LoadError],
   template: `
     <lib-page-header
       title="Triagem e atribuição"
@@ -105,12 +106,10 @@ class QueueList {
             <lib-loading-state label="Carregando a lista…" />
           }
           @case ('error') {
-            <div class="problem" role="alert">
-              <p>Não foi possível carregar a lista.</p>
-              <button mat-stroked-button type="button" (click)="section.list.reload()">
-                Tentar de novo
-              </button>
-            </div>
+            <lib-load-error
+              message="Não foi possível carregar a lista."
+              (retry)="section.list.reload()"
+            />
           }
           @default {
             @if (section.list.items().length === 0) {
@@ -125,12 +124,10 @@ class QueueList {
                 [action]="section.withAction ? startAction : null"
               />
               @if (section.list.moreFailed()) {
-                <div class="problem" role="alert">
-                  <p>Não foi possível carregar mais denúncias.</p>
-                  <button mat-stroked-button type="button" (click)="section.list.loadMore()">
-                    Tentar de novo
-                  </button>
-                </div>
+                <lib-load-error
+                  message="Não foi possível carregar mais denúncias."
+                  (retry)="section.list.loadMore()"
+                />
               } @else if (section.list.nextCursor()) {
                 <button
                   mat-stroked-button
@@ -175,15 +172,6 @@ class QueueList {
     }
     .more {
       margin-top: var(--canal-space-100);
-    }
-    .problem {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: var(--canal-space-075) var(--canal-space-100);
-    }
-    .problem p {
-      margin: 0;
     }
     .announcer:empty {
       margin: 0;

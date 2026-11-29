@@ -31,6 +31,7 @@ import type {
   ReportStatus,
   ReportSummary,
 } from './reports.types';
+import { LoadError } from '@canal/shared/layout';
 
 interface PageRequest {
   readonly filters: ReportFilters;
@@ -58,6 +59,7 @@ const loaded = (n: number) => (n === 1 ? '1 denúncia carregada.' : `${n} denún
     MatInputModule,
     PageHeader,
     ReportTable,
+    LoadError,
   ],
   template: `
     <lib-page-header
@@ -135,10 +137,7 @@ const loaded = (n: number) => (n === 1 ? '1 denúncia carregada.' : `${n} denún
         <lib-loading-state label="Carregando as denúncias…" />
       }
       @case ('error') {
-        <div class="problem" role="alert">
-          <p>Não foi possível carregar as denúncias.</p>
-          <button mat-stroked-button type="button" (click)="retry()">Tentar de novo</button>
-        </div>
+        <lib-load-error message="Não foi possível carregar as denúncias." (retry)="retry()" />
       }
       @default {
         @if (items().length === 0) {
@@ -156,10 +155,10 @@ const loaded = (n: number) => (n === 1 ? '1 denúncia carregada.' : `${n} denún
             [linkState]="linkState"
           />
           @if (moreFailed()) {
-            <div class="problem" role="alert">
-              <p>Não foi possível carregar mais denúncias.</p>
-              <button mat-stroked-button type="button" (click)="loadMore()">Tentar de novo</button>
-            </div>
+            <lib-load-error
+              message="Não foi possível carregar mais denúncias."
+              (retry)="loadMore()"
+            />
           } @else if (nextCursor()) {
             <button
               #moreButton
@@ -191,16 +190,6 @@ const loaded = (n: number) => (n === 1 ? '1 denúncia carregada.' : `${n} denún
     }
     .more {
       margin-top: var(--canal-space-100);
-    }
-    .problem {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: var(--canal-space-075) var(--canal-space-100);
-      margin-top: var(--canal-space-100);
-    }
-    .problem p {
-      margin: 0;
     }
     .announcer:empty {
       margin: 0;

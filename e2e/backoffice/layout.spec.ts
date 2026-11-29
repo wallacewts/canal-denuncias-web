@@ -53,7 +53,7 @@ for (const scheme of COLOR_SCHEMES) {
         await signInByApi(page, request, STAFF.admin, { users: 'many' });
         await page.setViewportSize({ width: viewport.width, height: viewport.height });
         await page.goto('/usuarios');
-        await expect(page.getByTestId('user-card').first()).toBeVisible();
+        await expect(page.getByTestId('user-row').first()).toBeVisible();
         await expectNoHorizontalScroll(page);
 
         await page.getByRole('button', { name: 'Cadastrar pessoa' }).click();
@@ -73,7 +73,7 @@ for (const scheme of COLOR_SCHEMES) {
         await expectNoHorizontalScroll(page);
         await page.getByRole('button', { name: 'Fechar' }).click();
 
-        const card = page.getByTestId('user-card').filter({ hasText: STAFF.semPermissoes });
+        const card = page.getByTestId('user-row').filter({ hasText: STAFF.semPermissoes });
         await card.getByTestId('user-actions').click();
         await page.getByRole('menuitem', { name: 'Perfis' }).click();
         await expect(page.getByRole('dialog', { name: /^Perfis de / })).toBeVisible();

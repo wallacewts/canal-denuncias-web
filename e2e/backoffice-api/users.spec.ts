@@ -60,13 +60,13 @@ async function verify(page: Page, secret: string) {
 
 /** Cartão da pessoa, carregando mais páginas se for preciso (a lista vem na ordem de criação). */
 async function findCard(page: Page, personEmail: string) {
-  const card = page.getByTestId('user-card').filter({ hasText: personEmail });
-  await expect(page.getByTestId('user-card').first()).toBeVisible();
+  const card = page.getByTestId('user-row').filter({ hasText: personEmail });
+  await expect(page.getByTestId('user-row').first()).toBeVisible();
   const more = page.getByRole('button', { name: 'Carregar mais' });
   while ((await card.count()) === 0 && (await more.isVisible())) {
-    const before = await page.getByTestId('user-card').count();
+    const before = await page.getByTestId('user-row').count();
     await more.click();
-    await expect(page.getByTestId('user-card')).not.toHaveCount(before);
+    await expect(page.getByTestId('user-row')).not.toHaveCount(before);
   }
   await expect(card).toHaveCount(1);
   return card;
@@ -149,9 +149,7 @@ test.describe('equipe com usuário de teste', () => {
         await page.getByLabel('Status').selectOption('ACTIVE');
         await page.getByLabel('Perfil').selectOption('ADMIN');
         await expect(await findCard(page, email)).toContainText('Você');
-        await expect(page.getByTestId('user-card').filter({ hasText: 'Desativada' })).toHaveCount(
-          0,
-        );
+        await expect(page.getByTestId('user-row').filter({ hasText: 'Desativada' })).toHaveCount(0);
         await page.getByLabel('Perfil').selectOption('COMPLIANCE_MANAGER');
       });
 
@@ -199,7 +197,7 @@ test.describe('equipe com usuário de teste', () => {
         await expect(card).toContainText('Aguardando o primeiro acesso');
         await expect(card).toContainText('Sem segundo fator');
         await reloadWhenSettled(page);
-        await expect(page.getByTestId('user-card').first()).toBeVisible();
+        await expect(page.getByTestId('user-row').first()).toBeVisible();
         await expect(page.getByText(temporary)).toHaveCount(0);
       });
 

@@ -54,8 +54,8 @@ describe('UsersPage: nome e status (BADM-03)', () => {
     };
     await settle();
     const card = (name: string) =>
-      [...el.querySelectorAll('[data-testid="user-card"]')].find((c) =>
-        c.querySelector('h2')?.textContent?.includes(name),
+      [...el.querySelectorAll('[data-testid="user-row"]')].find((c) =>
+        c.querySelector('[data-testid="user-name"]')?.textContent?.includes(name),
       ) as HTMLElement;
     const menuItems = async (name: string) => {
       (card(name).querySelector('[data-testid="user-actions"]') as HTMLButtonElement).click();

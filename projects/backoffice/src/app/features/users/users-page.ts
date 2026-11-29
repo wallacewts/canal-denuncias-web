@@ -43,6 +43,7 @@ import type {
   UserFilters,
   UserStatus,
 } from './users.types';
+import { LoadError } from '@canal/shared/layout';
 
 const STATUS: Record<UserStatus, { label: string; tone: StatusTone }> = {
   ACTIVE: { label: 'Ativa', tone: 'success' },
@@ -125,17 +126,17 @@ type PageResult = { readonly page: StaffUserPage; readonly after: string | null 
     PageHeader,
     StaffDateTimePipe,
     StatusChip,
+    LoadError,
   ],
   template: `
     <lib-page-header
       title="Usuários e perfis"
       subtitle="Equipe interna, perfis de acesso e situação das contas."
-    />
-    <div class="toolbar">
-      <button mat-flat-button type="button" #createButton (click)="openCreate()">
+    >
+      <button pageActions mat-flat-button type="button" #createButton (click)="openCreate()">
         Cadastrar pessoa
       </button>
-    </div>
+    </lib-page-header>
     <p role="alert" data-testid="refusal" class="refusal">{{ refusal() }}</p>
 
     <section class="filters" aria-label="Filtros">
@@ -177,10 +178,7 @@ type PageResult = { readonly page: StaffUserPage; readonly after: string | null 
         <lib-loading-state label="Carregando a equipe…" />
       }
       @case ('error') {
-        <div class="problem" role="alert">
-          <p>Não foi possível carregar a equipe.</p>
-          <button mat-stroked-button type="button" (click)="retry()">Tentar de novo</button>
-        </div>
+        <lib-load-error message="Não foi possível carregar a equipe." (retry)="retry()" />
       }
       @default {
         @if (items().length === 0) {
@@ -191,58 +189,76 @@ type PageResult = { readonly page: StaffUserPage; readonly after: string | null 
             <lib-empty-state title="Nenhuma pessoa cadastrada." />
           }
         } @else {
-          <ul class="cards">
-            @for (user of items(); track user.id) {
-              <li>
-                <article data-testid="user-card" [attr.aria-labelledby]="'user-' + user.id">
-                  <header class="card-header">
-                    <h2 [id]="'user-' + user.id">{{ user.name }}</h2>
-                    @if (user.id === selfId()) {
-                      <lib-status-chip label="Você" tone="neutral" />
-                    }
-                    <button
-                      mat-stroked-button
-                      type="button"
-                      class="actions"
-                      data-testid="user-actions"
-                      [matMenuTriggerFor]="actionsMenu"
-                      [matMenuTriggerData]="{ user }"
-                      [disabled]="busyId() === user.id"
-                      [disabledInteractive]="true"
-                      (click)="actionOrigin = $any($event.currentTarget)"
-                      [attr.aria-label]="'Ações para ' + user.name"
-                    >
-                      Ações
-                    </button>
-                  </header>
-                  <p class="email" data-testid="user-email">{{ user.email }}</p>
-                  <div class="chips">
-                    <lib-status-chip [label]="statusOf(user).label" [tone]="statusOf(user).tone" />
-                    <lib-status-chip
-                      [label]="user.mfaEnabled ? 'Segundo fator cadastrado' : 'Sem segundo fator'"
-                      [tone]="user.mfaEnabled ? 'neutral' : 'warning'"
-                    />
-                    @if (user.passwordChangeRequired) {
-                      <lib-status-chip label="Aguardando o primeiro acesso" tone="warning" />
-                    }
-                  </div>
-                  <dl>
-                    <dt>Perfis</dt>
-                    <dd>{{ labels(user.roles) }}</dd>
-                    <dt>Último acesso</dt>
-                    <dd>
+          <div class="table-region" role="region" aria-label="Tabela da equipe" tabindex="0">
+            <table>
+              <caption class="canal-visually-hidden">
+                Pessoas da equipe
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Nome</th>
+                  <th scope="col">E-mail</th>
+                  <th scope="col">Situação</th>
+                  <th scope="col">Perfis</th>
+                  <th scope="col">Último acesso</th>
+                  <th scope="col"><span class="canal-visually-hidden">Ações</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (user of items(); track user.id) {
+                  <tr data-testid="user-row">
+                    <th scope="row">
+                      <span class="name" data-testid="user-name">{{ user.name }}</span>
+                      @if (user.id === selfId()) {
+                        <lib-status-chip label="Você" tone="neutral" />
+                      }
+                    </th>
+                    <td class="email" data-testid="user-email">{{ user.email }}</td>
+                    <td>
+                      <div class="chips">
+                        <lib-status-chip
+                          [label]="statusOf(user).label"
+                          [tone]="statusOf(user).tone"
+                        />
+                        <lib-status-chip
+                          [label]="
+                            user.mfaEnabled ? 'Segundo fator cadastrado' : 'Sem segundo fator'
+                          "
+                          [tone]="user.mfaEnabled ? 'neutral' : 'warning'"
+                        />
+                        @if (user.passwordChangeRequired) {
+                          <lib-status-chip label="Aguardando o primeiro acesso" tone="warning" />
+                        }
+                      </div>
+                    </td>
+                    <td>{{ labels(user.roles) }}</td>
+                    <td class="nowrap">
                       @if (user.lastLoginAt) {
-                        <span class="canal-visually-hidden">Último acesso: </span
-                        >{{ user.lastLoginAt | staffDateTime }}
+                        {{ user.lastLoginAt | staffDateTime }}
                       } @else {
                         Nunca entrou
                       }
-                    </dd>
-                  </dl>
-                </article>
-              </li>
-            }
-          </ul>
+                    </td>
+                    <td>
+                      <button
+                        mat-stroked-button
+                        type="button"
+                        data-testid="user-actions"
+                        [matMenuTriggerFor]="actionsMenu"
+                        [matMenuTriggerData]="{ user }"
+                        [disabled]="busyId() === user.id"
+                        [disabledInteractive]="true"
+                        (click)="actionOrigin = $any($event.currentTarget)"
+                        [attr.aria-label]="'Ações para ' + user.name"
+                      >
+                        Ações
+                      </button>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
           @if (nextCursor()) {
             <button mat-stroked-button type="button" class="more" (click)="loadMore()">
               Carregar mais
@@ -296,9 +312,6 @@ type PageResult = { readonly page: StaffUserPage; readonly after: string | null 
     <p role="status" data-testid="announcer" class="announcer">{{ announcement() }}</p>
   `,
   styles: `
-    .toolbar {
-      margin-bottom: var(--canal-space-100);
-    }
     .filters {
       display: flex;
       flex-wrap: wrap;
@@ -309,32 +322,45 @@ type PageResult = { readonly page: StaffUserPage; readonly after: string | null 
       flex: 1 1 12rem;
       max-width: var(--canal-width-form-narrow);
     }
-    .cards {
-      list-style: none;
-      margin: 0;
-      padding: 0;
-      display: grid;
-      gap: var(--canal-space-075);
-    }
-    article {
-      /* Borda que delimita o cartão: token do canal (≥ 3:1 nos quatro temas, docs/design-system). */
+    /* Tabela de dados (docs/design-system, DataTable; D7): só a região rola na horizontal, nunca a página. */
+    .table-region {
+      position: relative;
+      overflow-x: auto;
       border: 1px solid var(--canal-border);
       border-radius: var(--mat-sys-corner-small);
-      padding: var(--canal-space-100);
     }
-    .card-header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: var(--canal-space-050);
+    .table-region:focus-visible {
+      outline: 2px solid var(--mat-sys-primary);
+      outline-offset: 2px;
     }
-    h2 {
-      margin: 0;
-      font: var(--mat-sys-title-medium);
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font: var(--mat-sys-body-medium);
+    }
+    th,
+    td {
+      padding: var(--canal-space-050) var(--canal-space-075);
+      text-align: start;
+      vertical-align: middle;
+      border-bottom: 1px solid var(--canal-border);
+    }
+    tbody tr:last-child > * {
+      border-bottom: none;
+    }
+    thead th {
+      font: var(--mat-sys-title-small);
+      white-space: nowrap;
+      background: var(--mat-sys-surface-container);
+    }
+    tbody th {
+      font-weight: 500;
+    }
+    tbody th .name {
+      margin-inline-end: var(--canal-space-050);
       overflow-wrap: anywhere;
     }
     .email {
-      margin: var(--canal-space-025) 0 var(--canal-space-050);
       overflow-wrap: anywhere;
     }
     .chips {
@@ -342,24 +368,11 @@ type PageResult = { readonly page: StaffUserPage; readonly after: string | null 
       flex-wrap: wrap;
       gap: var(--canal-space-050);
     }
-    dl {
-      display: grid;
-      grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
-      gap: var(--canal-space-025) var(--canal-space-100);
-      margin: var(--canal-space-075) 0 0;
-    }
-    dt {
-      font-weight: 700;
-    }
-    dd {
-      margin: 0;
-      overflow-wrap: anywhere;
+    .nowrap {
+      white-space: nowrap;
     }
     .more {
       margin-top: var(--canal-space-100);
-    }
-    .actions {
-      margin-inline-start: auto;
     }
     .refusal {
       color: var(--mat-sys-error);

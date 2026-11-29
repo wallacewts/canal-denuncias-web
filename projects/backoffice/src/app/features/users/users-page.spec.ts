@@ -38,7 +38,7 @@ describe('UsersPage: lista da equipe (BADM-01)', () => {
       await fixture.whenStable();
       fixture.detectChanges();
     };
-    const cards = () => [...el.querySelectorAll('[data-testid="user-card"]')] as HTMLElement[];
+    const cards = () => [...el.querySelectorAll('[data-testid="user-row"]')] as HTMLElement[];
     const button = (name: string) =>
       [...el.querySelectorAll('button')].find((b) => b.textContent?.trim() === name);
     const select = async (label: string, value: string) => {
@@ -81,7 +81,8 @@ describe('UsersPage: lista da equipe (BADM-01)', () => {
     expect(ana.textContent).toContain('Analista');
     expect(ana.textContent).toContain('Ativa');
     expect(ana.textContent).toContain('Segundo fator cadastrado');
-    expect(ana.textContent).toMatch(/Último acesso: 20\/11\/2026 \d{2}:30:00/);
+    // Na tabela, o cabeçalho da coluna dá o rótulo "Último acesso" (feature 018).
+    expect(ana.textContent).toMatch(/20\/11\/2026 \d{2}:30:00/);
     expect(ana.textContent).not.toContain('Você');
     expect(ana.textContent).not.toContain('Aguardando o primeiro acesso');
     expect(self.textContent).toContain('Você');
@@ -128,7 +129,9 @@ describe('UsersPage: lista da equipe (BADM-01)', () => {
     list.mockReturnValue(of(page([staffUser({ id: 'b', name: 'Bia', status: 'BLOCKED' })])));
     await select('status', 'BLOCKED');
     expect(list).toHaveBeenLastCalledWith({ status: 'BLOCKED', role: null }, null);
-    expect(cards().map((c) => c.querySelector('h2')?.textContent?.trim())).toEqual(['Bia']);
+    expect(
+      cards().map((c) => c.querySelector('[data-testid="user-name"]')?.textContent?.trim()),
+    ).toEqual(['Bia']);
     await select('role', 'DPO');
     expect(list).toHaveBeenLastCalledWith({ status: 'BLOCKED', role: 'DPO' }, null);
     button('Limpar filtros')?.click();
@@ -155,7 +158,9 @@ describe('UsersPage: lista da equipe (BADM-01)', () => {
     await select('status', 'BLOCKED');
     slow.next(page([staffUser({ id: 'velha', name: 'Velha' })]));
     await settle();
-    expect(cards().map((c) => c.querySelector('h2')?.textContent?.trim())).toEqual(['Bia']);
+    expect(
+      cards().map((c) => c.querySelector('[data-testid="user-name"]')?.textContent?.trim()),
+    ).toEqual(['Bia']);
   });
 
   it('lista vazia com filtros oferece limpar; erro oferece tentar de novo', async () => {
@@ -222,9 +227,9 @@ describe('UsersPage: lista da equipe (BADM-01)', () => {
       await vi.waitFor(() => expect(body()).not.toContain(PASSWORD));
       await view.settle();
       expect(list).toHaveBeenLastCalledWith({ status: null, role: null }, null);
-      expect(view.cards().map((c) => c.querySelector('h2')?.textContent?.trim())).toContain(
-        'Nova Pessoa',
-      );
+      expect(
+        view.cards().map((c) => c.querySelector('[data-testid="user-name"]')?.textContent?.trim()),
+      ).toContain('Nova Pessoa');
       expect(view.status()).toBe('Pessoa cadastrada.');
       expect(view.el.textContent).not.toContain(PASSWORD);
       // O foco volta a "Cadastrar pessoa" (o diálogo do cadastro, que abriu o aviso, já fechou).

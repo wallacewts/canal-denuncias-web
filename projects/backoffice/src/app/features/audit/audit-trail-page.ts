@@ -24,6 +24,7 @@ import {
 import { AuditTable } from './audit-table';
 import { AuditVerificationPanel } from './audit-verification-panel';
 import type { AuditFilters, AuditPage, AuditRecord } from './audit.types';
+import { LoadError, PageSection } from '@canal/shared/layout';
 
 interface PageRequest {
   readonly filters: AuditFilters;
@@ -50,6 +51,8 @@ const loaded = (n: number) => (n === 1 ? '1 registro carregado.' : `${n} registr
     LoadingState,
     MatButtonModule,
     PageHeader,
+    LoadError,
+    PageSection,
   ],
   template: `
     <lib-page-header
@@ -59,8 +62,7 @@ const loaded = (n: number) => (n === 1 ? '1 registro carregado.' : `${n} registr
 
     <app-audit-verification-panel />
 
-    <section aria-labelledby="audit-records-title">
-      <h2 id="audit-records-title" class="section-title">Registros</h2>
+    <lib-section heading="Registros" headingId="audit-records-title" class="records">
       <app-audit-filters-form
         [filters]="filters()"
         (apply)="changeFilters($event)"
@@ -72,18 +74,14 @@ const loaded = (n: number) => (n === 1 ? '1 registro carregado.' : `${n} registr
           <lib-loading-state label="Carregando a trilha…" />
         }
         @case ('error') {
-          <div class="problem" role="alert">
-            <p>Não foi possível carregar a trilha.</p>
-            <button mat-stroked-button type="button" (click)="retry()">Tentar de novo</button>
-          </div>
+          <lib-load-error message="Não foi possível carregar a trilha." (retry)="retry()" />
         }
         @case ('invalid') {
-          <div class="problem" role="alert">
-            <p>Não foi possível aplicar os filtros. Confira os valores e tente de novo.</p>
-            <button mat-stroked-button type="button" (click)="clearFilters()">
-              Limpar filtros
-            </button>
-          </div>
+          <lib-load-error
+            message="Não foi possível aplicar os filtros. Confira os valores e tente de novo."
+            retryLabel="Limpar filtros"
+            (retry)="clearFilters()"
+          />
         }
         @default {
           @if (items().length === 0) {
@@ -99,12 +97,10 @@ const loaded = (n: number) => (n === 1 ? '1 registro carregado.' : `${n} registr
               (toggleDetails)="toggle($event)"
             />
             @if (moreFailed()) {
-              <div class="problem" role="alert">
-                <p>Não foi possível carregar mais registros.</p>
-                <button mat-stroked-button type="button" (click)="loadMore()">
-                  Tentar de novo
-                </button>
-              </div>
+              <lib-load-error
+                message="Não foi possível carregar mais registros."
+                (retry)="loadMore()"
+              />
             } @else if (nextCursor()) {
               <button
                 #moreButton
@@ -120,26 +116,15 @@ const loaded = (n: number) => (n === 1 ? '1 registro carregado.' : `${n} registr
           }
         }
       }
-    </section>
+    </lib-section>
     <p role="status" data-testid="audit-announcer" class="announcer">{{ announcement() }}</p>
   `,
   styles: `
-    .section-title {
-      font: var(--mat-sys-title-large);
-      margin: var(--canal-space-150) 0 var(--canal-space-075);
+    .records {
+      margin-block-start: var(--canal-space-150);
     }
     .more {
       margin-top: var(--canal-space-100);
-    }
-    .problem {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: var(--canal-space-075) var(--canal-space-100);
-      margin-top: var(--canal-space-100);
-    }
-    .problem p {
-      margin: 0;
     }
     .announcer:empty {
       margin: 0;

@@ -65,19 +65,23 @@ const integer = (control: AbstractControl<number | null>): ValidationErrors | nu
         >
           Salvar
         </button>
-        @if (help(); as text) {
-          <p class="help">{{ text }}</p>
-        }
-        <p class="updated">Alterado em {{ s.updatedAt | staffDateTime }}</p>
+        <div class="meta">
+          @if (help(); as text) {
+            <p class="help">{{ text }}</p>
+          }
+          <p class="updated">Alterado em {{ s.updatedAt | staffDateTime }}</p>
+        </div>
       </form>
     } @else {
       <div class="row readonly">
         <p class="name">{{ name() }}</p>
         <p class="value">{{ formatted() }} {{ unitLabel(s.unit, s.value) }}</p>
-        @if (help(); as text) {
-          <p class="help">{{ text }}</p>
-        }
-        <p class="updated">Alterado em {{ s.updatedAt | staffDateTime }}</p>
+        <div class="meta">
+          @if (help(); as text) {
+            <p class="help">{{ text }}</p>
+          }
+          <p class="updated">Alterado em {{ s.updatedAt | staffDateTime }}</p>
+        </div>
       </div>
     }
   `,
@@ -115,9 +119,14 @@ const integer = (control: AbstractControl<number | null>): ValidationErrors | nu
       margin: 0;
       font-weight: 700;
     }
+    /* Descrição e data da alteração juntas, num bloco só: o mesmo ritmo em todo parâmetro (P11). */
+    .meta {
+      flex-basis: 100%;
+      display: grid;
+      gap: var(--canal-space-025);
+    }
     .help,
     .updated {
-      flex-basis: 100%;
       margin: 0;
       color: var(--mat-sys-on-surface-variant);
       font: var(--mat-sys-body-small);

@@ -74,9 +74,5 @@ export function settingGroup(key: string): 'retention' | 'attachments' | 'servic
   return 'service';
 }
 
-/** Contador de caracteres do design system ("120 de 200 caracteres"). */
-export const counterText = (length: number, max: number): string =>
-  `${formatNumber(length)} de ${formatNumber(max)} caracteres`;
-
 export const tooLongMessage = (max: number): string =>
   `Use no máximo ${formatNumber(max)} caracteres.`;

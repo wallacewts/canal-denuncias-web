@@ -165,3 +165,22 @@ test('gaveta: aberta com a página rolada, o menu aparece por cima do conteúdo'
   await page.getByRole('button', { name: 'Menu' }).click();
   await expect(page.getByRole('link', { name: 'Painel' })).toBeInViewport();
 });
+
+for (const width of [1366, 1440]) {
+  test(`triagem em ${width} px: as tabelas cabem sem rolagem horizontal (menu de 256 px)`, async ({
+    page,
+    request,
+  }) => {
+    await signInByApi(page, request, STAFF.gestora);
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/triagem');
+    await expect(page.locator('table').first()).toBeVisible();
+    const overflow = await page
+      .locator('app-report-table [role="region"]')
+      .evaluateAll((regions) => regions.map((r) => r.scrollWidth - r.clientWidth));
+    expect(
+      overflow.every((extra) => extra <= 1),
+      `sobra horizontal: ${overflow}`,
+    ).toBe(true);
+  });
+}
