@@ -147,6 +147,6 @@ export class InvolvedStep {
       this.form.controls.involved.markAllAsTouched();
       return;
     }
-    void this.router.navigate(['../revisao'], { relativeTo: this.route });
+    void this.router.navigate(['../anexos'], { relativeTo: this.route });
   }
 }

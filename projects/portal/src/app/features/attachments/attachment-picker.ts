@@ -9,7 +9,6 @@ import {
   model,
   signal,
   viewChild,
-  viewChildren,
 } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import {
@@ -71,13 +70,7 @@ import {
             @if (notes().get(file); as note) {
               <span class="error">Não enviado: {{ note }}</span>
             }
-            <button
-              #removeButton
-              mat-button
-              type="button"
-              [disabled]="locked()"
-              (click)="remove(i)"
-            >
+            <button mat-button type="button" [disabled]="locked()" (click)="remove(i)">
               Remover {{ file.name }}
             </button>
           </li>
@@ -86,11 +79,14 @@ import {
     }
     <p role="status" class="status">{{ status() }}</p>
     @if (rejected().length) {
-      <ul role="alert" class="rejected" data-testid="rejected-files">
-        @for (item of rejected(); track $index) {
-          <li>{{ item.name }}: {{ rejectionText(item.reason) }}</li>
-        }
-      </ul>
+      <!-- O role="alert" fica no contêiner: na própria lista, ele apagaria a semântica de lista dos itens. -->
+      <div role="alert" data-testid="rejected-files">
+        <ul class="rejected">
+          @for (item of rejected(); track $index) {
+            <li>{{ item.name }}: {{ rejectionText(item.reason) }}</li>
+          }
+        </ul>
+      </div>
     }
   `,
   styles: `
@@ -154,6 +150,7 @@ import {
 })
 export class AttachmentPicker {
   private readonly injector = inject(Injector);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   /** Arquivos escolhidos (memória de quem usa o componente). */
   readonly files = model<readonly File[]>([]);
   /** Motivo de recusa de cada arquivo já tentado (acompanhamento: "Não enviado: …"). */
@@ -162,7 +159,6 @@ export class AttachmentPicker {
   readonly locked = input(false);
 
   private readonly chooseButton = viewChild.required<ElementRef<HTMLButtonElement>>('chooseButton');
-  private readonly removeButtons = viewChildren<ElementRef<HTMLButtonElement>>('removeButton');
 
   protected readonly max = MAX_FILES_PER_SEND;
   protected readonly accept = ACCEPT_ATTRIBUTE;
@@ -204,9 +200,11 @@ export class AttachmentPicker {
     // Foco previsível: o próximo "Remover" (ou o anterior, se era o último), ou "Escolher arquivos" com a lista vazia.
     afterNextRender(
       () => {
-        const buttons = this.removeButtons();
-        const target = buttons[Math.min(index, buttons.length - 1)] ?? this.chooseButton();
-        target.nativeElement.focus();
+        const buttons =
+          this.host.nativeElement.querySelectorAll<HTMLButtonElement>('.files button');
+        const target =
+          buttons[Math.min(index, buttons.length - 1)] ?? this.chooseButton().nativeElement;
+        target.focus();
       },
       { injector: this.injector },
     );

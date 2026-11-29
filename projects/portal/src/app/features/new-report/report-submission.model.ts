@@ -11,8 +11,9 @@ import type {
  */
 export type Category = ApiBody<typeof categoriesPublicControllerList>[number];
 
-/** Corpo de `POST /api/public/v1/reports`. Nunca leva identificação (PNEW-08 fora do escopo). */
+/** Corpo de `POST /api/public/v1/reports`; `identity` só quando a pessoa escolhe se identificar (PNEW-08). */
 export type ReportSubmission = ReportsPublicControllerSubmit$Params['body'];
+export type Identity = NonNullable<ReportSubmission['identity']>;
 
 /** Resposta 201 do envio: a única vez em que a chave aparece. `receivedOn` só com o dia. */
 export type ReportReceipt = ApiBody<typeof reportsPublicControllerSubmit>;

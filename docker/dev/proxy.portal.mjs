@@ -11,6 +11,13 @@ export default {
     changeOrigin: false,
     // Sem X-Forwarded-* acrescentados pelo próprio proxy.
     xfwd: false,
+    // Anexos (feature 014): o http-proxy repassa o corpo em fluxo, sem limite de tamanho (o nginx aceita até 11 MB só
+    // na rota de envio de anexo); a espera da resposta é a mesma do nginx (proxy_read_timeout 60s).
+    proxyTimeout: 60_000,
+    // Corpos com `Expect: 100-continue` (curl em envios grandes; navegadores não mandam): o proxy do Vite envia os
+    // cabeçalhos antes do `proxyReq`, que não chega a removê-los. Os valores vazios aqui substituem os recebidos já na
+    // montagem da requisição (o `proxyReq` remove os cabeçalhos de vez nos demais casos). Achado da feature 014.
+    headers: Object.fromEntries(REMOVED_REQUEST_HEADERS.map((header) => [header, ''])),
     configure(proxy) {
       proxy.on('proxyReq', (proxyReq) => {
         for (const header of REMOVED_REQUEST_HEADERS) proxyReq.removeHeader(header);

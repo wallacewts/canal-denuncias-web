@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { MAX_INVOLVED, ReportDraftState } from './report-draft.state';
+import { IDENTITY_TEXT_MAX, MAX_INVOLVED, ReportDraftState } from './report-draft.state';
 
 describe('ReportDraftState', () => {
   let state: ReportDraftState;
@@ -118,5 +118,66 @@ describe('ReportDraftState', () => {
     description().setValue('relato');
     state.ngOnDestroy();
     expect(state.hasData()).toBe(false);
+  });
+
+  describe('anexos (PNEW-07)', () => {
+    const file = (name: string, size = 3) => new File([new Uint8Array(size)], name);
+
+    it('guarda os arquivos só em memória, marca o rascunho e limpa no clear()', () => {
+      state.setAttachments([file('a.pdf'), file('b.png')]);
+      expect(state.attachments().map((f) => f.name)).toEqual(['a.pdf', 'b.png']);
+      expect(state.hasData()).toBe(true);
+      expect(state.isComplete('attachments')).toBe(true);
+      state.clear();
+      expect(state.attachments()).toEqual([]);
+      expect(state.hasData()).toBe(false);
+    });
+
+    it('nunca guarda mais que 5', () => {
+      state.setAttachments(['1', '2', '3', '4', '5', '6'].map((n) => file(`${n}.pdf`)));
+      expect(state.attachments().length).toBe(5);
+    });
+  });
+
+  describe('identificação (PNEW-08)', () => {
+    const identity = () => state.form.controls.identity;
+
+    it('começa em "não quero me identificar", completa e sem dados', () => {
+      expect(identity().controls.choice.value).toBe('anonymous');
+      expect(state.isComplete('identity')).toBe(true);
+      expect(state.hasData()).toBe(false);
+    });
+
+    it('identificada: nome obrigatório, não só espaços e até 200 em todos os campos', () => {
+      identity().controls.choice.setValue('identified');
+      expect(state.isComplete('identity')).toBe(false);
+      identity().controls.name.setValue('   ');
+      expect(identity().controls.name.hasError('blank')).toBe(true);
+      identity().controls.name.setValue('n'.repeat(IDENTITY_TEXT_MAX));
+      expect(state.isComplete('identity')).toBe(true);
+      identity().controls.name.setValue('n'.repeat(IDENTITY_TEXT_MAX + 1));
+      expect(state.isComplete('identity')).toBe(false);
+      identity().controls.name.setValue('Fulana');
+      identity().controls.jobTitle.setValue('c'.repeat(IDENTITY_TEXT_MAX + 1));
+      expect(state.isComplete('identity')).toBe(false);
+      identity().controls.jobTitle.setValue('  ');
+      expect(state.isComplete('identity')).toBe(false);
+      identity().controls.jobTitle.setValue('');
+      identity().controls.contact.setValue('c'.repeat(IDENTITY_TEXT_MAX + 1));
+      expect(state.isComplete('identity')).toBe(false);
+    });
+
+    it('voltar para anônima apaga o que foi digitado', () => {
+      identity().controls.choice.setValue('identified');
+      identity().patchValue({ name: 'Fulana', jobTitle: 'Analista', contact: 'x@y' });
+      identity().controls.choice.setValue('anonymous');
+      expect(identity().getRawValue()).toEqual({
+        choice: 'anonymous',
+        name: '',
+        jobTitle: '',
+        contact: '',
+      });
+      expect(state.isComplete('identity')).toBe(true);
+    });
   });
 });

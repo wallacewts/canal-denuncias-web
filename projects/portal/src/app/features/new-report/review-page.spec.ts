@@ -2,6 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { Subject } from 'rxjs';
+import { AttachmentUploads } from './attachment-uploads';
 import { ReceiptState } from './receipt.state';
 import { ReportDraftState } from './report-draft.state';
 import { ReportSubmissionApi } from './report-submission.api';
@@ -15,8 +16,13 @@ const RECEIPT: ReportReceipt = {
 };
 
 function setup() {
+  return setupWith(() => undefined);
+}
+
+function setupWith(patch: (draft: ReportDraftState) => void) {
   const response = new Subject<ReportReceipt>();
   const api = { submit: vi.fn(() => response) };
+  const uploads = { start: vi.fn() };
   TestBed.configureTestingModule({
     imports: [ReviewPage],
     providers: [
@@ -24,6 +30,7 @@ function setup() {
       ReceiptState,
       provideRouter([]),
       { provide: ReportSubmissionApi, useValue: api },
+      { provide: AttachmentUploads, useValue: uploads },
     ],
   });
   const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
@@ -34,6 +41,7 @@ function setup() {
     content: { description: 'Relato <b>curto</b> '.padEnd(100, 'x'), location: 'Sala 3' },
   });
   draft.categoryName.set('Vazamento de dados');
+  patch(draft);
   const fixture = TestBed.createComponent(ReviewPage);
   fixture.detectChanges();
   const el = fixture.nativeElement as HTMLElement;
@@ -45,6 +53,7 @@ function setup() {
     fixture,
     el,
     api,
+    uploads,
     response,
     navigate,
     draft,
@@ -71,6 +80,8 @@ describe('ReviewPage', () => {
       'Editar categoria',
       'Editar relato',
       'Editar envolvidos',
+      'Editar anexos',
+      'Editar identificação',
     ]) {
       expect(links).toContain(label);
     }
@@ -147,5 +158,56 @@ describe('ReviewPage', () => {
     expect(navigate).not.toHaveBeenCalled();
     expect(send().textContent).toContain('Tentar de novo');
     expect(send().disabled).toBe(false);
+  });
+
+  it('anexos: "Nenhum arquivo." ou a quantidade e os nomes; no 201, entrega os arquivos ao envio', () => {
+    TestBed.resetTestingModule();
+    const first = setup();
+    expect(first.el.textContent).toContain('Nenhum arquivo.');
+    TestBed.resetTestingModule();
+    const { fixture, el, draft, send, response, uploads } = setupWith((d) =>
+      d.setAttachments([new File(['%PDF'], 'prova <b>1</b>.pdf'), new File(['x'], 'b.txt')]),
+    );
+    expect(el.textContent).toContain('2 arquivos');
+    expect(el.textContent).toContain('prova <b>1</b>.pdf (4 bytes)');
+    const files = draft.attachments();
+    send().click();
+    response.next(RECEIPT);
+    fixture.detectChanges();
+    expect(uploads.start).toHaveBeenCalledWith(RECEIPT, files);
+    expect(draft.attachments()).toEqual([]);
+  });
+
+  it('identificação: anônima por padrão; identificada mostra os dados informados', () => {
+    const anonymous = setup();
+    expect(anonymous.el.textContent).toContain('Você não quer se identificar.');
+    TestBed.resetTestingModule();
+    const { el } = setupWith((d) => {
+      d.form.controls.identity.controls.choice.setValue('identified');
+      d.form.controls.identity.patchValue({ name: 'Fulana', contact: 'f@x.test' });
+    });
+    expect(el.textContent).toContain('Você se identificou.');
+    expect(el.textContent).toContain('Fulana');
+    expect(el.textContent).toContain('f@x.test');
+    expect(el.textContent).not.toContain('Cargo');
+  });
+
+  it('503 IDENTITY_SERVICE_UNAVAILABLE: mensagem própria, rascunho intacto; 503 sem código continua com a de indisponível', () => {
+    const { fixture, el, response, draft, send } = setup();
+    send().click();
+    response.error(
+      new HttpErrorResponse({
+        status: 503,
+        error: { statusCode: 503, code: 'IDENTITY_SERVICE_UNAVAILABLE' },
+      }),
+    );
+    fixture.detectChanges();
+    expect(el.querySelector('[role="alert"]')?.textContent).toContain(
+      'Não foi possível guardar a sua identificação agora, e nada foi enviado.',
+    );
+    expect(el.querySelector('[role="alert"]')?.textContent).toContain(
+      'edite a identificação para enviar sem se identificar',
+    );
+    expect(draft.hasData()).toBe(true);
   });
 });

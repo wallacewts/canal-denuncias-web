@@ -12,6 +12,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute, NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { ConfirmDialog, NotificationService } from '@canal/shared';
 import { type Observable, filter, of, tap } from 'rxjs';
+import { AttachmentUploads } from './attachment-uploads';
 import { InactivityTimer } from './inactivity-timer';
 import { ReceiptState } from './receipt.state';
 import { ReportDraftState } from './report-draft.state';
@@ -21,12 +22,12 @@ import { PROTOCOL_PATH, WIZARD_STEPS, firstPendingStep } from './wizard-steps';
 /**
  * Rota-pai `/nova-denuncia` (research.md R3). Fornece o rascunho, o comprovante e o temporizador de inatividade com
  * escopo de tela: as etapas, a revisão e a tela do protocolo são filhas, e sair do fluxo destrói este componente e
- * descarta tudo. Nada é salvo no navegador e nada do relato vai na URL.
+ * descarta tudo (inclusive os anexos escolhidos e o envio deles, com a credencial do wizard, feature 014). Nada é salvo no navegador e nada do relato vai na URL.
  */
 @Component({
   selector: 'app-new-report-flow',
   imports: [RouterOutlet, WizardProgress],
-  providers: [ReportDraftState, ReceiptState, InactivityTimer],
+  providers: [ReportDraftState, ReceiptState, InactivityTimer, AttachmentUploads],
   template: `
     @if (isWizardStep()) {
       <app-wizard-progress [currentPath]="currentPath()" />
@@ -41,6 +42,7 @@ export class NewReportFlow {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly draft = inject(ReportDraftState);
   private readonly receipt = inject(ReceiptState);
+  private readonly uploads = inject(AttachmentUploads);
   private readonly timer = inject(InactivityTimer);
   private readonly confirm = inject(ConfirmDialog);
   private readonly dialog = inject(MatDialog);
@@ -137,6 +139,7 @@ export class NewReportFlow {
     const onProtocol = this.currentPath() === PROTOCOL_PATH;
     this.draft.clear();
     this.receipt.clear();
+    this.uploads.cancel();
     this.timer.reset();
     if (onProtocol) return; // a tela passa a mostrar só o aviso de que protocolo e chave não podem mais ser exibidos
     this.notifications.success('O rascunho foi apagado depois de 30 minutos sem atividade.');

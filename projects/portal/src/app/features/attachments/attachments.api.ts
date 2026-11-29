@@ -11,8 +11,9 @@ import {
   trackingSessionsControllerOpen,
 } from '@canal/shared/api/public/tracking';
 // Entrada secundária: o barril levaria a lib inteira para o bundle inicial (ver src/http.ts).
+import { downloadFile } from '@canal/shared/files';
 import { API_CALLER_HANDLES, REPORTER_BEARER } from '@canal/shared/http';
-import { map, type Observable } from 'rxjs';
+import { catchError, map, type Observable, of } from 'rxjs';
 import { toAccessGrant } from '../tracking/tracking.model';
 import { type PublicAttachment, toPublicAttachment, toPublicAttachments } from './attachment.model';
 
@@ -86,6 +87,11 @@ export class AttachmentsApi {
     ).pipe(map((response) => toPublicAttachments(response.body)));
   }
 
+  /** Anexos ou `null` se não puderem ser carregados: a falha da lista não esconde o andamento nem as mensagens. */
+  listOrNull(): Observable<PublicAttachment[] | null> {
+    return this.list().pipe(catchError(() => of(null)));
+  }
+
   download(attachmentId: string): Observable<Blob> {
     return reporterAttachmentsControllerContent(
       this.http,
@@ -93,5 +99,17 @@ export class AttachmentsApi {
       { attachmentId },
       new HttpContext().set(API_CALLER_HANDLES, ALL_BUT_UNAUTHORIZED),
     ).pipe(map((response) => response.body));
+  }
+
+  /**
+   * Baixa e salva no navegador com o nome da API (`anexo-N.ext` para os do denunciante, nunca o nome original), por
+   * `Blob` e âncora (R6). `isCurrent` descarta o conteúdo que chegar depois do encerramento do acesso.
+   */
+  save(attachment: PublicAttachment, isCurrent: () => boolean = () => true): Observable<void> {
+    return this.download(attachment.id).pipe(
+      map((blob) => {
+        if (isCurrent()) downloadFile(attachment.name, blob);
+      }),
+    );
   }
 }

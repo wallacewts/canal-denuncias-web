@@ -9,7 +9,24 @@ import { FieldErrorLink, FormFieldError, PortalDatePipe, SensitiveInput } from '
 // Entrada secundária: o barril colocaria a lib inteira no bundle inicial (ver src/http.ts).
 import { errorCodes } from '@canal/shared/http';
 import { TOO_MANY_MESSAGES_LEAD, tooManyAttempts } from '@canal/shared/rate-limit';
-import { finalize, forkJoin } from 'rxjs';
+import {
+  EMPTY,
+  type Observable,
+  catchError,
+  concatMap,
+  finalize,
+  forkJoin,
+  from,
+  map,
+  of,
+  tap,
+  toArray,
+} from 'rxjs';
+import { classifyUploadError, uploadFailureText } from '../attachments/attachment-errors';
+import type { PublicAttachment } from '../attachments/attachment.model';
+import { AttachmentPicker } from '../attachments/attachment-picker';
+import { AttachmentsApi } from '../attachments/attachments.api';
+import { DOWNLOAD_FAILED } from './tracking-attachments';
 import { ReporterAccess } from './reporter-access';
 import { MESSAGE_AUTHOR_LABELS } from './tracking-labels';
 import { TrackingApi } from './tracking.api';
@@ -35,7 +52,9 @@ export const SEND_FAILURES = {
 
 /**
  * Mensagens com a equipe (PTRK-02): lista em ordem, "Equipe de apuração" sem nome, só datas, busca só pelo botão
- * "Atualizar" (Q1), envio protegido contra clique duplo. Texto exibido por interpolação, nunca como HTML.
+ * "Atualizar" (Q1), envio protegido contra clique duplo. Texto exibido por interpolação, nunca como HTML. Complementos
+ * com anexos (PTRK-03): arquivos junto com a mensagem (enviada primeiro, os anexos ligados a ela) ou sozinhos, e os
+ * anexos ligados a cada mensagem aparecem junto dela.
  */
 @Component({
   selector: 'app-tracking-messages',
@@ -48,6 +67,7 @@ export const SEND_FAILURES = {
     SensitiveInput,
     FormFieldError,
     FieldErrorLink,
+    AttachmentPicker,
   ],
   template: `
     <section aria-labelledby="messages-title">
@@ -70,6 +90,18 @@ export const SEND_FAILURES = {
                 <strong>{{ author(m.author) }}</strong> · <span>{{ m.sentOn | portalDate }}</span>
               </p>
               <p class="body">{{ m.body }}</p>
+              @if (linked().get(m.id); as files) {
+                <div class="linked" role="group" aria-label="Anexos da mensagem">
+                  @for (a of files; track a.id) {
+                    <p>
+                      <span class="name">Anexo: {{ a.name }}</span>
+                      <button mat-button type="button" (click)="download(a)">
+                        Baixar {{ a.name }}
+                      </button>
+                    </p>
+                  }
+                </div>
+              }
             </li>
           }
         </ol>
@@ -104,12 +136,19 @@ export const SEND_FAILURES = {
               maxlength: 'Use no máximo 5.000 caracteres.',
             }"
           />
+          <app-attachment-picker [(files)]="files" [notes]="notes()" [locked]="sending()" />
+          @if (attachmentOnly()) {
+            <p class="note" data-testid="attachment-only-note">
+              O anexo sozinho não conta como resposta. Para responder à equipe, escreva uma
+              mensagem.
+            </p>
+          }
           @if (sendFailure(); as failure) {
             <p role="alert" class="error" data-testid="send-failure">{{ failure }}</p>
           }
-          <p role="status" class="status">{{ sending() ? 'Enviando a mensagem…' : '' }}</p>
+          <p role="status" class="status">{{ sendingText() }}</p>
           <button mat-flat-button type="submit" [disabled]="sending() || !canSend()">
-            Enviar mensagem
+            {{ replyValue().trim() || !files().length ? 'Enviar mensagem' : 'Enviar anexos' }}
           </button>
         </form>
       } @else {
@@ -131,6 +170,11 @@ export const SEND_FAILURES = {
             ></textarea>
           </mat-form-field>
         }
+      }
+      @if (downloadFailed()) {
+        <p role="alert" class="error" data-testid="message-download-failed">
+          {{ downloadFailedText }}
+        </p>
       }
     </section>
   `,
@@ -182,12 +226,31 @@ export const SEND_FAILURES = {
     .status:empty {
       margin: 0;
     }
+    .linked {
+      margin: var(--canal-space-050) 0 0;
+    }
+    .linked p {
+      margin: 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0 var(--canal-space-050);
+    }
+    .name {
+      overflow-wrap: anywhere;
+    }
+    .note {
+      margin: 0;
+      max-width: 65ch;
+      font-weight: 500;
+    }
   `,
 })
 export class TrackingMessages {
   private readonly api = inject(TrackingApi);
   private readonly access = inject(ReporterAccess);
   private readonly view = inject(TrackingViewState);
+  private readonly attachmentsApi = inject(AttachmentsApi);
 
   protected readonly reply = new FormControl('', {
     nonNullable: true,
@@ -202,10 +265,41 @@ export class TrackingMessages {
   protected readonly remaining = computed(() =>
     Math.max(0, MAX_MESSAGE_LENGTH - this.replyValue().length),
   );
+  /** Arquivos escolhidos para o próximo envio (memória da tela) e o motivo dos já recusados pela API. */
+  protected readonly files = signal<readonly File[]>([]);
+  protected readonly notes = signal<ReadonlyMap<File, string>>(new Map());
+  /** Anexos da API ligados a cada mensagem (por `messageId`). */
+  protected readonly linked = computed(() => {
+    const byMessage = new Map<string, PublicAttachment[]>();
+    for (const a of this.view.value()?.attachments ?? []) {
+      if (a.messageId) byMessage.set(a.messageId, [...(byMessage.get(a.messageId) ?? []), a]);
+    }
+    return byMessage;
+  });
+  protected readonly attachmentOnly = computed(
+    () =>
+      this.files().length > 0 &&
+      this.replyValue().trim() === '' &&
+      this.view.value()?.report.status === 'AWAITING_REPORTER',
+  );
   protected readonly canSend = computed(() => {
     const length = this.replyValue().trim().length;
-    return length > 0 && this.replyValue().length <= MAX_MESSAGE_LENGTH;
+    if (this.replyValue().length > MAX_MESSAGE_LENGTH) return false;
+    return length > 0 || this.files().length > 0;
   });
+  private readonly uploadProgress = signal<{ current: number; total: number } | null>(null);
+  protected readonly sendingText = computed(() => {
+    const progress = this.uploadProgress();
+    if (progress) return `Enviando os anexos: ${progress.current} de ${progress.total}.`;
+    return this.sending() ? 'Enviando a mensagem…' : '';
+  });
+  protected readonly downloadFailed = signal(false);
+  protected readonly downloadFailedText = DOWNLOAD_FAILED;
+  /**
+   * Mensagem já enviada cuja parte de anexos falhou: a nova tentativa liga os anexos a ela, sem reenviar a mensagem
+   * (FR-018).
+   */
+  private pendingMessageId: string | null = null;
   protected readonly refreshing = signal(false);
   protected readonly sending = signal(false);
   protected readonly liveText = signal('');
@@ -240,29 +334,92 @@ export class TrackingMessages {
       });
   }
 
+  protected download(attachment: PublicAttachment): void {
+    const generation = this.access.generation();
+    this.downloadFailed.set(false);
+    this.attachmentsApi
+      .save(attachment, () => this.access.isCurrent(generation))
+      .subscribe({
+        error: () => {
+          if (this.access.isCurrent(generation)) this.downloadFailed.set(true);
+        },
+      });
+  }
+
+  /**
+   * Envia a mensagem (se houver texto) e depois cada anexo, um por vez, ligado a ela; sem texto, os anexos vão sozinhos
+   * (PTRK-03). A mensagem aceita apaga o rascunho; anexos recusados ficam no formulário com o motivo.
+   */
   protected send(): void {
     if (this.sending()) return;
-    this.reply.markAsTouched();
+    const hasText = this.replyValue().trim() !== '';
+    if (hasText || !this.files().length) this.reply.markAsTouched();
     if (!this.canSend()) return;
     const generation = this.access.generation();
     this.sending.set(true);
     this.sendFailure.set(null);
     this.unsent.set(false);
-    this.api
-      .send(this.reply.value)
-      .pipe(finalize(() => this.sending.set(false)))
-      .subscribe({
-        next: () => {
-          if (!this.access.isCurrent(generation)) return;
-          this.reply.reset();
-          // Em "aguardando sua resposta", a API devolve a denúncia para análise: o andamento é recarregado também.
-          this.reload(generation);
-        },
-        error: (error: unknown) => {
-          if (!this.access.isCurrent(generation)) return;
-          this.onSendError(error, generation);
-        },
+    const message$: Observable<string | null> = hasText
+      ? this.api.send(this.reply.value).pipe(
+          map((created) => created.id),
+          tap((id) => {
+            if (!this.access.isCurrent(generation)) return;
+            this.reply.reset();
+            this.pendingMessageId = this.files().length ? id : null;
+          }),
+          catchError((error: unknown) => {
+            if (this.access.isCurrent(generation)) this.onSendError(error, generation);
+            return EMPTY;
+          }),
+        )
+      : of(this.pendingMessageId);
+    message$
+      .pipe(
+        concatMap((messageId) => this.uploadAll(messageId, generation)),
+        finalize(() => {
+          this.sending.set(false);
+          this.uploadProgress.set(null);
+        }),
+      )
+      .subscribe(() => {
+        // Em "aguardando sua resposta", a API devolve a denúncia para análise: o andamento é recarregado também, com as
+        // mensagens e os anexos. Com a denúncia encerrada durante o envio (409 REPORT_CLOSED), a recarga esconde o envio.
+        if (this.access.isCurrent(generation)) this.reload(generation);
       });
+  }
+
+  /** Envia os arquivos escolhidos em sequência; emite uma vez no fim (se algum recebeu 409 `REPORT_CLOSED`). */
+  private uploadAll(messageId: string | null, generation: number): Observable<boolean> {
+    const files = [...this.files()];
+    if (!files.length) return of(false);
+    const notes = new Map<File, string>();
+    let closed = false;
+    return from(files.map((file, index) => ({ file, index }))).pipe(
+      concatMap(({ file, index }) => {
+        this.uploadProgress.set({ current: index + 1, total: files.length });
+        return this.attachmentsApi.upload(file, messageId ? { messageId } : {}).pipe(
+          map(() => null),
+          catchError((error: unknown) => {
+            const failure = classifyUploadError(error);
+            if (failure.reason === 'closed') closed = true;
+            return of(uploadFailureText(failure));
+          }),
+          tap((note) => {
+            if (note && this.access.isCurrent(generation)) notes.set(file, note);
+          }),
+        );
+      }),
+      toArray(),
+      // Ao fim: ficam só os recusados, com o motivo; a mensagem pendente só vale enquanto algum anexo dela faltar.
+      map(() => {
+        if (this.access.isCurrent(generation)) {
+          this.files.set(files.filter((f) => notes.has(f)));
+          this.notes.set(notes);
+          if (!notes.size) this.pendingMessageId = null;
+        }
+        return closed;
+      }),
+    );
   }
 
   /** Erros do envio. Em todos, o rascunho continua no campo (só o envio aceito o apaga). 5xx: mensagem padrão. */
@@ -289,10 +446,12 @@ export class TrackingMessages {
   }
 
   private reload(generation: number): void {
-    forkJoin({ report: this.api.report(), messages: this.api.messagesOrNull() }).subscribe(
-      (view) => {
-        if (this.access.isCurrent(generation)) this.view.set(view);
-      },
-    );
+    forkJoin({
+      report: this.api.report(),
+      messages: this.api.messagesOrNull(),
+      attachments: this.attachmentsApi.listOrNull(),
+    }).subscribe((view) => {
+      if (this.access.isCurrent(generation)) this.view.set(view);
+    });
   }
 }

@@ -2,6 +2,7 @@ import { type AfterViewInit, Component, inject, signal, viewChild } from '@angul
 import { MatButtonModule } from '@angular/material/button';
 import { PageHeader } from '@canal/shared';
 import { forkJoin } from 'rxjs';
+import { AttachmentsApi } from '../attachments/attachments.api';
 import { ExpiryBanner } from './expiry-banner';
 import { ReporterAccess } from './reporter-access';
 import { TrackingApi } from './tracking.api';
@@ -9,8 +10,9 @@ import { TrackingViewState } from './tracking-view.state';
 import { TrackingStatus } from './tracking-status';
 import { TrackingTimeline } from './tracking-timeline';
 import { TrackingMessages } from './tracking-messages';
+import { TrackingAttachments } from './tracking-attachments';
 
-/** Acompanhamento da denúncia (PTRK-01, PTRK-02, PTRK-04). Só abre com a credencial em memória (guard). */
+/** Acompanhamento da denúncia (PTRK-01 a PTRK-04). Só abre com a credencial em memória (guard). */
 @Component({
   selector: 'app-tracking-page',
   imports: [
@@ -20,6 +22,7 @@ import { TrackingMessages } from './tracking-messages';
     TrackingStatus,
     TrackingTimeline,
     TrackingMessages,
+    TrackingAttachments,
   ],
   providers: [TrackingViewState],
   template: `
@@ -32,6 +35,7 @@ import { TrackingMessages } from './tracking-messages';
       <app-tracking-status [report]="v.report" (replyNow)="focusReply()" />
       <app-tracking-timeline [entries]="v.report.timeline" />
       <app-tracking-messages />
+      <app-tracking-attachments />
     } @else if (loadFailed()) {
       <p>Não foi possível carregar o andamento agora. Tente de novo em alguns minutos.</p>
     } @else {
@@ -70,6 +74,7 @@ import { TrackingMessages } from './tracking-messages';
 export class TrackingPage implements AfterViewInit {
   private readonly api = inject(TrackingApi);
   private readonly access = inject(ReporterAccess);
+  private readonly attachments = inject(AttachmentsApi);
   protected readonly view = inject(TrackingViewState);
   private readonly header = viewChild.required(PageHeader);
   protected readonly loadFailed = signal(false);
@@ -93,7 +98,11 @@ export class TrackingPage implements AfterViewInit {
 
   private load(): void {
     const generation = this.access.generation();
-    forkJoin({ report: this.api.report(), messages: this.api.messagesOrNull() }).subscribe({
+    forkJoin({
+      report: this.api.report(),
+      messages: this.api.messagesOrNull(),
+      attachments: this.attachments.listOrNull(),
+    }).subscribe({
       next: (view) => {
         if (this.access.isCurrent(generation)) this.view.set(view);
       },

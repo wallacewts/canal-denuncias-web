@@ -52,6 +52,18 @@ export const routes: Routes = [
           import('./features/new-report/steps/involved-step').then((m) => m.InvolvedStep),
       },
       {
+        path: 'anexos',
+        title: 'Anexos' + suffix,
+        loadComponent: () =>
+          import('./features/new-report/steps/attachments-step').then((m) => m.AttachmentsStep),
+      },
+      {
+        path: 'identificacao',
+        title: 'Identificação' + suffix,
+        loadComponent: () =>
+          import('./features/new-report/steps/identity-step').then((m) => m.IdentityStep),
+      },
+      {
         path: 'revisao',
         title: 'Revisão' + suffix,
         loadComponent: () => import('./features/new-report/review-page').then((m) => m.ReviewPage),

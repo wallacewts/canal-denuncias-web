@@ -1,4 +1,5 @@
-import { Injectable, type OnDestroy, inject, signal } from '@angular/core';
+import { Injectable, type OnDestroy, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   type AbstractControl,
   type FormArray,
@@ -9,6 +10,7 @@ import {
   type ValidatorFn,
   Validators,
 } from '@angular/forms';
+import { MAX_FILES_PER_SEND } from '../attachments/attachment-rules';
 import type { DataType, ReporterType } from './report-submission.model';
 
 /** Limites iguais aos da API (REP-02): o navegador valida por conveniência, a API valida de novo. */
@@ -18,8 +20,11 @@ export const TEXT_MAX = 2_000;
 export const MAX_INVOLVED = 20;
 /** Nome e função de cada envolvido: 200, não 2.000 (minimização, decisão da API na feature 009; PNEW-09). */
 export const INVOLVED_TEXT_MAX = 200;
+/** Nome, cargo e contato da identificação: de 1 a 200 caracteres, não só espaços (IDV-01, feature 014 da API). */
+export const IDENTITY_TEXT_MAX = 200;
 
 export type OccurredKind = 'none' | 'date' | 'month';
+export type IdentityChoice = 'anonymous' | 'identified';
 
 export interface InvolvedValue {
   name: string;
@@ -42,9 +47,11 @@ export interface ReportDraftValue {
     evidenceNotes: string;
   };
   involved: InvolvedValue[];
+  identity: { choice: IdentityChoice; name: string; jobTitle: string; contact: string };
 }
 
-export type DraftStepKey = keyof ReportDraftValue;
+/** Etapas do rascunho: os grupos do formulário e os anexos (sinal à parte, porque `File` não é valor de formulário). */
+export type DraftStepKey = keyof ReportDraftValue | 'attachments';
 
 export function emptyDraftValue(): ReportDraftValue {
   return {
@@ -63,6 +70,7 @@ export function emptyDraftValue(): ReportDraftValue {
       evidenceNotes: '',
     },
     involved: [],
+    identity: { choice: 'anonymous', name: '', jobTitle: '', contact: '' },
   };
 }
 
@@ -133,7 +141,36 @@ export class ReportDraftState implements OnDestroy {
       { validators: occurredValidator },
     ),
     involved: this.fb.array<InvolvedGroup>([], Validators.maxLength(MAX_INVOLVED)),
+    // Identificação opcional (PNEW-08): anônima por padrão; o nome passa a ser obrigatório só quando a pessoa escolhe
+    // se identificar (o validador entra e sai com a escolha, no construtor).
+    identity: this.fb.group({
+      choice: this.fb.control<IdentityChoice>('anonymous'),
+      name: this.fb.control('', [Validators.maxLength(IDENTITY_TEXT_MAX), notBlank]),
+      jobTitle: this.fb.control('', [Validators.maxLength(IDENTITY_TEXT_MAX), notBlank]),
+      contact: this.fb.control('', [Validators.maxLength(IDENTITY_TEXT_MAX), notBlank]),
+    }),
   });
+
+  private readonly attachmentsState = signal<readonly File[]>([]);
+  /** Arquivos escolhidos na etapa de anexos (PNEW-07), só em memória, na ordem da escolha. */
+  readonly attachments = this.attachmentsState.asReadonly();
+  readonly hasAttachments = computed(() => this.attachmentsState().length > 0);
+
+  constructor() {
+    const identity = this.form.controls.identity.controls;
+    identity.choice.valueChanges.pipe(takeUntilDestroyed()).subscribe((choice) => {
+      if (choice === 'identified') {
+        identity.name.addValidators(Validators.required);
+      } else {
+        identity.name.removeValidators(Validators.required);
+        // Voltar para "Não quero me identificar" apaga o que foi digitado (FR-011).
+        for (const control of [identity.name, identity.jobTitle, identity.contact])
+          control.setValue('', { emitEvent: false });
+      }
+      for (const control of [identity.name, identity.jobTitle, identity.contact])
+        control.updateValueAndValidity();
+    });
+  }
 
   /** Nome da categoria escolhida, para a revisão (o rascunho guarda só o código, que é o que vai para a API). */
   readonly categoryName = signal<string | null>(null);
@@ -142,12 +179,17 @@ export class ReportDraftState implements OnDestroy {
 
   /** A etapa está completa quando o seu subgrupo é válido. */
   isComplete(step: DraftStepKey): boolean {
-    return this.form.controls[step].valid;
+    return step === 'attachments' ? true : this.form.controls[step].valid;
   }
 
   /** Algum campo foi preenchido: liga o aviso de saída (research.md R6). */
   hasData(): boolean {
-    return JSON.stringify(this.form.getRawValue()) !== this.initial;
+    return this.hasAttachments() || JSON.stringify(this.form.getRawValue()) !== this.initial;
+  }
+
+  /** Troca os arquivos escolhidos; nunca guarda mais que o limite. */
+  setAttachments(files: readonly File[]): void {
+    this.attachmentsState.set(files.slice(0, MAX_FILES_PER_SEND));
   }
 
   value(): ReportDraftValue {
@@ -178,6 +220,7 @@ export class ReportDraftState implements OnDestroy {
   clear(): void {
     this.involved.clear();
     this.form.reset();
+    this.attachmentsState.set([]);
     this.categoryName.set(null);
   }
 

@@ -13,9 +13,12 @@ const BASE = '/api/public/v1/me/attachments';
 const CONTENT = /^\/api\/public\/v1\/me\/attachments\/([^/]+)\/content$/;
 const PUBLIC_ID = /^[A-Za-z0-9_-]{22}$/;
 const NO_STORE = { 'Cache-Control': 'no-store' };
-/** Ids no formato da API (22 caracteres base64url), com a sentinela do simulador. */
-const attachmentId = (n) => `SIMULADA_ANX_${String(n).padStart(9, '0')}`;
-export const TEAM_ATTACHMENT_ID = 'SIMULADA_ANX_TEAM00001';
+/**
+ * Ids no formato da API (22 caracteres base64url), com a sentinela do simulador sem o `_` da credencial (`SIMULADA_`), que
+ * os e2e conferem que nunca vai para a URL; o id do anexo vai na URL do download.
+ */
+const attachmentId = (n) => `SIMULADAANX${String(n).padStart(11, '0')}`;
+export const TEAM_ATTACHMENT_ID = 'SIMULADAANXTEAM0000001';
 
 const EXTENSIONS = {
   'application/pdf': 'pdf',
@@ -151,7 +154,7 @@ export async function handleReporterAttachments(req, res, url, tracking, ctx) {
       coded(503, 'Service Unavailable', 'ATTACHMENTS_BUSY', {}, { 'Retry-After': '5' }),
       true
     );
-  if (scenario === 'slow') await new Promise((r) => setTimeout(r, 2_000));
+  if (scenario === 'slow') await new Promise((r) => setTimeout(r, 5_000));
 
   let form;
   try {

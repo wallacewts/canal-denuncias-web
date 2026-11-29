@@ -1,3 +1,4 @@
+import { provideHttpClient } from '@angular/common/http';
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
@@ -8,7 +9,7 @@ import { of } from 'rxjs';
 import { NewReportFlow } from './new-report-flow';
 import { ReceiptState } from './receipt.state';
 import { ReportDraftState } from './report-draft.state';
-import { firstPendingStep } from './wizard-steps';
+import { WIZARD_STEPS, firstPendingStep } from './wizard-steps';
 
 @Component({ template: '<h1 tabindex="-1">Etapa</h1>' })
 class StubStep {}
@@ -17,7 +18,16 @@ const ROUTES = [
   {
     path: 'nova-denuncia',
     component: NewReportFlow,
-    children: ['tipo', 'categoria', 'relato', 'envolvidos', 'revisao', 'protocolo'].map((path) => ({
+    children: [
+      'tipo',
+      'categoria',
+      'relato',
+      'envolvidos',
+      'anexos',
+      'identificacao',
+      'revisao',
+      'protocolo',
+    ].map((path) => ({
       path,
       component: StubStep,
     })),
@@ -37,6 +47,25 @@ describe('firstPendingStep', () => {
     expect(firstPendingStep(complete(['reporterType', 'category']), 'revisao')).toBe('relato');
   });
 
+  it('sete etapas, com anexos e identificação antes da revisão (PNEW-07, PNEW-08)', () => {
+    expect(WIZARD_STEPS.map((s) => s.path)).toEqual([
+      'tipo',
+      'categoria',
+      'relato',
+      'envolvidos',
+      'anexos',
+      'identificacao',
+      'revisao',
+    ]);
+  });
+
+  it('identificação incompleta (escolheu se identificar sem nome) volta para a etapa antes da revisão', () => {
+    const done = ['reporterType', 'category', 'content'];
+    expect(firstPendingStep(complete(done), 'identificacao')).toBeNull();
+    expect(firstPendingStep(complete(done), 'revisao')).toBe('identificacao');
+    expect(firstPendingStep(complete([...done, 'identity']), 'revisao')).toBeNull();
+  });
+
   it('nunca redireciona a primeira etapa nem a tela do protocolo', () => {
     expect(firstPendingStep(complete([]), 'tipo')).toBeNull();
     expect(firstPendingStep(complete([]), 'protocolo')).toBeNull();
@@ -48,6 +77,7 @@ describe('NewReportFlow', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter(ROUTES),
+        provideHttpClient(),
         { provide: ConfirmDialog, useValue: { open: vi.fn(() => of(true)) } },
       ],
     });

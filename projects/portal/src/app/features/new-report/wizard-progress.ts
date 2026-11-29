@@ -1,7 +1,7 @@
 import { Component, computed, input } from '@angular/core';
 import { WIZARD_STEPS } from './wizard-steps';
 
-/** Indicador de progresso (FR-006): "Etapa N de 5 · Nome", com `aria-current="step"` na etapa atual. */
+/** Indicador de progresso (FR-006): "Etapa N de 7 · Nome", com `aria-current="step"` na etapa atual. */
 @Component({
   selector: 'app-wizard-progress',
   template: `

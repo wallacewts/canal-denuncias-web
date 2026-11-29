@@ -80,4 +80,40 @@ describe('toSubmission', () => {
     expect(() => toSubmission({ ...value, reporterType: { type: null } })).toThrow();
     expect(() => toSubmission({ ...value, category: { code: null } })).toThrow();
   });
+
+  describe('identificação (PNEW-08)', () => {
+    const withIdentity = (identity: Partial<ReportDraftValue['identity']>) => ({
+      ...draft(),
+      identity: { ...emptyDraftValue().identity, ...identity },
+    });
+
+    it('"Não quero me identificar" não leva nenhum campo de identificação', () => {
+      expect(toSubmission(withIdentity({ name: 'resto', choice: 'anonymous' }))).not.toHaveProperty(
+        'identity',
+      );
+    });
+
+    it('identificada: leva só os campos preenchidos, como digitados', () => {
+      expect(
+        toSubmission(withIdentity({ choice: 'identified', name: ' Fulana ' })).identity,
+      ).toEqual({
+        name: ' Fulana ',
+      });
+      expect(
+        toSubmission(
+          withIdentity({
+            choice: 'identified',
+            name: 'Fulana',
+            jobTitle: 'Analista',
+            contact: '  ',
+          }),
+        ).identity,
+      ).toEqual({ name: 'Fulana', jobTitle: 'Analista' });
+      expect(
+        toSubmission(
+          withIdentity({ choice: 'identified', name: 'F', jobTitle: '', contact: 'f@x.test' }),
+        ).identity,
+      ).toEqual({ name: 'F', contact: 'f@x.test' });
+    });
+  });
 });

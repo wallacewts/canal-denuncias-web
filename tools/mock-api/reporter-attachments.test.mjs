@@ -79,7 +79,7 @@ test('aceita PDF, PNG, JPEG e texto pelo conteúdo, com nome anexo-N e sem o nom
     ],
   );
   for (const r of results) {
-    assert.match(r.id, /^SIMULADA_ANX_\d{9}$/);
+    assert.match(r.id, /^SIMULADAANX\d{11}$/);
     assert.equal(r.id.length, 22);
     assert.equal(r.author, 'REPORTER');
     assert.equal(r.messageId, null);
@@ -180,7 +180,7 @@ test('lista: anexo da equipe ligado à BASE3 e os do denunciante, em ordem; down
   assert.equal(download.headers.get('content-type'), 'application/octet-stream');
   assert.equal(download.headers.get('cache-control'), 'no-store');
   assert.deepEqual(Buffer.from(await download.arrayBuffer()), PDF);
-  const missing = await fetch(`${base}${ATTACHMENTS}/SIMULADA_ANX_999999999/content`, { headers });
+  const missing = await fetch(`${base}${ATTACHMENTS}/SIMULADAANX99999999999/content`, { headers });
   assert.equal(missing.status, 404);
 });
 

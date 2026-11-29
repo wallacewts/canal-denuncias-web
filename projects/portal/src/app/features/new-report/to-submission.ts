@@ -5,7 +5,8 @@ const filled = (v: string) => v.trim().length > 0;
 
 /**
  * Monta o corpo de `POST /api/public/v1/reports` a partir do rascunho (data-model.md). Só os campos previstos em
- * REP-02; opcionais vazios não são enviados; textos vão como digitados. Nunca inclui identificação.
+ * REP-02; opcionais vazios não são enviados; textos vão como digitados. A identificação (PNEW-08) só vai quando a pessoa
+ * escolheu se identificar, só com os campos preenchidos e nunca como objeto vazio (contrato da feature 014 da API).
  */
 export function toSubmission(draft: ReportDraftValue): ReportSubmission {
   const { type } = draft.reporterType;
@@ -28,6 +29,16 @@ export function toSubmission(draft: ReportDraftValue): ReportSubmission {
       ...(filled(p.role) ? { role: p.role } : {}),
     }));
 
+  const id = draft.identity;
+  const identity =
+    id.choice === 'identified'
+      ? {
+          name: id.name,
+          ...(filled(id.jobTitle) ? { jobTitle: id.jobTitle } : {}),
+          ...(filled(id.contact) ? { contact: id.contact } : {}),
+        }
+      : null;
+
   return {
     reporterType: type,
     categoryCode: code,
@@ -39,5 +50,6 @@ export function toSubmission(draft: ReportDraftValue): ReportSubmission {
     ...(involved.length ? { involved } : {}),
     ...(filled(c.howKnown) ? { howKnown: c.howKnown } : {}),
     ...(filled(c.evidenceNotes) ? { evidenceNotes: c.evidenceNotes } : {}),
+    ...(identity ? { identity } : {}),
   };
 }

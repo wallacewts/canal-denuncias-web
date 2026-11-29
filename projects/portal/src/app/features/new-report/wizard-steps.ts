@@ -12,13 +12,17 @@ export interface WizardStep {
 
 /**
  * Tabela única das etapas do wizard (research.md R5), usada pelo indicador de progresso, pelo controle de etapas
- * puladas e pelos links de edição da revisão. Anexos e identificação ficam de fora até PNEW-07 e PNEW-08 (FR-008).
+ * puladas e pelos links de edição da revisão. Anexos (PNEW-07) e identificação (PNEW-08) entraram na feature 014. A
+ * identificação é obrigatória só no controle de etapas: é completa por padrão ("Não quero me identificar") e só segura
+ * quem escolheu se identificar sem informar o nome.
  */
 export const WIZARD_STEPS: readonly WizardStep[] = [
   { path: 'tipo', title: 'Tipo de denunciante', required: true, groupKey: 'reporterType' },
   { path: 'categoria', title: 'Categoria', required: true, groupKey: 'category' },
   { path: 'relato', title: 'Relato', required: true, groupKey: 'content' },
   { path: 'envolvidos', title: 'Envolvidos', required: false, groupKey: 'involved' },
+  { path: 'anexos', title: 'Anexos', required: false, groupKey: 'attachments' },
+  { path: 'identificacao', title: 'Identificação', required: true, groupKey: 'identity' },
   { path: 'revisao', title: 'Revisão', required: false, groupKey: null },
 ];
 

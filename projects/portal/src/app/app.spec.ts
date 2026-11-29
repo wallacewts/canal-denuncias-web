@@ -20,7 +20,7 @@ describe('App (portal)', () => {
     expect(text).toContain('Aviso de privacidade');
   });
 
-  it('define as 8 telas do portal, com o envio como rota-pai e sem anexos nem identificação', () => {
+  it('define as 8 telas do portal, com o envio como rota-pai e as etapas de anexos e identificação', () => {
     const paths = routes.flatMap((r) => [
       r.path,
       ...(r.children ?? []).map((c) => `${r.path}/${c.path}`),
@@ -37,7 +37,8 @@ describe('App (portal)', () => {
     ]) {
       expect(paths).toContain(screen);
     }
-    expect(paths).not.toContain('nova-denuncia/anexos');
-    expect(paths).not.toContain('nova-denuncia/identificacao');
+    // Anexos e identificação (PNEW-07 e PNEW-08, feature 014) são etapas do envio.
+    expect(paths).toContain('nova-denuncia/anexos');
+    expect(paths).toContain('nova-denuncia/identificacao');
   });
 });

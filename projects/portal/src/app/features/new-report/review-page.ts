@@ -4,7 +4,11 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { PageHeader } from '@canal/shared';
+// Entrada secundária: o barril levaria a lib inteira para o bundle inicial (ver src/http.ts).
+import { errorCodes } from '@canal/shared/http';
+import { formatBytes } from '../attachments/attachment-rules';
 import { PrivacyNoticeDialog } from '../privacy/privacy-notice-dialog';
+import { AttachmentUploads } from './attachment-uploads';
 import { ReceiptState } from './receipt.state';
 import { ReportDraftState } from './report-draft.state';
 import { ReportSubmissionApi } from './report-submission.api';
@@ -23,7 +27,7 @@ const DATA_TYPE_LABELS: Record<DataType, string> = {
   CREDENTIALS: 'Credenciais',
   OTHER: 'Outros',
 };
-type SubmitFailure = 'generic' | 'conflict' | 'too-large' | 'unavailable';
+type SubmitFailure = 'generic' | 'conflict' | 'too-large' | 'unavailable' | 'identity-unavailable';
 
 /**
  * Mensagens do erro de envio, todas genéricas: nenhuma repete dado do relato nem o `message` da API. O 409
@@ -38,11 +42,20 @@ const FAILURE_MESSAGES: Record<SubmitFailure, string> = {
     'A denúncia ficou maior do que o canal aceita. O seu rascunho continua aqui: encurte os textos mais longos e tente de novo.',
   unavailable:
     'O canal está indisponível no momento. O seu rascunho continua aqui: tente enviar de novo mais tarde.',
+  'identity-unavailable':
+    'Não foi possível guardar a sua identificação agora, e nada foi enviado. O seu rascunho continua aqui: tente de novo mais tarde ou edite a identificação para enviar sem se identificar.',
 };
 
 function failureOf(error: unknown): SubmitFailure {
   if (error instanceof HttpErrorResponse && error.status === 409) return 'conflict';
   if (error instanceof HttpErrorResponse && error.status === 413) return 'too-large';
+  // Serviço de identidade indisponível (feature 014 da API): nada foi gravado; a pessoa decide editar a identificação.
+  if (
+    error instanceof HttpErrorResponse &&
+    error.status === 503 &&
+    errorCodes(error.error).includes('IDENTITY_SERVICE_UNAVAILABLE')
+  )
+    return 'identity-unavailable';
   if (isServiceUnavailable(error)) return 'unavailable';
   return 'generic';
 }
@@ -113,6 +126,44 @@ const MONTHS = [
       }
       <a routerLink="../envolvidos">Editar envolvidos</a>
     </section>
+    <section>
+      <h2>Anexos</h2>
+      @if (attachments().length) {
+        <p>
+          {{ attachments().length }} {{ attachments().length === 1 ? 'arquivo' : 'arquivos' }}. Os
+          arquivos são enviados logo depois da denúncia.
+        </p>
+        <ul class="files">
+          @for (file of attachments(); track file) {
+            <li>{{ file.name }} ({{ size(file.size) }})</li>
+          }
+        </ul>
+      } @else {
+        <p>Nenhum arquivo.</p>
+      }
+      <a routerLink="../anexos">Editar anexos</a>
+    </section>
+    <section>
+      <h2>Identificação</h2>
+      @if (d.identity.choice === 'identified') {
+        <p>Você se identificou.</p>
+        <dl>
+          <dt>Nome</dt>
+          <dd class="pre">{{ d.identity.name }}</dd>
+          @if (d.identity.jobTitle.trim()) {
+            <dt>Cargo</dt>
+            <dd class="pre">{{ d.identity.jobTitle }}</dd>
+          }
+          @if (d.identity.contact.trim()) {
+            <dt>Contato</dt>
+            <dd class="pre">{{ d.identity.contact }}</dd>
+          }
+        </dl>
+      } @else {
+        <p>Você não quer se identificar.</p>
+      }
+      <a routerLink="../identificacao">Editar identificação</a>
+    </section>
 
     <p class="privacy">
       Antes de enviar, leia como os seus dados são tratados.
@@ -122,7 +173,7 @@ const MONTHS = [
       <p class="error" role="alert">{{ failureMessages[reason] }}</p>
     }
     <div class="actions">
-      <a mat-button routerLink="../envolvidos">Voltar</a>
+      <a mat-button routerLink="../identificacao">Voltar</a>
       <button mat-flat-button type="button" [disabled]="submitting()" (click)="submit()">
         {{ failure() ? 'Tentar de novo' : 'Enviar denúncia' }}
       </button>
@@ -150,6 +201,9 @@ const MONTHS = [
     .error {
       color: var(--mat-sys-error);
     }
+    .files li {
+      overflow-wrap: anywhere;
+    }
     .actions {
       display: flex;
       flex-wrap: wrap;
@@ -163,10 +217,13 @@ export class ReviewPage {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly dialog = inject(MatDialog);
+  private readonly uploads = inject(AttachmentUploads);
   protected readonly draft = inject(ReportDraftState);
   protected readonly submitting = signal(false);
   protected readonly failure = signal<SubmitFailure | null>(null);
   protected readonly failureMessages = FAILURE_MESSAGES;
+  protected readonly attachments = this.draft.attachments;
+  protected readonly size = formatBytes;
 
   private readonly snapshot = signal(this.draft.value());
   protected readonly reporterLabel = computed(() => {
@@ -212,6 +269,9 @@ export class ReviewPage {
     this.api.submit(toSubmission(this.draft.value())).subscribe({
       next: (receipt) => {
         this.receipt.set(receipt);
+        // Os anexos vão depois do 201, com a credencial aberta pelo próprio portal, e o andamento aparece na tela do
+        // protocolo (PNEW-07, R1); o rascunho, com os arquivos, sai da memória.
+        this.uploads.start(receipt, this.draft.attachments());
         this.draft.clear();
         void this.router.navigate(['../protocolo'], { relativeTo: this.route });
       },
