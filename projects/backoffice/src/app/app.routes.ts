@@ -80,6 +80,15 @@ export const routes: Routes = [
           import('./features/reports/report-detail-page').then((m) => m.ReportDetailPage),
       },
       {
+        // Fila de pedidos de revelação da identidade (feature 015, BIDV-02 e BIDV-03): só para quem decide (DPO).
+        path: 'identidade/pedidos',
+        title: 'Pedidos de identidade' + suffix,
+        data: { nav: 'Pedidos de identidade', ability: 'identity.approve' },
+        canActivate: [permissionGuard],
+        loadComponent: () =>
+          import('./features/identity/reveal-queue-page').then((m) => m.RevealQueuePage),
+      },
+      {
         path: 'triagem',
         title: 'Triagem' + suffix,
         data: { nav: 'Triagem e atribuição', ability: 'reports.triage' },
