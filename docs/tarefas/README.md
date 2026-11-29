@@ -126,8 +126,8 @@ prontas, principalmente o aviso de privacidade validado (PINF-02).
 | O `apiInterceptor` envia cookies também no portal, que não deveria enviar                   | FTRV-03  | Resolvida                                                                                 |
 | Playwright não roda no Ubuntu 20.04: os testes de ponta a ponta precisam rodar em container | FTRV-06  | Resolvida: Playwright em container, local e na CI                                         |
 
-Pendências transversais que restam: a conferência manual da CSP (FTRV-05) e a decisão sobre i18n (FTRV-08, marco
-Evolução).
+Pendência transversal que resta: a conferência manual da CSP (FTRV-05). A decisão sobre i18n (FTRV-08) foi tomada em
+29/11/2026: os textos ficam nos templates.
 
 ## Fora do escopo
 
@@ -141,7 +141,7 @@ Evolução).
 | --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------- |
 | 1   | Gerador do cliente da API: `orval` ou `ng-openapi-gen`                                                                                                                                                                                                                                                          | FTRV-01                   |
 | 2   | Estado: `@ngrx/signals` (SignalStore) ou serviços com signals                                                                                                                                                                                                                                                   | FTRV-10                   |
-| 3   | Vale extrair os textos para i18n agora, com só o português?                                                                                                                                                                                                                                                     | FTRV-08                   |
+| 3   | Vale extrair os textos para i18n? Não: ficam nos templates (29/11/2026).                                                                                                                                                                                                                                        | FTRV-08                   |
 | 4   | Resolvido pela API (feature 011): `GET /reports/:id/assignable-users`, usado pela feature 008. O gestor precisa listar os analistas para atribuir, mas USERS-03 é só do ADMIN. Falta no backend um endpoint de analistas disponíveis para a denúncia (ou liberar a listagem filtrada para `COMPLIANCE_MANAGER`) | BCASE-02, CASE-03         |
 | 5   | Resolvido pela API (feature 011): `allowedTransitions` no detalhe, usado pela feature 008. O front mostra as transições permitidas copiando a tabela de CASE-01. Melhor seria a API devolver `allowedTransitions` no detalhe (REP-04), para as regras ficarem num lugar só                                      | BCASE-04, REP-04          |
 | 6   | Resolvido: botão "Atualizar", sem busca periódica (portal na feature 003, backoffice na feature 012). Mensagens novas: botão de atualizar ou busca periódica                                                                                                                                                    | PTRK-02, BREP-04          |
