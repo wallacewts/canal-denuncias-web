@@ -152,14 +152,14 @@ Hoje só existe português. A decisão é se vale extrair os textos agora.
 
 **Critérios de aceite**
 
-- [ ] Decisão registrada: `@jsverse/transloco`, i18n nativo do Angular ou manter os textos no template.
-  - Fora do escopo da 001-shared-foundation (marco Evolução). Os textos seguem em português no próprio app.
-  - Falta: a decisão. Hoje só os textos das páginas institucionais (`privacy-notice.content.ts`, `help.content.ts`) e
-    as mensagens de erro ficam em arquivos próprios; o resto está nos templates.
-- [ ] Se adotar i18n, os textos do portal ficam num arquivo `pt-BR` sem requisição externa.
-  - Falta: depende da decisão acima.
-- [ ] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).
-  - Falta: depende da decisão acima (a voz do design system vale para os textos onde quer que fiquem).
+- [x] Decisão registrada: manter os textos no template (decisão do usuário em 29/11/2026). O sistema é só em
+      português e para uma empresa; se um dia precisar de outro idioma, adota o i18n nativo do Angular. Os textos das
+      páginas institucionais (`privacy-notice.content.ts`, `help.content.ts`) e as mensagens de erro continuam em
+      arquivos próprios.
+- [x] Se adotar i18n, os textos do portal ficam num arquivo `pt-BR` sem requisição externa.
+  - Não se aplica: o i18n não foi adotado.
+- [x] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).
+  - A voz do design system vale para os textos nos templates (revisada nas features 006 e seguintes).
 
 ### FTRV-09 · Tema e componentes base
 
