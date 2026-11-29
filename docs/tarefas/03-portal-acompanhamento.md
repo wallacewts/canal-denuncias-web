@@ -47,14 +47,21 @@
 
 **Estimativa:** M · **Marco:** Produção · **Depende de:** PTRK-02, ATT-02
 
-- **Endpoints:** `POST /api/public/v1/me/attachments` (com `messageId` opcional).
+- **Endpoints:** `POST /api/public/v1/me/attachments` (com `messageId` opcional), `GET /api/public/v1/me/attachments` e
+  `GET /api/public/v1/me/attachments/:attachmentId/content`.
 
 **Critérios de aceite**
 
-- [ ] Mesmas validações e avisos de PNEW-07.
-- [ ] O anexo pode ir junto com uma mensagem ou sozinho.
-- [ ] Denúncia encerrada não oferece envio de anexo.
-- [ ] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).
+- [x] Mesmas validações e avisos de PNEW-07.
+- [x] O anexo pode ir junto com uma mensagem ou sozinho.
+- [x] Denúncia encerrada não oferece envio de anexo.
+- [x] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).
+
+> Feature 014: concluído. Com texto, a mensagem vai primeiro e cada anexo depois, ligado a ela (`messageId`); a nova
+> tentativa de um anexo recusado não reenvia a mensagem. O anexo sozinho não muda o status (a tela avisa em "Aguardando
+> sua resposta"). Além do envio, a seção "Anexos" lista os anexos da API (os do denunciante e os da equipe ligados a
+> mensagens da equipe, D98), também junto de cada mensagem, com download por `Blob` (D99); nada disso estava no backlog,
+> e entrou porque sem a lista o anexo da equipe ficaria inacessível.
 
 ### PTRK-04 · Saída segura
 

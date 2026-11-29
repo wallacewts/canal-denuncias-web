@@ -108,7 +108,7 @@ specs/014-portal-attachments-identity/
 projects/shared/src/
 ├── api/public-attachments.ts              # nova entrada: upload, list, content
 ├── http.ts, lib/http/credentials.interceptor.ts (+ .spec)   # REPORTER_BEARER (token de contexto)
-└── files.ts, lib/files/blob-file.ts (+ .spec)               # downloadBlobFile
+└── files.ts, lib/files/blob-file.ts (+ .spec)               # downloadFile
 
 projects/portal/src/app/features/
 ├── attachments/                           # novo (compartilhado entre wizard e acompanhamento)

@@ -21,6 +21,8 @@ paralelo (503 `ATTACHMENTS_BUSY` e nenhum ganho real).
 
 ## R2. Credencial do wizard
 
+**Aprovado pelo usuário em 29/11/2026** (exceção escrita no AGENTS à regra "token só na `ReporterSession`").
+
 **Decision**: o serviço abre o acesso com `trackingSessionsControllerOpen` (protocolo e chave do comprovante), guarda a
 credencial só no próprio serviço (memória da rota-pai) e a manda em cada envio por um token de contexto HTTP novo da
 lib, `REPORTER_BEARER` (`@canal/shared/http`): o `credentialsInterceptor` usa a credencial do contexto, quando houver,
@@ -89,7 +91,7 @@ do 429 usa `tooManyAttemptsMessage` (já no portal; ver R12).
 **Decision**: a carga do acompanhamento passa a buscar também `GET /me/attachments` (falha vira `null`, como as
 mensagens); `TrackingAttachments` mostra a seção "Anexos" e cada mensagem mostra os anexos ligados a ela (por
 `messageId`). "Baixar" chama `reporterAttachmentsControllerContent` (`responseType: blob`) e salva com
-`downloadBlobFile(name, blob)` (nova em `@canal/shared/files`, como `downloadTextFile`), com o nome da API. Erro do
+`downloadFile(name, blob)` (nova em `@canal/shared/files`, como `downloadTextFile`), com o nome da API. Erro do
 download: texto na seção ("Não foi possível baixar o arquivo agora. Tente de novo."), com 404 incluso. Respostas depois do
 encerramento do acesso são descartadas (`isCurrent`).
 
@@ -124,7 +126,7 @@ gravado em disco no proxy. O 413 do nginx (sem corpo da API) tem o mesmo texto d
 multipart (lido com `Response.formData()` do Node), tipo pelos bytes iniciais (`%PDF`, PNG, JPEG, texto UTF-8 sem byte
 nulo), conteúdo `EICAR` → 422, 0 byte → 400 `ATTACHMENT_EMPTY`, acima de 10 MiB → 413 com `details.maxBytes`, 6º anexo
 do denunciante → 409 com `details.max: 5`, denúncia encerrada → 409 `REPORT_CLOSED`, `messageId` desconhecido → 400
-`ATTACHMENT_MESSAGE_INVALID`; ids `SIMULADA_ANX_` + 9 dígitos (22 caracteres); nomes `anexo-N.ext`; lista com os do
+`ATTACHMENT_MESSAGE_INVALID`; ids `SIMULADAANX` + 11 dígitos (22 caracteres); nomes `anexo-N.ext`; lista com os do
 denunciante e um anexo da equipe ligado à mensagem `BASE3`; download `application/octet-stream`. Cenário
 `attachments: ok | busy | antivirus-down | unavailable | rate-limited | slow`. Estatísticas: `uploads`, `uploadMessageIds`
 e `uploadHeaders` (nomes dos cabeçalhos do último envio, para o e2e do proxy). Contrato contra `openapi/public.json`
@@ -137,8 +139,8 @@ anexos e identificação, sem mudar o sentido do texto validado pelo DPO; regist
 `docs/validacoes/aviso-de-privacidade.md` que a ressalva saiu porque as funções foram entregues. Versão `1.1` e data
 nova, `status` continua `'validated'`: a validação de 28/11/2026 já descrevia identificação e anexos, a ressalva só
 dizia que ainda não estavam no formulário, e a retirada foi pedida pelo usuário junto com a entrega (a regra do arquivo
-de validação pede `'for-dpo-review'` para texto mudado sem aprovação; aqui não há mudança de sentido). Fica registrado
-para o usuário confirmar no relatório.
+de validação pede `'for-dpo-review'` para texto mudado sem aprovação; aqui não há mudança de sentido). Confirmado pelo usuário
+em 29/11/2026.
 
 ## R11. Design system
 

@@ -13,8 +13,8 @@ nome ou conteúdo.
 | `GET /api/public/v1/me/attachments`              | 200 `{ items }`: os do denunciante + 1 da equipe ligado à mensagem BASE3 |
 | `GET /api/public/v1/me/attachments/:id/content`  | 200 `application/octet-stream` com os bytes; id desconhecido 404         |
 
-- Ids: `SIMULADA_ANX_` + 9 dígitos (22 caracteres). Nomes `anexo-N.<ext>` (N por sessão, extensão do tipo detectado).
-  Anexo da equipe: `SIMULADA_ANX_TEAM00001`, `orientacoes-SIMULADA.pdf`, `author: 'TEAM'`, `messageId` da BASE3.
+- Ids: `SIMULADAANX` + 11 dígitos (sem o `SIMULADA_` da credencial, que os e2e vigiam na URL) (22 caracteres). Nomes `anexo-N.<ext>` (N por sessão, extensão do tipo detectado).
+  Anexo da equipe: `SIMULADAANXTEAM0000001`, `orientacoes-SIMULADA.pdf`, `author: 'TEAM'`, `messageId` da BASE3.
 - Tipo pelos bytes: `%PDF-` → PDF; `89 50 4E 47` → PNG; `FF D8 FF` → JPEG; UTF-8 válido sem byte nulo → texto.
 - Ordem das recusas (como a API): cenário `busy` (503 `ATTACHMENTS_BUSY`, `Retry-After: 5`) → acima de 10 MiB (413
   `ATTACHMENT_TOO_LARGE`, `details.maxBytes: 10485760`) → corpo não multipart, sem `file`, parte extra ou `messageId`
@@ -23,7 +23,7 @@ nome ou conteúdo.
   não é de mensagem do denunciante (400 `ATTACHMENT_MESSAGE_INVALID`) → tipo (415 `ATTACHMENT_TYPE_NOT_ALLOWED`) →
   conteúdo com a assinatura EICAR (422 `ATTACHMENT_INFECTED`) → cenário `antivirus-down` (503 `ANTIVIRUS_UNAVAILABLE`).
 - Cenário `attachments`: `ok` | `busy` | `antivirus-down` | `unavailable` (503 sem `code`) | `rate-limited` (429
-  `TOO_MANY_ATTACHMENTS`, `Retry-After: 600`) | `slow` (2 s antes de responder).
+  `TOO_MANY_ATTACHMENTS`, `Retry-After: 600`) | `slow` (5 s antes de responder).
 - Estatísticas (`/__mock/stats`): `uploads` (envios recebidos), `uploadMessageIds` (o `messageId` de cada envio aceito,
   ou `null`) e `uploadHeaders` (nomes dos cabeçalhos do último envio, em minúsculas).
 - Todas as respostas com `Cache-Control: no-store`.

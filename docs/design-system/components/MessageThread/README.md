@@ -24,3 +24,13 @@ Troca de mensagens entre o denunciante e a equipe no acompanhamento: a equipe ap
 | Denúncia encerrada (409)                  | Sua mensagem não foi enviada porque a denúncia foi encerrada. O texto que você escreveu continua abaixo.                                 |
 
 Na denúncia encerrada pelo envio, o campo de resposta some (como em **Encerrada**) e o texto não enviado fica num campo só para leitura, "Mensagem não enviada". Erro do servidor (503) usa a mensagem padrão (snackbar), com o texto mantido no campo.
+
+**Anexos (PTRK-03, feature 014):** o formulário tem o `AttachmentPicker` abaixo do campo. Com texto, "Enviar mensagem"
+envia a mensagem e depois cada anexo, ligado a ela; sem texto, o botão vira "Enviar anexos" e os anexos vão sozinhos. O
+status anuncia "Enviando os anexos: N de M."; os recusados ficam na lista com "Não enviado: <motivo>" e a nova tentativa
+não reenvia a mensagem. Em "Aguardando sua resposta", com arquivos e sem texto: "O anexo sozinho não conta como resposta.
+Para responder à equipe, escreva uma mensagem." Cada mensagem mostra os anexos ligados a ela ("Anexos da mensagem", com
+"Baixar <nome>"). Depois das mensagens, a seção "Anexos" lista todos, em ordem de envio: nome, "Você" ou "Equipe de
+apuração" · data · tipo ("PDF", "Imagem PNG", "Imagem JPEG", "Texto") · tamanho, e "Baixar <nome>"; vazia, "Ainda não
+há anexos."; sem a lista, "Não foi possível carregar os anexos agora."; falha do download, "Não foi possível baixar o
+arquivo agora. Tente de novo." (`role="alert"`, na própria seção). Denúncia encerrada: lista e download, sem envio.

@@ -1,0 +1,65 @@
+<!-- @dsCard group="Fluxos" height=460 -->
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>IdentityStep</title>
+    <style>
+      .guidance {
+        max-width: var(--width-reading);
+      }
+      fieldset {
+        border: 0;
+        margin: 0;
+        padding: 0;
+      }
+      legend {
+        font: var(--mat-sys-title-small);
+        margin-bottom: var(--space-025);
+      }
+      .options {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-075);
+        margin-block: var(--space-100);
+      }
+      .fields {
+        display: grid;
+        gap: var(--space-050);
+        max-width: 40rem;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Identificação</h1>
+    <p class="cd-caption">Opcional. Você pode enviar a denúncia sem se identificar.</p>
+    <p class="guidance">
+      Se você se identificar, seus dados ficam lacrados, guardados separados do relato. Só são
+      revelados quando alguém da equipe pede com uma justificativa e outra pessoa aprova. Toda
+      revelação fica registrada na trilha de auditoria.
+    </p>
+    <fieldset>
+      <legend>Você quer se identificar?</legend>
+      <div class="options">
+        <label><input type="radio" name="id" /> Não quero me identificar</label>
+        <label><input type="radio" name="id" checked /> Quero me identificar</label>
+      </div>
+    </fieldset>
+    <div class="fields">
+      <label class="cd-field"
+        ><span class="cd-field__label">Nome *</span>
+        <div class="cd-field__box">Pessoa Exemplo</div></label
+      >
+      <p class="cd-field__hint">14 de 200 caracteres</p>
+      <label class="cd-field"
+        ><span class="cd-field__label">Contato</span>
+        <div class="cd-field__box">&nbsp;</div></label
+      >
+      <p class="cd-field__hint">E-mail ou telefone, se quiser retorno.</p>
+    </div>
+    <div class="cd-actions">
+      <button class="cd-btn cd-btn--text" type="button">Voltar</button>
+      <button class="cd-btn cd-btn--flat" type="submit">Continuar</button>
+    </div>
+  </body>
+</html>

@@ -145,3 +145,17 @@ Medido com `ng build backoffice --stats-json` (produção), com o estado do repo
 - **Backoffice:** as abas "Anexos" e "Identidade" vão no chunk do detalhe e a fila do DPO é `loadComponent`; as funções
   geradas ficam nas entradas novas `@canal/shared/api/admin/attachments` e `/identity`, fora do inicial (nenhum texto
   das telas no `main`, conferido no build). No inicial entra só a declaração da rota `identidade/pedidos` (+0,19 kB).
+
+## Anexos e identificação no portal (T027 da feature 014) · 2026-11-29
+
+Medido com `ng build portal --stats-json` (produção), com o estado do repositório no momento.
+
+| App    | Antes (pedido da feature) | Depois    | Chunks da feature                                                                        |
+| ------ | ------------------------- | --------- | ---------------------------------------------------------------------------------------- |
+| Portal | ~418 kB                   | 420,23 kB | `tracking-page` 23,64 kB; `protocol-issued-page` 20,14 kB; `review-page` 9,97 kB; etapas |
+
+- **Portal:** as etapas "Anexos" e "Identificação" são `loadComponent`; o `AttachmentPicker`, as regras e as chamadas
+  ficam nos chunks do wizard e do acompanhamento, e as funções geradas na entrada nova
+  `@canal/shared/api/public/attachments`. No inicial entra só o `REPORTER_BEARER` (token de contexto lido pelo
+  `credentialsInterceptor`, que já está no inicial). A diferença para os ~418 kB inclui o que as features 013 e 015
+  tinham no repositório no momento da medida. Abaixo do aviso de 440 kB.

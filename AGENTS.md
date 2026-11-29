@@ -21,7 +21,10 @@ gera em vez de assumir APIs antigas (zoneless e componentes standalone são o pa
 - O portal nunca importa `@canal/shared/api/admin` (o lint reprova).
 - Nada de `console.*` no código dos apps e da lib (regra `no-console`). Erros são tratados pelo `errorInterceptor` e pelo
   `AppErrorHandler`.
-- O token do denunciante fica só em `ReporterSession` (memória). Estado sensível de tela usa `ScreenState<T>` fornecido no
+- O token do denunciante fica só em `ReporterSession` (memória). Exceção aprovada pelo usuário (feature 014, R2): a
+  credencial do envio dos anexos do wizard fica só na memória do `AttachmentUploads` (rota-pai do fluxo), vai por
+  `REPORTER_BEARER` (`@canal/shared/http`) e é encerrada no fim, sem trocar nem encerrar um acompanhamento aberto na
+  mesma aba. Estado sensível de tela usa `ScreenState<T>` fornecido no
   componente de rota.
 - O proxy `/api` do portal remove IP e cookies; não mude isso sem registrar decisão.
 - Testes de ponta a ponta: `npm run e2e` (Playwright no container oficial). Todo teste usa a fixture `privacyGuards` de
@@ -136,6 +139,20 @@ gera em vez de assumir APIs antigas (zoneless e componentes standalone são o pa
   aguardar o denunciante (`REPORTER_MESSAGE` em `case-rules.mjs`), `GET /report-categories` em `reports.mjs` e os
   cenários `staffMessages: many | error` e `reportCategories: error`; contrato em
   `tools/mock-api/staff-messages-contract.test.mjs`.
+- Anexos e identificação no portal (feature 014): funções geradas na entrada `@canal/shared/api/public/attachments`,
+  tipos derivados e `toPublicAttachment(s)` em `features/attachments/attachment.model.ts`, regras do navegador
+  (`attachment-rules.ts`: 10 MiB, 5 por envio, PDF/PNG/JPEG/TXT; a API decide pelo conteúdo e a quantidade é parâmetro,
+  com o 409 `ATTACHMENT_LIMIT_REACHED` e `details.max` como fonte da verdade) e textos das recusas em
+  `attachment-errors.ts` (nunca o `message` da API). O `AttachmentPicker` serve ao wizard e ao acompanhamento; os nomes
+  escolhidos ficam só na tela. No wizard, os anexos vão depois do 201 pelo `AttachmentUploads` (acesso aberto com o
+  protocolo e a chave, um arquivo por vez, andamento na tela do protocolo, credencial encerrada no fim). No
+  acompanhamento, a mensagem vai antes e os anexos ligados a ela (`messageId`); lista e download (`AttachmentsApi.save`,
+  `downloadFile` de `@canal/shared/files`) com o nome da API. A identificação só vai no envio com "Quero me
+  identificar" (nome obrigatório pela API, nunca objeto vazio); o 503 `IDENTITY_SERVICE_UNAVAILABLE` tem mensagem própria
+  na revisão. O nginx do portal aceita 11 MB só em `location = /api/public/v1/me/attachments`, com as garantias do proxy
+  repetidas (`docs/validacoes/anexos-proxy.md`). O simulador tem `tools/mock-api/reporter-attachments.mjs` (tipo pelos
+  bytes, EICAR, ids `SIMULADAANX…`), os cenários `attachments` e `submit: 'identity-unavailable'` e as estatísticas
+  `uploads`, `uploadMessageIds` e `uploadHeaders`; contrato em `tools/mock-api/attachments-contract.test.mjs`.
 - Trilha de auditoria (feature 011): funções geradas na entrada `@canal/shared/api/admin/audit`, tipos derivados em
   `features/audit/audit.types.ts` (ação e recurso com `Record` exaustivo em `audit-labels.ts` e texto genérico para
   código novo). Filtros na query string (UUID, códigos e datas), cursor e registros só na tela; o período vale o dia

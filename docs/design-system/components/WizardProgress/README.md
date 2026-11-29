@@ -1,8 +1,8 @@
 # WizardProgress
 
-Padrão do assistente de nova denúncia: resumo "Etapa N de 5 · Nome", lista das etapas com `aria-current="step"` na atual, uma pergunta por etapa e "Continuar" no fim.
+Padrão do assistente de nova denúncia: resumo "Etapa N de 7 · Nome", lista das etapas com `aria-current="step"` na atual, uma pergunta por etapa e "Continuar" no fim.
 
-**Onde:** `app-wizard-progress` e as etapas de `/nova-denuncia` no portal (padrão de tela, não exportado pela lib). As etapas vêm de uma tabela única: Tipo de denunciante, Categoria, Relato, Envolvidos (opcional), Revisão.
+**Onde:** `app-wizard-progress` e as etapas de `/nova-denuncia` no portal (padrão de tela, não exportado pela lib). As etapas vêm de uma tabela única: Tipo de denunciante, Categoria, Relato, Envolvidos (opcional), Anexos (opcional, `AttachmentPicker`), Identificação (opcional, `IdentityStep`), Revisão.
 
 **O consumidor fornece:** o caminho da etapa atual (`currentPath`). A URL leva só o nome da etapa (`/nova-denuncia/categoria`), nunca dados.
 

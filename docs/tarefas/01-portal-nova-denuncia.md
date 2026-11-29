@@ -3,7 +3,8 @@
 **Objetivo:** o wizard que o denunciante usa para relatar o incidente, do tipo de denunciante até o envio. O rascunho
 fica só em memória e nada do relato passa pela URL.
 
-**Depende de (backend):** CAT-01, REP-02. Anexos e identificação dependem de ATT-02 e IDV-01.
+**Depende de (backend):** CAT-01, REP-02. Anexos e identificação dependem de ATT-02 e IDV-01 (prontos: features 013 e
+014 da API).
 
 **Telas existentes:** `features/new-report/new-report-wizard.ts`, `steps/*`, `review-page.ts` (rotas
 `/nova-denuncia/*`).
@@ -23,7 +24,8 @@ fica só em memória e nada do relato passa pela URL.
 - [x] Recarregar ou fechar a aba avisa que o rascunho será perdido (`beforeunload`). Isso é intencional: nada é salvo
       no navegador.
 - [x] Indicador de progresso com o nome e o número da etapa, acessível a leitor de tela.
-- [x] Anexos e identificação ficam ocultos enquanto PNEW-07 e PNEW-08 não estiverem prontas.
+- [x] Anexos e identificação ficam ocultos enquanto PNEW-07 e PNEW-08 não estiverem prontas (entraram na feature 014:
+      o wizard tem 7 etapas).
 
 > Feature 002: concluído.
 
@@ -113,11 +115,19 @@ aberto automaticamente com o protocolo e a chave recém-criados.
 
 **Critérios de aceite**
 
-- [ ] Validação no navegador igual à da API (ATT-01): até 5 arquivos, 10 MB cada, PDF, PNG, JPEG e TXT.
-- [ ] Texto avisa que metadados (autor, GPS) são removidos no servidor e sugere conferir o arquivo antes.
-- [ ] Progresso por arquivo. Se algum falhar, a tela do protocolo informa e orienta a reenviar pelo acompanhamento.
-- [ ] O nome do arquivo não aparece na URL nem no console.
-- [ ] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).
+- [x] Validação no navegador igual à da API (ATT-01): até 5 arquivos, 10 MB cada, PDF, PNG, JPEG e TXT.
+- [x] Texto avisa que metadados (autor, GPS) são removidos no servidor e sugere conferir o arquivo antes.
+- [x] Progresso por arquivo. Se algum falhar, a tela do protocolo informa e orienta a reenviar pelo acompanhamento.
+- [x] O nome do arquivo não aparece na URL nem no console.
+- [x] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).
+
+> Feature 014: concluído. Os arquivos ficam só no rascunho em memória; depois do 201, a tela do protocolo mostra o
+> protocolo e a chave na hora e o andamento de cada anexo (situação por arquivo, sem porcentagem: o cliente gerado só
+> entrega a resposta final). A credencial do wizard fica só no serviço do fluxo e vai por `REPORTER_BEARER`, sem trocar a
+> de um acompanhamento aberto na mesma aba, e é encerrada no fim (`DELETE /tracking/sessions/current`). A quantidade é
+> parâmetro da API (`attachments.reporterMaxFiles`, sem rota pública): o navegador usa o padrão 5 e o 409
+> `ATTACHMENT_LIMIT_REACHED` (com `details.max`) é a fonte da verdade. Proxy do portal com 11 MB só na rota de envio
+> (`docs/validacoes/anexos-proxy.md`).
 
 ### PNEW-08 · Etapa: identificação opcional
 
@@ -127,11 +137,17 @@ aberto automaticamente com o protocolo e a chave recém-criados.
 
 **Critérios de aceite**
 
-- [ ] A opção padrão é "Não quero me identificar".
-- [ ] Explica que a identidade fica lacrada, que só é revelada com justificativa e aprovação de outra pessoa, e que
+- [x] A opção padrão é "Não quero me identificar".
+- [x] Explica que a identidade fica lacrada, que só é revelada com justificativa e aprovação de outra pessoa, e que
       toda revelação é auditada.
-- [ ] Campos: nome, contato e cargo, todos opcionais. A revisão mostra se a pessoa se identificou.
-- [ ] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).
+- [x] Campos: nome, contato e cargo. **Ajuste pela API (IDV-01, feature 014 da API):** com "Quero me identificar", o
+      nome é obrigatório; cargo e contato são opcionais; cada um de 1 a 200 caracteres, não só espaços. A revisão mostra se
+      a pessoa se identificou.
+- [x] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).
+
+> Feature 014: concluído. Sem identificação, o corpo do envio não tem `identity` (nunca objeto vazio); voltar para "Não
+> quero me identificar" apaga o que foi digitado. O 503 `IDENTITY_SERVICE_UNAVAILABLE` tem mensagem própria na revisão,
+> com o rascunho intacto; a pessoa decide editar a identificação para enviar sem se identificar.
 
 ### PNEW-09 · Limite de 200 caracteres para os envolvidos
 

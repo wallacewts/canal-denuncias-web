@@ -251,7 +251,9 @@ estatísticas do esbuild e o `check:build` falha se o barril aparecer no bundle 
 No portal, a página inicial, as etapas da nova denúncia, a revisão, a tela do protocolo e o aviso de privacidade
 estão implementados (feature 002), e a consulta e o acompanhamento também (feature 003). A feature 009 completou o aviso
 de privacidade (texto validado pelo DPO, com versão, data e índice), a ajuda (perguntas frequentes em acordeão) e a página
-não encontrada, e deu mensagem própria à indisponibilidade no envio. **Pendência do aviso:** os dados da empresa são de
+não encontrada, e deu mensagem própria à indisponibilidade no envio. A feature 014 trouxe ao envio as etapas de anexos e
+de identificação opcional (os anexos vão logo depois do envio, com o andamento na tela do protocolo) e ao acompanhamento
+os anexos (envio sozinho ou com a mensagem, lista e download). **Pendência do aviso:** os dados da empresa são de
 demonstração (fictícios, feature 013) e precisam ser trocados pelos reais antes de produção; os 3 prazos de retenção
 copiam os valores atuais da API (`docs/validacoes/aviso-de-privacidade.md`). No backoffice, a entrada, o
 primeiro acesso, a proteção das telas por permissão, a expiração e "Meu perfil" estão implementados (feature 004), e
@@ -283,6 +285,10 @@ da feature 011).
 
 Para a administração (feature 010), o simulador tem parâmetros, categorias (a lista pública lê as ativas) e as sessões
 próprias, com os cenários `settings`, `sessions` e `rateLimitRetryAfter` (`contracts/mock-admin-api.md` da feature 010).
+
+Para os anexos do denunciante (feature 014), o simulador detecta o tipo pelos bytes, recusa o arquivo de teste EICAR, tem
+um anexo da equipe ligado à última mensagem e os cenários `attachments` e `submit: 'identity-unavailable'`
+(`contracts/mock-attachments-api.md` da feature 014).
 
 ## Commits
 
