@@ -44,6 +44,7 @@ export function reportsAdminControllerDetail(http: HttpClient, rootUrl: string, 
 'dueAt': (string | null);
 'hasIdentity': boolean;
 'id': string;
+'legalHold': boolean;
 'outcome': ('SUBSTANTIATED' | 'PARTIALLY_SUBSTANTIATED' | 'UNSUBSTANTIATED' | null);
 'overdue': boolean;
 'priority': ('LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL' | null);
@@ -96,6 +97,7 @@ export function reportsAdminControllerDetail(http: HttpClient, rootUrl: string, 
       'dueAt': (string | null);
       'hasIdentity': boolean;
       'id': string;
+      'legalHold': boolean;
       'outcome': ('SUBSTANTIATED' | 'PARTIALLY_SUBSTANTIATED' | 'UNSUBSTANTIATED' | null);
       'overdue': boolean;
       'priority': ('LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL' | null);

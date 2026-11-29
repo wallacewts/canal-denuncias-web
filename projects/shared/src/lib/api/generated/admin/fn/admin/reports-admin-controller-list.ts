@@ -31,6 +31,7 @@ export function reportsAdminControllerList(http: HttpClient, rootUrl: string, pa
 };
 'dueAt': (string | null);
 'id': string;
+'legalHold': boolean;
 'overdue': boolean;
 'priority': ('LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL' | null);
 'protocol': string;
@@ -69,6 +70,7 @@ export function reportsAdminControllerList(http: HttpClient, rootUrl: string, pa
       };
       'dueAt': (string | null);
       'id': string;
+      'legalHold': boolean;
       'overdue': boolean;
       'priority': ('LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL' | null);
       'protocol': string;

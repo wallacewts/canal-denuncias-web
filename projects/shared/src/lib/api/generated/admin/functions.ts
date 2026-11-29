@@ -41,6 +41,12 @@ export type { MeSecurityControllerRevokeSession$Params as MeSecurityControllerRe
 export { meSecurityControllerRevokeSession as meSecurityControllerRevokeSession } from './fn/admin/me-security-controller-revoke-session';
 export type { ReportCategoriesControllerList$Params as ReportCategoriesControllerList$Params } from './fn/admin/report-categories-controller-list';
 export { reportCategoriesControllerList as reportCategoriesControllerList } from './fn/admin/report-categories-controller-list';
+export type { ReportingControllerExportCsv$Params as ReportingControllerExportCsv$Params } from './fn/admin/reporting-controller-export-csv';
+export { reportingControllerExportCsv as reportingControllerExportCsv } from './fn/admin/reporting-controller-export-csv';
+export type { ReportingControllerMonthly$Params as ReportingControllerMonthly$Params } from './fn/admin/reporting-controller-monthly';
+export { reportingControllerMonthly as reportingControllerMonthly } from './fn/admin/reporting-controller-monthly';
+export type { ReportingControllerSummary$Params as ReportingControllerSummary$Params } from './fn/admin/reporting-controller-summary';
+export { reportingControllerSummary as reportingControllerSummary } from './fn/admin/reporting-controller-summary';
 export type { ReportsAdminControllerList$Params as ReportsAdminControllerList$Params } from './fn/admin/reports-admin-controller-list';
 export { reportsAdminControllerList as reportsAdminControllerList } from './fn/admin/reports-admin-controller-list';
 export type { ReportsAdminControllerDetail$Params as ReportsAdminControllerDetail$Params } from './fn/admin/reports-admin-controller-detail';
@@ -73,6 +79,10 @@ export type { RevealRequestsControllerList$Params as RevealRequestsControllerLis
 export { revealRequestsControllerList as revealRequestsControllerList } from './fn/admin/reveal-requests-controller-list';
 export type { RevealRequestsControllerCreate$Params as RevealRequestsControllerCreate$Params } from './fn/admin/reveal-requests-controller-create';
 export { revealRequestsControllerCreate as revealRequestsControllerCreate } from './fn/admin/reveal-requests-controller-create';
+export type { LegalHoldControllerHistory$Params as LegalHoldControllerHistory$Params } from './fn/admin/legal-hold-controller-history';
+export { legalHoldControllerHistory as legalHoldControllerHistory } from './fn/admin/legal-hold-controller-history';
+export type { LegalHoldControllerChange$Params as LegalHoldControllerChange$Params } from './fn/admin/legal-hold-controller-change';
+export { legalHoldControllerChange as legalHoldControllerChange } from './fn/admin/legal-hold-controller-change';
 export type { StaffMessagesControllerList$Params as StaffMessagesControllerList$Params } from './fn/admin/staff-messages-controller-list';
 export { staffMessagesControllerList as staffMessagesControllerList } from './fn/admin/staff-messages-controller-list';
 export type { StaffMessagesControllerSend$Params as StaffMessagesControllerSend$Params } from './fn/admin/staff-messages-controller-send';
@@ -85,6 +95,8 @@ export type { CaseAdminControllerPriority$Params as CaseAdminControllerPriority$
 export { caseAdminControllerPriority as caseAdminControllerPriority } from './fn/admin/case-admin-controller-priority';
 export type { CaseAdminControllerTransition$Params as CaseAdminControllerTransition$Params } from './fn/admin/case-admin-controller-transition';
 export { caseAdminControllerTransition as caseAdminControllerTransition } from './fn/admin/case-admin-controller-transition';
+export type { UpcomingPurgesControllerList$Params as UpcomingPurgesControllerList$Params } from './fn/admin/upcoming-purges-controller-list';
+export { upcomingPurgesControllerList as upcomingPurgesControllerList } from './fn/admin/upcoming-purges-controller-list';
 export type { SettingsControllerList$Params as SettingsControllerList$Params } from './fn/admin/settings-controller-list';
 export { settingsControllerList as settingsControllerList } from './fn/admin/settings-controller-list';
 export type { SettingsControllerUpdate$Params as SettingsControllerUpdate$Params } from './fn/admin/settings-controller-update';
