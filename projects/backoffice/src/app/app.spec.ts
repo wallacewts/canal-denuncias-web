@@ -2,7 +2,7 @@ import type { Route } from '@angular/router';
 import { routes } from './app.routes';
 import { authGuard, permissionGuard } from './features/auth/auth.guards';
 
-/** Telas de apoio da autenticação, fora das 10 telas do backoffice. */
+/** Telas de apoio da autenticação, fora das 11 telas do backoffice. */
 const AUTH_SUPPORT = new Set(['acesso-negado', 'login/codigo', 'primeiro-acesso']);
 
 function countScreens(list: Route[]): number {
@@ -18,8 +18,8 @@ function countScreens(list: Route[]): number {
 const shell = routes.find((r) => r.path === '');
 
 describe('Rotas do backoffice', () => {
-  it('define as 10 telas (detalhe da denúncia conta como tela própria)', () => {
-    expect(countScreens(routes)).toBe(10);
+  it('define as 11 telas (detalhe da denúncia conta como tela própria; fila do DPO desde a feature 015)', () => {
+    expect(countScreens(routes)).toBe(11);
   });
 
   it('deixa o login fora da área autenticada', () => {

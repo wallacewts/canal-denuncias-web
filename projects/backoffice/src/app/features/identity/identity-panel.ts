@@ -207,10 +207,10 @@ const notBlank = (control: AbstractControl): ValidationErrors | null =>
     .revealed {
       margin: var(--canal-space-100) 0 0;
       padding: var(--canal-space-075) var(--canal-space-100);
-      border: 1px solid var(--canal-warning-border);
+      border: 1px solid var(--canal-border);
       border-radius: var(--mat-sys-corner-small);
       background: var(--canal-warning-container);
-      color: var(--canal-warning-on-container);
+      color: var(--canal-on-warning-container);
     }
     .revealed dt {
       font-weight: 700;
