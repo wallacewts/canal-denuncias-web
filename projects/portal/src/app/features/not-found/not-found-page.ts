@@ -25,7 +25,7 @@ import { PageHeader } from '@canal/shared';
   styles: `
     .text {
       margin: 0 0 var(--canal-space-150);
-      max-width: 65ch;
+      max-width: var(--canal-width-reading);
     }
     .actions {
       display: flex;

@@ -97,7 +97,7 @@ import {
     }
     .notice {
       margin: 0;
-      max-width: 65ch;
+      max-width: var(--canal-width-reading);
       padding: var(--canal-space-075) var(--canal-space-100);
       border: 1px solid var(--canal-border);
       border-radius: var(--mat-sys-corner-small);

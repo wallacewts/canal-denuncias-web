@@ -49,6 +49,11 @@ const REJECTED = [
   ['raio literal', 'border-radius: 8px;', /raio literal/],
   ['borda fraca', 'border: 1px solid var(--mat-sys-outline-variant);', /outline-variant/],
   ['font literal', 'font-size: 0.875rem;', /tamanho de fonte literal/],
+  ['largura máxima em ch', 'max-width: 65ch;', /largura literal em max-width: 65ch/],
+  ['largura em rem', 'width: 18rem;', /largura literal em width/],
+  ['largura dentro de min()', 'width: min(14rem, 100%);', /largura literal em width/],
+  ['largura lógica em px', 'max-inline-size: 640px;', /largura literal em max-inline-size/],
+  ['largura mínima', 'min-width: 12rem;', /largura literal em min-width/],
 ];
 
 for (const [name, css, message] of REJECTED) {
@@ -87,10 +92,22 @@ test('aceita tokens, zero, auto, currentColor e os pesos do bundle', () => {
     'font-weight: 700;',
     'font-weight: 500;',
     'font: var(--mat-sys-title-medium);',
-    'max-width: 65ch;',
+    'max-width: var(--canal-width-reading);',
+    'max-inline-size: var(--canal-width-admin);',
+    'width: 100%;',
+    'min-width: 0;',
+    'inline-size: 1px;',
+    'width: auto;',
+    'max-width: none;',
   ].join('\n');
   const result = check({ 'src/x.ts': component(css) });
   assert.equal(result.status, 0, result.stderr);
+});
+
+test('larguras: a exceção documentada do indicador da ajuda passa, a mesma regra em outro arquivo não', () => {
+  const css = 'width: 0.5rem;';
+  assert.equal(check({ 'src/features/help/help-page.ts': component(css) }).status, 0);
+  assert.equal(check({ 'src/features/home/home-page.ts': component(css) }).status, 1);
 });
 
 test('aceita a declaração dos próprios tokens no tema', () => {

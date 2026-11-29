@@ -63,7 +63,7 @@ import { DashboardApi } from './dashboard.api';
       gap: var(--canal-space-100);
     }
     .reports {
-      max-width: 72ch;
+      max-width: var(--canal-content-max-width);
     }
     .reports h2 {
       margin: 0 0 var(--canal-space-050);

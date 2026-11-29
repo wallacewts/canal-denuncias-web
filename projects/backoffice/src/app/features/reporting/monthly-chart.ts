@@ -152,6 +152,7 @@ const numeric = (value: unknown): number | null =>
     }
     .chart,
     .table {
+      position: relative;
       overflow-x: auto;
       border: 1px solid var(--canal-border);
       border-radius: var(--mat-sys-corner-small);

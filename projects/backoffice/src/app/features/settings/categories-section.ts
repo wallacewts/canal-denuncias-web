@@ -48,7 +48,7 @@ const NOT_FOUND = 'Esta categoria não foi encontrada.';
           } @else {
             <div class="table-wrap">
               <table>
-                <caption class="cdk-visually-hidden">
+                <caption class="canal-visually-hidden">
                   Categorias do formulário de denúncia
                 </caption>
                 <thead>
@@ -129,6 +129,7 @@ const NOT_FOUND = 'Esta categoria não foi encontrada.';
       gap: var(--canal-space-075) var(--canal-space-100);
     }
     .table-wrap {
+      position: relative;
       overflow-x: auto;
     }
     table {

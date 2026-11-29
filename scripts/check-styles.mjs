@@ -1,6 +1,8 @@
 // Confere os estilos do código-fonte contra o design system (feature 006, research R6; docs/design-system/ e
 // specs/006-design-system-alignment/contracts/design-tokens.md): nenhuma cor literal, nenhum espaço ou raio literal,
-// nenhum peso de fonte fora do bundle (400, 500, 700) e nenhuma borda em outline-variant fora dos usos decorativos.
+// nenhum peso de fonte fora do bundle (400, 500, 700), nenhuma borda em outline-variant fora dos usos decorativos e,
+// desde a feature 018 (D10), nenhuma largura literal: larguras de página e de bloco vêm dos tokens --canal-width-* e
+// --canal-content-max-width (docs/design-system, "Espaço e layout").
 // Lê os .scss e os estilos dos componentes (`styles:` e constantes `*_STYLES`) dos .ts.
 // Uso: node scripts/check-styles.mjs [--warn] [diretórios...] (padrão: projects)
 import { readdirSync, readFileSync, statSync } from 'node:fs';
@@ -15,7 +17,18 @@ if (roots.length === 0) roots.push('projects');
  * Exceções: arquivo (fim do caminho), propriedade e motivo. Espelhadas em "Fora deste design system" do README do
  * design system. Mantenha a lista curta: cada item é um valor que o design system não consegue expressar com tokens.
  */
-const EXCEPTIONS = [];
+const EXCEPTIONS = [
+  {
+    file: 'features/help/help-page.ts',
+    prop: 'width',
+    reason: 'tamanho do indicador do acordeão (desenho da seta), não largura de conteúdo',
+  },
+  {
+    file: 'features/reporting/monthly-chart.ts',
+    prop: 'min-inline-size',
+    reason: 'largura mínima legível do gráfico em SVG; abaixo dela só a região do gráfico rola',
+  },
+];
 
 const IGNORED = [/\.spec\.ts$/, /\/api\/generated\//, /\/node_modules\//, /\.testing\.ts$/];
 
@@ -25,6 +38,9 @@ const COLOR_PROPS =
 const SPACE_PROPS =
   /^(margin|padding)(-(top|right|bottom|left|block|inline)(-(start|end))?)?$|^(gap|row-gap|column-gap)$|^inset(-(block|inline)(-(start|end))?)?$/;
 const RADIUS_PROPS = /^border(-(top|bottom|start|end)-(left|right|start|end))?-radius$/;
+const WIDTH_PROPS = /^(min-|max-)?(width|inline-size)$/;
+// Larguras literais aceitas: zero e o 1px do texto oculto (.canal-visually-hidden). Porcentagem não é comprimento.
+const ALLOWED_WIDTH = /(^|[^\w.-])(0|1px)(?![\w.%])/g;
 const NAMED_COLORS =
   /\b(white|black|red|green|blue|yellow|orange|purple|pink|gray|grey|silver|navy|teal|maroon|olive|lime|aqua|fuchsia|brown)\b/i;
 const LITERAL_COLOR = /#[0-9a-f]{3,8}\b|\b(rgba?|hsla?|hwb|lab|lch|oklab|oklch)\(/i;
@@ -98,6 +114,13 @@ function checkDeclaration(prop, value) {
     problems.push(`espaço literal em ${prop}: ${value} (use var(--canal-space-*))`);
   if (RADIUS_PROPS.test(prop) && LENGTH.test(literal))
     problems.push(`raio literal em ${prop}: ${value} (use var(--mat-sys-corner-*))`);
+  if (
+    WIDTH_PROPS.test(prop) &&
+    LENGTH.test(literal.replace(ALLOWED_WIDTH, '$1').replace(/-?\d*\.?\d+%/g, ''))
+  )
+    problems.push(
+      `largura literal em ${prop}: ${value} (use var(--canal-width-*) ou var(--canal-content-max-width))`,
+    );
   return problems;
 }
 

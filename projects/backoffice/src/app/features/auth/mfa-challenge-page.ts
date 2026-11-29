@@ -17,6 +17,7 @@ import { finalize } from 'rxjs';
 import { AuthApi } from './auth.api';
 import { SignInFlow } from './sign-in-flow';
 import { AttemptsWait } from './too-many-attempts';
+import { FormActions, PageContainer } from '@canal/shared/layout';
 
 const TOTP = /^\d{6}$/;
 
@@ -32,6 +33,8 @@ const INVALID_CODE = 'Código inválido. Confira e tente de novo.';
 @Component({
   selector: 'app-mfa-challenge-page',
   imports: [
+    FormActions,
+    PageContainer,
     ReactiveFormsModule,
     MatButtonModule,
     MatFormFieldModule,
@@ -44,73 +47,69 @@ const INVALID_CODE = 'Código inválido. Confira e tente de novo.';
   ],
   template: `
     <main class="page">
-      <lib-page-header
-        title="Código de verificação"
-        [subtitle]="
-          recovery()
-            ? 'Informe um dos códigos de recuperação que você guardou. Cada código vale uma única vez.'
-            : 'Abra o aplicativo autenticador e informe o código de seis dígitos.'
-        "
-      />
-      <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
-        <mat-form-field appearance="outline">
-          <mat-label>{{
-            recovery() ? 'Código de recuperação' : 'Código de seis dígitos'
-          }}</mat-label>
-          <input
-            matInput
-            type="text"
-            formControlName="code"
-            autocomplete="one-time-code"
-            [attr.inputmode]="recovery() ? 'text' : 'numeric'"
-            [attr.maxlength]="recovery() ? 64 : 6"
-            appSensitiveInput
-            [libFieldError]="codeError"
-          />
-        </mat-form-field>
-        <lib-form-field-error
-          #codeError
-          [control]="form.controls.code"
-          [messages]="
+      <lib-page width="narrow">
+        <lib-page-header
+          title="Código de verificação"
+          [subtitle]="
             recovery()
-              ? { required: 'Informe o código de recuperação.', invalid: invalidCode }
-              : {
-                  required: 'Informe o código.',
-                  pattern: 'O código tem seis dígitos.',
-                  invalid: invalidCode,
-                }
+              ? 'Informe um dos códigos de recuperação que você guardou. Cada código vale uma única vez.'
+              : 'Abra o aplicativo autenticador e informe o código de seis dígitos.'
           "
         />
-        @if (wait.message() ?? failure(); as message) {
-          <p role="alert" class="error">{{ message }}</p>
-        }
-        <p role="status" class="status">{{ submitting() ? 'Verificando…' : '' }}</p>
-        <div class="actions">
-          <button mat-flat-button type="submit" [disabled]="submitting() || wait.blocked()">
-            Verificar
-          </button>
-          <button mat-button type="button" data-testid="use-recovery" (click)="toggleRecovery()">
-            {{ recovery() ? 'Usar o código do aplicativo' : 'Usar um código de recuperação' }}
-          </button>
-          <a mat-button routerLink="/login" replaceUrl>Voltar</a>
-        </div>
-      </form>
+        <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+          <mat-form-field appearance="outline">
+            <mat-label>{{
+              recovery() ? 'Código de recuperação' : 'Código de seis dígitos'
+            }}</mat-label>
+            <input
+              matInput
+              type="text"
+              formControlName="code"
+              autocomplete="one-time-code"
+              [attr.inputmode]="recovery() ? 'text' : 'numeric'"
+              [attr.maxlength]="recovery() ? 64 : 6"
+              appSensitiveInput
+              [libFieldError]="codeError"
+            />
+          </mat-form-field>
+          <lib-form-field-error
+            #codeError
+            [control]="form.controls.code"
+            [messages]="
+              recovery()
+                ? { required: 'Informe o código de recuperação.', invalid: invalidCode }
+                : {
+                    required: 'Informe o código.',
+                    pattern: 'O código tem seis dígitos.',
+                    invalid: invalidCode,
+                  }
+            "
+          />
+          @if (wait.message() ?? failure(); as message) {
+            <p role="alert" class="error">{{ message }}</p>
+          }
+          <p role="status" class="status">{{ submitting() ? 'Verificando…' : '' }}</p>
+          <lib-form-actions>
+            <button mat-flat-button type="submit" [disabled]="submitting() || wait.blocked()">
+              Verificar
+            </button>
+            <button mat-button type="button" data-testid="use-recovery" (click)="toggleRecovery()">
+              {{ recovery() ? 'Usar o código do aplicativo' : 'Usar um código de recuperação' }}
+            </button>
+            <a mat-button routerLink="/login" replaceUrl>Voltar</a>
+          </lib-form-actions>
+        </form>
+      </lib-page>
     </main>
   `,
   styles: `
     .page {
-      max-width: 28rem;
-      margin: var(--canal-space-200) auto;
-      padding-inline: max(var(--canal-gutter-inline), env(safe-area-inset-left));
+      display: block;
+      padding: var(--canal-space-200) max(var(--canal-gutter-inline), env(safe-area-inset-left));
     }
     form {
       display: grid;
       gap: var(--canal-space-025);
-    }
-    .actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: var(--canal-space-050);
     }
     .error {
       color: var(--mat-sys-error);

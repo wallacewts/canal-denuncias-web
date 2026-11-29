@@ -11,6 +11,7 @@ import { END_MESSAGES } from './end-messages';
 import { SignInFlow } from './sign-in-flow';
 import { StaffSession } from './staff-session';
 import { AttemptsWait } from './too-many-attempts';
+import { FormActions, PageContainer } from '@canal/shared/layout';
 
 /**
  * Login da equipe (BAUTH-01). Qualquer falha de credencial (e-mail inexistente, senha errada, conta bloqueada ou
@@ -21,6 +22,8 @@ import { AttemptsWait } from './too-many-attempts';
 @Component({
   selector: 'app-login-page',
   imports: [
+    FormActions,
+    PageContainer,
     ReactiveFormsModule,
     MatButtonModule,
     MatFormFieldModule,
@@ -32,61 +35,64 @@ import { AttemptsWait } from './too-many-attempts';
   ],
   template: `
     <main class="page">
-      <lib-page-header
-        title="Entrar"
-        subtitle="Backoffice do Canal de Denúncias, só para a equipe."
-      />
-      <p role="status" data-testid="end-reason" class="end-reason">{{ endMessage }}</p>
-      <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
-        <mat-form-field appearance="outline">
-          <mat-label>E-mail</mat-label>
-          <input
-            matInput
-            type="email"
-            formControlName="email"
-            autocomplete="username"
-            appSensitiveInput
-            [libFieldError]="emailError"
-          />
-        </mat-form-field>
-        <lib-form-field-error
-          #emailError
-          [control]="form.controls.email"
-          [messages]="{ required: 'Informe o e-mail.' }"
+      <lib-page width="narrow">
+        <lib-page-header
+          title="Entrar"
+          subtitle="Backoffice do Canal de Denúncias, só para a equipe."
         />
-        <mat-form-field appearance="outline">
-          <mat-label>Senha</mat-label>
-          <input
-            matInput
-            type="password"
-            formControlName="password"
-            autocomplete="current-password"
-            appSensitiveInput
-            [libFieldError]="passwordError"
+        <p role="status" data-testid="end-reason" class="end-reason">{{ endMessage }}</p>
+        <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+          <mat-form-field appearance="outline">
+            <mat-label>E-mail</mat-label>
+            <input
+              matInput
+              type="email"
+              formControlName="email"
+              autocomplete="username"
+              appSensitiveInput
+              [libFieldError]="emailError"
+            />
+          </mat-form-field>
+          <lib-form-field-error
+            #emailError
+            [control]="form.controls.email"
+            [messages]="{ required: 'Informe o e-mail.' }"
           />
-        </mat-form-field>
-        <lib-form-field-error
-          #passwordError
-          [control]="form.controls.password"
-          [messages]="{ required: 'Informe a senha.' }"
-        />
-        @if (wait.message(); as message) {
-          <p role="alert" class="error" data-testid="too-many-attempts">{{ message }}</p>
-        } @else if (failed()) {
-          <p role="alert" class="error">E-mail ou senha inválidos.</p>
-        }
-        <p role="status" class="status">{{ submitting() ? 'Entrando…' : '' }}</p>
-        <button mat-flat-button type="submit" [disabled]="submitting() || wait.blocked()">
-          Entrar
-        </button>
-      </form>
+          <mat-form-field appearance="outline">
+            <mat-label>Senha</mat-label>
+            <input
+              matInput
+              type="password"
+              formControlName="password"
+              autocomplete="current-password"
+              appSensitiveInput
+              [libFieldError]="passwordError"
+            />
+          </mat-form-field>
+          <lib-form-field-error
+            #passwordError
+            [control]="form.controls.password"
+            [messages]="{ required: 'Informe a senha.' }"
+          />
+          @if (wait.message(); as message) {
+            <p role="alert" class="error" data-testid="too-many-attempts">{{ message }}</p>
+          } @else if (failed()) {
+            <p role="alert" class="error">E-mail ou senha inválidos.</p>
+          }
+          <p role="status" class="status">{{ submitting() ? 'Entrando…' : '' }}</p>
+          <lib-form-actions>
+            <button mat-flat-button type="submit" [disabled]="submitting() || wait.blocked()">
+              Entrar
+            </button>
+          </lib-form-actions>
+        </form>
+      </lib-page>
     </main>
   `,
   styles: `
     .page {
-      max-width: 28rem;
-      margin: var(--canal-space-200) auto;
-      padding-inline: max(var(--canal-gutter-inline), env(safe-area-inset-left));
+      display: block;
+      padding: var(--canal-space-200) max(var(--canal-gutter-inline), env(safe-area-inset-left));
     }
     form {
       display: grid;

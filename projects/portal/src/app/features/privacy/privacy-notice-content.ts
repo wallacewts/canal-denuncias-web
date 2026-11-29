@@ -83,7 +83,7 @@ import {
   styles: `
     :host {
       display: block;
-      max-width: 65ch;
+      max-width: var(--canal-width-reading);
     }
     p {
       margin: 0 0 var(--canal-space-075);

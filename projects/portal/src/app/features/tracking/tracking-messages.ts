@@ -241,7 +241,7 @@ export const SEND_FAILURES = {
     }
     .note {
       margin: 0;
-      max-width: 65ch;
+      max-width: var(--canal-width-reading);
       font-weight: 500;
     }
   `,

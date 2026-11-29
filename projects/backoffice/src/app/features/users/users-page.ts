@@ -232,7 +232,7 @@ type PageResult = { readonly page: StaffUserPage; readonly after: string | null 
                     <dt>Último acesso</dt>
                     <dd>
                       @if (user.lastLoginAt) {
-                        <span class="visually-hidden">Último acesso: </span
+                        <span class="canal-visually-hidden">Último acesso: </span
                         >{{ user.lastLoginAt | staffDateTime }}
                       } @else {
                         Nunca entrou
@@ -307,7 +307,7 @@ type PageResult = { readonly page: StaffUserPage; readonly after: string | null 
     }
     .filters mat-form-field {
       flex: 1 1 12rem;
-      max-width: 18rem;
+      max-width: var(--canal-width-form-narrow);
     }
     .cards {
       list-style: none;
@@ -363,21 +363,13 @@ type PageResult = { readonly page: StaffUserPage; readonly after: string | null 
     }
     .refusal {
       color: var(--mat-sys-error);
-      max-width: 65ch;
+      max-width: var(--canal-width-reading);
     }
     .refusal:empty {
       margin: 0;
     }
     .announcer:empty {
       margin: 0;
-    }
-    .visually-hidden {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip-path: inset(50%);
-      white-space: nowrap;
     }
   `,
 })

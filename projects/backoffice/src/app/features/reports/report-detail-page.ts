@@ -261,7 +261,7 @@ const textOrNotInformed = (value: string | undefined): string =>
     }
     section {
       margin-block-end: var(--canal-space-150);
-      max-width: 72ch;
+      max-width: var(--canal-content-max-width);
     }
     h2 {
       font: var(--mat-sys-title-medium);
@@ -285,7 +285,7 @@ const textOrNotInformed = (value: string | undefined): string =>
       overflow-wrap: anywhere;
     }
     .notice {
-      max-width: 72ch;
+      max-width: var(--canal-content-max-width);
       padding: var(--canal-space-075) var(--canal-space-100);
       border: 1px solid var(--canal-border);
       border-radius: var(--mat-sys-corner-small);
@@ -304,7 +304,7 @@ const textOrNotInformed = (value: string | undefined): string =>
       margin: 0;
     }
     mat-tab-group {
-      max-width: 72ch;
+      max-width: var(--canal-content-max-width);
     }
     .tab-body,
     mat-tab-group section {

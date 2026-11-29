@@ -38,3 +38,21 @@ describe('PageHeader', () => {
     expect(fixture.nativeElement.querySelector('h1').getAttribute('tabindex')).toBe('-1');
   });
 });
+
+@Component({
+  imports: [PageHeader],
+  template: `<lib-page-header title="Relatórios"
+    ><button pageActions>Exportar CSV</button></lib-page-header
+  >`,
+})
+class HostWithActions {}
+
+describe('PageHeader com ações', () => {
+  it('projeta a ação principal da página no cabeçalho, fora do h1', async () => {
+    const fixture = TestBed.createComponent(HostWithActions);
+    await fixture.whenStable();
+    const header: HTMLElement = fixture.nativeElement.querySelector('header');
+    expect(header.querySelector('.actions button')?.textContent).toBe('Exportar CSV');
+    expect(header.querySelector('h1')?.textContent).toBe('Relatórios');
+  });
+});

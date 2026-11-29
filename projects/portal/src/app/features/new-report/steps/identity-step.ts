@@ -82,12 +82,12 @@ import { STEP_STYLES } from './step-styles';
     STEP_STYLES,
     `
       .guidance {
-        max-width: 65ch;
+        max-width: var(--canal-width-reading);
       }
       .fields {
         display: grid;
         gap: var(--canal-space-050);
-        max-width: 40rem;
+        max-width: var(--canal-width-form-medium);
       }
     `,
   ],

@@ -67,7 +67,7 @@ import { TrackingAttachments } from './tracking-attachments';
       margin: 0 0 var(--canal-space-050);
     }
     .guidance p {
-      max-width: 65ch;
+      max-width: var(--canal-width-reading);
     }
   `,
 })

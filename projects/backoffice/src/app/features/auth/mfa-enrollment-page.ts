@@ -18,6 +18,7 @@ import { finalize } from 'rxjs';
 import { AuthApi } from './auth.api';
 import { EnrollmentState } from './enrollment-state';
 import { StaffSession } from './staff-session';
+import { FormActions } from '@canal/shared/layout';
 
 /**
  * Cadastro do aplicativo autenticador no primeiro acesso (BAUTH-03). O QR code vem da API como PNG embutido (R6: `src`
@@ -28,6 +29,7 @@ import { StaffSession } from './staff-session';
 @Component({
   selector: 'app-mfa-enrollment-page',
   imports: [
+    FormActions,
     ReactiveFormsModule,
     MatButtonModule,
     MatFormFieldModule,
@@ -83,7 +85,9 @@ import { StaffSession } from './staff-session';
           }"
         />
         <p role="status" class="status">{{ submitting() ? 'Confirmando…' : '' }}</p>
-        <button mat-flat-button type="submit" [disabled]="submitting()">Ativar</button>
+        <lib-form-actions>
+          <button mat-flat-button type="submit" [disabled]="submitting()">Ativar</button>
+        </lib-form-actions>
       </form>
     } @else {
       <p role="status">Preparando o cadastro…</p>
@@ -108,7 +112,7 @@ import { StaffSession } from './staff-session';
     form {
       display: grid;
       gap: var(--canal-space-025);
-      max-width: 28rem;
+      max-width: var(--canal-width-form-narrow);
     }
     .error {
       color: var(--mat-sys-error);

@@ -7,6 +7,7 @@ import { PageHeader } from '@canal/shared';
 import { downloadTextFile } from '@canal/shared/files';
 import { EnrollmentState } from './enrollment-state';
 import { SignInFlow } from './sign-in-flow';
+import { FormActions } from '@canal/shared/layout';
 
 /** Nome fixo: não identifica a pessoa (R7). */
 export const RECOVERY_FILE_NAME = 'codigos-de-recuperacao.txt';
@@ -17,7 +18,7 @@ export const RECOVERY_FILE_NAME = 'codigos-de-recuperacao.txt';
  */
 @Component({
   selector: 'app-recovery-codes-page',
-  imports: [FormsModule, MatButtonModule, MatCheckboxModule, PageHeader],
+  imports: [FormActions, FormsModule, MatButtonModule, MatCheckboxModule, PageHeader],
   template: `
     <lib-page-header
       title="Códigos de recuperação"
@@ -34,13 +35,13 @@ export const RECOVERY_FILE_NAME = 'codigos-de-recuperacao.txt';
           </li>
         }
       </ol>
-      <div class="actions">
+      <lib-form-actions>
         <button mat-stroked-button type="button" (click)="copy(list)">Copiar</button>
         <button mat-stroked-button type="button" (click)="download(list)">Baixar arquivo</button>
-      </div>
+      </lib-form-actions>
       <p role="status" data-testid="copy-status" class="status">{{ copyStatus() }}</p>
       <mat-checkbox [(ngModel)]="saved">Guardei os códigos de recuperação</mat-checkbox>
-      <div class="actions">
+      <lib-form-actions>
         <button
           mat-flat-button
           type="button"
@@ -49,17 +50,17 @@ export const RECOVERY_FILE_NAME = 'codigos-de-recuperacao.txt';
         >
           Continuar
         </button>
-      </div>
+      </lib-form-actions>
     } @else {
       <p>
         Os códigos de recuperação já foram exibidos e não podem ser vistos de novo. Se não os
         guardou, peça à administração para refazer o cadastro do aplicativo autenticador.
       </p>
-      <div class="actions">
+      <lib-form-actions>
         <button mat-flat-button type="button" [disabled]="leaving()" (click)="continue()">
           Continuar
         </button>
-      </div>
+      </lib-form-actions>
     }
   `,
   styles: `
@@ -77,12 +78,6 @@ export const RECOVERY_FILE_NAME = 'codigos-de-recuperacao.txt';
       font: var(--mat-sys-title-medium);
       font-family: monospace;
       overflow-wrap: anywhere;
-    }
-    .actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: var(--canal-space-050);
-      margin-block: var(--canal-space-075);
     }
     .status:empty {
       margin: 0;

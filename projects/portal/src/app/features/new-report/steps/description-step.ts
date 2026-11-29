@@ -192,7 +192,7 @@ const OPTIONAL_FIELDS = [
         width: 100%;
       }
       .guidance {
-        max-width: 65ch;
+        max-width: var(--canal-width-reading);
       }
       .counter {
         margin: calc(-1 * var(--canal-space-075)) 0 0;

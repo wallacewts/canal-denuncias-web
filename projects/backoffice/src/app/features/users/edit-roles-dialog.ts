@@ -83,7 +83,7 @@ const sameSet = (a: readonly Role[], b: readonly Role[]) =>
     }
     .hint {
       margin-top: 0;
-      max-width: 65ch;
+      max-width: var(--canal-width-reading);
     }
     .role-label {
       display: block;
@@ -98,7 +98,7 @@ const sameSet = (a: readonly Role[], b: readonly Role[]) =>
     .refusal {
       font: var(--mat-sys-body-small);
       color: var(--mat-sys-error);
-      max-width: 65ch;
+      max-width: var(--canal-width-reading);
     }
     .error:empty,
     .refusal:empty {

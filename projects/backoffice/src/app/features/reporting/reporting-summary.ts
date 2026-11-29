@@ -125,6 +125,7 @@ const day = (s: string) => s.split('-').reverse().join('/');
       align-items: start;
     }
     .table {
+      position: relative;
       overflow-x: auto;
       border: 1px solid var(--canal-border);
       border-radius: var(--mat-sys-corner-small);

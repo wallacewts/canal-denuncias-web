@@ -113,7 +113,7 @@ const UPLOADING_TITLE = 'Sair antes de terminar o envio dos anexos?';
   `,
   styles: `
     .warning {
-      max-width: 65ch;
+      max-width: var(--canal-width-reading);
     }
     dt {
       font-weight: 700;

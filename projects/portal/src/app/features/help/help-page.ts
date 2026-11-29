@@ -59,7 +59,7 @@ import { type AnswerPart, HELP_FAQ } from './help.content';
   `,
   styles: `
     .faq {
-      max-width: 65ch;
+      max-width: var(--canal-width-reading);
       border: 1px solid var(--canal-border);
       border-radius: var(--mat-sys-corner-small);
     }

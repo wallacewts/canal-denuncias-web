@@ -1,0 +1,15 @@
+# Quickstart: validar os layouts
+
+Tudo pelo container (README).
+
+```bash
+docker compose -f docker-compose.dev.yml run --rm workspace npm run check:styles
+docker compose -f docker-compose.dev.yml run --rm workspace npm test
+docker compose -f docker-compose.dev.yml run --rm workspace npm run build
+docker compose -f docker-compose.dev.yml run --rm workspace npm run check:build
+docker compose -f docker-compose.yml -f docker-compose.e2e.yml run --rm --build e2e npm run e2e -- e2e/portal/page-layout.spec.ts e2e/backoffice/page-layout.spec.ts
+docker compose -f docker-compose.yml -f docker-compose.e2e.yml down --remove-orphans
+```
+
+Conferência manual: abrir o portal e o backoffice em 1920, 1440, 1366, 768, 390 e 360 px; conteúdo centralizado, campos
+na largura da coluna, uma só rolagem no backoffice, nova tela no topo, abas do detalhe sem setas em desktop.

@@ -173,10 +173,11 @@ const loaded = (n: number) => (n === 1 ? '1 pedido carregado.' : `${n} pedidos c
   styles: `
     :host {
       display: block;
-      max-width: 72ch;
+      max-width: var(--canal-content-max-width);
     }
     .filters mat-form-field {
-      width: min(14rem, 100%);
+      inline-size: 100%;
+      max-inline-size: var(--canal-width-form-narrow);
     }
     .items {
       list-style: none;

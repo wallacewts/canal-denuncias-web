@@ -20,7 +20,7 @@ import type { AuditRecord } from './audit.types';
   template: `
     <div class="table-region" role="region" aria-label="Tabela da trilha de auditoria" tabindex="0">
       <table>
-        <caption class="visually-hidden">
+        <caption class="canal-visually-hidden">
           Registros da trilha
         </caption>
         <thead>
@@ -82,6 +82,7 @@ import type { AuditRecord } from './audit.types';
   `,
   styles: `
     .table-region {
+      position: relative;
       overflow-x: auto;
       border: 1px solid var(--canal-border);
       border-radius: var(--mat-sys-corner-small);
@@ -138,14 +139,6 @@ import type { AuditRecord } from './audit.types';
     .toggle:focus-visible {
       outline: 2px solid var(--mat-sys-primary);
       outline-offset: 2px;
-    }
-    .visually-hidden {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip-path: inset(50%);
-      white-space: nowrap;
     }
   `,
 })

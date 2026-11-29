@@ -77,7 +77,7 @@ import { PageHeader } from '@canal/shared';
     }
     section {
       margin-block-end: var(--canal-space-150);
-      max-width: 70ch;
+      max-width: var(--canal-content-max-width);
     }
     h2 {
       font: var(--mat-sys-title-medium);

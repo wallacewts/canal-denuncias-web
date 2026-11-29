@@ -19,6 +19,7 @@
       "@canal/shared/api/public/attachments": ["./projects/shared/src/api/public-attachments.ts"],
       "@canal/shared/http": ["./projects/shared/src/http.ts"],
       "@canal/shared/files": ["./projects/shared/src/files.ts"],
+      "@canal/shared/layout": ["./projects/shared/src/layout.ts"],
       "@canal/shared/rate-limit": ["./projects/shared/src/rate-limit.ts"],
       "@canal/shared/api/admin": ["./projects/shared/src/api/admin.ts"],
       "@canal/shared/api/admin/auth": ["./projects/shared/src/api/admin-auth.ts"],

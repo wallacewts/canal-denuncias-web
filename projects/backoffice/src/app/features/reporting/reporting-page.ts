@@ -127,7 +127,7 @@ const samePeriod = (a: Period, b: Period) => a.from === b.from && a.to === b.to;
       }
     </section>
 
-    <p class="announcer" role="status" data-testid="announcer">{{ announcement() }}</p>
+    <p class="canal-visually-hidden" role="status" data-testid="announcer">{{ announcement() }}</p>
   `,
   styles: `
     :host {
@@ -153,14 +153,6 @@ const samePeriod = (a: Period, b: Period) => a.from === b.from && a.to === b.to;
     }
     .problem {
       margin: 0 0 var(--canal-space-075);
-    }
-    .announcer {
-      position: absolute;
-      inline-size: 1px;
-      block-size: 1px;
-      overflow: hidden;
-      clip-path: inset(50%);
-      white-space: nowrap;
     }
   `,
 })

@@ -17,7 +17,7 @@ import type { ReportSummary } from './reports.types';
   template: `
     <div class="table-region" role="region" [attr.aria-label]="regionLabel()" tabindex="0">
       <table>
-        <caption class="visually-hidden">
+        <caption class="canal-visually-hidden">
           {{
             caption()
           }}
@@ -80,6 +80,7 @@ import type { ReportSummary } from './reports.types';
   `,
   styles: `
     .table-region {
+      position: relative;
       overflow-x: auto;
       border: 1px solid var(--canal-border);
       border-radius: var(--mat-sys-corner-small);
@@ -113,14 +114,6 @@ import type { ReportSummary } from './reports.types';
       white-space: nowrap;
     }
     .nowrap {
-      white-space: nowrap;
-    }
-    .visually-hidden {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip-path: inset(50%);
       white-space: nowrap;
     }
   `,

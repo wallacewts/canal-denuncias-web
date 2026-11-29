@@ -20,7 +20,7 @@ import type { ReportStatus } from './reports.types';
       <span>Suspenso (aguardando o denunciante)</span>
     } @else {
       <span aria-hidden="true">—</span>
-      <span class="visually-hidden">Sem prazo</span>
+      <span class="canal-visually-hidden">Sem prazo</span>
     }
   `,
   styles: `
@@ -31,14 +31,6 @@ import type { ReportStatus } from './reports.types';
       gap: var(--canal-space-025) var(--canal-space-050);
     }
     .date {
-      white-space: nowrap;
-    }
-    .visually-hidden {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip-path: inset(50%);
       white-space: nowrap;
     }
   `,

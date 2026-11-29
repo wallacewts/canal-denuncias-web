@@ -185,7 +185,7 @@ import { TransitionDialog, type TransitionDialogData } from './transition-dialog
   styles: `
     section {
       margin-block-end: var(--canal-space-150);
-      max-width: 72ch;
+      max-width: var(--canal-content-max-width);
     }
     h2 {
       font: var(--mat-sys-title-medium);
@@ -231,7 +231,7 @@ import { TransitionDialog, type TransitionDialogData } from './transition-dialog
       margin: var(--canal-space-025) 0 0;
       font: var(--mat-sys-body-small);
       color: var(--mat-sys-on-surface-variant);
-      max-width: 28rem;
+      max-width: var(--canal-width-form-narrow);
     }
   `,
 })

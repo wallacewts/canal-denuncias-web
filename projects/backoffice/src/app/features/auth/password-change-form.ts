@@ -17,6 +17,7 @@ import { AuthApi, type Timed } from './auth.api';
 import { errorCodes } from '@canal/shared/http';
 import type { StepResponse } from './auth.types';
 import { StaffSession } from './staff-session';
+import { FormActions } from '@canal/shared/layout';
 
 /** Mínimo da política (AUTH-05). Só tamanho e confirmação são conferidos na tela; senha comum é decidida pela API. */
 const MIN_LENGTH = 12;
@@ -40,6 +41,7 @@ const sameAsNew = (group: AbstractControl): ValidationErrors | null => {
 @Component({
   selector: 'app-password-change-form',
   imports: [
+    FormActions,
     ReactiveFormsModule,
     MatButtonModule,
     MatFormFieldModule,
@@ -116,17 +118,19 @@ const sameAsNew = (group: AbstractControl): ValidationErrors | null => {
         }"
       />
       <p role="status" class="status">{{ submitting() ? 'Trocando a senha…' : '' }}</p>
-      <button mat-flat-button type="submit" [disabled]="submitting()">Trocar senha</button>
+      <lib-form-actions>
+        <button mat-flat-button type="submit" [disabled]="submitting()">Trocar senha</button>
+      </lib-form-actions>
     </form>
   `,
   styles: `
     form {
       display: grid;
       gap: var(--canal-space-025);
-      max-width: 28rem;
+      max-width: var(--canal-width-form-narrow);
     }
     .policy {
-      max-width: 65ch;
+      max-width: var(--canal-width-reading);
     }
     .status:empty {
       margin: 0;

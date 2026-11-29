@@ -4,3 +4,12 @@
 // Paleta diferente da do portal para a equipe não confundir os dois apps. Terciária verde (sucesso) igual nos dois
 // apps (feature 006, research R4).
 @include canal.app-theme(mat.$cyan-palette, mat.$green-palette);
+
+// Menu lateral de 256 px (feature 018, D8) pelo token do próprio Material (o padrão do M3 é 360 px).
+html {
+  @include mat.sidenav-overrides(
+    (
+      container-width: 16rem,
+    )
+  );
+}

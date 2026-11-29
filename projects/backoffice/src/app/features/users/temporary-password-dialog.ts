@@ -35,7 +35,7 @@ export interface TemporaryPasswordData {
   `,
   styles: `
     .warning {
-      max-width: 65ch;
+      max-width: var(--canal-width-reading);
     }
     .label {
       margin: 0;
