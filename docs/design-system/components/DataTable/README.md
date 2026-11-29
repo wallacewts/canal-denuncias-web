@@ -4,7 +4,7 @@ Padrão de tela para listas que a equipe compara linha a linha (caixa de denúnc
 sem `MatTable` (sem ordenação nem paginação no cliente).
 
 **Onde:** `app-report-inbox-page` e `app-audit-table` (trilha de auditoria, feature 011, com a linha de detalhes
-descrita em `AuditTrail`; ali a primeira coluna é o número do registro, sem link) (backoffice). Não é componente da
+descrita em `AuditTrail`; ali a primeira coluna é o número do registro, sem link) e as tabelas de agregados dos relatórios (feature 017, `ReportingCharts`; a primeira coluna é o grupo, sem link) (backoffice). Não é componente da
 lib: é a marcação abaixo.
 
 **Estrutura:**

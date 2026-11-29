@@ -1,0 +1,114 @@
+<!-- @dsCard group="Telas da equipe" height=520 -->
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>ReportingCharts</title>
+    <style>
+      .highlights {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(12rem, 100%), 1fr));
+        gap: var(--space-075);
+        margin: 0 0 var(--space-150);
+      }
+      .highlights div {
+        padding: var(--space-075) var(--space-100);
+        border: var(--border-hairline) solid var(--canal-border);
+        border-radius: var(--mat-sys-corner-small);
+        background: var(--mat-sys-surface-container-low);
+      }
+      dt {
+        color: var(--mat-sys-on-surface-variant);
+        font: var(--mat-sys-body-medium);
+      }
+      dd {
+        margin: var(--space-025) 0 0;
+        font: var(--mat-sys-title-large);
+      }
+      .sample {
+        display: block;
+        font: var(--mat-sys-body-small);
+        color: var(--mat-sys-on-surface-variant);
+      }
+      .legend {
+        list-style: none;
+        margin: 0 0 var(--space-075);
+        padding: 0;
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-050) var(--space-150);
+      }
+      .legend li {
+        display: flex;
+        align-items: center;
+        gap: var(--space-050);
+      }
+      .swatch {
+        display: inline-block;
+        width: var(--space-100);
+        height: var(--space-100);
+      }
+      .received {
+        background: var(--mat-sys-primary);
+        fill: var(--mat-sys-primary);
+      }
+      .closed {
+        background: var(--mat-sys-tertiary);
+        fill: var(--mat-sys-tertiary);
+      }
+      .chart {
+        border: var(--border-hairline) solid var(--canal-border);
+        border-radius: var(--mat-sys-corner-small);
+        padding: var(--space-075);
+        overflow-x: auto;
+      }
+      svg {
+        display: block;
+        width: 100%;
+        min-width: 20rem;
+      }
+      text {
+        fill: var(--mat-sys-on-surface);
+        font: var(--mat-sys-label-small);
+      }
+      line {
+        stroke: var(--canal-border);
+      }
+    </style>
+  </head>
+  <body>
+    <dl class="highlights">
+      <div>
+        <dt>Denúncias recebidas</dt>
+        <dd>42</dd>
+      </div>
+      <div>
+        <dt>Vencidas agora</dt>
+        <dd>Menos de 3</dd>
+      </div>
+      <div>
+        <dt>Mediana até a triagem</dt>
+        <dd>2 horas e 30 minutos <span class="sample">em 40 denúncias</span></dd>
+      </div>
+    </dl>
+    <ul class="legend">
+      <li><span class="swatch received"></span>Recebidas</li>
+      <li><span class="swatch closed"></span>Encerradas</li>
+      <li>&lt;3 = menos de 3 denúncias</li>
+    </ul>
+    <div class="chart">
+      <svg viewBox="0 0 184 208" role="img" aria-label="Recebidas e encerradas por mês">
+        <line x1="8" x2="176" y1="180" y2="180" />
+        <rect class="received" x="16" y="100" width="18" height="80" />
+        <text x="25" y="96" text-anchor="middle">7</text>
+        <text x="47" y="176" text-anchor="middle">&lt;3</text>
+        <text x="36" y="200" text-anchor="middle">out/2026</text>
+        <rect class="received" x="72" y="20" width="18" height="160" />
+        <text x="81" y="16" text-anchor="middle">14</text>
+        <rect class="closed" x="94" y="134" width="18" height="46" />
+        <text x="103" y="130" text-anchor="middle">4</text>
+        <text x="92" y="200" text-anchor="middle">nov/2026</text>
+      </svg>
+    </div>
+  </body>
+</html>

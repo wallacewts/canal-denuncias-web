@@ -353,8 +353,10 @@ protegida), a caixa de denúncias (filtros na URL, inclusive por categoria, e "C
 a tratativa (fila de triagem, mudança de status pela lista da API, responsável, prioridade, conflito de interesse e
 bloqueio, notas internas, linha do tempo, mensagens com o denunciante e as abas "Anexos" e "Identidade"), a fila
 "Pedidos de identidade" do DPO (`/identidade/pedidos`), a trilha de auditoria (filtros na URL, detalhes e verificação de
-integridade da cadeia) e "Configurações" (prazos de atendimento, retenção, limite de anexos e categorias). As demais
-telas são placeholders. As telas implementadas usam a API real (com o simulador nos e2e).
+integridade da cadeia), "Configurações" (prazos de atendimento, retenção, limite de anexos e categorias), o painel por
+perfil (cartões com as atribuídas, as que aguardam triagem e as vencidas, contados numa página da caixa, com atalho para
+a caixa filtrada) e "Relatórios" (indicadores agregados do período, série mensal em gráfico e tabela e exportação CSV;
+grupos de 1 ou 2 denúncias aparecem como "Menos de 3"). As telas usam a API real (com o simulador nos e2e).
 
 O simulador (`tools/mock-api`) tem:
 
@@ -368,6 +370,8 @@ O simulador (`tools/mock-api`) tem:
   `staffMessages`, `reportCategories`, `staffAttachments`, `staffUpload`, `staffDownload`, `revealQueue`,
   `revealWindowSeconds` e `identityService`;
 - 120 registros de auditoria e os cenários `audit` e `verification`;
+- indicadores agregados (resumo, série mensal e CSV, com supressão `"<3"`) e os cenários `reporting`, `monthly` e
+  `reportingExport`;
 - parâmetros, categorias (a lista pública lê as ativas) e sessões próprias, com os cenários `settings`, `sessions` e
   `rateLimitRetryAfter`;
 - para o denunciante, detecção do tipo do anexo pelos bytes, recusa do arquivo de teste EICAR, um anexo da equipe ligado

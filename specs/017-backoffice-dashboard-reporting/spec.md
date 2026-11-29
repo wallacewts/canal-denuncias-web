@@ -115,7 +115,7 @@ sem derrubar os indicadores, e a CSP com Trusted Types sem violação.
    encerradas por mês, de dez/2025 a nov/2026; os números estão na tabela a seguir"), e a tabela ao lado tem os mesmos
    números, mês a mês.
 3. **Given** um mês suprimido (`"<3"`), **When** aparece, **Then** a barra não é desenhada com um valor inventado: o
-   mês mostra "Menos de 3" no lugar do valor, no gráfico e na tabela.
+   mês mostra "<3" no gráfico (explicado na legenda) e "Menos de 3" na tabela.
 4. **Given** a série falhando e os indicadores respondendo, **When** a tela carrega, **Then** só o bloco da série
    mostra a mensagem padrão com "Tentar de novo".
 5. **Given** a série, **When** a pessoa troca o período dos indicadores, **Then** a série não muda (ela é sempre dos

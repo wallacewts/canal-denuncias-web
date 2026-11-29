@@ -23,7 +23,7 @@ Componente `ReportingPage` (substitui o placeholder, mesmo arquivo e nome). Rota
    - legenda em HTML: amostra + "Recebidas" e amostra + "Encerradas";
    - `svg` com `role="img"`, `aria-labelledby` → `title` ("Recebidas e encerradas por mês") e `desc` ("De dez/2025 a
      nov/2026. Os números estão na tabela a seguir."); por mês, duas barras (`rect` com classes `bar received` e
-     `bar closed`), o valor em `text` acima de cada barra ("Menos de 3" sem barra para suprimido) e o rótulo do mês;
+     `bar closed`), o valor em `text` acima de cada barra ("<3" sem barra para suprimido, explicado na legenda "<3 = menos de 3 denúncias") e o rótulo do mês;
    - região do gráfico com `role="region"`, `aria-label`, `tabindex="0"` e rolagem horizontal própria;
    - tabela "Recebidas e encerradas por mês (números)" com "Mês", "Recebidas", "Encerradas";
    - falha: "Não foi possível carregar a série mensal." com "Tentar de novo".

@@ -72,7 +72,7 @@ atalhos, falha de um cartão e axe.
 - [x] T008 [US1] e2e `e2e/backoffice/dashboard.spec.ts` no simulador: Analista com denúncias (número e vencidas,
       atalho leva a `/denuncias?assignedTo=me` com a lista filtrada), Gestora (três cartões, atalhos `status=RECEIVED`
       e `overdue=true`), DPO (só "Ver relatórios"), Administradora (orientação), cartão com falha (cenário `reports:
-  error`, se não derrubar a tela) e axe em claro e escuro; conferir que os e2e que abrem `/painel` (a11y, layout,
+error`, se não derrubar a tela) e axe em claro e escuro; conferir que os e2e que abrem `/painel` (a11y, layout,
       design-tokens, session-expiry, guards) continuam verdes
 
 **Checkpoint**: US1 completa; checagens parciais; relatório curto da P1 (sem esperar resposta).
@@ -81,29 +81,29 @@ atalhos, falha de um cartão e axe.
 
 ## Phase 3: Foundational dos relatórios (bloqueia US2 a US4)
 
-- [ ] T009 Esperar as rotas: `git -C ../canal-denuncias-api log --oneline -- openapi/admin.json` e os caminhos
+- [x] T009 Esperar as rotas: `git -C ../canal-denuncias-api log --oneline -- openapi/admin.json` e os caminhos
       `/api/admin/v1/reporting/*` no arquivo (laço de 3 a 5 minutos, até 2 horas; depois disso, reportar). Com elas:
       `docker compose -f docker-compose.dev.yml run --rm api-sync`, `npm run api:generate`, conferir os nomes das
       funções e o tipo do corpo do CSV; commit separado só com `openapi/` e `projects/shared/src/lib/api/generated/`
-- [ ] T010 Entrada `@canal/shared/api/admin/reporting` em `projects/shared/src/api/admin-reporting.ts` (as 3 funções
+- [x] T010 Entrada `@canal/shared/api/admin/reporting` em `projects/shared/src/api/admin-reporting.ts` (as 3 funções
       `reporting-*`, do arquivo de cada uma) e caminho em `tsconfig.json` (pontual); ajustar data-model.md e
       contracts/ aos nomes gerados (R3)
-- [ ] T011 [P] `REPT/reporting.types.ts` (tipos derivados: resumo, série, célula, mediana, parâmetros) e
+- [x] T011 [P] `REPT/reporting.types.ts` (tipos derivados: resumo, série, célula, mediana, parâmetros) e
       `REPT/reporting.testing.ts` (fábricas com `"<3"`, `0` e mediana nula)
-- [ ] T012 [P] Testes primeiro: `REPT/reporting-values.spec.ts` (`countText` com número, `"<3"`, outro;
+- [x] T012 [P] Testes primeiro: `REPT/reporting-values.spec.ts` (`countText` com número, `"<3"`, outro;
       `durationText` com nulo, minutos, horas, dias; `groupLabel` exaustivo sobre status, tipo e desfecho do contrato e
       fallback; `monthLabel`) e `REPT/reporting-period.spec.ts` (padrão de 30 dias no fuso de São Paulo, inclusive na
       virada do dia em UTC; URL válida e inválida; invertido; 366 e 367 dias; `toApiParams`)
-- [ ] T013 Implementar `REPT/reporting-values.ts` e `REPT/reporting-period.ts` (R4, R5)
-- [ ] T014 [P] Testes primeiro: `REPT/reporting.api.spec.ts` (`summary(period)` com `from`/`to` e `handles(400)`;
+- [x] T013 Implementar `REPT/reporting-values.ts` e `REPT/reporting-period.ts` (R4, R5)
+- [x] T014 [P] Testes primeiro: `REPT/reporting.api.spec.ts` (`summary(period)` com `from`/`to` e `handles(400)`;
       `monthly()` com `months=12`; `exportCsv(period)` devolve `Blob` com `text/csv`, seja o corpo gerado `Blob` ou
       texto)
-- [ ] T015 Implementar `REPT/reporting.api.ts` (R3, R7)
-- [ ] T016 [P] Simulador, testes primeiro: `tools/mock-api/reporting.test.mjs` (401, 403 sem `dashboard.read`,
+- [x] T015 Implementar `REPT/reporting.api.ts` (R3, R7)
+- [x] T016 [P] Simulador, testes primeiro: `tools/mock-api/reporting.test.mjs` (401, 403 sem `dashboard.read`,
       validação de período e `months`, parâmetro desconhecido, cenários, `no-store`, CSV com BOM e cabeçalho,
       estatísticas) e `tools/mock-api/reporting-contract.test.mjs` (respostas de cada cenário contra
       `openapi/admin.json` com `loadContract`)
-- [ ] T017 Implementar `tools/mock-api/reporting.mjs` e ligar no `tools/mock-api/server.mjs` (cenários `reporting`,
+- [x] T017 Implementar `tools/mock-api/reporting.mjs` e ligar no `tools/mock-api/server.mjs` (cenários `reporting`,
       `monthly`, `reportingExport`; edição pontual), conforme contracts/mock-reporting-api.md; tipos dos cenários em
       `e2e/support/mock-api.ts` (pontual) (R8)
 
@@ -118,23 +118,23 @@ de período, vazio e falha; Analista e Administradora sem acesso.
 
 ### Tests for User Story 2 ⚠️
 
-- [ ] T018 [P] [US2] `REPT/reporting-period-form.spec.ts`: valores iniciais do período aplicado; erros de data
+- [x] T018 [P] [US2] `REPT/reporting-period-form.spec.ts`: valores iniciais do período aplicado; erros de data
       inválida, invertida e mais de 366 dias anunciados e sem emitir; emite o período válido
-- [ ] T019 [P] [US2] `REPT/reporting-summary.spec.ts`: destaques (total, vencidas, medianas com amostra e nula);
+- [x] T019 [P] [US2] `REPT/reporting-summary.spec.ts`: destaques (total, vencidas, medianas com amostra e nula);
       quatro tabelas com `caption` e rótulos; categoria desativada marcada; "Menos de 3" em toda célula suprimida;
       **nenhum número no DOM que não esteja na resposta** (varre o texto e compara com os valores da fábrica)
-- [ ] T020 [US2] `REPT/reporting-page.spec.ts` (parte dos indicadores): sem período na URL usa o padrão; período da
+- [x] T020 [US2] `REPT/reporting-page.spec.ts` (parte dos indicadores): sem período na URL usa o padrão; período da
       URL vai para a API; aplicar navega com `from`/`to`; resposta antiga descartada; vazio; 400 com a mensagem do
       período; falha com "Tentar de novo"
 
 ### Implementation for User Story 2
 
-- [ ] T021 [P] [US2] `REPT/reporting-period-form.ts` (Reactive Form tipado, `input type="date"` com `matInput`,
+- [x] T021 [P] [US2] `REPT/reporting-period-form.ts` (Reactive Form tipado, `input type="date"` com `matInput`,
       `FormFieldError`)
-- [ ] T022 [P] [US2] `REPT/reporting-summary.ts` (destaques em `dl` e tabelas no padrão Tabela de dados)
-- [ ] T023 [US2] `REPT/reporting-page.ts` (substitui o placeholder; `queryParamMap` → `switchMap` dos indicadores),
+- [x] T022 [P] [US2] `REPT/reporting-summary.ts` (destaques em `dl` e tabelas no padrão Tabela de dados)
+- [x] T023 [US2] `REPT/reporting-page.ts` (substitui o placeholder; `queryParamMap` → `switchMap` dos indicadores),
       conforme contracts/reporting-screens.md
-- [ ] T024 [US2] e2e `e2e/backoffice/reporting.spec.ts` (indicadores): Gestora com o padrão, tabela e "Menos de 3"
+- [x] T024 [US2] e2e `e2e/backoffice/reporting.spec.ts` (indicadores): Gestora com o padrão, tabela e "Menos de 3"
       (cenário `suppressed`), troca de período na URL e recarregar, validação, vazio, falha; DPO e Auditora entram;
       Analista sem item no menu e com acesso negado pelo endereço; axe em claro e escuro
 
@@ -145,12 +145,12 @@ de período, vazio e falha; Analista e Administradora sem acesso.
 **Independent Test**: gráfico e tabela com os mesmos números, mês suprimido sem barra, falha isolada, CSP sem
 violação.
 
-- [ ] T025 [P] [US3] `REPT/monthly-chart.spec.ts` (testes primeiro): 12 meses × 2 barras; altura proporcional ao
+- [x] T025 [P] [US3] `REPT/monthly-chart.spec.ts` (testes primeiro): 12 meses × 2 barras; altura proporcional ao
       maior valor numérico; mês `"<3"` sem `rect` e com "Menos de 3"; `svg` com `role="img"`, `title` e `desc`; tabela
       com os mesmos textos do gráfico mês a mês; nenhum atributo `style` no componente renderizado
-- [ ] T026 [US3] `REPT/monthly-chart.ts` (SVG próprio, R6) e o bloco da série no `REPT/reporting-page.ts` (uma consulta
+- [x] T026 [US3] `REPT/monthly-chart.ts` (SVG próprio, R6) e o bloco da série no `REPT/reporting-page.ts` (uma consulta
       ao abrir, "Tentar de novo", falha isolada); casos na `reporting-page.spec.ts`
-- [ ] T027 [US3] e2e em `e2e/backoffice/reporting.spec.ts`: gráfico e tabela com os mesmos números, cenário
+- [x] T027 [US3] e2e em `e2e/backoffice/reporting.spec.ts`: gráfico e tabela com os mesmos números, cenário
       `monthly: suppressed`, `monthly: error` com indicadores visíveis, troca de período sem nova consulta da série
       (estatísticas), 320 px sem rolagem da página
 
@@ -158,24 +158,24 @@ violação.
 
 ## Phase 6: User Story 4 - Exportar o período em CSV (Priority: P4)
 
-- [ ] T028 [US4] Testes primeiro em `REPT/reporting-page.spec.ts`: exporta o período aplicado (não o rascunho), nome
+- [x] T028 [US4] Testes primeiro em `REPT/reporting-page.spec.ts`: exporta o período aplicado (não o rascunho), nome
       `indicadores-FROM-a-TO.csv` via `downloadFile` (espiado), botão `disabled` e "Exportando…", anúncio "Arquivo
       exportado.", 400 e falha com as mensagens, destruição cancela
-- [ ] T029 [US4] Exportação no `REPT/reporting-page.ts` (R7)
-- [ ] T030 [US4] e2e em `e2e/backoffice/reporting.spec.ts`: `page.waitForEvent('download')` com nome e conteúdo (BOM e
+- [x] T029 [US4] Exportação no `REPT/reporting-page.ts` (R7)
+- [x] T030 [US4] e2e em `e2e/backoffice/reporting.spec.ts`: `page.waitForEvent('download')` com nome e conteúdo (BOM e
       cabeçalho), período aplicado nas estatísticas do simulador, `reportingExport: error`
 
 ---
 
 ## Phase 7: Polish & Cross-Cutting Concerns
 
-- [ ] T031 [P] Design system: `docs/design-system/components/Dashboard/` e `ReportingCharts/` (README e preview) e a
+- [x] T031 [P] Design system: `docs/design-system/components/Dashboard/` e `ReportingCharts/` (README e preview) e a
       lista de componentes no `docs/design-system/README.md` (R10)
-- [ ] T032 [P] `docs/validacoes/relatorios.md` (contagem do painel, supressão sem contas, gráfico em SVG próprio e a
+- [x] T032 [P] `docs/validacoes/relatorios.md` (contagem do painel, supressão sem contas, gráfico em SVG próprio e a
       divergência do backlog: biblioteca e percentual dentro do prazo)
-- [ ] T033 [P] Documentação: `docs/tarefas/11-backoffice-dashboard-e-relatorios.md` (critérios marcados, com a
+- [x] T033 [P] Documentação: `docs/tarefas/11-backoffice-dashboard-e-relatorios.md` (critérios marcados, com a
       divergência do percentual), `AGENTS.md` (regra da feature) e `README.md` (telas e simulador) — pontuais, relendo
-- [ ] T034 Bundle: `npm run build`, `npm run check:build`; registrar em `docs/validacoes/bundle.md` que o inicial do
+- [x] T034 Bundle: `npm run build`, `npm run check:build`; registrar em `docs/validacoes/bundle.md` que o inicial do
       backoffice não cresceu e os chunks do painel e dos relatórios
 - [ ] T035 Checagens, cada uma em separado: `lint`, `format:check`, `lint:rules`, `npm test`, `test:scripts`, `build`,
       `check:build`, `check:styles`, `api:check` e o e2e no simulador (só Chromium, pela trava `web-e2e.lock`)

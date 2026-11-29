@@ -83,7 +83,7 @@ nextCursor !== null }` e `overdueOf(page)` conta `items.filter(i => i.overdue)` 
 
 - **Decision**: `MonthlyChart` desenha um gráfico de barras agrupadas em SVG no próprio template: `viewBox` fixo,
   escala linear calculada do maior valor numérico da série (suprimidos ficam fora da escala e não têm barra; o mês
-  mostra "Menos de 3" no lugar do valor), atributos geométricos por binding `[attr.x]`, `[attr.y]`, `[attr.height]`, e
+  mostra "<3", explicado na legenda, no lugar do valor; a tabela diz "Menos de 3"), atributos geométricos por binding `[attr.x]`, `[attr.y]`, `[attr.height]`, e
   cor por classe com `fill: var(--mat-sys-primary)` (recebidas) e `var(--mat-sys-tertiary)` (encerradas). Legenda em
   HTML com amostra e texto; valor de cada barra em texto acima dela; eixo de meses com rótulo curto
   (`dez/2025`). O `svg` tem `role="img"`, `aria-labelledby` para título e descrição (resumo do período e aviso de que

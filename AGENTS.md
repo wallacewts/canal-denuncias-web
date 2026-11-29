@@ -197,6 +197,18 @@ gera em vez de assumir APIs antigas (zoneless e componentes standalone são o pa
   `auditora` e os cenários `audit: empty | error` e `verification: broken | anchored | error | slow`; contrato em
   `tools/mock-api/audit-contract.test.mjs`. O e2e real fica no teste da equipe, com a pessoa criada (que tem o perfil
   Auditor).
+- Painel e relatórios (feature 017): o painel escolhe os cartões só pelas permissões do `/me` (`reports.treat` →
+  atribuídas, com as vencidas dessas; `reports.triage` → aguardando triagem e vencidas; `dashboard.read` → atalho dos
+  relatórios; sem nenhuma, nenhuma chamada) e conta uma página de até 100 itens da caixa (`DashboardApi`, "100 ou mais"
+  com próxima página; vencidas pelo `overdue` da API); os itens só são contados. Os relatórios usam as funções geradas
+  da entrada `@canal/shared/api/admin/reporting`, tipos derivados em `features/reporting/reporting.types.ts`; período
+  `from`/`to` na query string (`AAAA-MM-DD`, padrão de 30 dias com "hoje" em `America/Sao_Paulo`, até 366 dias); toda
+  contagem pode ser `"<3"` e aparece como "Menos de 3" (`countText`): nunca some, subtraia nem calcule percentual sobre
+  agregados. A série (12 meses) é um gráfico em SVG próprio (`MonthlyChart`, só atributos e classes, sem biblioteca nem
+  `style`) com a tabela dos mesmos números; o CSV vai por `downloadFile` com o período aplicado. Decisões em
+  `docs/validacoes/relatorios.md`. O simulador tem `tools/mock-api/reporting.mjs` e os cenários `reporting`, `monthly`
+  e `reportingExport`, com `reportingCalls` nas estatísticas; contrato em `tools/mock-api/reporting-contract.test.mjs`.
+  O e2e real fica no teste da equipe, com a pessoa criada (Gestora, com `dashboard.read`).
 - Configurações e perfil (feature 010): quem edita cada parâmetro vem só do `editable` da API, e unidade e limites da
   resposta (`features/settings/`); os nomes das chaves são parciais de propósito (chave nova aparece pela própria chave).
   Categorias recarregam da API depois de cada escrita (a ordem é da API). O 429 `TOO_MANY_ATTEMPTS` da senha e do código

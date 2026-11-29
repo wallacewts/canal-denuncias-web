@@ -1,0 +1,78 @@
+<!-- @dsCard group="Telas da equipe" height=360 -->
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>Dashboard</title>
+    <style>
+      .cards {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(16rem, 100%), 1fr));
+        gap: var(--space-100);
+      }
+      .card {
+        padding: var(--space-100) var(--space-125);
+        border: var(--border-hairline) solid var(--canal-border);
+        border-radius: var(--mat-sys-corner-small);
+        background: var(--mat-sys-surface-container-low);
+      }
+      h2 {
+        margin: 0 0 var(--space-050);
+        font: var(--mat-sys-title-medium);
+      }
+      p {
+        margin: 0;
+      }
+      .count {
+        font: var(--mat-sys-display-small);
+      }
+      .hint {
+        color: var(--mat-sys-on-surface-variant);
+      }
+      .overdue {
+        margin-top: var(--space-050);
+        font-weight: 700;
+      }
+      .links {
+        list-style: none;
+        margin: var(--space-075) 0 0;
+        padding: 0;
+        display: grid;
+        gap: var(--space-050);
+      }
+    </style>
+  </head>
+  <body>
+    <ul class="cards">
+      <li class="card">
+        <h2>Atribuídas a você</h2>
+        <p class="count">7</p>
+        <p class="hint">denúncias atribuídas a você</p>
+        <p class="overdue">2 vencidas</p>
+        <ul class="links">
+          <li><a href="#">Ver atribuídas a você</a></li>
+          <li><a href="#">Ver vencidas atribuídas a você</a></li>
+        </ul>
+      </li>
+      <li class="card">
+        <h2>Aguardando triagem</h2>
+        <p class="count">100 ou mais</p>
+        <p class="hint">denúncias com status Recebida</p>
+        <ul class="links">
+          <li><a href="#">Ver aguardando triagem</a></li>
+        </ul>
+      </li>
+      <li class="card">
+        <h2>Vencidas</h2>
+        <p class="count">0</p>
+        <p class="hint">Nada pendente aqui.</p>
+        <ul class="links">
+          <li><a href="#">Ver vencidas</a></li>
+        </ul>
+      </li>
+    </ul>
+  </body>
+</html>

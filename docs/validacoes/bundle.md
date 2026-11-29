@@ -159,3 +159,15 @@ Medido com `ng build portal --stats-json` (produção), com o estado do reposit�
   `@canal/shared/api/public/attachments`. No inicial entra só o `REPORTER_BEARER` (token de contexto lido pelo
   `credentialsInterceptor`, que já está no inicial). A diferença para os ~418 kB inclui o que as features 013 e 015
   tinham no repositório no momento da medida. Abaixo do aviso de 440 kB.
+
+## Painel e relatórios no backoffice (T034 da feature 017) · 2026-11-29
+
+Medido com `ng build backoffice --stats-json` (produção), com o estado do repositório no momento.
+
+| App        | Antes (pedido da feature) | Depois    | Chunks da feature                                   |
+| ---------- | ------------------------- | --------- | --------------------------------------------------- |
+| Backoffice | ~394 kB (393,82 kB)       | 392,92 kB | `dashboard-page` 7,72 kB; `reporting-page` 23,22 kB |
+
+- **Backoffice:** as duas telas continuam `loadComponent` (os placeholders saíram dos chunks, que ficaram com as telas);
+  as funções geradas dos indicadores ficam na entrada nova `@canal/shared/api/admin/reporting`, e o painel usa a função
+  da caixa já existente (`/admin/reports`). O gráfico é SVG do template, sem biblioteca. O inicial não cresceu.
