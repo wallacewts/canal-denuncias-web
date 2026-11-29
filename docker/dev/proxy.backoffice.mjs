@@ -13,6 +13,10 @@ export default {
     secure: false,
     changeOrigin: false,
     xfwd: true,
+    // Anexos da equipe (feature 015): o http-proxy repassa o corpo em fluxo, sem limite de tamanho (o nginx aceita até
+    // 11 MB só na rota de envio de anexos); a espera da resposta é a mesma do nginx (proxy_read_timeout 60s).
+    timeout: 60_000,
+    proxyTimeout: 60_000,
     configure(proxy) {
       proxy.on('proxyReq', (proxyReq, req) => {
         proxyReq.removeHeader('forwarded');
