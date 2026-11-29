@@ -25,6 +25,11 @@ import { freshTotp } from '../support/totp';
  *
  * Trilha de auditoria (feature 011, research R9): a mesma pessoa, que também tem o perfil Auditor, consulta a trilha,
  * filtra por ação, abre os detalhes e verifica a integridade. Nenhuma entrada a mais.
+ *
+ * Anexos e identidade (feature 015, research R14): a Administradora, ainda logada, cadastra um DPO, que faz o primeiro
+ * acesso num terceiro contexto. Numa denúncia com identificação enviada pela rota pública do portal, a Gestora envia um
+ * PDF pela aba "Anexos", o baixa e pede a revelação; o DPO aprova pela fila; a Gestora mostra a identidade e a vê sumir
+ * ao trocar de aba. Nenhuma entrada a mais da Administradora; o DPO fica desativado no fim (também em caso de falha).
  */
 
 const BASE = 'https://backoffice-tls:8443';
@@ -74,6 +79,29 @@ async function confirm(page: Page, label: string) {
   await expect(page.getByRole('alertdialog')).toHaveCount(0);
 }
 
+/**
+ * PDF mínimo e válido, com uma página e a tabela xref com os deslocamentos certos: a API confere o conteúdo e reconstrói
+ * o PDF com o `pdf-lib` (sem página ou corrompido, 415), então só o cabeçalho `%PDF` não basta.
+ */
+function minimalPdf(): Buffer {
+  const objects = [
+    '<< /Type /Catalog /Pages 2 0 R >>',
+    '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 200 200] >>',
+  ];
+  let body = '%PDF-1.4\n';
+  const offsets: number[] = [];
+  objects.forEach((object, i) => {
+    offsets.push(Buffer.byteLength(body));
+    body += `${i + 1} 0 obj\n${object}\nendobj\n`;
+  });
+  const xref = Buffer.byteLength(body);
+  body += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
+  for (const offset of offsets) body += `${String(offset).padStart(10, '0')} 00000 n \n`;
+  body += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
+  return Buffer.from(body, 'latin1');
+}
+
 async function secondContext(browser: Browser) {
   const context = await browser.newContext({ baseURL: BASE, ignoreHTTPSErrors: true });
   return { context, page: await context.newPage() };
@@ -91,7 +119,7 @@ test.describe('equipe com usuário de teste', () => {
     request,
     privacyGuards,
   }) => {
-    test.setTimeout(300_000);
+    test.setTimeout(480_000);
     privacyGuards.trackSensitive(password);
     const stamp = `${Date.now()}`;
     const personEmail = `e2e-equipe-${stamp}@exemplo.test`;
@@ -103,6 +131,10 @@ test.describe('equipe com usuário de teste', () => {
     let protocol = '';
     let reportId = '';
     const victim = await secondContext(browser);
+    /** DPO da feature 015, criado pela Administradora e desativado no finally. */
+    const dpo = await secondContext(browser);
+    const dpoEmail = `e2e-dpo-${stamp}@exemplo.test`;
+    let dpoId = '';
 
     try {
       await test.step('entrada da administradora e lista com filtros', async () => {
@@ -396,6 +428,152 @@ test.describe('equipe com usuário de teste', () => {
         );
       });
 
+      await test.step('DPO cadastrado pela Administradora e primeiro acesso num terceiro contexto', async () => {
+        const created = page.waitForResponse(
+          (r) => r.url().endsWith('/api/admin/v1/users') && r.request().method() === 'POST',
+        );
+        await page.getByRole('button', { name: 'Cadastrar pessoa' }).click();
+        const dialog = page.getByRole('dialog', { name: 'Cadastrar pessoa' });
+        await expect(dialog.getByLabel('Nome')).toBeFocused();
+        await dialog.getByLabel('Nome').fill(`DPO E2E ${stamp}`);
+        await dialog.getByLabel('E-mail').fill(dpoEmail);
+        await dialog.getByRole('checkbox', { name: /Encarregado de dados \(DPO\)/ }).check();
+        await dialog.getByRole('button', { name: 'Cadastrar' }).click();
+        const response = await created;
+        expect(response.status()).toBe(201);
+        dpoId = ((await response.json()) as { user: { id: string } }).user.id;
+        const shown = page.getByTestId('temporary-password');
+        await expect(shown).toBeVisible();
+        const dpoTemporary = ((await shown.textContent()) ?? '').trim();
+        privacyGuards.trackSensitive(dpoTemporary);
+        await page.getByRole('button', { name: 'Fechar' }).click();
+
+        const dpoPassword = `E2e-${randomBytes(12).toString('base64url')}-dpo`;
+        privacyGuards.trackSensitive(dpoPassword);
+        await signIn(dpo.page, dpoEmail, dpoTemporary);
+        await expect(dpo.page).toHaveURL(/\/primeiro-acesso\/senha$/);
+        await dpo.page.getByLabel('Senha atual').fill(dpoTemporary);
+        await dpo.page.getByLabel('Nova senha', { exact: true }).fill(dpoPassword);
+        await dpo.page.getByLabel('Confirme a nova senha').fill(dpoPassword);
+        await dpo.page.getByRole('button', { name: 'Trocar senha' }).click();
+        await expect(dpo.page).toHaveURL(/\/primeiro-acesso\/autenticador$/);
+        const dpoSecret = ((await dpo.page.getByTestId('secret').textContent()) ?? '').replace(
+          /\s/g,
+          '',
+        );
+        privacyGuards.trackSensitive(dpoSecret);
+        await dpo.page.getByLabel('Código de seis dígitos').fill(await freshTotp(dpoSecret));
+        await dpo.page.getByRole('button', { name: 'Ativar' }).click();
+        await expect(dpo.page).toHaveURL(/\/primeiro-acesso\/codigos$/);
+        await dpo.page.getByLabel('Guardei os códigos de recuperação').check();
+        await dpo.page.getByRole('button', { name: 'Continuar' }).click();
+        await expect(dpo.page).not.toHaveURL(/\/primeiro-acesso\//);
+      });
+
+      await test.step('anexos e identidade: PDF pela Gestora, pedido, aprovação do DPO pela fila e identidade na janela', async () => {
+        const gp = victim.page;
+        const identityName = `Pessoa Identificada E2E ${stamp}`;
+        const justification = `Justificativa fictícia do e2e da revelação ${stamp}: confirmar o vínculo com o setor.`;
+        privacyGuards.trackSensitive(identityName);
+        privacyGuards.trackSensitive(justification);
+        const categories = (await (await request.get(`${PORTAL_API}/categories`)).json()) as {
+          code: string;
+        }[];
+        const report = {
+          reporterType: 'EMPLOYEE',
+          categoryCode: categories[0].code,
+          description: `Relato fictício do e2e da identidade ${stamp}. `.padEnd(120, 'x'),
+        };
+        const sent = await request.post(`${PORTAL_API}/reports`, {
+          data: { ...report, identity: { name: identityName } },
+        });
+        // 503 IDENTITY_SERVICE_UNAVAILABLE aqui é o identity-worker da API de dev fora do ar: falha, sem pular a revelação.
+        expect(sent.status(), 'envio com identificação (identity-worker da API no ar?)').toBe(201);
+        const third = ((await sent.json()) as { protocol: string }).protocol;
+        privacyGuards.trackSensitive(third);
+
+        await gp.goto('/denuncias?status=RECEIVED');
+        const link = gp.getByRole('link', { name: third, exact: true });
+        const more = gp.getByRole('button', { name: 'Carregar mais' });
+        await expect(gp.getByTestId('report-row').first()).toBeVisible();
+        while ((await link.count()) === 0 && (await more.isVisible())) {
+          const before = await gp.getByTestId('report-row').count();
+          await more.click();
+          await expect(gp.getByTestId('report-row')).not.toHaveCount(before);
+        }
+        await link.click();
+        await expect(gp.getByRole('heading', { level: 1 })).toHaveText(`Denúncia ${third}`);
+        const thirdUrl = gp.url();
+        await expect(gp.getByTestId('identity-notice')).toBeVisible();
+
+        // Anexos (BREP-05): PDF enviado pela tela, pelo nginx do backoffice, e baixado com o nome da lista.
+        await gp.getByRole('tab', { name: 'Anexos' }).click();
+        const attachments = gp.getByTestId('attachments');
+        await expect(attachments).toContainText('Nenhum anexo ainda.');
+        await attachments.locator('input[type="file"]').setInputFiles({
+          name: `evidencia-e2e-${stamp}.pdf`,
+          mimeType: 'application/pdf',
+          buffer: minimalPdf(),
+        });
+        const item = gp
+          .getByTestId('attachment-item')
+          .filter({ hasText: `evidencia-e2e-${stamp}` });
+        await expect(item).toContainText(`Enviado por ${personName} Renomeada em`, {
+          timeout: 60_000,
+        });
+        await expect(item).toContainText('PDF ·');
+        const download = gp.waitForEvent('download');
+        await item.getByRole('button', { name: /^Baixar / }).click();
+        expect((await download).suggestedFilename()).toBe(`evidencia-e2e-${stamp}.pdf`);
+
+        // Pedido de revelação (BIDV-01).
+        await gp.getByRole('tab', { name: 'Identidade' }).click();
+        await gp.getByLabel('Justificativa').fill(justification);
+        await gp.getByRole('button', { name: 'Enviar pedido' }).click();
+        await expect(gp.getByTestId('identity')).toContainText('Aguardando a decisão do DPO.');
+
+        // Fila do DPO (BIDV-02 e BIDV-03): o pedido desta execução fica no fim (ordem de criação).
+        await dpo.page.goto('/identidade/pedidos?status=PENDING');
+        await expect(dpo.page.getByRole('heading', { level: 1 })).toHaveText(
+          'Pedidos de identidade',
+        );
+        const pendingRequest = dpo.page.getByTestId('reveal-queue-item').filter({ hasText: third });
+        const queueMore = dpo.page.getByRole('button', { name: 'Carregar mais' });
+        await expect(dpo.page.getByTestId('reveal-queue-item').first()).toBeVisible();
+        while ((await pendingRequest.count()) === 0 && (await queueMore.isVisible())) {
+          const before = await dpo.page.getByTestId('reveal-queue-item').count();
+          await queueMore.click();
+          await expect(dpo.page.getByTestId('reveal-queue-item')).not.toHaveCount(before);
+        }
+        await expect(pendingRequest).toContainText(`Pedido por ${personName} Renomeada em`);
+        await pendingRequest.getByRole('button', { name: 'Ver justificativa' }).click();
+        await expect(pendingRequest).toContainText(justification);
+        await pendingRequest.getByRole('button', { name: 'Aprovar' }).click();
+        const approve = dpo.page.getByRole('alertdialog', { name: 'Aprovar pedido de identidade' });
+        await expect(approve).toContainText(/poderá ver a identidade por \d+ minutos/);
+        await approve.getByRole('button', { name: 'Aprovar' }).click();
+        await expect(pendingRequest).toContainText('Aprovado');
+        await expect(pendingRequest.getByRole('button', { name: 'Aprovar' })).toHaveCount(0);
+
+        // Identidade dentro da janela (BIDV-04), só para quem pediu; some ao trocar de aba.
+        await gp.goto(thirdUrl);
+        await gp.getByRole('tab', { name: 'Identidade' }).click();
+        await expect(gp.getByTestId('reveal-countdown')).toContainText('A janela termina em');
+        await gp.getByRole('button', { name: 'Mostrar identidade' }).click();
+        await expect(gp.getByTestId('revealed-identity')).toContainText(identityName);
+        expect(await gp.title()).not.toContain(identityName);
+        // Com sete abas o cabeçalho pagina: a troca para "Relato" é feita pelo teclado (Home e Enter).
+        await gp.getByRole('tab', { name: 'Identidade' }).press('Home');
+        await gp.keyboard.press('Enter');
+        await expect(gp.getByRole('tab', { name: 'Relato' })).toHaveAttribute(
+          'aria-selected',
+          'true',
+        );
+        await expect(gp.getByText(identityName)).toHaveCount(0);
+        await gp.getByRole('tab', { name: 'Identidade' }).click();
+        await expect(gp.getByTestId('revealed-identity')).toHaveCount(0);
+      });
+
       await test.step('trilha de auditoria pela mesma pessoa (perfil Auditor): consulta, detalhes e integridade', async () => {
         const ap = victim.page;
         await ap.goto('/painel');
@@ -482,6 +660,17 @@ test.describe('equipe com usuário de teste', () => {
           .catch(() => undefined);
       }
       await victim.context.close();
+      await dpo.context.close();
+      if (dpoId) {
+        // O DPO criado na feature 015 fica sempre desativado no fim (ninguém é apagado).
+        await page.evaluate(async (id) => {
+          await fetch(`/api/admin/v1/users/${id}/status`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ status: 'DISABLED' }),
+          });
+        }, dpoId);
+      }
       if (personId && !disabled) {
         // Falha no meio: a pessoa criada não pode ficar ativa (ninguém é apagado).
         await page.evaluate(async (id) => {
