@@ -126,8 +126,8 @@ prontas, principalmente o aviso de privacidade validado (PINF-02).
 | O `apiInterceptor` envia cookies também no portal, que não deveria enviar                   | FTRV-03  | Resolvida                                                                                 |
 | Playwright não roda no Ubuntu 20.04: os testes de ponta a ponta precisam rodar em container | FTRV-06  | Resolvida: Playwright em container, local e na CI                                         |
 
-Pendência transversal que resta: a conferência manual da CSP (FTRV-05). A decisão sobre i18n (FTRV-08) foi tomada em
-29/11/2026: os textos ficam nos templates.
+Nenhuma pendência transversal: a CSP foi conferida manualmente no Chrome e no Firefox (FTRV-05) e a decisão sobre i18n
+(FTRV-08) foi tomada em 29/11/2026 (textos nos templates).
 
 ## Fora do escopo
 

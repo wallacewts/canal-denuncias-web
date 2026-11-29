@@ -94,3 +94,15 @@ que fazer.
 | 3. Simulado fora do build    | `npm run test:scripts` (inclui o build falso com `DV-SIMUL`)                             | 29/29; o `check:build` reprova cada sentinela                                                  |
 | 4. Integração com a API      | `api:sync`, `api:generate`, `api:check` com CAT-01 e REP-02                              | pendente: T047 a T050, bloqueadas até a API publicar os endpoints                              |
 | 5. Validação manual (SC-001) | uma pessoa envia sem ajuda em menos de 5 minutos                                         | pendente: revisão da equipe                                                                    |
+
+## Conferência manual em navegador real · 2026-11-29
+
+Feita pelo responsável pelo projeto no build de produção (`docker compose up -d --wait`, nginx com a CSP de nonce e
+Trusted Types), em janela anônima, sem extensões, no **Chrome** e no **Firefox** de desktop.
+
+| Navegador | Portal (http://localhost:4200)                                      | Backoffice (http://localhost:4300) | Resultado                                           |
+| --------- | ------------------------------------------------------------------- | ---------------------------------- | --------------------------------------------------- |
+| Chrome    | início, wizard até a revisão, aviso de privacidade, ajuda, consulta | login e telas internas             | console limpo, sem violação de CSP ou Trusted Types |
+| Firefox   | início, wizard até a revisão, aviso de privacidade, ajuda, consulta | login e telas internas             | console limpo, sem violação de CSP ou Trusted Types |
+
+Com isso a FTRV-05 está concluída. A verificação automática continua no e2e (fixture `privacyGuards`, só Chromium).

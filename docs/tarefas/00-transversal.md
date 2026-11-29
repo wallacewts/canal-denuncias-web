@@ -90,13 +90,13 @@ CSP ativa.
 
 **Critérios de aceite**
 
-- [ ] Com os containers do compose, Chrome e Firefox sem extensões (janela anônima) navegam por todas as rotas dos dois
+- [x] Com os containers do compose, Chrome e Firefox sem extensões (janela anônima) navegam por todas as rotas dos dois
       apps sem nenhuma violação de CSP ou Trusted Types no console.
+  - Conferido manualmente pelo responsável pelo projeto em 29/11/2026, no build de produção (nginx), em janela anônima
+    do Chrome e do Firefox: console limpo nos dois (`docs/validacoes/csp.md`).
   - Parcial: validado automaticamente em Chromium 159 e Firefox 159 nas 23 rotas da época (`docs/validacoes/csp.md`);
     hoje todo e2e roda com a fixture `privacyGuards` só no Chromium (Firefox desativado,
     `docs/validacoes/navegadores-e2e.md`).
-  - Validação manual pendente: conferência pela equipe em janela anônima do Chrome e do Firefox de desktop, com o
-    compose, sem registro em `docs/validacoes/`.
 - [x] Inclui os componentes Material que injetam estilo ou DOM: dialog, snackbar, menu, tooltip, datepicker, select.
   - Diálogo e snackbar validados no e2e do envio (`docs/validacoes/csp.md`, feature 002) e nas telas do backoffice;
     menu nas ações da equipe (`e2e/backoffice/users.spec.ts`), todos com a fixture `privacyGuards`. Tooltip,
