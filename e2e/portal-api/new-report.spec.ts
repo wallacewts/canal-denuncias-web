@@ -2,7 +2,7 @@ import { expect, test } from '../fixtures/privacy-guards';
 import { DESCRIPTION, expectStep, fillMinimalReport } from '../portal/new-report-helpers';
 
 /**
- * Envio de denúncia contra a API real (T050 da feature 002; PNEW-09). Roda com `npm run e2e:api`: o proxy /api do
+ * Envio de denúncia contra a API real (T050 da feature 002; PNEW-09). Roda no e2e real (README): o proxy /api do
  * portal aponta para a API do repositório canal-denuncias-api (docker-compose.e2e-api.yml). Cada execução cria UMA
  * denúncia de teste no banco da API de desenvolvimento; o relato é fictício. Sem conta: o portal é anônimo.
  */

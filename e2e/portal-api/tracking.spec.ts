@@ -3,7 +3,7 @@ import { fillMinimalReport } from '../portal/new-report-helpers';
 
 /**
  * Acompanhamento contra a API real (T039 e T045 da feature 003; PUB-01 a PUB-04 da API, feature 010, e MSG-01 e MSG-02,
- * feature 012). Roda com `npm run e2e:api`: o proxy /api do portal aponta para a API do repositório
+ * feature 012). Roda no e2e real (README): o proxy /api do portal aponta para a API do repositório
  * canal-denuncias-api. Cria UMA denúncia de teste (relato fictício), abre o acompanhamento com o protocolo e a chave
  * recebidos, confere o andamento, envia uma mensagem e sai. Usa uma única abertura de acesso para não gastar o limite
  * da API (10 por protocolo a cada 15 minutos). A mensagem da equipe fica nos e2e do simulador.

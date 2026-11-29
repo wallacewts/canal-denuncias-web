@@ -52,16 +52,18 @@ jobs:
   e2e:
     name: Testes e2e (Playwright em container)
     runs-on: ubuntu-latest
+    # Sem Node no runner: os mesmos comandos docker compose do README (feature 016). O npm ci roda no container
+    # (serviço install do projeto de e2e). DEV_UID/DEV_GID: o usuário do runner (1001), dono do checkout.
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: npm
-      - run: npm ci
       # Só Chromium por enquanto (docs/validacoes/navegadores-e2e.md); para incluir o Firefox: E2E_BROWSERS: chromium,firefox
       - name: Apps, servidor de eco e Playwright (Chromium) com as guardas de privacidade
-        run: npm run e2e
+        run: |
+          export DEV_UID="$(id -u)" DEV_GID="$(id -g)"
+          docker compose -f docker-compose.yml -f docker-compose.e2e.yml run --rm --build e2e
+      - name: Limpeza do ambiente de e2e
+        if: ${{ always() }}
+        run: docker compose -f docker-compose.yml -f docker-compose.e2e.yml down --remove-orphans
       - name: Relatório do Playwright
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7

@@ -1,13 +1,13 @@
 import { defineConfig, devices } from '@playwright/test';
 
 /**
- * Roda SEMPRE dentro do container oficial do Playwright (npm run e2e), na rede do docker-compose.e2e.yml.
+ * Roda SEMPRE dentro do container oficial do Playwright (serviço e2e do docker-compose.e2e.yml, README).
  * O host (Ubuntu 20.04) não precisa suportar o Playwright.
  *
  * Nunca use bypassCSP: a CSP real dos apps é justamente o que está sendo testado.
  */
 /**
- * Áreas. Por padrão, tudo contra o servidor simulado. Com `E2E_TARGET=api` (npm run e2e:api), só os testes de
+ * Áreas. Por padrão, tudo contra o servidor simulado. Com `E2E_TARGET=api` (e2e real, README), só os testes de
  * `backoffice-api/` e `portal-api/`, com o backoffice e o portal apontando para a API real (docker-compose.e2e-api.yml).
  */
 const againstRealApi = process.env['E2E_TARGET'] === 'api';
@@ -42,7 +42,7 @@ const browsers = {
 
 /**
  * Navegadores da execução, separados por vírgula. Padrão: só `chromium` (decisão temporária de 2026-11-28, ver
- * docs/validacoes/navegadores-e2e.md). O Firefox continua configurado: `E2E_BROWSERS=chromium,firefox npm run e2e`.
+ * docs/validacoes/navegadores-e2e.md). O Firefox continua configurado: `E2E_BROWSERS=chromium,firefox` no e2e.
  */
 const enabledBrowsers = (process.env['E2E_BROWSERS'] ?? 'chromium')
   .split(',')

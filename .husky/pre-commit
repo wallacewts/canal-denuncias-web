@@ -1,1 +1,13 @@
-npx lint-staged
+# Roda o lint-staged DENTRO do container (serviço workspace do docker-compose.dev.yml): o host só precisa de Docker.
+# O entrypoint do container instala as dependências antes, se o package-lock.json mudou; --no-deps não sobe outros
+# serviços; -T porque o hook nem sempre tem terminal. Com `git commit -a` ou `git commit <caminho>`, o Git usa um índice temporário
+# (GIT_INDEX_FILE), repassado ao container com o caminho de dentro dele (/work).
+set --
+if [ -n "${GIT_INDEX_FILE:-}" ]; then
+  case "$GIT_INDEX_FILE" in
+    "$(pwd)"/*) set -- -e "GIT_INDEX_FILE=/work/${GIT_INDEX_FILE#"$(pwd)"/}" ;;
+    /*) echo "pre-commit: índice fora do repositório ($GIT_INDEX_FILE), não suportado no container" >&2 && exit 1 ;;
+    *) set -- -e "GIT_INDEX_FILE=/work/$GIT_INDEX_FILE" ;;
+  esac
+fi
+docker compose -f docker-compose.dev.yml run --rm --no-deps -T "$@" workspace npx --no-install lint-staged

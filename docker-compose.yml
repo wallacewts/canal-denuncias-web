@@ -2,7 +2,10 @@
 # A API (repositório canal-denuncias-api) roda no host em http://localhost:3000. Cada app repassa /api para ela,
 # como o proxy de produção (mesmo endereço, sem CORS).
 #
-#   docker compose up -d --build
+#   docker compose up -d --wait            (--build depois de atualizar o código, para refazer as imagens)
+#
+# A imagem (Dockerfile) já traz o npm ci e o build; o entrypoint (docker/nginx/entrypoint.sh) gera a configuração do
+# nginx a partir dos templates e sobe o nginx.
 name: canal-denuncias-web
 
 services:

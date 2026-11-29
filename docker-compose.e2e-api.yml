@@ -1,8 +1,13 @@
-# e2e do backoffice e do portal contra a API real (T048 da feature 004, T050 da feature 002). Use: npm run e2e:api (scripts/e2e-api.sh), com a API do
-# repositório canal-denuncias-api rodando no host (docker compose --profile app up, porta 3000).
-# Aplicado por cima de docker-compose.yml e docker-compose.e2e.yml: o proxy /api do backoffice aponta para a API real, e
-# o backoffice é servido por HTTPS (backoffice-tls), porque o cookie real `__Host-sid` é sempre Secure e o Chromium não o
-# guarda numa resposta HTTP, mesmo com a origem tratada como segura (T048).
+# e2e do backoffice e do portal contra a API real (T048 da feature 004, T050 da feature 002), com a API do repositório
+# canal-denuncias-api rodando no host (porta 3000). Aplicado por cima de docker-compose.yml e docker-compose.e2e.yml:
+#
+#   source ~/.e2e-canal && docker compose -f docker-compose.yml -f docker-compose.e2e.yml \
+#     -f docker-compose.e2e-api.yml run --rm --build e2e
+#   docker compose -f docker-compose.yml -f docker-compose.e2e.yml -f docker-compose.e2e-api.yml down --remove-orphans
+#
+# O proxy /api do backoffice e o do portal apontam para a API real, e o backoffice é servido por HTTPS
+# (backoffice-tls), porque o cookie real `__Host-sid` é sempre Secure e o Chromium não o guarda numa resposta HTTP,
+# mesmo com a origem tratada como segura (T048).
 services:
   backoffice-tls:
     image: caddy:2.10-alpine
@@ -45,7 +50,8 @@ services:
       backoffice-tls: { condition: service_healthy }
     environment:
       E2E_TARGET: api
-      # Conta de teste da API real (opcional). Sem ela, rodam só os testes que não precisam de usuário.
-      E2E_API_EMAIL: ${E2E_API_EMAIL:-}
-      E2E_API_PASSWORD: ${E2E_API_PASSWORD:-}
-      E2E_API_TOTP_SECRET: ${E2E_API_TOTP_SECRET:-}
+      # Conta de teste da API real (opcional), passada do ambiente do shell (source ~/.e2e-canal no mesmo comando),
+      # sem valor aqui. Sem ela, rodam só os testes que não precisam de usuário.
+      E2E_API_EMAIL:
+      E2E_API_PASSWORD:
+      E2E_API_TOTP_SECRET:

@@ -1,6 +1,6 @@
 // Servidor simulado da API, usado SÓ nos testes e2e (serviço e2e-api do docker-compose.e2e.yml) e no desenvolvimento
-// local (npm run dev:mock-api). Nunca é importado pelos apps (regra de lint) e nada dele pode aparecer no build
-// (scripts/check-build-output.mjs). Contratos: specs/002-report-submission-wizard/contracts/mock-api.md e
+// (serviço mock-api do docker-compose.dev.yml). Nunca é importado pelos apps (regra de lint) e nada dele pode aparecer
+// no build (scripts/check-build-output.mjs). Contratos: specs/002-report-submission-wizard/contracts/mock-api.md e
 // specs/003-report-tracking/contracts/mock-api-tracking.md.
 // - /fixture/*: páginas que violam cada guarda de privacidade, para testar a própria fixture.
 // - qualquer outra rota: devolve método, caminho, cabeçalhos e cookies recebidos (testes do proxy /api)

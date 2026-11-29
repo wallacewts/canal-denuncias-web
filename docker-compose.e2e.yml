@@ -1,6 +1,23 @@
-# Testes de ponta a ponta. Use: npm run e2e (scripts/e2e.sh).
-# O Playwright roda na imagem oficial, na mesma rede dos apps. Nenhuma porta é publicada no host.
+# Testes de ponta a ponta, aplicado por cima do docker-compose.yml (apps em nginx, como em produção). Só com Docker:
+#
+#   docker compose -f docker-compose.yml -f docker-compose.e2e.yml run --rm --build e2e
+#   docker compose -f docker-compose.yml -f docker-compose.e2e.yml down --remove-orphans
+#
+# O `run` espera a instalação e os serviços saudáveis e devolve o código de saída do Playwright; o `down` remove
+# containers e rede do e2e (os volumes ficam: nunca `down -v`). O Playwright roda na imagem oficial, na mesma rede dos
+# apps. Nenhuma porta é publicada no host. Contra a API real, acrescente -f docker-compose.e2e-api.yml nos dois.
+# Projeto próprio (o name substitui o do docker-compose.yml), para não mexer no compose de produção (4200/4300).
+name: canal-denuncias-web-e2e
+
 services:
+  # Instala as dependências no volume deste projeto (npm ci só quando o package-lock.json muda) e termina: o host não
+  # tem Node, e o CI e uma máquina recém-clonada não têm o ambiente de dev. Mesma imagem e mesmo entrypoint do
+  # docker-compose.dev.yml (docker/dev/entrypoint.sh), sem comando depois da instalação.
+  install:
+    extends: { file: docker-compose.dev.yml, service: workspace }
+    profiles: !reset []
+    command: ['true']
+
   portal:
     ports: !reset []
     # O nginx resolve o endereço da API ao subir: o servidor simulado precisa existir antes.
@@ -39,8 +56,8 @@ services:
   e2e:
     image: mcr.microsoft.com/playwright:v1.65.1-noble
     working_dir: /work
-    # Mesmo usuário do host, para o relatório não ficar com dono root.
-    user: '${E2E_UID:-1000}:${E2E_GID:-1000}'
+    # Mesmo usuário do host, para o relatório não ficar com dono root (DEV_UID e DEV_GID no .env local).
+    user: '${DEV_UID:-1000}:${DEV_GID:-1000}'
     ipc: host
     environment:
       HOME: /tmp
@@ -50,8 +67,16 @@ services:
       npm_config_update_notifier: 'false'
     volumes:
       - .:/work
+      - node_modules:/work/node_modules
     depends_on:
+      install: { condition: service_completed_successfully }
       portal: { condition: service_healthy }
       backoffice: { condition: service_healthy }
       e2e-api: { condition: service_healthy }
-    command: ['npx', '--no-install', 'playwright', 'test', '-c', 'e2e/playwright.config.ts']
+    # Script `e2e` do package.json: playwright test -c e2e/playwright.config.ts (argumentos extras depois de `--`).
+    command: ['npm', 'run', 'e2e']
+
+volumes:
+  node_modules:
+  angular_cache:
+  npm_cache:

@@ -3,7 +3,7 @@ import { expect, test } from '../fixtures/privacy-guards';
 import { freshTotp, totp } from '../support/totp';
 
 /**
- * Backoffice contra a API real (T048 e T049 da feature 004; T058 da feature 001). Roda com `npm run e2e:api`: o proxy
+ * Backoffice contra a API real (T048 e T049 da feature 004; T058 da feature 001). Roda no e2e real (README): o proxy
  * /api do backoffice aponta para a API do repositório canal-denuncias-api, e o backoffice é servido por HTTPS
  * (backoffice-tls), porque o cookie real `__Host-sid` é sempre Secure.
  * Os testes sem usuário rodam sempre. Os fluxos com usuário precisam de uma conta de teste (E2E_API_EMAIL e
