@@ -1,7 +1,7 @@
 import { expect, test } from '../fixtures/privacy-guards';
 import { COLOR_SCHEMES } from '../support/contrast';
 import { expectNoHorizontalScroll, NARROW_VIEWPORTS } from '../support/layout';
-import { signInByApi } from './auth-helpers';
+import { signInByApi, signInInPage } from './auth-helpers';
 import { STAFF } from '../support/mock-api';
 import { BACKOFFICE_ROUTES } from './routes';
 import { walkFirstAccessScreens, walkSignedInScreens, walkSignInScreens } from './screens';
@@ -86,5 +86,37 @@ for (const scheme of COLOR_SCHEMES) {
         await expectNoHorizontalScroll(page);
       });
     }
+  });
+}
+
+/** Configurações e sessões em 320 px e com zoom de 200% (feature 010, T037). */
+for (const viewport of NARROW_VIEWPORTS) {
+  test(`backoffice configurações e sessões sem rolagem horizontal em ${viewport.name}`, async ({
+    page,
+    request,
+    browser,
+  }) => {
+    const mock = await signInByApi(page, request, STAFF.admin);
+    await page.setViewportSize({ width: viewport.width, height: viewport.height });
+    await page.goto('/configuracoes');
+    await expect(page.getByTestId('category-row').first()).toBeVisible();
+    await expectNoHorizontalScroll(page);
+    await page.getByRole('button', { name: 'Nova categoria', exact: true }).click();
+    const dialog = page.getByRole('dialog', { name: 'Nova categoria' });
+    await expect(dialog.getByLabel('Código')).toBeFocused();
+    await dialog.getByRole('button', { name: 'Criar categoria' }).click();
+    await expect(dialog).toContainText('Informe o código.');
+    await expectNoHorizontalScroll(page);
+    await dialog.getByRole('button', { name: 'Cancelar' }).click();
+
+    const other = await browser.newContext({
+      baseURL: 'http://backoffice:8080',
+      extraHTTPHeaders: { 'x-mock-session': mock.session },
+    });
+    await signInInPage(await other.newPage(), STAFF.admin);
+    await page.goto('/perfil');
+    await expect(page.getByTestId('session-row')).toHaveCount(2);
+    await expectNoHorizontalScroll(page);
+    await other.close();
   });
 }

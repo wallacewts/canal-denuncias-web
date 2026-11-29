@@ -241,3 +241,71 @@ test('equipe só com teclado: cadastro, senha provisória e bloqueio, com o foco
   ).toContainText('Bloqueada');
   await expect(trigger).toBeFocused();
 });
+
+/** Configurações e sessões (feature 010, T037): telas e diálogos abertos, em claro e escuro, e só com teclado. */
+for (const scheme of COLOR_SCHEMES) {
+  test.describe(`administração, esquema ${scheme}`, () => {
+    test.use({ colorScheme: scheme });
+
+    test('configurações da Administradora: prazos, retenção, categorias, diálogo com erros e confirmação', async ({
+      page,
+      request,
+    }) => {
+      await signInByApi(page, request, STAFF.admin);
+      await page.goto('/configuracoes');
+      await expect(page.getByTestId('category-row').first()).toBeVisible();
+      await page.getByRole('spinbutton', { name: 'Prazo de triagem' }).fill('0');
+      await page.getByRole('spinbutton', { name: 'Prazo de triagem' }).blur();
+      await expect(page.getByText('Use um valor de 1 a 720 horas.')).toBeVisible();
+      await expectNoBlocking(page, 'configurações com erro no campo');
+
+      await page.getByRole('button', { name: 'Nova categoria', exact: true }).click();
+      const dialog = page.getByRole('dialog', { name: 'Nova categoria' });
+      await expect(dialog.getByLabel('Código')).toBeFocused();
+      await dialog.getByRole('button', { name: 'Criar categoria' }).click();
+      await expect(dialog).toContainText('Informe o código.');
+      await expectNoBlocking(page, 'nova categoria com erros');
+      await dialog.getByRole('button', { name: 'Cancelar' }).click();
+
+      await page.getByRole('button', { name: 'Desativar Vazamento de dados' }).click();
+      await expect(page.getByRole('alertdialog')).toBeVisible();
+      await expectNoBlocking(page, 'confirmação de desativar categoria');
+    });
+
+    test('configurações do DPO e sessões abertas com confirmação', async ({ page, request }) => {
+      await signInByApi(page, request, STAFF.dpo);
+      await page.goto('/configuracoes');
+      await expect(page.getByTestId('retention-notice')).toBeVisible();
+      await expectNoBlocking(page, 'configurações do DPO');
+      await page.goto('/perfil');
+      await expect(page.getByTestId('session-row').first()).toBeVisible();
+      await page.getByRole('button', { name: 'Sair desta sessão' }).click();
+      await expect(page.getByRole('alertdialog')).toBeVisible();
+      await expectNoBlocking(page, 'confirmação de sair desta sessão');
+    });
+  });
+}
+
+test('categorias só com teclado: abrir o diálogo, preencher, criar e voltar o foco (feature 010)', async ({
+  page,
+  request,
+}) => {
+  await signInByApi(page, request, STAFF.admin);
+  await page.goto('/configuracoes');
+  const trigger = page.getByRole('button', { name: 'Nova categoria', exact: true });
+  await expect(page.getByTestId('category-row').first()).toBeVisible();
+  await trigger.focus();
+  await page.keyboard.press('Enter');
+  const dialog = page.getByRole('dialog', { name: 'Nova categoria' });
+  await expect(dialog.getByLabel('Código')).toBeFocused();
+  await page.keyboard.type('SIMULADA_TECLADO');
+  await page.keyboard.press('Tab');
+  await page.keyboard.type('Pelo teclado');
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Tab');
+  await page.keyboard.type('7');
+  await page.keyboard.press('Enter');
+  await expect(dialog).toHaveCount(0);
+  await expect(page.getByTestId('settings-announcer')).toHaveText('Categoria criada.');
+  await expect(trigger).toBeFocused();
+});
