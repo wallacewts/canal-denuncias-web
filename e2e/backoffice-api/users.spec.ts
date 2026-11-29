@@ -30,6 +30,9 @@ import { freshTotp } from '../support/totp';
  * acesso num terceiro contexto. Numa denúncia com identificação enviada pela rota pública do portal, a Gestora envia um
  * PDF pela aba "Anexos", o baixa e pede a revelação; o DPO aprova pela fila; a Gestora mostra a identidade e a vê sumir
  * ao trocar de aba. Nenhuma entrada a mais da Administradora; o DPO fica desativado no fim (também em caso de falha).
+ *
+ * Painel e relatórios (feature 017, research R9): a mesma Gestora (que tem `dashboard.read`; a Administradora não tem)
+ * confere os cartões do painel, os indicadores, a série e baixa o CSV. Nenhuma entrada a mais.
  */
 
 const BASE = 'https://backoffice-tls:8443';
@@ -601,6 +604,30 @@ test.describe('equipe com usuário de teste', () => {
           type: 'verificação da trilha (API de dev)',
           description: ((await result.textContent()) ?? '').replace(/\s+/g, ' ').trim(),
         });
+      });
+
+      await test.step('painel e relatórios pela mesma pessoa (Gestora, com dashboard.read): cartões, indicadores, série e CSV', async () => {
+        const rp = victim.page;
+        await rp.goto('/painel');
+        await expect(rp.getByRole('heading', { level: 1 })).toHaveText('Painel');
+        for (const kind of ['assigned', 'awaitingTriage', 'overdue'])
+          await expect(rp.locator(`[data-card="${kind}"]`).getByTestId('count')).toHaveText(
+            /^\d+( ou mais)?$/,
+          );
+        await rp.getByRole('link', { name: 'Ver relatórios' }).click();
+        await expect(rp.getByRole('heading', { level: 1 })).toHaveText('Relatórios');
+        const summary = rp.getByTestId('summary');
+        await expect(summary.getByTestId('total')).toHaveText(/^(\d[\d.]*|Menos de 3)$/);
+        await expect(summary.getByTestId('group-status').locator('tbody tr')).toHaveCount(7);
+        await expect(rp.getByTestId('monthly-table').locator('tbody tr')).toHaveCount(12);
+        await expect(rp.getByTestId('monthly-chart')).toBeVisible();
+        const download = rp.waitForEvent('download');
+        await rp.getByRole('button', { name: 'Exportar CSV' }).click();
+        const file = await download;
+        expect(file.suggestedFilename()).toMatch(
+          /^indicadores-\d{4}-\d{2}-\d{2}-a-\d{4}-\d{2}-\d{2}\.csv$/,
+        );
+        await expect(rp.getByTestId('announcer')).toHaveText('Arquivo exportado.');
       });
 
       await test.step('bloqueio: a sessão da pessoa é recusada na ação seguinte; reativação', async () => {
