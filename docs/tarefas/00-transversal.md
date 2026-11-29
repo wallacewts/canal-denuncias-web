@@ -74,8 +74,11 @@ token XSRF. Em produção a API fica em `/api` no mesmo domínio.
 
 - [x] O nginx de cada app repassa `/api` para a API (variável de ambiente com o endereço), como o proxy de produção.
 - [x] `docker/config/*.json` passa a usar `"apiBaseUrl": "/api"` e a CSP volta a `connect-src 'self'`.
-- [ ] No compose, um `POST` administrativo leva o cabeçalho `X-XSRF-TOKEN` (conferido no teste e2e).
-  - Pendente: T058 do 001-shared-foundation, bloqueada por AUTH-07 e pela primeira ação administrativa (BAUTH-01).
+- [x] No compose, um `POST` administrativo leva o cabeçalho `X-XSRF-TOKEN` (conferido no teste e2e).
+  - Substituído pela D63 (feature 004): a API protege por origem (AUTH-07), sem token XSRF, e o `provideApi` usa
+    `withNoXsrfProtection()` (`projects/shared/src/lib/http/provide-api.ts`). Provado contra a API real em
+    `e2e/backoffice-api/real-api.spec.ts`: escrita de outra origem recusada com 403, a da interface passa (T058 da 001
+    atualizada pela T049 da 004).
 - [x] README atualizado.
 
 ### FTRV-05 · Validar CSP e Trusted Types num navegador real
@@ -89,10 +92,15 @@ CSP ativa.
 
 - [ ] Com os containers do compose, Chrome e Firefox sem extensões (janela anônima) navegam por todas as rotas dos dois
       apps sem nenhuma violação de CSP ou Trusted Types no console.
-  - Parcial: validado automaticamente em Chromium 159 e Firefox 159 nas 23 rotas (`docs/validacoes/csp.md`). Falta a
-    conferência manual da equipe. Fecha na etapa 7.
-- [ ] Inclui os componentes Material que injetam estilo ou DOM: dialog, snackbar, menu, tooltip, datepicker, select.
-  - Pendente: diálogo e snackbar existem na lib, mas ainda não aparecem em nenhuma tela. Fecha na etapa 7, com as telas.
+  - Parcial: validado automaticamente em Chromium 159 e Firefox 159 nas 23 rotas da época (`docs/validacoes/csp.md`);
+    hoje todo e2e roda com a fixture `privacyGuards` só no Chromium (Firefox desativado,
+    `docs/validacoes/navegadores-e2e.md`).
+  - Validação manual pendente: conferência pela equipe em janela anônima do Chrome e do Firefox de desktop, com o
+    compose, sem registro em `docs/validacoes/`.
+- [x] Inclui os componentes Material que injetam estilo ou DOM: dialog, snackbar, menu, tooltip, datepicker, select.
+  - Diálogo e snackbar validados no e2e do envio (`docs/validacoes/csp.md`, feature 002) e nas telas do backoffice;
+    menu nas ações da equipe (`e2e/backoffice/users.spec.ts`), todos com a fixture `privacyGuards`. Tooltip,
+    datepicker e `mat-select` não são usados: as telas usam `input type="date"` e `select` nativo.
 - [x] Se algum estilo for bloqueado, a correção é registrada como decisão antes de afrouxar a CSP.
 - [x] O teste e2e (FTRV-06) falha se aparecer violação de CSP no console.
 
@@ -108,9 +116,12 @@ Playwright, localmente e no CI.
 
 **Critérios de aceite**
 
-- [ ] Fluxo do MVP coberto: enviar denúncia, guardar protocolo e chave, consultar, trocar mensagem com a equipe; login
+- [x] Fluxo do MVP coberto: enviar denúncia, guardar protocolo e chave, consultar, trocar mensagem com a equipe; login
       com MFA, triagem, atribuição e conclusão.
-  - Opção A: a estrutura e as guardas estão prontas; cada feature de tela acrescenta o seu fluxo. Fecha na etapa 7.
+  - Portal: `e2e/portal/new-report.spec.ts`, `tracking-access.spec.ts` e `tracking.spec.ts` (e contra a API real
+    `e2e/portal-api/`). Backoffice: `sign-in.spec.ts` (senha e MFA), `triage.spec.ts`, `case.spec.ts` (atribuição,
+    status até a conclusão) e `messages.spec.ts` (e contra a API real `e2e/backoffice-api/`). Playwright em container
+    (feature 016).
 - [x] Todo teste registra as requisições de rede e falha se alguma for para domínio diferente do próprio app ou da API.
 - [x] Todo teste falha se a URL contiver protocolo, chave ou texto do relato.
 - [x] Job de e2e no CI (`ubuntu-latest`).
@@ -124,9 +135,11 @@ O portal precisa atender WCAG 2.1 AA. O backoffice segue as mesmas regras, sem e
 **Critérios de aceite**
 
 - [x] `axe-core` roda no e2e em todas as rotas do portal, sem violação séria ou crítica.
-- [ ] Todo o portal funciona só com teclado, com foco visível. Ao trocar de etapa no wizard, o foco vai para o título
+  - Com as tags WCAG 2.0, 2.1 e 2.2 AA (`e2e/support/a11y.ts`), nos dois apps.
+- [x] Todo o portal funciona só com teclado, com foco visível. Ao trocar de etapa no wizard, o foco vai para o título
       da etapa.
-  - Teclado e foco visível testados. O foco no título ao trocar de etapa (`PageHeader.focus()`) é usado na feature 01.
+  - Teclado e foco visível testados (`new-report.spec.ts`, "fluxo inteiro só com o teclado"). O foco vai para o `h1`
+    da etapa a cada troca (`new-report-flow.ts`), conferido em todo passo por `expectStep` (`new-report-helpers.ts`).
 - [x] Erros de formulário anunciados por região `aria-live` e ligados ao campo (`aria-describedby`).
 - [x] Contraste mínimo de 4,5:1 nos textos. `lang="pt-BR"` nos dois apps.
 - [x] Os dois apps funcionam com zoom de 200% e na largura de 320 px.
@@ -141,8 +154,12 @@ Hoje só existe português. A decisão é se vale extrair os textos agora.
 
 - [ ] Decisão registrada: `@jsverse/transloco`, i18n nativo do Angular ou manter os textos no template.
   - Fora do escopo da 001-shared-foundation (marco Evolução). Os textos seguem em português no próprio app.
+  - Falta: a decisão. Hoje só os textos das páginas institucionais (`privacy-notice.content.ts`, `help.content.ts`) e
+    as mensagens de erro ficam em arquivos próprios; o resto está nos templates.
 - [ ] Se adotar i18n, os textos do portal ficam num arquivo `pt-BR` sem requisição externa.
+  - Falta: depende da decisão acima.
 - [ ] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).
+  - Falta: depende da decisão acima (a voz do design system vale para os textos onde quer que fiquem).
 
 ### FTRV-09 · Tema e componentes base
 
@@ -166,8 +183,10 @@ Hoje só existe português. A decisão é se vale extrair os textos agora.
 **Critérios de aceite**
 
 - [x] Decisão registrada: `@ngrx/signals` (SignalStore) ou serviços com signals.
-- [ ] Formulários reativos tipados. Nenhum estado persistido no navegador.
-  - Nenhum estado é persistido no navegador. Os formulários tipados entram nas features de tela (ainda não há formulário).
+- [x] Formulários reativos tipados. Nenhum estado persistido no navegador.
+  - Todos os formulários usam `ReactiveFormsModule` com `FormControl`/`FormGroup` tipados ou `NonNullableFormBuilder`;
+    nenhum `Untyped*` nem `FormsModule`. Nada persistido: regras de lint contra `localStorage`, `sessionStorage` e
+    `document.cookie` e checagem de armazenamento vazio ao fim de todo e2e (`privacyGuards`).
 - [x] Estado sensível (rascunho do relato, dados da denúncia aberta, identidade revelada) é limpo ao sair da tela ou
       encerrar a sessão.
 

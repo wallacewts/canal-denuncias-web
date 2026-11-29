@@ -118,13 +118,16 @@ prontas, principalmente o aviso de privacidade validado (PINF-02).
 
 ## Pendências do esqueleto
 
-| Pendência                                                                                   | Tarefa   |
-| ------------------------------------------------------------------------------------------- | -------- |
-| CSP e Trusted Types conferidos só com `curl`, nunca num navegador real                      | FTRV-05  |
-| `TODO: authGuard` em `projects/backoffice/src/app/app.routes.ts`                            | BAUTH-05 |
-| XSRF não é enviado no docker compose local, porque a API fica em outro domínio              | FTRV-04  |
-| O `apiInterceptor` envia cookies também no portal, que não deveria enviar                   | FTRV-03  |
-| Playwright não roda no Ubuntu 20.04: os testes de ponta a ponta precisam rodar em container | FTRV-06  |
+| Pendência                                                                                   | Tarefa   | Situação (29/11/2026)                                                                     |
+| ------------------------------------------------------------------------------------------- | -------- | ----------------------------------------------------------------------------------------- |
+| CSP e Trusted Types conferidos só com `curl`, nunca num navegador real                      | FTRV-05  | Conferidos no e2e (Chromium); falta a conferência manual da equipe no Chrome e no Firefox |
+| `TODO: authGuard` em `projects/backoffice/src/app/app.routes.ts`                            | BAUTH-05 | Resolvida                                                                                 |
+| XSRF não é enviado no docker compose local, porque a API fica em outro domínio              | FTRV-04  | Substituída pela D63: proteção por origem na API, sem token XSRF                          |
+| O `apiInterceptor` envia cookies também no portal, que não deveria enviar                   | FTRV-03  | Resolvida                                                                                 |
+| Playwright não roda no Ubuntu 20.04: os testes de ponta a ponta precisam rodar em container | FTRV-06  | Resolvida: Playwright em container, local e na CI                                         |
+
+Pendências transversais que restam: a conferência manual da CSP (FTRV-05) e a decisão sobre i18n (FTRV-08, marco
+Evolução).
 
 ## Fora do escopo
 

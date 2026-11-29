@@ -110,4 +110,8 @@
       tela de acesso negado da feature 004); o id malformado (400) tem a mesma mensagem.
 - [x] Depois de declarar conflito de interesse (BCASE-06), a tela volta para a caixa (feature 008: com o aviso "Conflito
       declarado. Você não tem mais acesso a essa denúncia." e o relato descartado).
-- [ ] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).
+  - `e2e/backoffice/case.spec.ts` (conflito de interesse, US4) e contra a API real `e2e/backoffice-api/users.spec.ts`.
+- [x] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).
+  - `report-detail-page.ts`: `PageHeader`, texto com token de tipografia e "Voltar para a caixa"; o aviso do conflito
+    vai pelo `NotificationService`. Mesma mensagem nos três casos em `e2e/backoffice/reports.spec.ts` (US4); axe nos
+    diálogos de conflito em `case.spec.ts` ("acessibilidade da tratativa").

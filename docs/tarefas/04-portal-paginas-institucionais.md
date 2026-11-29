@@ -37,9 +37,10 @@ denunciar.
 - [x] Segue `docs/design-system/` (tokens, componentes, voz e acessibilidade).
 
 > Feature 009: concluído. Texto considerado validado pelo DPO (informado pelo usuário em 28/11/2026). Feature 013: os
-> dados da empresa (controlador, CNPJ, endereço, encarregado e contato) são de **demonstração**, fictícios, e precisam
-> ser trocados pelos reais antes de produção; os 3 prazos de retenção copiam os valores atuais da API (180, 365 e 1.825
-> dias). Ver `docs/validacoes/aviso-de-privacidade.md`.
+> dados da empresa (controlador, CNPJ, endereço, encarregado e contato) são de **demonstração**, fictícios; por decisão
+> do usuário (29/11/2026) ficam assim, e a troca pelos reais é recomendada quando houver dados reais, sem ser pendência
+> obrigatória antes de produção. Os 3 prazos de retenção copiam os valores atuais da API (180, 365 e 1.825 dias). Ver
+> `docs/validacoes/aviso-de-privacidade.md`.
 
 ### PINF-03 · Ajuda e perguntas frequentes
 

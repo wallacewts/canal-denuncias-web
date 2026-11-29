@@ -22,8 +22,11 @@ Feature 009 (PINF-02). Texto em `projects/portal/src/app/features/privacy/privac
 ## Dados da empresa e prazos de retenção (demonstração)
 
 Não são texto do DPO. **28/11/2026 (feature 013, decisão do usuário):** os 5 dados da empresa foram preenchidos com dados
-de **demonstração**, claramente fictícios, e os 3 prazos com os valores atuais da API. **Antes de produção, troque os
-dados da empresa pelos reais** e confira os prazos na tela de Configurações do backoffice. Um campo que voltar a ser
+de **demonstração**, claramente fictícios, e os 3 prazos com os valores atuais da API.
+
+**29/11/2026 (decisão do usuário):** o aviso fica com os dados de demonstração (empresa e encarregado fictícios). A troca
+pelos dados reais deixa de ser pendência obrigatória antes de produção. Continua **recomendado trocar os dados da empresa
+pelos reais quando houver dados reais** e conferir os prazos na tela de Configurações do backoffice. Um campo que voltar a ser
 `null` aparece como "[a preencher: …]" e é listado por `pendingFields` (`privacy-notice.content.spec.ts`).
 
 | Campo                             | Valor atual                                           | Origem / onde conferir                                            |
