@@ -8,9 +8,9 @@ import { MatInputModule } from '@angular/material/input';
 import { FieldErrorLink, FormFieldError, PortalDatePipe, SensitiveInput } from '@canal/shared';
 // Entrada secundária: o barril colocaria a lib inteira no bundle inicial (ver src/http.ts).
 import { errorCodes } from '@canal/shared/http';
+import { TOO_MANY_MESSAGES_LEAD, tooManyAttempts } from '@canal/shared/rate-limit';
 import { finalize, forkJoin } from 'rxjs';
 import { ReporterAccess } from './reporter-access';
-import { TOO_MANY_MESSAGES_LEAD, tooManyAttemptsMessage } from './too-many-attempts';
 import { MESSAGE_AUTHOR_LABELS } from './tracking-labels';
 import { TrackingApi } from './tracking.api';
 import type { MessageAuthor } from './tracking.model';
@@ -272,7 +272,7 @@ export class TrackingMessages {
       this.sendFailure.set(SEND_FAILURES.invalid);
     } else if (error.status === 429) {
       this.sendFailure.set(
-        tooManyAttemptsMessage(error.headers.get('Retry-After'), TOO_MANY_MESSAGES_LEAD),
+        tooManyAttempts(error.headers.get('Retry-After'), TOO_MANY_MESSAGES_LEAD).message,
       );
     } else if (error.status === 409) {
       const codes = errorCodes(error.error);

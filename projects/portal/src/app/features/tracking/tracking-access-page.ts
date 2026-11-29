@@ -6,10 +6,11 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { Router } from '@angular/router';
 import { FieldErrorLink, FormFieldError, PageHeader, SensitiveInput } from '@canal/shared';
+// Entrada secundária, fora do bundle inicial (ver src/rate-limit.ts).
+import { tooManyAttempts } from '@canal/shared/rate-limit';
 import { finalize } from 'rxjs';
 import { normalizeProtocol } from './normalize-protocol';
 import { type EndReason, ReporterAccess } from './reporter-access';
-import { tooManyAttemptsMessage } from './too-many-attempts';
 import { TrackingApi } from './tracking.api';
 import { InvalidTrackingResponseError } from './tracking-validation';
 
@@ -191,7 +192,7 @@ export class TrackingAccessPage {
         },
         error: (error: unknown) => {
           if (error instanceof HttpErrorResponse && error.status === 429) {
-            this.failure.set(tooManyAttemptsMessage(error.headers.get('Retry-After')));
+            this.failure.set(tooManyAttempts(error.headers.get('Retry-After')).message);
           } else if (
             error instanceof InvalidTrackingResponseError ||
             (error instanceof HttpErrorResponse && GENERIC_STATUSES.has(error.status))

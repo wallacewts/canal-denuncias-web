@@ -18,6 +18,7 @@
       "@canal/shared/api/public/tracking": ["./projects/shared/src/api/public-tracking.ts"],
       "@canal/shared/http": ["./projects/shared/src/http.ts"],
       "@canal/shared/files": ["./projects/shared/src/files.ts"],
+      "@canal/shared/rate-limit": ["./projects/shared/src/rate-limit.ts"],
       "@canal/shared/api/admin": ["./projects/shared/src/api/admin.ts"],
       "@canal/shared/api/admin/auth": ["./projects/shared/src/api/admin-auth.ts"],
       "@canal/shared/api/admin/users": ["./projects/shared/src/api/admin-users.ts"],
