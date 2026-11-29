@@ -103,6 +103,13 @@ além das páginas já existentes.
    pedidos de identidade, diálogos com contador.
 5. **Validação e documentação**: captura e sonda nas seis resoluções, comparação, design system, bundle, suítes.
 
+## Ajuste depois da implementação (D11)
+
+O ponto de quebra do menu (`breakpoint-nav-drawer`) passa de 959.98px para 1023.98px, numa constante única
+(`projects/backoffice/src/app/layout/breakpoints.ts`, com o nome do token). Entre 960 e 1023 px o menu vira gaveta, e a
+área do detalhe ganha os 256 px do menu: as abas deixam de paginar nessa faixa. Coberto no `page-layout.spec.ts` do
+backoffice (1000 px: gaveta e abas sem paginação; 1024 px: menu fixo).
+
 ## Riscos
 
 - Testes unitários e e2e que dependem de texto do contador ou da estrutura do cartão de usuários: o texto para leitor

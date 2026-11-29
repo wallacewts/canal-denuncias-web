@@ -26,7 +26,8 @@ o contêiner, o custo volta a ser o do próprio componente.
   do template do `Shell`);
 - cabeçalho fixo (`position: sticky; top: 0`) com a barra do topo e o `SessionExpiryBanner`;
 - menu com `fixedInViewport` e `fixedTopGap` igual à altura do cabeçalho (medida por `ResizeObserver`, que acompanha o
-  aviso de expiração e a quebra de linha), nos dois modos: lateral fixo a partir de 960 px e gaveta sobreposta abaixo;
+  aviso de expiração e a quebra de linha), nos dois modos: lateral fixo a partir de 1024 px e gaveta sobreposta até 1023 px (decisão do usuário depois da
+  implementação: antes o ponto era 960 px, e entre 960 e 1023 px as abas do detalhe paginavam);
 - largura do menu pelo token do próprio Material, `mat.sidenav-overrides((container-width: 16rem))` no tema do
   backoffice (256 px, D8), sem token novo do canal.
 

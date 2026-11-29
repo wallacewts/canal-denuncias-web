@@ -10,19 +10,20 @@ aprovado mediu 35 telas em 6 resoluções (1920, 1440, 1366, 768, 390 e 360 px);
 
 ## Decisões do usuário
 
-| Código | Decisão                                                                                                                                              |
-| ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| D1     | Largura administrativa de no máximo 90rem (`--canal-width-admin`, o único token de largura novo); leitura e formulário com a largura do próprio tipo |
-| D2     | No backoffice o documento rola, com barra do topo e menu fixos; sem rolagem interna da área de conteúdo                                              |
-| D3     | Detalhe: tratativa numa coluna ao lado das abas em telas largas e compacta acima delas em tablet e celular; abas sem paginação em desktop            |
-| —      | Telas administrativas de leitura alinhadas ao início da moldura, com 72ch                                                                            |
-| D4     | Botão principal com largura automática; a largura toda só no celular (`FormActions`)                                                                 |
-| D5     | Padrões repetidos viram componentes da lib (seção, lista de dados, aviso, erro com "Tentar de novo") e um único utilitário de texto oculto           |
-| D6     | Contador "123 / 5.000" (`CharCounter`; o leitor de tela ouve "123 de 5.000 caracteres")                                                              |
-| D7     | Usuários numa tabela de dados                                                                                                                        |
-| D8     | Menu lateral de 256 px (token do Material `sidenav container-width`)                                                                                 |
-| D9     | Nome do backoffice com reticências na barra do celular                                                                                               |
-| D10    | `check:styles` conferindo larguras                                                                                                                   |
+| Código | Decisão                                                                                                                                                                                      |
+| ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| D1     | Largura administrativa de no máximo 90rem (`--canal-width-admin`, o único token de largura novo); leitura e formulário com a largura do próprio tipo                                         |
+| D2     | No backoffice o documento rola, com barra do topo e menu fixos; sem rolagem interna da área de conteúdo                                                                                      |
+| D3     | Detalhe: tratativa numa coluna ao lado das abas em telas largas e compacta acima delas em tablet e celular; abas sem paginação em desktop                                                    |
+| —      | Telas administrativas de leitura alinhadas ao início da moldura, com 72ch                                                                                                                    |
+| D4     | Botão principal com largura automática; a largura toda só no celular (`FormActions`)                                                                                                         |
+| D5     | Padrões repetidos viram componentes da lib (seção, lista de dados, aviso, erro com "Tentar de novo") e um único utilitário de texto oculto                                                   |
+| D6     | Contador "123 / 5.000" (`CharCounter`; o leitor de tela ouve "123 de 5.000 caracteres")                                                                                                      |
+| D7     | Usuários numa tabela de dados                                                                                                                                                                |
+| D8     | Menu lateral de 256 px (token do Material `sidenav container-width`)                                                                                                                         |
+| D9     | Nome do backoffice com reticências na barra do celular                                                                                                                                       |
+| D10    | `check:styles` conferindo larguras                                                                                                                                                           |
+| D11    | Menu em gaveta até 1023 px; o menu lateral fixo só aparece a partir de 1024 px (`breakpoint-nav-drawer` = 1023.98px, constante única em `projects/backoffice/src/app/layout/breakpoints.ts`) |
 
 ## Causas corrigidas
 
@@ -43,20 +44,21 @@ aprovado mediu 35 telas em 6 resoluções (1920, 1440, 1366, 768, 390 e 360 px);
 
 ## Medições antes e depois (captura e sonda nas 6 resoluções)
 
-| Medida                                                          | Antes                                    | Depois                                                           |
-| --------------------------------------------------------------- | ---------------------------------------- | ---------------------------------------------------------------- |
-| Portal 1920 px: vazio à esquerda / à direita do conteúdo        | 16 / 1.264 a 1.333 px                    | 636 / 636 a 723 px (centralizado na coluna de 72ch)              |
-| Portal 1440 px: vazio à esquerda / à direita                    | 16 / 800 a 853 px                        | 396 / 396 a 483 px                                               |
-| Campo mais largo (relato e acompanhamento, 1920 px)             | 1.888 px                                 | 647 px (largura da coluna)                                       |
-| Revisão: largura da descrição (1920 px)                         | 1.223 px                                 | 647 px                                                           |
-| Backoffice: telas com topo escondido (`overflow: hidden`)       | 16 a 17 por resolução                    | 0                                                                |
-| Backoffice: telas com a área de conteúdo rolando por dentro     | 11 a 14 por resolução                    | 0 (uma rolagem só, a do documento)                               |
-| Rolagem da nova tela depois de navegar de uma tela rolada       | 539 a 1.271 px                           | 0 nas 6 resoluções                                               |
-| Caixa em 768, 390 e 360 px: rolagem horizontal fora da tabela   | 114 a 522 px                             | 0 (só a região da tabela rola)                                   |
-| Detalhe: abas atrás das setas de paginação                      | 321 px escondidos em todas as resoluções | 0 em 768 a 1920 px (a paginação do Material continua no celular) |
-| Corpo das abas Mensagens, Notas e Identidade rolando por dentro | 4 px                                     | 0                                                                |
-| Triagem em 1366 / 1440 px: rolagem horizontal da tabela         | 183 / 109 px                             | 0 / 0                                                            |
-| Rolagem horizontal do documento                                 | 0                                        | 0                                                                |
+| Medida                                                                | Antes                                    | Depois                                                                                                                          |
+| --------------------------------------------------------------------- | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| Portal 1920 px: vazio à esquerda / à direita do conteúdo              | 16 / 1.264 a 1.333 px                    | 636 / 636 a 723 px (centralizado na coluna de 72ch)                                                                             |
+| Portal 1440 px: vazio à esquerda / à direita                          | 16 / 800 a 853 px                        | 396 / 396 a 483 px                                                                                                              |
+| Campo mais largo (relato e acompanhamento, 1920 px)                   | 1.888 px                                 | 647 px (largura da coluna)                                                                                                      |
+| Revisão: largura da descrição (1920 px)                               | 1.223 px                                 | 647 px                                                                                                                          |
+| Backoffice: telas com topo escondido (`overflow: hidden`)             | 16 a 17 por resolução                    | 0                                                                                                                               |
+| Backoffice: telas com a área de conteúdo rolando por dentro           | 11 a 14 por resolução                    | 0 (uma rolagem só, a do documento)                                                                                              |
+| Rolagem da nova tela depois de navegar de uma tela rolada             | 539 a 1.271 px                           | 0 nas 6 resoluções                                                                                                              |
+| Caixa em 768, 390 e 360 px: rolagem horizontal fora da tabela         | 114 a 522 px                             | 0 (só a região da tabela rola)                                                                                                  |
+| Detalhe: abas atrás das setas de paginação                            | 321 px escondidos em todas as resoluções | 0 em 768 a 1920 px (a paginação do Material continua no celular)                                                                |
+| Corpo das abas Mensagens, Notas e Identidade rolando por dentro       | 4 px                                     | 0                                                                                                                               |
+| Triagem em 1366 / 1440 px: rolagem horizontal da tabela               | 183 / 109 px                             | 0 / 0                                                                                                                           |
+| Rolagem horizontal do documento                                       | 0                                        | 0                                                                                                                               |
+| Detalhe entre 960 e 1023 px (D11, sonda em 960, 1000, 1023 e 1024 px) | menu fixo e abas paginando               | gaveta, área do detalhe com 928 a 991 px, abas (699 px) sem paginação; a 1024 px menu fixo, área com 736 px, abas sem paginação |
 
 Screenshots e medições ficam fora do repositório (pasta da auditoria): `antes/` e `depois/`, com o mesmo nome por rota e
 resolução.
@@ -90,7 +92,6 @@ padrões de tela estão no barril `@canal/shared`.
 
 ## Fora do escopo ou pendente
 
-- Entre 960 e 1023 px (menu lateral fixo e pouca largura), a faixa de abas do detalhe ainda pode paginar.
 - No celular, a faixa de abas do detalhe pagina (comportamento do Material para telas estreitas) e as tabelas rolam
   dentro da própria região (padrão `DataTable`).
 - O painel com dois cartões ocupa só o começo da moldura administrativa em 1920 px (a grade é `auto-fill`, como no

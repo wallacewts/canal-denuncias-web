@@ -20,6 +20,7 @@ import { PageContainer } from '@canal/shared/layout';
 import { map } from 'rxjs';
 import { routeAllowed } from '../features/auth/auth.guards';
 import { StaffSession } from '../features/auth/staff-session';
+import { NAV_DRAWER_QUERY } from './breakpoints';
 import { SessionExpiryBanner } from './session-expiry-banner';
 
 interface NavItem {
@@ -27,8 +28,8 @@ interface NavItem {
   label: string;
 }
 
-/** Abaixo desta largura o menu vira gaveta (FR-025: 320 px e zoom de 200%; `breakpoint-nav-drawer`). */
-const NARROW = '(max-width: 959.98px)';
+/** Até `breakpoint-nav-drawer` o menu é gaveta (FR-025: 320 px e zoom de 200%; feature 018: até 1023 px). */
+const NARROW = NAV_DRAWER_QUERY;
 
 /** Altura padrão da barra do topo (`toolbar-height`), até a primeira medição do cabeçalho. */
 const DEFAULT_HEADER_HEIGHT = 64;
@@ -40,7 +41,7 @@ const DEFAULT_HEADER_HEIGHT = 64;
  *
  * Layout administrativo (feature 018, D2): quem rola é o documento. O cabeçalho (barra do topo e aviso de expiração) é
  * fixo (`sticky`), e o menu fica fixo na janela logo abaixo dele (`fixedInViewport`, com o `fixedTopGap` medido), como
- * coluna de 256 px a partir de 960 px e como gaveta sobreposta abaixo disso. O contêiner e a área de conteúdo do Material
+ * coluna de 256 px a partir de 1024 px e como gaveta sobreposta abaixo disso (`breakpoint-nav-drawer`). O contêiner e a área de conteúdo do Material
  * perdem a altura fixa e o `overflow`: nada do conteúdo fica escondido, e o Router volta ao topo a cada tela. As telas
  * ficam na moldura administrativa (até 90rem, centralizada).
  */

@@ -1,7 +1,11 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from '../fixtures/privacy-guards';
 import { STAFF } from '../support/mock-api';
-import { expectNoHorizontalScroll, expectSingleVerticalScroll } from '../support/layout';
+import {
+  NAV_FIXED_MIN_WIDTH,
+  expectNoHorizontalScroll,
+  expectSingleVerticalScroll,
+} from '../support/layout';
 import { signInByApi } from './auth-helpers';
 
 /**
@@ -56,7 +60,7 @@ test('trocar de tela pelo menu abre a nova tela no topo, nas seis resoluções',
     await page.goto('/denuncias');
     await expect(page.locator('table').first()).toBeVisible();
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-    if (width < 960) await page.getByRole('button', { name: 'Menu' }).click();
+    if (width < NAV_FIXED_MIN_WIDTH) await page.getByRole('button', { name: 'Menu' }).click();
     await page.getByRole('link', { name: 'Configurações' }).click();
     await expect(page.locator('h1')).toHaveText('Configurações');
     await expect
@@ -202,4 +206,32 @@ test('detalhe: o corpo das abas não rola por dentro (mensagens, notas e identid
     await expect(page.getByTestId(testid).locator('button').last()).toBeVisible();
     await expectSingleVerticalScroll(page);
   }
+});
+
+test('a 1000 px o menu é gaveta e as abas do detalhe não paginam; a 1024 px o menu fica fixo', async ({
+  page,
+  request,
+}) => {
+  await signInByApi(page, request, STAFF.gestora);
+  await page.setViewportSize({ width: 1000, height: 900 });
+  await page.goto(DETAIL);
+  await expect(page.getByRole('tab', { name: 'Conflitos de interesse' })).toBeVisible();
+  const menuButton = page.getByRole('button', { name: 'Menu' });
+  await expect(menuButton).toBeVisible();
+  await expect(menuButton).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.locator('mat-sidenav')).not.toBeInViewport();
+  await expect(page.locator('mat-tab-header')).not.toHaveClass(
+    /mat-mdc-tab-header-pagination-controls-enabled/,
+  );
+  await menuButton.click();
+  await expect(page.getByRole('link', { name: 'Painel' })).toBeInViewport();
+
+  await page.setViewportSize({ width: NAV_FIXED_MIN_WIDTH, height: 900 });
+  await expect(page.getByRole('button', { name: 'Menu' })).toHaveCount(0);
+  // A troca de gaveta para menu fixo tem a transição do Material: vale a posição final.
+  await expect.poll(async () => (await page.locator('mat-sidenav').boundingBox())?.x).toBe(0);
+  expect((await page.locator('mat-sidenav').boundingBox())!.width).toBe(256);
+  await expect
+    .poll(async () => (await page.locator('mat-sidenav-content').boundingBox())?.x ?? 0)
+    .toBeGreaterThanOrEqual(256);
 });

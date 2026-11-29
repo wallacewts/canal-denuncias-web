@@ -8,6 +8,12 @@ export const NARROW_VIEWPORTS = [
   { name: 'zoom de 200% (1280 px)', width: 640, height: 400 },
 ] as const;
 
+/**
+ * `breakpoint-nav-drawer` do backoffice (docs/design-system/tokens.json; `layout/breakpoints.ts` no app): até esta
+ * largura o menu é gaveta; o menu lateral fixo só aparece a partir de `NAV_FIXED_MIN_WIDTH`.
+ */
+export const NAV_FIXED_MIN_WIDTH = 1024;
+
 /** Resoluções da auditoria de layout (feature 018). */
 export const AUDIT_VIEWPORTS = [
   { name: '1920', width: 1920, height: 1080 },

@@ -31,6 +31,7 @@ Não há tarefa correspondente em `docs/tarefas/`: a origem é o pedido do usuá
 - **D6**: contador de caracteres único no formato "123 / 5.000".
 - **D7**: usuários numa tabela de dados, como a caixa e a auditoria.
 - **D8**: menu lateral com 256 px.
+- **D11** (depois da implementação): o menu é gaveta até 1023 px; o menu lateral fixo só aparece de 1024 px para cima.
 - **D9**: nome do backoffice na barra do topo, no celular, cortado com reticências.
 - **D10**: o `check:styles` passa a conferir as larguras.
 
@@ -196,7 +197,7 @@ Entrada, código e primeiro acesso usam o mesmo contêiner estreito centralizado
 - **FR-004**: As etapas do envio, a revisão, o protocolo, a consulta e o acompanhamento NÃO DEVEM ter campo ou bloco
   mais largo que a coluna.
 - **FR-005**: O backoffice DEVE rolar pelo documento, com a barra do topo (e o aviso de expiração) fixa e o menu
-  lateral fixo de 256 px em telas a partir de 960 px; abaixo disso, o menu é gaveta sobreposta, visível com a página
+  lateral fixo de 256 px em telas a partir de 1024 px (até 1023 px, gaveta; decisão do usuário depois da implementação); abaixo disso, o menu é gaveta sobreposta, visível com a página
   rolada.
 - **FR-006**: Nenhum ancestral do conteúdo DEVE ter altura fixa com `overflow: hidden` que esconda conteúdo; o topo do
   conteúdo e do menu NÃO DEVE poder ficar escondido.
@@ -260,7 +261,8 @@ Entrada, código e primeiro acesso usam o mesmo contêiner estreito centralizado
 
 - A coluna de conteúdo do portal (72ch) serve às páginas institucionais e aos formulários; o texto corrido dentro dela
   continua limitado a 65ch onde já era.
-- "Desktop" é 1024 px ou mais. Entre 960 e 1023 px (menu lateral fixo e pouca largura), a faixa de abas pode paginar.
+- "Desktop" é 1024 px ou mais. Até 1023 px o menu é gaveta (decisão do usuário), e a área do detalhe ganha a largura do
+  menu: a faixa de abas também não pagina entre 960 e 1023 px.
 - A coluna lateral da tratativa aparece quando a área do detalhe tem pelo menos 66rem (medida com as sete abas da
   Gestora e o espaçamento compacto das abas).
 - Rótulos e textos de interface não mudam, exceto o formato dos contadores (D6).

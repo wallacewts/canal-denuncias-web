@@ -62,6 +62,10 @@ Formato: `- [ ] Tnnn [P?] [USn] descrição com caminho`. `[P]` = arquivos difer
 - [x] T039 Suítes e checagens pelo container, uma por vez: lint, format:check, lint:rules, test, test:scripts, build, check:build, check:styles, api:check, e2e completo (Chromium)
 - [x] T040 Bundle inicial depois da mudança, comparado com T002; commit final
 
+## Phase 7: Ajuste D11 (menu em gaveta até 1023 px)
+
+- [x] T041 [US1] Ponto de quebra do menu em 1023.98px numa constante única (`projects/backoffice/src/app/layout/breakpoints.ts`), usada pelo `Shell`; e2e a 1000 px (gaveta, abas sem paginação) e a 1024 px (menu fixo) em `e2e/backoffice/page-layout.spec.ts`; captura e sonda nas larguras afetadas; spec, plano, design system (`README.md`, `tokens.json`) e `docs/validacoes/layout.md`
+
 ## Dependencies
 
 - Phase 2 bloqueia tudo. Phases 3, 4 e 5 dependem de 2 e podem seguir em qualquer ordem; T032 depende de T017.
